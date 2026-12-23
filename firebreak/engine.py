@@ -24,11 +24,14 @@ def _summ(verdict: dict) -> dict:
 
 
 class Engine:
-    def __init__(self, env: Environment, store: Store, agent, approver=None, log=print):
+    def __init__(self, env: Environment, store: Store, agent, approver=None, log=print, on_incident=None):
         self.env, self.store, self.agent, self.approver, self.log = env, store, agent, approver, log
+        self.on_incident = on_incident
 
     def run(self, scenario: str = "", since: float | None = None) -> str:
         inc = self.store.create(self.agent.name, scenario); st = self.store
+        if self.on_incident:
+            self.on_incident(inc)
         since = since or telemetry.incident_start(self.env) or time.time() - 30
         slo = telemetry.slo_status(self.env)
         st.event(inc, "detection", slo=slo, incident_start=since)
@@ -66,7 +69,9 @@ class Engine:
                 st.event(inc, "proposal_invalid", attempt=attempt, action=prop.action, error=str(e))
                 ctx.attempts.append(dict(action=prop.action, invalid=str(e))); continue
             self._trace(inc, "propose")
-            st.event(inc, "proposal", attempt=attempt, action=act.model_dump(), action_hash=A.action_hash(act), rationale=prop.rationale)
+            resolved = [e.model_dump() for e in A.resolve_line_edits(act).edits] if act.kind == "code_patch" else None
+            st.event(inc, "proposal", attempt=attempt, action=act.model_dump(), action_hash=A.action_hash(act), rationale=prop.rationale,
+                     resolved_edits=resolved)
 
             pre = policy.evaluate(act, cand, dict(passed=True, checks=[]), policy.specs_hash(cand), promotions,
                                   {"operator": "-", "action_hash": A.action_hash(act), "specs_hash": policy.specs_hash(cand)})
