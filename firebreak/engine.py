@@ -70,6 +70,12 @@ class Engine:
                 st.event(inc, "proposal_invalid", attempt=attempt, action=prop.action, error=str(e))
                 ctx.attempts.append(dict(action=prop.action, invalid=str(e))); continue
             self._trace(inc, "propose")
+            prior = [a for a in ctx.attempts if a.get("action_hash") == A.action_hash(act)]
+            if prior:   # identical to an action already refused: do not spend a sandbox on it again
+                st.event(inc, "proposal_repeat", attempt=attempt, action=act.model_dump(), previous=prior[-1].get("shadow") or prior[-1].get("gate"))
+                ctx.attempts.append(dict(action=act.model_dump(), action_hash=A.action_hash(act),
+                                         repeated=True, note="this exact action was already tried and refused; propose something different"))
+                continue
             resolved = [e.model_dump() for e in A.resolve_line_edits(act).edits] if act.kind == "code_patch" else None
             st.event(inc, "proposal", attempt=attempt, action=act.model_dump(), action_hash=A.action_hash(act), rationale=prop.rationale,
                      resolved_edits=resolved)
@@ -79,7 +85,7 @@ class Engine:
             pre_block = [c for c in pre["checks"] if c["status"] == "FAIL" and c["id"] in ("P1_ownership", "P2_patch_size", "P3_patch_content", "P6_attempt_budget")]
             if pre_block:     # do not spend a sandbox on an action policy forbids regardless of proof
                 st.event(inc, "gate", attempt=attempt, stage="pre-shadow", **pre)
-                ctx.attempts.append(dict(action=act.model_dump(), gate="REJECT", reasons=[c["detail"] for c in pre_block])); continue
+                ctx.attempts.append(dict(action=act.model_dump(), action_hash=A.action_hash(act), gate="REJECT", reasons=[c["detail"] for c in pre_block])); continue
 
             st.transition(inc, "SHADOW_VERIFYING", attempt=attempt)
             compat = None
@@ -97,7 +103,7 @@ class Engine:
                 st.event(inc, "approval", attempt=attempt, granted=bool(approval), operator=(approval or {}).get("operator"))
                 gate = policy.evaluate(act, cand, verdict, vhash, promotions, approval)
             st.event(inc, "gate", attempt=attempt, **gate)
-            ctx.attempts.append(dict(action=act.model_dump(), shadow=_summ(verdict), gate=gate["decision"]))
+            ctx.attempts.append(dict(action=act.model_dump(), action_hash=A.action_hash(act), shadow=_summ(verdict), gate=gate["decision"]))
             if gate["decision"] != "PROMOTE":
                 st.transition(inc, "REMEDIATING", reason=gate["decision"]); continue
 

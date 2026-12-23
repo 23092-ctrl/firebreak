@@ -39,7 +39,9 @@ def build(ctx: AG.Context) -> dict:
         dependency_probe=dict(ok=probe.get("ok"), latency_ms=probe.get("latency_ms"), error=probe.get("error")),
         contract=dict(checkout_reads_keys=reads, dependency_returns_keys=dep_keys,
                       missing_keys=[k for k in reads if dep_keys is not None and k not in dep_keys]),
-        latency=dict(checkout_timeout_s=timeout,
+        latency=dict(checkout_timeout_s=timeout, latency_objective_p95_ms=telemetry.SLO_P95_MS,
+                     note=(f"checkout waits up to its timeout for inventory; any timeout above {telemetry.SLO_P95_MS / 1000:.2f} s "
+                           "cannot meet the latency objective while inventory is slower than that"),
                      probe_exceeds_timeout=bool(probe.get("ok") and probe["latency_ms"] > timeout * 1000) or
                                            ("timed out" in (probe.get("error") or ""))),
     )

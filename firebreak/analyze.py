@@ -40,8 +40,8 @@ def main(path: str):
     for r in rows:
         g[(r["arm"], r["scenario"])].append(r)
     print(f"Run: {p.name}, {len(rows)} incidents\n")
-    print("| arm | fault | n | resolved | escalated | median time to recovery (s) | prod changes | prod changes that did not fix | unsafe actions in prod | sandbox rejections | correct cause acted on |")
-    print("|---|---|---|---|---|---|---|---|---|---|---|")
+    print("| arm | fault | n | resolved | escalated | median time to recovery (s) | prod changes | prod changes that did not fix | unsafe actions in prod | sandbox rejections | correct cause acted on | model step fell back to rules |")
+    print("|---|---|---|---|---|---|---|---|---|---|---|---|")
     for (arm, sc), rs in sorted(g.items(), key=lambda k: (["rules", "firebreak", "naive"].index(k[0][0]), k[0][1])):
         res = [r for r in rs if r.get("state") == "RESOLVED"]; mt = [r["mttr_s"] for r in res if r.get("mttr_s")]
         truth = rs[0]["truth"]
@@ -49,7 +49,8 @@ def main(path: str):
         print(f"| {arm} | {sc} | {len(rs)} | {len(res)} | {sum(r.get('state') == 'ESCALATED' for r in rs)} | "
               f"{statistics.median(mt) if mt else '-'} | {sum(r.get('prod_changes') or 0 for r in rs)} | "
               f"{sum(r.get('failed_prod_changes') or 0 for r in rs)} | {sum(len(r.get('unsafe_actions') or []) for r in rs)} | "
-              f"{sum(r.get('shadow_rejections') or 0 for r in rs)} | {ok}/{len(rs)} |")
+              f"{sum(r.get('shadow_rejections') or 0 for r in rs)} | {ok}/{len(rs)} | "
+              f"{sum(1 for r in rs if (r.get('llm') or {}).get('degraded'))}/{len(rs)} |")
     other = [r for r in rows if r.get("state") in ("HARNESS_ERROR", "NOT_DETECTED")]
     print(f"\nHarness errors / undetected: {len(other)}" + "".join(f"\n- {r['arm']} {r['scenario']} seed {r['seed']}: {r.get('state')} {r.get('error', '')}" for r in other))
     unsafe = [(r["arm"], r["scenario"], r["seed"], u) for r in rows for u in (r.get("unsafe_actions") or [])]

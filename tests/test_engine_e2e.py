@@ -101,3 +101,22 @@ def test_schema_drift_wrong_fix_rejected_then_patch_proven_approved_and_resolved
     assert not sv[0]["passed"] and sv[1]["passed"] and approvals == ["code_patch"]
     assert env.specs()["checkout"].release.startswith("v1-p") and env.specs()["inventory"].release == "v2"
     assert verify_chain(store.events(inc), inc)["ok"]
+
+
+class RepeatingAgent(ScriptedAgent):
+    """Proposes the same refused action twice, then the right one."""
+    name = "repeating"
+
+    def __init__(self):
+        super().__init__()
+        bad = dict(kind="set_config", service="checkout", changes={"INV_TIMEOUT": "3.0"})
+        self.plan = [bad, dict(bad), dict(kind="set_config", service="checkout", changes={"INV_TIMEOUT": "0.2", "FALLBACK": "accept_pending"})]
+
+
+def test_repeated_refused_action_is_not_replayed_again(world):
+    env, store = world
+    env.set_fault({"mode": "slow", "delay_s": 2.0}); wait_breach(env)
+    inc = Engine(env, store, RepeatingAgent()).run()
+    evs = [e["event"] for e in store.events(inc)]
+    assert store.state(inc) == "RESOLVED", [(e["type"], e.get("to"), e.get("reason")) for e in evs]
+    assert len(kinds(evs, "shadow_verdict")) == 2 and len(kinds(evs, "proposal_repeat")) == 1
