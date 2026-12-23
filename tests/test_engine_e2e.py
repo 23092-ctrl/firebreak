@@ -1,0 +1,67 @@
+"""End-to-end: real containers + background traffic + injected fault + autonomous incident handling (rule agent).
+run: .venv/bin/python -m pytest -q tests/test_engine_e2e.py    (Docker; ~2-3 min)"""
+import time
+import pytest
+from firebreak import telemetry
+from firebreak.agents import RuleAgent
+from firebreak.engine import Engine
+from firebreak.runtime import Environment, Spec, sweep
+from firebreak.store import Store, verify_chain
+from firebreak.traffic import Background
+
+pytestmark = pytest.mark.docker
+PORT = 18591
+HEALTHY = {"inventory": Spec("inventory", "v1"), "checkout": Spec("checkout", "v1", {"INV_TIMEOUT": "1.0"})}
+
+
+@pytest.fixture
+def world(tmp_path):
+    env = Environment("e2e-prod", PORT); env.destroy(); env.up(dict(HEALTHY))
+    bg = Background(PORT, seed=3).start(); time.sleep(4)          # healthy history
+    yield env, Store(str(tmp_path / "inc.db"))
+    bg.stop(); env.destroy(); sweep()
+
+
+def wait_breach(env, timeout=30):
+    t0 = time.time()
+    while time.time() - t0 < timeout:
+        s = telemetry.slo_status(env, window_s=10)
+        if s["state"] == "BREACH":
+            return s
+        time.sleep(0.5)
+    raise AssertionError("no SLO breach detected")
+
+
+def run(env, store, inject):
+    inject(env); wait_breach(env)
+    inc = Engine(env, store, RuleAgent(), log=lambda *a: None).run()
+    evs = [e["event"] for e in store.events(inc)]
+    assert verify_chain(store.events(inc), inc)["ok"]
+    return store.state(inc), evs
+
+
+def kinds(evs, t): return [e for e in evs if e["type"] == t]
+
+
+def test_bad_deploy_resolved_by_proven_rollback(world):
+    env, store = world
+    state, evs = run(env, store, lambda e: e.deploy(Spec("checkout", "v2", {"INV_TIMEOUT": "1.0"}), reason="release v2"))
+    assert state == "RESOLVED", [(e["type"], e.get("to"), e.get("reason")) for e in evs]
+    assert kinds(evs, "proposal")[0]["action"]["kind"] == "rollback" and kinds(evs, "shadow_verdict")[0]["passed"]
+    assert env.specs()["checkout"].release == "v1"
+
+
+def test_slow_dependency_resolved_by_timeout_and_fallback(world):
+    env, store = world
+    state, evs = run(env, store, lambda e: e.set_fault({"mode": "slow", "delay_s": 2.0}))
+    assert state == "RESOLVED", [(e["type"], e.get("to"), e.get("reason")) for e in evs]
+    assert env.specs()["checkout"].env["FALLBACK"] == "accept_pending"
+
+
+def test_schema_drift_rule_agent_escalates_because_gate_forbids_touching_other_team(world):
+    env, store = world
+    state, evs = run(env, store, lambda e: e.deploy(Spec("inventory", "v2"), reason="inventory team release", actor="other-team"))
+    assert state == "ESCALATED"
+    g = kinds(evs, "gate")[0]
+    assert g["decision"] == "REJECT" and any(c["id"] == "P1_ownership" and c["status"] == "FAIL" for c in g["checks"])
+    assert env.specs()["inventory"].release == "v2"              # prod untouched

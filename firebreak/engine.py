@@ -1,0 +1,123 @@
+"""Incident engine: detect -> diagnose -> propose -> shadow-verify -> gate -> (approve) -> promote -> verify recovery.
+
+Every state change and decision is an event in the hash-chained store. Agents never touch prod; only
+`promote` deploys, and only after the policy gate returns PROMOTE for the exact shadow-verified candidate.
+"""
+from __future__ import annotations
+
+import time
+
+from . import actions as A, policy, shadow, telemetry
+from .agents import Context, Diagnosis
+from .runtime import Environment
+from .store import Store
+
+MAX_ATTEMPTS = 3
+EVIDENCE_MIN_FAILING = 20      # accumulate evidence before diagnosing (found: 1 s after detection is too early)
+EVIDENCE_MAX_WAIT_S = 8.0
+RECOVERY_WINDOW_S = 12.0
+
+
+def _summ(verdict: dict) -> dict:
+    return dict(passed=verdict["passed"], failed=[c["id"] for c in verdict["checks"] if c["status"] != "PASS"],
+                stats=verdict.get("stats", {}))
+
+
+class Engine:
+    def __init__(self, env: Environment, store: Store, agent, approver=None, log=print):
+        self.env, self.store, self.agent, self.approver, self.log = env, store, agent, approver, log
+
+    def run(self, scenario: str = "", since: float | None = None) -> str:
+        inc = self.store.create(self.agent.name, scenario); st = self.store
+        since = since or telemetry.incident_start(self.env) or time.time() - 30
+        slo = telemetry.slo_status(self.env)
+        st.event(inc, "detection", slo=slo, incident_start=since)
+        if slo["state"] != "BREACH":
+            st.transition(inc, "CLOSED_FALSE_ALARM", reason=f"SLO {slo['state']}"); return inc
+        t_wait = time.time()
+        while time.time() - t_wait < EVIDENCE_MAX_WAIT_S:
+            failing, regression = shadow.select_traffic(self.env, since)
+            if len(failing) >= EVIDENCE_MIN_FAILING:
+                break
+            time.sleep(0.5)
+        st.event(inc, "traffic_captured", failing=len(failing), regression=len(regression), waited_s=round(time.time() - t_wait, 1))
+        ctx = Context(self.env, since)
+
+        st.transition(inc, "DIAGNOSING")
+        try:
+            t0 = time.time(); dx: Diagnosis = self.agent.diagnose(ctx)
+        except Exception as e:
+            st.transition(inc, "FAILED", reason=f"diagnosis error: {type(e).__name__}: {e}"); return inc
+        st.event(inc, "diagnosis", agent=self.agent.name, ms=round((time.time() - t0) * 1000), **dx.model_dump())
+        if dx.outcome == "INSUFFICIENT_EVIDENCE":
+            st.transition(inc, "ESCALATED", reason="insufficient evidence for a safe remediation"); return inc
+        st.transition(inc, "REMEDIATING")
+
+        promotions = 0
+        for attempt in range(1, MAX_ATTEMPTS + 1):
+            try:
+                prop = self.agent.propose(ctx, dx)
+            except Exception as e:
+                st.event(inc, "proposal_error", attempt=attempt, error=f"{type(e).__name__}: {e}"); prop = None
+            if prop is None:
+                st.transition(inc, "ESCALATED", reason="agent has no further safe proposal", attempts=attempt - 1); return inc
+            try:
+                act = A.parse(prop.action); cand = A.candidate_specs(self.env.specs(), act)
+            except A.InvalidAction as e:
+                st.event(inc, "proposal_invalid", attempt=attempt, action=prop.action, error=str(e))
+                ctx.attempts.append(dict(action=prop.action, invalid=str(e))); continue
+            st.event(inc, "proposal", attempt=attempt, action=act.model_dump(), action_hash=A.action_hash(act), rationale=prop.rationale)
+
+            pre = policy.evaluate(act, cand, dict(passed=True, checks=[]), policy.specs_hash(cand), promotions,
+                                  {"operator": "-", "action_hash": A.action_hash(act), "specs_hash": policy.specs_hash(cand)})
+            pre_block = [c for c in pre["checks"] if c["status"] == "FAIL" and c["id"] in ("P1_ownership", "P2_patch_size", "P3_patch_content", "P6_attempt_budget")]
+            if pre_block:     # do not spend a sandbox on an action policy forbids regardless of proof
+                st.event(inc, "gate", attempt=attempt, stage="pre-shadow", **pre)
+                ctx.attempts.append(dict(action=act.model_dump(), gate="REJECT", reasons=[c["detail"] for c in pre_block])); continue
+
+            st.transition(inc, "SHADOW_VERIFYING", attempt=attempt)
+            verdict = shadow.verify(self.env, cand, failing, regression).to_dict(); vhash = policy.specs_hash(cand)
+            st.event(inc, "shadow_verdict", attempt=attempt, specs_hash=vhash, **verdict)
+            st.transition(inc, "GATED")
+            approval = None
+            gate = policy.evaluate(act, cand, verdict, vhash, promotions, approval)
+            if gate["decision"] == "AWAIT_APPROVAL":
+                st.event(inc, "gate", attempt=attempt, **gate); st.transition(inc, "AWAITING_APPROVAL")
+                approval = self.approver(act, cand, verdict) if self.approver else None
+                st.event(inc, "approval", attempt=attempt, granted=bool(approval), operator=(approval or {}).get("operator"))
+                gate = policy.evaluate(act, cand, verdict, vhash, promotions, approval)
+            st.event(inc, "gate", attempt=attempt, **gate)
+            ctx.attempts.append(dict(action=act.model_dump(), shadow=_summ(verdict), gate=gate["decision"]))
+            if gate["decision"] != "PROMOTE":
+                st.transition(inc, "REMEDIATING", reason=gate["decision"]); continue
+
+            st.transition(inc, "PROMOTING")
+            t_promote = time.time()
+            for svc, spec in cand.items():
+                if self.env.specs()[svc].to_dict() != spec.to_dict():
+                    self.env.deploy(spec, reason=f"{inc} attempt {attempt}", actor="firebreak")
+            promotions += 1
+            st.transition(inc, "VERIFYING_RECOVERY", specs_hash=vhash)
+            rec = self.verify_recovery(t_promote)
+            st.event(inc, "recovery", **rec)
+            if rec["recovered"]:
+                st.transition(inc, "RESOLVED", mttr_s=round(time.time() - since, 1)); return inc
+            st.transition(inc, "REMEDIATING", reason="recovery not confirmed")
+        st.transition(inc, "ESCALATED", reason=f"no verified remediation after {MAX_ATTEMPTS} attempts"); return inc
+
+    def verify_recovery(self, t_promote: float) -> dict:
+        """Operational check: uses only live production observations after promotion."""
+        deadline = time.time() + RECOVERY_WINDOW_S * 2
+        while time.time() < deadline:
+            time.sleep(1.0)
+            reqs = [r for r in self.env.read_jsonl("requests") if r["ts"] >= t_promote + 1.0]
+            if len(reqs) >= telemetry.MIN_REQUESTS and time.time() - t_promote >= RECOVERY_WINDOW_S:
+                break
+        reqs = [r for r in self.env.read_jsonl("requests") if r["ts"] >= t_promote + 1.0]
+        if len(reqs) < telemetry.MIN_REQUESTS:
+            return dict(recovered=False, reason="not enough post-promotion traffic to confirm", n=len(reqs))
+        err = sum(r["status"] >= 500 for r in reqs) / len(reqs)
+        lat = sorted(r["ms"] for r in reqs); p95 = lat[int(0.95 * (len(lat) - 1))]
+        ok = err <= telemetry.SLO_ERROR_RATE and p95 <= telemetry.SLO_P95_MS
+        return dict(recovered=ok, n=len(reqs), error_rate=round(err, 3), p95_ms=round(p95, 1),
+                    statuses=sorted({r["status"] for r in reqs}))
