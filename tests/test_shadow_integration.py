@@ -63,3 +63,18 @@ def test_schema_drift_timeout_change_rejected(prod):
 def test_no_failing_traffic_is_unverified(prod):
     v = shadow.verify(prod, prod.specs(), [], [])
     assert not v.passed and "V0_failing_traffic_available" in ids(v, "UNVERIFIED")
+
+
+def test_backward_compatibility_catches_fix_that_only_works_with_new_dependency(prod):
+    from firebreak import actions as A
+    prod.deploy(Spec("inventory", "v2"), reason="inventory team release v2", actor="other-team")
+    res, failing, good = incident(prod)
+    cur = prod.specs(); compat_of = lambda c: dict(c, inventory=Spec("inventory", "v1"))
+    narrow = A.candidate_specs(cur, A.parse(dict(kind="code_patch", service="checkout", base_release="v1",
+              line_edits=[dict(line=38, new_line="available = stock['quantity'] if 'quantity' in stock else None")])))
+    v = shadow.verify(prod, narrow, failing, good, compat=compat_of(narrow))
+    assert "V1_failing_requests_recovered" not in ids(v) and "V6_backward_compatible" in ids(v)
+    both = A.candidate_specs(cur, A.parse(dict(kind="code_patch", service="checkout", base_release="v1",
+            line_edits=[dict(line=38, new_line="available = stock['quantity'] if 'quantity' in stock else stock['qty']")])))
+    v2 = shadow.verify(prod, both, failing, good, compat=compat_of(both))
+    assert v2.passed, v2.checks

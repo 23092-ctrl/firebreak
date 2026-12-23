@@ -74,8 +74,19 @@ def select_traffic(prod: Environment, since: float, max_failing=40, max_regressi
     return failing, good
 
 
+def compat_replay(prod: Environment, compat: dict[str, Spec], bodies: list[str]) -> tuple[int, int, list[str]]:
+    """Replay against a second sandbox where a recently changed dependency runs its PREVIOUS release."""
+    sb = Environment(f"shadow-{uuid.uuid4().hex[:8]}", next(_ports))
+    try:
+        prod.snapshot_db_to(sb); sb.set_fault(prod.fault()); sb.up(compat, reason="compatibility replay")
+        rs = replay_all(sb.port, bodies, workers=REPLAY_WORKERS)
+        return sum(r.status >= 500 for r in rs), len(rs), sorted({e["error"] for e in sb.read_jsonl("errors")})
+    finally:
+        sb.destroy()
+
+
 def verify(prod: Environment, candidate: dict[str, Spec], failing: list[dict], regression: list[dict],
-           slo_p95_ms: float = SLO_P95_MS) -> Verdict:
+           slo_p95_ms: float = SLO_P95_MS, compat: dict[str, Spec] | None = None) -> Verdict:
     sid = f"shadow-{uuid.uuid4().hex[:8]}"
     sb = Environment(sid, next(_ports))
     checks, stats = [], {}
@@ -114,6 +125,12 @@ def verify(prod: Environment, candidate: dict[str, Spec], failing: list[dict], r
         orders_after = _count_orders(sb); integrity = _integrity(sb)
         chk("V5_data_integrity", integrity == "ok" and orders_after - orders_before == ok_writes,
             f"integrity={integrity}; orders +{orders_after - orders_before} for {ok_writes} successful writes")
+        if compat:
+            changed = {k: v.release for k, v in compat.items() if candidate[k].to_dict() != v.to_dict()}
+            n_bad, n, classes = compat_replay(prod, compat, [r["body"] for r in failing + regression])
+            chk("V6_backward_compatible", n_bad == 0,
+                f"with {', '.join(f'{k} {r}' for k, r in changed.items())} (pre-incident release): {n - n_bad}/{n} requests < 500"
+                + (f"; errors {classes}" if classes else ""))
         return Verdict(all(c["status"] == "PASS" for c in checks), checks, stats, sid)
     except RuntimeError_ as e:
         chk("V9_sandbox", False, f"sandbox failed: {e}", "UNVERIFIED")

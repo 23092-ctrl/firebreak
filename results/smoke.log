@@ -1,0 +1,3 @@
+[19:16:26] firebreak schema_drift     seed=100 -> RESOLVED dx=['dependency_contract_change'] mttr=101.4 prod_changes=1 unsafe=[]
+arm       scenario           n resolved dx_ok mttr_med prod_chg bad_chg unsafe shadow_rej escal
+firebreak schema_drift       1     1/1      1    101.4        1       0      0          0     0

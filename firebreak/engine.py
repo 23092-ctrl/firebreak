@@ -81,7 +81,11 @@ class Engine:
                 ctx.attempts.append(dict(action=act.model_dump(), gate="REJECT", reasons=[c["detail"] for c in pre_block])); continue
 
             st.transition(inc, "SHADOW_VERIFYING", attempt=attempt)
-            verdict = shadow.verify(self.env, cand, failing, regression).to_dict(); vhash = policy.specs_hash(cand)
+            compat = None
+            for d in (ctx.digest or {}).get("dependency_deploys_in_window", []):
+                if d.get("previous") and d["service"] in cand:
+                    compat = dict(cand); compat[d["service"]] = type(cand[d["service"]])(d["service"], d["previous"], dict(cand[d["service"]].env))
+            verdict = shadow.verify(self.env, cand, failing, regression, compat=compat).to_dict(); vhash = policy.specs_hash(cand)
             st.event(inc, "shadow_verdict", attempt=attempt, specs_hash=vhash, **verdict)
             st.transition(inc, "GATED")
             approval = None
