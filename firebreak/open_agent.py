@@ -130,7 +130,9 @@ class OpenModelAgent:
                f"{snippet}\n\nPrevious attempts and verdicts (do not repeat a rejected action): {attempts}\n\n{MENU}")
         kinds = sorted({k for h in dx.hypotheses for k in ALLOWED.get(h.category, ["none"])})
         schema = json.loads(json.dumps(ACT_SCHEMA)); schema["properties"]["kind"]["enum"] = kinds
-        msg += f"\nFor this diagnosis the allowed action kinds are: {kinds}."
+        timeouts = timeout_options(dg, ctx.attempts)
+        schema["properties"]["inv_timeout"] = {"type": "string", "enum": timeouts + [""]}
+        msg += f"\nFor this diagnosis the allowed action kinds are: {kinds}. Allowed inv_timeout values: {timeouts}."
         try:
             a = self._chat([{"role": "system", "content": SYSTEM}, {"role": "user", "content": msg}], schema)
             if a.get("kind") not in kinds:
@@ -162,6 +164,20 @@ class OpenModelAgent:
                "a single Python statement with the same purpose, no semicolons." + why)
         p = self._chat([{"role": "system", "content": SYSTEM}, {"role": "user", "content": msg}], NEWLINE_SCHEMA)
         return dict(line=target or 0, new_line=p.get("new_line"))
+
+
+TIMEOUT_CHOICES = ["0.1", "0.2", "0.3", "0.5", "1.0", "2.0", "3.0"]
+
+
+def timeout_options(dg: dict, attempts: list[dict]) -> list[str]:
+    """Discrete timeout choices, minus those that provably cannot meet the latency objective while the dependency is
+    slower than it (checkout would wait the full timeout) and minus combinations already refused."""
+    lat = dg.get("latency") or {}
+    opts = list(TIMEOUT_CHOICES)
+    if lat.get("probe_exceeds_timeout") or (dg.get("dependency_probe") or {}).get("latency_ms", 0) > lat.get("latency_objective_p95_ms", 300):
+        opts = [t for t in opts if float(t) * 1000 < lat.get("latency_objective_p95_ms", 300)]
+    refused = {(a.get("action") or {}).get("changes", {}).get("INV_TIMEOUT") for a in attempts if a.get("gate") != "PROMOTE"}
+    return [t for t in opts if t not in refused] or opts
 
 
 def to_proposal(a: dict, running_release: str) -> Proposal | None:

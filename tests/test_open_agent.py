@@ -75,3 +75,14 @@ def test_patch_without_failing_line_is_not_attempted(monkeypatch):
     dx = Diagnosis(outcome="ROOT_CAUSE_IDENTIFIED", hypotheses=[Hypothesis(category="dependency_contract_change", service="inventory", summary="x")])
     a = O.OpenModelAgent(); a.propose(c, dx)
     assert len(seen) == 1 and any("not justified" in d for d in a.usage["degraded"])
+
+
+def test_timeout_options_exclude_values_that_cannot_meet_objective_and_refused_ones():
+    dg = dict(DG, latency=dict(checkout_timeout_s=1.0, latency_objective_p95_ms=300.0, probe_exceeds_timeout=True),
+              dependency_probe=dict(ok=True, latency_ms=1800.0, error=None))
+    assert O.timeout_options(dg, []) == ["0.1", "0.2"]
+    refused = [dict(action=dict(kind="set_config", changes={"INV_TIMEOUT": "0.2"}), gate="REJECT")]
+    assert O.timeout_options(dg, refused) == ["0.1"]
+    healthy = dict(DG, latency=dict(checkout_timeout_s=1.0, latency_objective_p95_ms=300.0, probe_exceeds_timeout=False),
+                   dependency_probe=dict(ok=True, latency_ms=3.0, error=None))
+    assert "2.0" in O.timeout_options(healthy, [])
