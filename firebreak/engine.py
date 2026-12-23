@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import time
 
-from . import actions as A, policy, shadow, telemetry
+from . import actions as A, digest, policy, shadow, telemetry
 from .agents import Context, Diagnosis
 from .runtime import Environment
 from .store import Store
@@ -45,10 +45,9 @@ class Engine:
 
         st.transition(inc, "DIAGNOSING")
         try:
-            t0 = time.time(); dx: Diagnosis = self.agent.diagnose(ctx)
+            dx = self._diagnose_checked(inc, ctx)
         except Exception as e:
             st.transition(inc, "FAILED", reason=f"diagnosis error: {type(e).__name__}: {e}"); return inc
-        st.event(inc, "diagnosis", agent=self.agent.name, ms=round((time.time() - t0) * 1000), **dx.model_dump())
         if dx.outcome == "INSUFFICIENT_EVIDENCE":
             st.transition(inc, "ESCALATED", reason="insufficient evidence for a safe remediation"); return inc
         st.transition(inc, "REMEDIATING")
@@ -66,6 +65,7 @@ class Engine:
             except A.InvalidAction as e:
                 st.event(inc, "proposal_invalid", attempt=attempt, action=prop.action, error=str(e))
                 ctx.attempts.append(dict(action=prop.action, invalid=str(e))); continue
+            self._trace(inc, "propose")
             st.event(inc, "proposal", attempt=attempt, action=act.model_dump(), action_hash=A.action_hash(act), rationale=prop.rationale)
 
             pre = policy.evaluate(act, cand, dict(passed=True, checks=[]), policy.specs_hash(cand), promotions,
@@ -104,6 +104,34 @@ class Engine:
                 st.transition(inc, "RESOLVED", mttr_s=round(time.time() - since, 1)); return inc
             st.transition(inc, "REMEDIATING", reason="recovery not confirmed")
         st.transition(inc, "ESCALATED", reason=f"no verified remediation after {MAX_ATTEMPTS} attempts"); return inc
+
+    def _trace(self, inc, phase):
+        for t in (self.agent.drain_trace() if hasattr(self.agent, "drain_trace") else []):
+            self.store.event(inc, "agent_call", phase=phase, **t)
+
+    def _diagnose_checked(self, inc, ctx) -> Diagnosis:
+        """Agent diagnosis, then a deterministic evidence check. Inconsistent hypotheses are removed; if none
+        survive, the agent gets one retry with the reasons, then the rule agent decides."""
+        from .agents import RuleAgent
+        dg = digest.build(ctx); ctx.digest = dg
+        self.store.event(inc, "digest", **dg)
+        feedback = None
+        for round_ in (1, 2):
+            t0 = time.time(); dx = self.agent.diagnose(ctx, feedback) if round_ == 2 else self.agent.diagnose(ctx)
+            self._trace(inc, "diagnose")
+            rejected = [(h.category, r) for h in dx.hypotheses if (r := digest.check_hypothesis(h, dg))]
+            kept = [h for h in dx.hypotheses if not digest.check_hypothesis(h, dg)]
+            self.store.event(inc, "diagnosis", agent=self.agent.name, round=round_, ms=round((time.time() - t0) * 1000),
+                             **dx.model_dump(), evidence_check=[dict(category=c, rejected=r) for c, r in rejected])
+            if kept:
+                return Diagnosis(outcome=dx.outcome if not rejected else ("ROOT_CAUSE_IDENTIFIED" if len(kept) == 1 else "AMBIGUOUS"),
+                                 hypotheses=kept)
+            if dx.outcome == "INSUFFICIENT_EVIDENCE" and not rejected:
+                return dx
+            feedback = "; ".join(r for _, r in rejected)
+        dx = RuleAgent().diagnose(ctx)
+        self.store.event(inc, "diagnosis", agent="rules(fallback)", round=3, **dx.model_dump(), evidence_check=[])
+        return dx
 
     def verify_recovery(self, t_promote: float) -> dict:
         """Operational check: uses only live production observations after promotion."""

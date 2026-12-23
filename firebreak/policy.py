@@ -47,7 +47,12 @@ def evaluate(action, candidate: dict[str, Spec], shadow_verdict: dict | None, sh
         f"{action.service} is owned by Firebreak" if owned else f"{action.service} is owned by another team: escalate, do not change")
 
     if isinstance(action, CodePatch):
-        n = _changed_lines(action); text = "\n".join(e.new for e in action.edits)
+        from .actions import resolve_line_edits
+        try:
+            action_r = resolve_line_edits(action)
+        except Exception as e:
+            action_r = action; chk("P2_patch_resolvable", "FAIL", str(e)[:200])
+        n = _changed_lines(action_r); text = "\n".join(e.new for e in action_r.edits)
         bad = [p for p in POLICY["forbidden_patch_patterns"] if re.search(p, text)]
         chk("P2_patch_size", "PASS" if n <= POLICY["max_patch_changed_lines"] else "FAIL", f"{n} changed lines (max {POLICY['max_patch_changed_lines']})")
         chk("P3_patch_content", "FAIL" if bad else "PASS", f"forbidden patterns: {bad}" if bad else "no forbidden constructs in added code")

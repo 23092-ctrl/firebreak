@@ -146,9 +146,10 @@ class ClaudeAgent:
         return json.loads(text)
 
     # ------------------------------------------------------------ agent interface
-    def diagnose(self, ctx: Context) -> Diagnosis:
+    def diagnose(self, ctx: Context, feedback: str | None = None) -> Diagnosis:
         try:
-            msgs = self._investigate(ctx, "Checkout is breaching its SLO. Investigate the root cause with the tools.")
+            msgs = self._investigate(ctx, "Checkout is breaching its SLO. Investigate the root cause with the tools."
+                                     + (f" Your previous diagnosis was rejected by the evidence checker: {feedback}" if feedback else ""))
             self._transcript = msgs
             d = self._final(msgs, "Give your diagnosis now as JSON.", DIAGNOSIS_SCHEMA)
             return Diagnosis.model_validate(d)

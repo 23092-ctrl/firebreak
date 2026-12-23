@@ -69,3 +69,15 @@ def test_forbidden_patch_content(code):
 def test_attempt_budget():
     a = A.parse(dict(kind="restart", service="checkout")); c = A.candidate_specs(CUR, a)
     assert P.evaluate(a, c, *passed(c), 2, None)["decision"] == "REJECT"
+
+
+def test_line_edits_are_resolved_and_scanned_by_the_gate():
+    ok = A.parse(dict(kind="code_patch", service="checkout", base_release="v1",
+                      line_edits=[dict(line=38, new_line="available = stock['quantity'] if 'quantity' in stock else stock['qty']")]))
+    c = A.candidate_specs(CUR, ok)
+    assert P.evaluate(ok, c, *passed(c), 0, None)["decision"] == "AWAIT_APPROVAL"
+    evil = A.parse(dict(kind="code_patch", service="checkout", base_release="v1", line_edits=[dict(line=38, new_line="import subprocess")]))
+    v = P.evaluate(evil, c, *passed(c), 0, None)
+    assert v["decision"] == "REJECT" and any(x["id"] == "P3_patch_content" and x["status"] == "FAIL" for x in v["checks"])
+    with pytest.raises(A.InvalidAction, match="beyond"):
+        A.candidate_specs(CUR, A.parse(dict(kind="code_patch", service="checkout", base_release="v1", line_edits=[dict(line=9999, new_line="x")])))

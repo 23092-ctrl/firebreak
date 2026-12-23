@@ -8,7 +8,7 @@ import json
 import shutil
 from typing import Annotated, Literal, Union
 
-from pydantic import BaseModel, Field, TypeAdapter
+from pydantic import BaseModel, Field, TypeAdapter, model_validator
 
 from .runtime import GENERATED, Spec, release_dir
 
@@ -37,12 +37,26 @@ class Edit(BaseModel):
     new: str = Field(max_length=2000)
 
 
+class LineEdit(BaseModel):
+    line: int = Field(ge=1)
+    new_line: str = Field(max_length=400)
+
+
 class CodePatch(BaseModel):
+    """Either exact-text `edits`, or `line_edits` (line number + full replacement line) which the system resolves to
+    exact edits against the running release (agents need not copy text byte-for-byte)."""
     kind: Literal["code_patch"]
     service: str
     base_release: str
     file: str = "app.py"
-    edits: list[Edit] = Field(min_length=1, max_length=5)
+    edits: list[Edit] = Field(default_factory=list, max_length=5)
+    line_edits: list[LineEdit] = Field(default_factory=list, max_length=5)
+
+    @model_validator(mode="after")
+    def _some_edit(self):
+        if not self.edits and not self.line_edits:
+            raise ValueError("code_patch needs at least one edit or line_edit")
+        return self
 
 
 Action = Annotated[Union[Rollback, SetConfig, Restart, CodePatch], Field(discriminator="kind")]
@@ -72,6 +86,24 @@ def apply_edits(source: str, edits: list[Edit]) -> str:
             raise InvalidAction(f"edit {i}: 'old' text must occur exactly once (found {n})")
         out = out.replace(e.old, e.new)
     return out
+
+
+def resolve_line_edits(p: CodePatch) -> CodePatch:
+    if not p.line_edits:
+        if not p.edits:
+            raise InvalidAction("code_patch needs edits or line_edits")
+        return p
+    lines = (release_dir(p.service, p.base_release) / p.file).read_text().splitlines()
+    edits = []
+    for le in p.line_edits:
+        if le.line > len(lines):
+            raise InvalidAction(f"line {le.line} beyond end of file ({len(lines)} lines)")
+        old = lines[le.line - 1]
+        if not old.strip():
+            raise InvalidAction(f"line {le.line} is blank")
+        indent = old[: len(old) - len(old.lstrip())]
+        edits.append(Edit(old=old, new=indent + le.new_line.strip()))
+    return CodePatch(kind="code_patch", service=p.service, base_release=p.base_release, file=p.file, edits=p.edits + edits)
 
 
 def materialise_patch(p: CodePatch) -> str:
@@ -121,6 +153,7 @@ def candidate_specs(current: dict[str, Spec], a) -> dict[str, Spec]:
     elif isinstance(a, Restart):
         new[a.service] = Spec(cur.service, cur.release, dict(cur.env))
     elif isinstance(a, CodePatch):
+        a = resolve_line_edits(a)
         if a.base_release != cur.release:
             raise InvalidAction(f"patch base {a.base_release} != running release {cur.release}")
         new[a.service] = Spec(a.service, materialise_patch(a), dict(cur.env))

@@ -42,6 +42,7 @@ class Context:
     env: Environment
     since: float
     attempts: list[dict] = field(default_factory=list)   # [{action, shadow: verdict summary, gate: decision}]
+    digest: dict | None = None
 
 
 # ---------------------------------------------------------------- read-only tools (shared by all agents)
@@ -95,7 +96,7 @@ TOOLS = {"get_slo_status": tool_slo, "get_error_clusters": tool_error_clusters, 
 class RuleAgent:
     name = "rules"
 
-    def diagnose(self, ctx: Context) -> Diagnosis:
+    def diagnose(self, ctx: Context, feedback: str | None = None) -> Diagnosis:
         clusters = tool_error_clusters(ctx); hist = tool_deploy_history(ctx)
         total = sum(c["count"] for c in clusters)
         if not total:

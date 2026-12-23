@@ -5,3 +5,4 @@ __pycache__/
 runtime/
 spikes/s1/data/
 .env
+results/*_incidents/
