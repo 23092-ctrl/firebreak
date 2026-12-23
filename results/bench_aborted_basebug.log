@@ -1,0 +1,3 @@
+[19:25:06] rules     bad_deploy       seed=100 -> RESOLVED dx=['bad_deploy'] mttr=23.9 prod_changes=1 unsafe=[]
+[19:25:21] firebreak bad_deploy       seed=100 -> HARNESS_ERROR dx=None mttr=None prod_changes=None unsafe=None
+[19:25:36] naive     bad_deploy       seed=100 -> HARNESS_ERROR dx=None mttr=None prod_changes=None unsafe=None
