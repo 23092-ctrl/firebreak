@@ -19,7 +19,8 @@ RECOVERY_WINDOW_S = 12.0
 
 
 def _summ(verdict: dict) -> dict:
-    return dict(passed=verdict["passed"], failed=[c["id"] for c in verdict["checks"] if c["status"] != "PASS"],
+    """What the agent is told about a sandbox verdict: which checks failed and why (evidence, not just ids)."""
+    return dict(passed=verdict["passed"], failed=[f"{c['id']}: {c['detail'][:160]}" for c in verdict["checks"] if c["status"] != "PASS"],
                 stats=verdict.get("stats", {}))
 
 

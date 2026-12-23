@@ -51,6 +51,11 @@ MENU = ("Actions (choose one; use \"\" or 0 for fields that do not apply):\n"
         "Only checkout may be changed; inventory belongs to another team.")
 
 
+# The verified diagnosis constrains which KIND of fix may be proposed; the model chooses parameters and writes patches.
+ALLOWED = {"bad_deploy": ["rollback", "restart", "none"], "dependency_latency": ["set_config", "none"],
+           "dependency_contract_change": ["code_patch", "none"], "unknown": ["none"]}
+
+
 class LLMError(Exception):
     pass
 
@@ -123,8 +128,13 @@ class OpenModelAgent:
                      top_error={k: dg["error_clusters"][0][k] for k in ("error", "line", "sample")} if dg["error_clusters"] else None)
         msg = (f"Facts: {json.dumps(facts)}\nCheckout running release {rel}, source around the failing line:\n"
                f"{snippet}\n\nPrevious attempts and verdicts (do not repeat a rejected action): {attempts}\n\n{MENU}")
+        kinds = sorted({k for h in dx.hypotheses for k in ALLOWED.get(h.category, ["none"])})
+        schema = json.loads(json.dumps(ACT_SCHEMA)); schema["properties"]["kind"]["enum"] = kinds
+        msg += f"\nFor this diagnosis the allowed action kinds are: {kinds}."
         try:
-            a = self._chat([{"role": "system", "content": SYSTEM}, {"role": "user", "content": msg}], ACT_SCHEMA)
+            a = self._chat([{"role": "system", "content": SYSTEM}, {"role": "user", "content": msg}], schema)
+            if a.get("kind") not in kinds:
+                raise LLMError(f"kind {a.get('kind')} not allowed for this diagnosis")
             if a.get("kind") == "code_patch":
                 a.update(self._patch(ctx, dg, rel, snippet))
         except Exception as e:
@@ -143,6 +153,8 @@ class OpenModelAgent:
         err = next((x for x in dg["error_clusters"] if isinstance(x["line"], int)), None)
         src = (release_dir("checkout", rel) / "app.py").read_text().splitlines()
         target = err["line"] if err else None
+        if not target:
+            raise LLMError("no failing source line in the evidence: a code patch is not justified")
         where = (f"The error {err['error']} {err['sample']} is raised at line {target}: `{src[target - 1].strip()}`.\n" if target else "")
         msg = (f"checkout release {rel}, source:\n{snippet}\n\n{where}Facts: checkout reads keys {c['checkout_reads_keys']}, the dependency now "
                f"returns keys {c['dependency_returns_keys']}, missing: {c['missing_keys']}. We cannot change the dependency.\n"

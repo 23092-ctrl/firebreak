@@ -55,3 +55,23 @@ def test_model_failure_degrades_to_rules(monkeypatch, bad):
     c = ctx(); c.env = Env()
     a = O.OpenModelAgent(); d = a.diagnose(c)
     assert isinstance(d, Diagnosis) and a.usage["degraded"]
+
+
+def test_diagnosis_constrains_action_kinds(monkeypatch):
+    seen = []; stub(monkeypatch, [dict(kind="set_config", service="checkout", to_release="", inv_timeout="0.2", fallback="accept_pending", rationale="r")], seen)
+    dx = Diagnosis(outcome="ROOT_CAUSE_IDENTIFIED", hypotheses=[Hypothesis(category="dependency_latency", service="inventory", summary="slow")])
+    p = O.OpenModelAgent().propose(ctx(), dx)
+    assert seen[0]["format"]["properties"]["kind"]["enum"] == ["none", "set_config"]
+    assert p.action == dict(kind="set_config", service="checkout", changes={"INV_TIMEOUT": "0.2", "FALLBACK": "accept_pending"})
+
+
+def test_patch_without_failing_line_is_not_attempted(monkeypatch):
+    seen = []; stub(monkeypatch, [dict(kind="code_patch", service="checkout", to_release="", inv_timeout="", fallback="", rationale="r")], seen)
+    c = ctx(); c.digest = dict(DG, error_clusters=[dict(error="InventoryTimeout", share=1.0, count=9, line="-", function="-", release="v1", sample="")])
+    class Env:
+        def read_jsonl(self, k): return []
+        def state(self): return {"history": [], "specs": {}}
+    c.env = Env()
+    dx = Diagnosis(outcome="ROOT_CAUSE_IDENTIFIED", hypotheses=[Hypothesis(category="dependency_contract_change", service="inventory", summary="x")])
+    a = O.OpenModelAgent(); a.propose(c, dx)
+    assert len(seen) == 1 and any("not justified" in d for d in a.usage["degraded"])
