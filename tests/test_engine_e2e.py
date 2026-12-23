@@ -65,3 +65,39 @@ def test_schema_drift_rule_agent_escalates_because_gate_forbids_touching_other_t
     g = kinds(evs, "gate")[0]
     assert g["decision"] == "REJECT" and any(c["id"] == "P1_ownership" and c["status"] == "FAIL" for c in g["checks"])
     assert env.specs()["inventory"].release == "v2"              # prod untouched
+
+
+class ScriptedAgent:
+    """Stands in for the LLM: wrong-but-plausible fix first, then the compatibility patch."""
+    name = "scripted"
+
+    def __init__(self):
+        from firebreak.agents import RuleAgent
+        self.rules = RuleAgent()
+        self.plan = [dict(kind="set_config", service="checkout", changes={"INV_TIMEOUT": "3.0"}),
+                     dict(kind="code_patch", service="checkout", base_release="v1",
+                          edits=[dict(old='available = stock["qty"]', new='available = stock["qty"] if "qty" in stock else stock["quantity"]')])]
+
+    def diagnose(self, ctx):
+        return self.rules.diagnose(ctx)
+
+    def propose(self, ctx, dx):
+        from firebreak.agents import Proposal
+        return Proposal(action=self.plan.pop(0), rationale="scripted") if self.plan else None
+
+
+def test_schema_drift_wrong_fix_rejected_then_patch_proven_approved_and_resolved(world):
+    from firebreak import actions as A, policy as P
+    env, store = world
+    env.deploy(Spec("inventory", "v2"), reason="inventory team release", actor="other-team"); wait_breach(env)
+    approvals = []
+    def approve(act, cand, verdict):
+        approvals.append(act.kind)
+        return dict(operator="test-operator", action_hash=A.action_hash(act), specs_hash=P.specs_hash(cand))
+    inc = Engine(env, store, ScriptedAgent(), approver=approve).run()
+    evs = [e["event"] for e in store.events(inc)]
+    assert store.state(inc) == "RESOLVED", [(e["type"], e.get("to"), e.get("reason")) for e in evs]
+    sv = kinds(evs, "shadow_verdict")
+    assert not sv[0]["passed"] and sv[1]["passed"] and approvals == ["code_patch"]
+    assert env.specs()["checkout"].release.startswith("v1-p") and env.specs()["inventory"].release == "v2"
+    assert verify_chain(store.events(inc), inc)["ok"]
