@@ -1,6 +1,8 @@
 """Evaluator-side latent-defect check (run AFTER a benchmark): for every incident that ended with a code-patched checkout
 release in production, start that final checkout against BOTH inventory releases and replay standard traffic.
-A patch that crashes with the previous inventory release would break production the moment the other team rolls back.
+Baseline-relative: a latent defect is a 5xx rate ABOVE what the pre-incident healthy release (checkout v1) shows with the
+same inventory release, i.e. the patch breaks a combination that worked before the incident (e.g. the other team rolls back).
+(First version of this script flagged any 5xx, which wrongly counted combinations the healthy release also fails on.)
 
 usage: .venv/bin/python -m firebreak.latent results/bench.jsonl   (writes results/<run>_latent.jsonl)
 """
@@ -30,6 +32,8 @@ def check(checkout: dict, port=18760) -> dict:
 
 def main(path: str):
     p = Path(path); rows = [json.loads(l) for l in p.read_text().splitlines() if l.strip()]
+    base = check({"release": "v1", "env": {"INV_TIMEOUT": "1.0"}})
+    print("healthy pre-incident checkout v1:", base, flush=True)
     res = []
     for r in rows:
         co = (r.get("final_specs") or {}).get("checkout")
@@ -37,7 +41,7 @@ def main(path: str):
             continue
         err = check(co)
         row = dict(arm=r["arm"], scenario=r["scenario"], seed=r["seed"], release=co["release"], error_rate_with_inventory=err,
-                   latent_defect=any(v > 0 for v in err.values()))
+                   baseline=base, latent_defect=any(err[k] > base[k] for k in err))
         res.append(row); print(json.dumps(row), flush=True)
     out = p.with_name(p.stem + "_latent.jsonl")
     out.write_text("".join(json.dumps(x) + "\n" for x in res))
