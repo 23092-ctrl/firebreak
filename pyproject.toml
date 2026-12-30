@@ -4,6 +4,9 @@ version = "0.0.1"
 requires-python = ">=3.12"
 dependencies = ["fastapi", "uvicorn", "pydantic", "anthropic"]
 
+[tool.setuptools]
+packages = ["firebreak"]
+
 [tool.pytest.ini_options]
 markers = ["docker: needs a Docker daemon"]
 pythonpath = ["."]
