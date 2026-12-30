@@ -7,7 +7,7 @@
 - `/` and `/judge`: judge overview with Run 8 benchmark, same-candidate card, Big Pickle repair card, repository-gate card, agentic-repair card, an interactive allowlisted claim verifier, architecture, commands, and disclosure limits.
 - `/workflow`: Mission 14 unified 7-screen judge workflow covering Problem → Target & Provenance → Candidate Diff → Isolated Sandbox (including M14 full-suite closure) → Policy Gate (G1–G8) → Evidence & Live Verifier → Approval & Promotion Boundary across all 3 pinned targets (5 attempts); it also carries the Mission 15 summary.
 - `/mission15`: Mission 15 multi-repository benchmark page for 4 pinned defects across 3 repositories outside pypa/packaging; renders the per-target table, thread-limit control, clean-room replay, patch diffs, disclosed limits, and the recomputed claim result directly from `/api/mission15`.
-- `/agentic`: role-separated agentic repair evidence across **4 pinned OSS defects in 3 repositories** (`pallets/itsdangerous`, `more-itertools/more-itertools`, `hukkin/tomli`) — separate diagnosis, repair, and adversarial-review OpenCode invocations over read-only snapshots, typed handoffs, allowlisted patches, Docker targeted/full-suite results (1,834 tests passing), Patch Gate checks, suite claim verification (72 SHA-256 receipts), and limits from `/api/agentic-repair`.
+- `/agentic`: role-separated agentic repair evidence across **4 pinned OSS defects in 3 repositories** (`pallets/itsdangerous`, `more-itertools/more-itertools`, `hukkin/tomli`) — selectable per-target buttons (with `?target=<id>` deep links) render the selected issue, diagnosis, accepted review, exact patch diff and SHA-256, Docker targeted/full-suite results (1,834 tests passing), gate checks, three read-only role calls, runner trace, suite claim verification (72 receipts), and limits from `/api/agentic-repair`.
 - `/compare`: same-candidate comparison UI (existing page, linked to the new navigation).
 - `/repo-guard`: scripted and model-generated Git + pytest UI (existing page, linked to the new navigation).
 - `/ai-repair`: Mission 12 Big Pickle repair trial with both patches, test counts, gate checks, provenance, and limits, plus the Mission 13 additional-target summary table.
@@ -17,7 +17,7 @@
 - `/healthz`: liveness JSON (`{"ok": true, "mode": "read-only"}`).
 - `/static/*`: the existing console JavaScript asset; no privileged route depends on it.
 
-Hardening controls (Mission 14): optional `FIREBREAK_JUDGE_ALLOWED_HOSTS` allowlist (malformed Host headers are always rejected), bounded in-memory sliding-window rate limiter on `/api/*` (`FIREBREAK_JUDGE_RATE_LIMIT`, default 120 rpm/IP), `X-Permitted-Cross-Domain-Policies: none`, strict claim regex (`^[a-z0-9_]{1,64}$`), and `sanitize_public()` applied across every public API loader. Evidence paths are contained to the repository. Missing artifacts return `404`, not seeded or invented data.
+Hardening controls: optional `FIREBREAK_JUDGE_ALLOWED_HOSTS` allowlist (malformed Host headers are always rejected; `/healthz` bypasses it for platform probes), bounded in-memory sliding-window rate limiter on `/api/*` (`FIREBREAK_JUDGE_RATE_LIMIT`, default 120 rpm/IP), `X-Permitted-Cross-Domain-Policies: none`, strict claim regex (`^[a-z0-9_]{1,64}$`), and `sanitize_public()` applied across every public API loader. Security headers include a CSP that blocks `unsafe-eval` and external resources while allowing inline scripts/styles for this self-contained read-only viewer. The final local workspace adds 3 Playwright/Chromium browser tests that exercise all judge routes and the `/agentic` selector under that CSP; they skip when Chromium or system Playwright is unavailable. Evidence paths are contained to the repository. Missing artifacts return `404`, not seeded or invented data.
 
 ## Run locally
 
@@ -35,20 +35,21 @@ Configuration:
 ## Container build and tested smoke command
 
 ```bash
-docker build -t firebreak-judge .
-docker run --rm --read-only --tmpfs /tmp:rw,noexec,nosuid,size=16m -p 7860:7860 firebreak-judge
+docker build -t firebreak-judge:m15 .
+docker run --rm --read-only --tmpfs /tmp:rw,noexec,nosuid,size=16m \
+  --cap-drop ALL --security-opt no-new-privileges:true -p 7860:7860 firebreak-judge:m15
 ```
 
-The image uses `python:3.14-slim`, installs pinned `fastapi==0.168.4` and `uvicorn==0.58.0`, copies only the evidence modules, web pages, and exact preserved artifacts needed by the portal (including `results/agentic_repair/` and `results/agentic_repair_suite/` minus snapshots/candidates/failed attempts via `.dockerignore`), and runs as `65534:65534`. The Dockerfile defines a `GET /healthz` healthcheck. The latest rebuilt image digest is `sha256:2aff0c0129ec193a60ea05321e434a4fe4febea4d7cffb8daae7c752660f349d` (210 MB).
+The image uses `python:3.14-slim`, installs pinned `fastapi==0.168.4` and `uvicorn==0.58.0`, copies only the evidence modules, web pages, and exact preserved artifacts needed by the portal (including `results/agentic_repair/` and `results/agentic_repair_suite/` minus snapshots/candidates/failed attempts via `.dockerignore`), and runs as `65534:65534`. The Dockerfile defines a `GET /healthz` healthcheck that reads `PORT` dynamically (default `7860`). The final rebuilt image digest is `sha256:103841367a3225dd044fa2263eb1c692ccd0ac6841a669a2839cb70b216fa020` (210,094,585 bytes).
 
 Measured smoke result on the latest built image with `--read-only` and the tmpfs above:
 
-- all 10 pages and JSON endpoints returned `200`; `/api/judge` returned 11 claims and the wired 4/4 `VERIFIED` agentic suite; `/api/traces` returned **27 traces**;
-- `/agentic` returned `200`; `/api/agentic-repair` returned `claim.outcome=VERIFIED`, `suite.claim.outcome=VERIFIED`, 12 model calls across 4 targets, `approved=false`, `source_repo_changed=false`; `/api/workflow` carried the same 4/4 verified suite; `/api/verify?claim=agentic_repair` returned `VERIFIED`, `/api/verify?claim=agentic_suite` returned `VERIFIED` (72 receipts), and `/api/verify?claim=agentic_self_approval` returned `CONTRADICTED`;
-- `POST /api/agentic-repair`, `POST /api/verify?claim=agentic_suite`, and `POST /agentic` returned `405`; no `/home/` path leaks;
-- `docker inspect` reported `uid=65534:65534`, `ro=true`, `health=healthy`.
+- all 10 page URLs and the smoke-tested JSON endpoints returned `200`; `/api/judge` returned 11 claims and the wired 4/4 `VERIFIED` agentic suite; `/api/traces` returned **27 traces / 48 calls / 27 valid chains**;
+- `/agentic` returned `200` with all four target selectors and per-case diagnosis, review, patch, gate checks, and three calls; `/api/agentic-repair` returned `claim.outcome=VERIFIED`, `suite.claim.outcome=VERIFIED`, 12 model calls across 4 targets, `approved=false`, `source_repo_changed=false`; `/api/verify?claim=agentic_repair` returned `VERIFIED`, `/api/verify?claim=agentic_suite` returned `VERIFIED` (72 receipts), and `/api/verify?claim=agentic_self_approval` returned `CONTRADICTED`;
+- `POST /api/judge`, `POST /api/agentic-repair`, and `POST /api/verify?claim=agentic_suite` returned `405`; no `/home/`, `/Users/`, or `C:\\Users` path leaks;
+- the smoke passed under `FIREBREAK_JUDGE_ALLOWED_HOSTS` with a non-default `PORT=18080`; `docker inspect` reported `uid=65534:65534`, `read_only=true`, `cap_drop=[ALL]`, `security-opt=no-new-privileges:true`, `health=healthy`.
 
-The CSP uses `'unsafe-inline'` for scripts and styles because the pages are self-contained; this is acceptable for a read-only evidence viewer with no authenticated session or state-changing route, but is not a claim of strict CSP. If deployed, put it behind TLS and a reverse proxy/CDN with rate limiting. The container needs no runtime outbound network. Do not expose `firebreak.server` in place of this app: the console can inject faults, drive the model, and approve proposals.
+The CSP allows `'unsafe-inline'` for scripts and styles (and blocks `unsafe-eval`) because the pages are self-contained; this is acceptable for a read-only evidence viewer with no authenticated session or state-changing route, but it is not a claim of a nonce-based strict CSP. If deployed, put it behind TLS and a reverse proxy/CDN with rate limiting. The container needs no runtime outbound network. Do not expose `firebreak.server` in place of this app: the console can inject faults, drive the model, and approve proposals.
 
 ## Evidence shown
 
@@ -68,7 +69,7 @@ The CSP uses `'unsafe-inline'` for scripts and styles because the pages are self
 
 ## Submission status and remaining work
 
-- **Repository, video, and CI are public; portal is not durably deployed yet.** Public source and video: https://github.com/23092-ctrl/firebreak (`main`); fresh-clone checksums verified. GitHub Actions `Firebreak checks` passes on hosted runners (177 non-Docker + 23 Docker tests), and `Publish static judge mirror` pushes a read-only static export (9 pages + API/verify/trace JSON) to the `gh-pages` branch on every `main` push. No hosting credentials or Pages enablement were supplied, so there is no live public judge URL right now. Enable GitHub Pages from `gh-pages` to serve https://23092-ctrl.github.io/firebreak/ (static JSON is recomputed at export time, not per request); Render/Fly (`render.yaml` / `fly.toml`) remains the live-runtime option. A temporary localhost.run tunnel expired and is not a submission URL.
+- **Repository, video, and CI are public; portal is not durably deployed yet.** Public source and video: https://github.com/23092-ctrl/firebreak (`main` at `5bee2e8`); GitHub Actions `Firebreak checks` passed on that commit for **200 tests** (177 non-Docker + 23 Docker), and `Publish static judge mirror` pushes a read-only static export (9 pages + API/verify/trace JSON) to `gh-pages`. The current local workspace adds final security hardening, the selectable `/agentic` UI, 3 real-browser tests, and 3 additional test regressions, for **214 collected tests** (191 non-Docker + 23 Docker); these changes are **uncommitted** at handoff. No hosting credentials or Pages enablement were supplied, so there is no live public judge URL right now. Enable GitHub Pages from `gh-pages` to serve https://23092-ctrl.github.io/firebreak/ (static JSON recomputed at export time); Render is the live read-only runtime option (see `deployment/RENDER_FINAL_DEPLOYMENT_GUIDE.md`). A temporary localhost.run tunnel expired and is not a submission URL.
 - **No human approval or upstream disclosure** exists for any Mission 12/13/agentic patch; `AWAIT_APPROVAL` and `AI_REPAIR_SUCCESS` in this portal mean verified repair evidence only.
 - **No independent external security review** has been performed.
 - **Static mirror limitation:** the `gh-pages` export is read-only HTML/JSON generated by `scripts/export_static_judge.py`; claim/API responses reflect the export run, not live per-request recomputation. Use the local/Docker judge or a Render/Fly deployment when live recomputation matters.
@@ -78,9 +79,10 @@ The CSP uses `'unsafe-inline'` for scripts and styles because the pages are self
 ## Reproduce the checks
 
 ```bash
-.venv/bin/python -m pytest -q tests/test_judge.py
+.venv/bin/python -m pytest -q tests/test_judge.py tests/test_static_judge.py tests/test_browser_judge.py
 .venv/bin/python -m pytest -q tests/test_patch_gate.py
-.venv/bin/python -m firebreak.server    # interactive console, loopback only
+.venv/bin/python -m firebreak.judge      # read-only portal, http://127.0.0.1:7860
+# .venv/bin/python -m firebreak.server   # interactive console, loopback only
 ```
 
 The new judge tests are separate from the previously documented suite. The full suite still needs optional `hypothesis` and `pretend` packages for some modules in this environment; do not report a collection-blocked full-suite run as a pass.

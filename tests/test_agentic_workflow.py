@@ -239,7 +239,9 @@ def test_run_agentic_repair_happy_path(source_repo, tmp_path, monkeypatch):
     calls = []
     def fake_gate(*args, **kwargs):
         calls.append((args, kwargs))
-        return _gate_result()
+        res = _gate_result()
+        res["candidates"][0]["patch_hash"] = aw.sha_text(kwargs["candidates"][0]["patch"])[:16]
+        return res
     monkeypatch.setattr(pg, "run_patch_gate", fake_gate)
     work = tmp_path / "work"
     case = aw.run_agentic_repair(
@@ -293,7 +295,11 @@ def test_run_agentic_repair_feedback_and_second_round(source_repo, tmp_path, mon
         {"exit_code": 0, "summary": _ok_summary(), "failing_tests": [], "stdout_tail": "ok"},
         {"exit_code": 0, "summary": _ok_summary(), "failing_tests": [], "stdout_tail": "ok"},
     ])
-    monkeypatch.setattr(pg, "run_patch_gate", lambda *a, **k: _gate_result())
+    def matching_gate(*args, **kwargs):
+        res = _gate_result()
+        res["candidates"][0]["patch_hash"] = aw.sha_text(kwargs["candidates"][0]["patch"])[:16]
+        return res
+    monkeypatch.setattr(pg, "run_patch_gate", matching_gate)
     work = tmp_path / "work"
     case = aw.run_agentic_repair(
         target=_target(commit), baseline=_baseline(), oracle_repo=source_repo,
@@ -467,3 +473,92 @@ def test_agentic_suite_claim_detects_suite_tampering(monkeypatch):
     assert res["measured"]["verified_targets"] == 3
     monkeypatch.setattr(evidence, "_sha_artifact", original_sha)
     assert evidence.verify_claim("agentic_suite")["outcome"] == "VERIFIED"
+
+
+def test_opencode_runner_detects_readonly_mutation_even_on_nonzero_exit(tmp_path, monkeypatch):
+    script = tmp_path / "mutate_fail.py"
+    script.write_text(
+        "#!/usr/bin/env python3\n"
+        "import pathlib, sys\n"
+        "pathlib.Path.cwd().joinpath('a.py').write_text('mutated')\n"
+        "sys.exit(1)\n",
+        encoding="utf-8",
+    )
+    script.chmod(script.stat().st_mode | stat.S_IXUSR)
+    ws = tmp_path / "ws"
+    ws.mkdir()
+    (ws / "a.py").write_text("x = 1\n", encoding="utf-8")
+    monkeypatch.setattr(aw, "readonly_tree", lambda p: __import__("contextlib").nullcontext())
+    runner = aw.OpenCodeRunner(model="fake/model", out_dir=tmp_path / "out",
+                               executable=str(script), timeout_s=10, quota=2)
+    with pytest.raises(aw.AgenticError, match="read-only workspace changed"):
+        runner.call("diagnosis", ws, "hello")
+
+
+def test_opencode_runner_fails_fast_on_quota_in_stderr(tmp_path):
+    script = tmp_path / "quota.py"
+    script.write_text("#!/usr/bin/env python3\nimport sys\nsys.stderr.write('HTTP 429 quota exceeded\\n')\nsys.exit(1)\n",
+                      encoding="utf-8")
+    script.chmod(script.stat().st_mode | stat.S_IXUSR)
+    ws = tmp_path / "ws"
+    ws.mkdir()
+    runner = aw.OpenCodeRunner(model="fake/model", out_dir=tmp_path / "out",
+                               executable=str(script), timeout_s=10, quota=4)
+    with pytest.raises(aw.AgentCallFailed, match="429"):
+        runner.call("diagnosis", ws, "hello")
+    assert runner.calls_started == 1
+
+
+def test_run_agentic_repair_blocks_accept_with_high_severity_finding(source_repo, tmp_path, monkeypatch):
+    commit = _git(source_repo, "rev-parse", "HEAD")
+    runner = FakeRunner({
+        "diagnosis": [_diag_json()],
+        "repair": [_repair_json(), _repair_json()],
+        "review": [
+            _review_json("ACCEPT", [{"severity": "high", "code": "unsafe_code",
+                                     "detail": "high finding must still block"}]),
+            _review_json("ACCEPT"),
+        ],
+    })
+    sandbox = FakeSandbox([
+        {"exit_code": 1, "summary": _fail_summary(), "failing_tests": ["t"], "stdout_tail": "fail"},
+        {"exit_code": 0, "summary": _ok_summary(), "failing_tests": [], "stdout_tail": "ok"},
+        {"exit_code": 0, "summary": _ok_summary(), "failing_tests": [], "stdout_tail": "ok"},
+        {"exit_code": 0, "summary": _ok_summary(), "failing_tests": [], "stdout_tail": "ok"},
+    ])
+    def matching_gate(*args, **kwargs):
+        patch_text = kwargs["candidates"][0]["patch"]
+        res = _gate_result()
+        res["candidates"][0]["patch_hash"] = aw.sha_text(patch_text)[:16]
+        return res
+    monkeypatch.setattr(pg, "run_patch_gate", matching_gate)
+    case = aw.run_agentic_repair(
+        target=_target(commit), baseline=_baseline(), oracle_repo=source_repo,
+        oracle_commit=commit, work_root=tmp_path / "work", run_sandbox_pytest=sandbox,
+        runner=runner, image_id="sha256:test",
+    )
+    assert case["state"] == "AWAITING_APPROVAL"
+    assert case["model_calls"] == 5
+    assert case["accepted"]["round"] == 2
+
+
+def test_run_agentic_repair_detects_gate_patch_hash_mismatch(source_repo, tmp_path, monkeypatch):
+    commit = _git(source_repo, "rev-parse", "HEAD")
+    runner = FakeRunner({"diagnosis": [_diag_json()], "repair": [_repair_json()],
+                         "review": [_review_json()]})
+    sandbox = FakeSandbox([
+        {"exit_code": 1, "summary": _fail_summary(), "failing_tests": ["t"], "stdout_tail": "fail"},
+        {"exit_code": 0, "summary": _ok_summary(), "failing_tests": [], "stdout_tail": "ok"},
+    ])
+    monkeypatch.setattr(pg, "run_patch_gate", lambda *a, **k: _gate_result())
+    with pytest.raises(aw.AgenticError, match="patch hash mismatch"):
+        aw.run_agentic_repair(
+            target=_target(commit), baseline=_baseline(), oracle_repo=source_repo,
+            oracle_commit=commit, work_root=tmp_path / "work", run_sandbox_pytest=sandbox,
+            runner=runner, image_id="sha256:test",
+        )
+
+
+def test_run_agentic_repair_happy_path_with_matching_patch_hash_check():
+    # Ensure parse_json_object ignores prose braces before JSON object
+    assert aw.parse_json_object('Note {not json}: {"ok": true} end') == {"ok": True}

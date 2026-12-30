@@ -153,13 +153,20 @@ def parse_json_object(text: str) -> dict:
     try:
         value = json.loads(cleaned)
     except json.JSONDecodeError:
-        start = cleaned.find("{")
-        if start < 0:
-            raise ValueError("no JSON object found")
-        try:
-            value, _ = json.JSONDecoder().raw_decode(cleaned[start:])
-        except json.JSONDecodeError as exc:
-            raise ValueError(f"invalid JSON: {exc}") from exc
+        idx = cleaned.find("{")
+        value = None
+        while idx >= 0:
+            try:
+                candidate, _ = json.JSONDecoder().raw_decode(cleaned[idx:])
+            except json.JSONDecodeError:
+                idx = cleaned.find("{", idx + 1)
+                continue
+            if isinstance(candidate, dict):
+                value = candidate
+                break
+            idx = cleaned.find("{", idx + 1)
+        if value is None:
+            raise ValueError("no valid JSON object found")
     if not isinstance(value, dict):
         raise ValueError("model response root must be a JSON object")
     return value
@@ -329,13 +336,16 @@ class OpenCodeRunner:
                 "artifact": str(call_dir.relative_to(self.out_dir)),
             }
             self._append_event(event)
+            if before != after:
+                raise AgenticError(f"read-only workspace changed during role={role}")
             if timed_out:
                 last_error = f"timeout after {self.timeout_s}s"
                 continue
             if rc != 0:
                 detail = provider_errors[-1] if provider_errors else stderr.decode("utf-8", errors="replace")[-400:].replace("\n", " ")
                 last_error = f"opencode exit {rc}: {detail}"
-                if any(("quota" in e.lower() or "429" in e or "rate limit" in e.lower()) for e in provider_errors):
+                combined = list(provider_errors) + ([detail] if detail else [])
+                if any(("quota" in e.lower() or "429" in e or "rate limit" in e.lower()) for e in combined):
                     raise AgentCallFailed(last_error)
                 continue
             if not extracted["text"].strip():
@@ -344,8 +354,6 @@ class OpenCodeRunner:
                     raise AgentCallFailed(f"provider error: {detail}")
                 last_error = detail
                 continue
-            if before != after:
-                raise AgenticError(f"read-only workspace changed during role={role}")
             return extracted["text"], meta
         raise AgentCallFailed(f"role={role} failed after {MAX_TRANSPORT_ATTEMPTS} transport attempts: {last_error}")
 
@@ -652,7 +660,7 @@ def run_agentic_repair(*, target: dict, baseline: dict, oracle_repo: Path, oracl
             "event": "adversarial_review", "round": round_no, "decision": review.decision,
             "blocking": bool(blocking), "findings": len(review.findings),
         })
-        if review.decision == "REVISE" and blocking:
+        if blocking:
             feedback = (
                 "The adversarial reviewer blocked the previous patch with high-severity findings:\n"
                 + "\n".join(f"- {f.code} ({f.severity}): {f.detail}" for f in blocking)
@@ -688,12 +696,18 @@ def run_agentic_repair(*, target: dict, baseline: dict, oracle_repo: Path, oracl
     candidate = gate["candidates"][0]
     full = None
     if candidate.get("decision") == "AWAIT_APPROVAL":
+        if candidate.get("patch_hash") != accepted["patch"]["patch_sha256"][:16]:
+            raise AgenticError("gate patch hash mismatch against reviewed candidate")
         full_dir = work_root / "snapshots" / "full-suite"
         rg._clone_at(oracle_repo, oracle_commit, full_dir)
         pf = work_root / "patches" / "accepted.patch"
         pf.write_text(accepted["patch"]["patch"], encoding="utf-8")
         rg._git(full_dir, "apply", "--check", "--whitespace=nowarn", str(pf))
         rg._git(full_dir, "apply", "--whitespace=nowarn", str(pf))
+        for rel, expected_sha in accepted["patch"]["file_sha256"].items():
+            actual_sha = sha_text((full_dir / rel).read_text(encoding="utf-8"))
+            if actual_sha != expected_sha:
+                raise AgenticError(f"full-suite candidate mutation detected in {rel}")
         full = run_sandbox_pytest(
             full_dir, target["full_suite_targets"], image_id=image_id,
             pythonpath=target["pythonpath"], extra_pythonpath=target.get("extra_pythonpath"),

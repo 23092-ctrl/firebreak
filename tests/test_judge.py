@@ -53,6 +53,7 @@ def test_page_links_target_public_evidence(client):
     assert "/api/ai-repair" in repair_page
     assert 'href="/workflow"' in repair_page
     assert "Interactive claim verifier" in judge_page
+    assert "AI proposes the repair. Agent roles challenge it. Firebreak verifies it. Humans retain control." in judge_page
     assert "/api/verify?claim=" in judge_page
     assert "G7 approval remains pending" in repair_page
     assert "not" in repair_page.lower()
@@ -79,6 +80,25 @@ def test_benchmark_and_repair_summary_endpoints(client):
     assert summary["agentic_repair"]["suite"]["totals"]["verified_targets"] == 4
     assert summary["agentic_repair"]["suite"]["totals"]["model_calls"] == 12
     assert summary["agentic_repair"]["suite"]["claim"]["outcome"] == "VERIFIED"
+    cases = {case["id"]: case for case in summary["agentic_repair"]["suite"]["cases"]}
+    assert set(cases) == {
+        "itsdangerous_year_overflow", "more_itertools_replace_empty",
+        "more_itertools_falsy_exc", "tomli_key_recursion",
+    }
+    for case in cases.values():
+        assert case["verified"] is True
+        assert case["target"]["bug_description"]
+        assert case["diagnosis"]["outcome"] == "ROOT_CAUSE_IDENTIFIED"
+        assert case["review"]["decision"] == "ACCEPT"
+        assert case["patch_text"].startswith("diff --git")
+        assert case["patch_sha256"] and len(case["patch_sha256"]) == 64
+        assert case["changed_files"] == case["target"]["allowed_files"]
+        assert case["baseline"]["failing_tests"]
+        assert case["gate_decision"] == "AWAIT_APPROVAL"
+        assert len(case["gate_checks"]) >= 8
+        assert [call["role"] for call in case["calls"]] == ["diagnosis", "repair", "review"]
+        assert all(call["workspace_unchanged"] is True for call in case["calls"])
+        assert [ev["event"] for ev in case["runner_trace"]].count("model_call") == 3
 
     repair = client.get("/api/ai-repair").json()
     assert repair["verdict"] == "AI_REPAIR_SUCCESS"

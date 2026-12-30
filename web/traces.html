@@ -127,6 +127,7 @@ footer{border-top:1.5px solid var(--ink);padding:1.1rem 0 2rem;color:var(--ink-2
     <nav aria-label="Primary">
       <a href="/playground">Try to break it</a>
       <a class="current" href="/traces" aria-current="page">Agent traces</a>
+      <a href="/agentic">Agentic repair</a>
       <a href="/workflow">7-screen workflow</a>
       <a href="/mission15">Mission 15</a>
       <a href="/compare">Compare</a>
@@ -143,10 +144,10 @@ footer{border-top:1.5px solid var(--ink);padding:1.1rem 0 2rem;color:var(--ink-2
       <h1>Inspect the agent, not just the verdict.</h1>
       <p class="lead">Pick any preserved trace. See the actual local-model calls, the evidence digest it received, the proposal it returned, the shadow checks that could reject it, the deterministic policy gate, approval, promotion, recovery, and the recomputed SHA-256 chain over every event. Routed traces show the evidence router choosing a no-model specialist for clear signatures or the Council for ambiguous cases. The strongest trace is the same-candidate comparison where a silent <b>409</b> regression is caught before production.</p>
       <div class="factline" id="factline">
-        <span><b>27</b> preserved traces</span>
+        <span><b>27</b> stored traces</span>
         <span><b>48</b> recorded model calls</span>
         <span><b>27/27</b> chains re-verified</span>
-        <span><b>0</b> model calls or code executions on page load</span>
+        <span><b>0</b> live model calls or code executions</span>
       </div>
     </div>
   </section>
@@ -374,10 +375,10 @@ async function boot(){
     if(!traces.length) throw new Error('No preserved traces available');
     const modelCalls = traces.reduce((n, t) => n + (t.model_calls || 0), 0);
     const chainsOk = traces.filter(t => t.chain && t.chain.ok).length;
-    $('factline').innerHTML = `<span><b>${traces.length}</b> preserved traces</span>
+    $('factline').innerHTML = `<span><b>${traces.length}</b> stored traces</span>
       <span><b>${modelCalls}</b> recorded model calls</span>
       <span><b>${chainsOk}/${traces.length}</b> chains re-verified</span>
-      <span><b>0</b> model calls or code executions on page load</span>`;
+      <span><b>0</b> live model calls or code executions</span>`;
     renderList(traces);
     const requested = new URLSearchParams(window.location.search).get('id');
     const initial = traces.find(t => t.id === requested) || traces.find(t => t.id === 'compare-silent-409') || traces[0];

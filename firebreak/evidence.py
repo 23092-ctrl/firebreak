@@ -513,6 +513,8 @@ def _agentic_case_evidence(base: str, expected_id: str) -> dict:
         raw_sha = _sha_artifact(f"{call_base}/raw_response.txt")
         calls.append({
             "call_id": cid, "role": meta.get("role"), "model": meta.get("model"),
+            "agent": meta.get("agent"), "started_at": meta.get("started_at"),
+            "completed_at": meta.get("completed_at"), "elapsed_s": meta.get("elapsed_s"),
             "exit_code": meta.get("exit_code"), "timed_out": meta.get("timed_out"),
             "workspace_readonly": meta.get("workspace_readonly"),
             "workspace_unchanged": meta.get("workspace_unchanged"),
@@ -528,6 +530,7 @@ def _agentic_case_evidence(base: str, expected_id: str) -> dict:
                 and meta.get("elapsed_s") == event.get("elapsed_s")
             ),
             "response_chars": meta.get("raw_response_chars"),
+            "response_sha256": meta.get("raw_response_sha256"),
             "usage": meta.get("usage") or {},
             "artifact": f"{base}/runner/calls/{cid}",
         })
@@ -630,10 +633,36 @@ def _agentic_case_evidence(base: str, expected_id: str) -> dict:
             "source_repo_changed": latest.get("source_repo_changed"),
             "model_calls": len(calls), "roles": [c.get("role") for c in calls],
             "read_only_workspaces_unchanged": calls_ok,
-            "baseline": {"exit_code": baseline.get("exit_code"), "summary": sb},
+            "target": target,
+            "changed_files": accepted.get("changed_files"),
+            "baseline": {
+                "exit_code": baseline.get("exit_code"), "summary": sb,
+                "failing_tests": (latest.get("baseline_reproduced") or {}).get("failing_tests"),
+            },
             "targeted": {"exit_code": targeted.get("exit_code"), "summary": st},
             "full_suite": {"exit_code": full.get("exit_code"), "summary": sf,
                            "isolation": full.get("isolation")},
+            "diagnosis": diagnosis,
+            "repair_rationale": accepted.get("repair_rationale"),
+            "patch_text": patch_text,
+            "review": review,
+            "calls": calls,
+            "runner_trace": [
+                {
+                    "ts": e.get("ts"),
+                    "event": e.get("event"),
+                    "role": e.get("role"),
+                    "call_id": e.get("call_id"),
+                    "model": e.get("model"),
+                    "decision": e.get("decision"),
+                    "blocking": e.get("blocking"),
+                    "schema_attempt": e.get("schema_attempt"),
+                    "handoff_sha256": e.get("handoff_sha256"),
+                    "response_sha256": e.get("response_sha256"),
+                    "workspace_unchanged": e.get("workspace_unchanged"),
+                }
+                for e in trace
+            ],
             "review_decision": review.get("decision"),
             "high_severity_findings": len(blocking_findings),
             "patch_sha256": patch_sha,

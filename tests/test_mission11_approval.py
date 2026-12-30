@@ -90,3 +90,19 @@ def test_rejection_path_and_operator_required(tmp_path):
         pg.reject_candidate(result, "human-operator", "")
     with pytest.raises(pg.PatchGateError, match="AWAIT_APPROVAL"):
         pg.approve_candidate(dict(result, decision="REJECT", state="ESCALATED"), "human-operator")
+
+
+def test_approve_and_validate_reject_failed_tests_or_spoofed_gate(tmp_path):
+    _, base = _repo(tmp_path)
+    result = _result(base)
+    with pytest.raises(pg.PatchGateError, match="passing test proof"):
+        pg.approve_candidate(dict(result, test_proof=dict(base_commit=base, passed=False)), "human-operator")
+    with pytest.raises(pg.PatchGateError, match="already marked approved"):
+        pg.approve_candidate(dict(result, approved=True), "human-operator")
+    with pytest.raises(pg.PatchGateError, match="gate record"):
+        pg.approve_candidate(dict(result, gate=dict(decision="REJECT")), "human-operator")
+    with pytest.raises(pg.PatchGateError, match="hash chain"):
+        pg.approve_candidate(dict(result, hash_chain=dict(ok=False)), "human-operator")
+    approval = pg.approve_candidate(result, "human-operator")
+    with pytest.raises(pg.PatchGateError, match="gate record"):
+        pg.validate_approval(dict(result, gate=dict(decision="REJECT")), approval)

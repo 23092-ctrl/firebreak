@@ -59,6 +59,18 @@ def test_symlinked_test_file_is_rejected_before_execution(tmp_path):
         rg.run_allowlisted_tests(clone, ["test_x.py::test_x"], timeout_s=5)
 
 
+def _proc_alive(pid: int) -> bool:
+    stat_path = Path(f"/proc/{pid}/stat")
+    if not stat_path.exists():
+        return False
+    try:
+        # In PID namespaces without an init reaper, killed grandchildren stay in 'Z' state.
+        state = stat_path.read_text().rsplit(")", 1)[1].split()[0]
+        return state != "Z"
+    except (OSError, IndexError):
+        return stat_path.exists()
+
+
 def test_pytest_timeout_kills_process_group_and_records_timeout(tmp_path):
     clone = tmp_path / "clone"
     clone.mkdir()
@@ -73,10 +85,10 @@ def test_pytest_timeout_kills_process_group_and_records_timeout(tmp_path):
     assert res["timed_out"] is True and res["passed"] is False and res["exit_code"] is None
     pid = int((clone / "child.pid").read_text())
     for _ in range(20):
-        if not Path(f"/proc/{pid}").exists():
+        if not _proc_alive(pid):
             break
         time.sleep(0.1)
-    assert not Path(f"/proc/{pid}").exists()
+    assert not _proc_alive(pid)
 
 
 @pytest.mark.docker

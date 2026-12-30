@@ -10,13 +10,13 @@ The official rubric weights are Technical Architecture & Engineering Depth (35%)
 
 | Criterion | Weight | Current evidence | Current estimate | If deployment/public links are added |
 |---|---:|---|---:|---:|
-| Technical Architecture & Engineering Depth | 35% | Deterministic Patch Gate (G1–G8), 4-target/3-repo role-separated agentic workflow (12 calls, 1,834 full-suite Docker tests), hash-chain proof, read-only judge (11 live claims, 72 receipts on `agentic_suite`), Mission 15 clean-room replay | 26–27 | 27–28 |
-| Innovation & Originality | 25% | Agentic diagnosis → proposal → adversarial review separated from deterministic gates; evidence-routed model use; preserved traces and live claim verifier with 3 intentionally refuted claims; structural non-self-approval boundary | 19–20 | 19–21 |
+| Technical Architecture & Engineering Depth | 35% | Deterministic Patch Gate (G1–G8), 4-target/3-repo role-separated agentic workflow (12 calls, 1,834 full-suite Docker tests), hash-chain proof, read-only judge (11 live claims, 72 receipts on `agentic_suite`), Mission 15 clean-room replay, final security hardening + 3 real-browser tests | 27 | 27–28 |
+| Innovation & Originality | 25% | Agentic diagnosis → proposal → adversarial review separated from deterministic gates; evidence-routed model use; preserved traces and live claim verifier with 3 intentionally refuted claims; structural non-self-approval boundary | 19.5 | 19–20.5 |
 | Real-World Utility & Scalability | 25% | Repaired 4 real pinned defects across 3 OSS repos (`pallets/itsdangerous`, `more-itertools`, `hukkin/tomli`), 1,834/1,834 full-suite Docker tests; reusable scripts and containers; still single-file defects, no durable deployment, no production user | 16–18 | 19–21 |
-| Execution & Demo Clarity | 15% | Public repo with verified checksums, GitHub-hosted CI green for 177 non-Docker + 23 Docker tests, working local console + read-only public-safe judge (silent `renderRepo` / `#agentic-proof` JS bug fixed), static mirror published to `gh-pages`, 120 s walkthrough video in repo, judge guide, Mission 15 + 4-target agentic pages | 12–13 | 13–14 |
-| **Total** | **100%** | | **73–78 / 100** | **78–84 / 100** |
+| Execution & Demo Clarity | 15% | Public repo + public CI green on `5bee2e8` (177 non-Docker + 23 Docker), current local workspace 214 tests (191 incl. browser + 23 Docker), selectable 4-target `/agentic` selector, read-only hardened judge, static mirror on `gh-pages`, 120 s fallback walkthrough predating the selector, final docs + smoke script | 13.5 | 14–15 |
+| **Total** | **100%** | | **~78 / 100** (75–80) | **~84–87 / 100** ceiling with live runtime + independent reproduction; ~81 with Pages only |
 
-The earlier pre-agentic estimate was about **66/100**, and the single-defect agentic slice was **68–72/100**. Expanding the agentic workflow to 4 pinned defects across 3 independent repositories (12 verified read-only role calls, 1,834 passing full-suite Docker tests), adding the 72-receipt `agentic_suite` verifier claim, and fixing the silent `web/judge.html` card rendering bug raise the technical and utility scores. The missing durable judge URL, separate video-platform host, independent execution, and human approval remain the primary discounts keeping this below a finished grand-prize submission; the public repo and repo-hosted video are now in place.
+The earlier pre-agentic estimate was about **66/100**, and the single-defect agentic slice was **68–72/100**. Expanding to 4 pinned defects across 3 independent repositories, adding the selectable `/agentic` evidence UI, final security hardening, and real-browser tests supports the current **~78/100** estimate. The missing durable judge URL, uncommitted final local edits, fallback video that predates the selector, independent execution, and absence of human approval remain the primary discounts. This is an internal planning estimate, not judge feedback or a public claim; see `docs/FINAL_COMPETITIVE_ASSESSMENT.md` for the criterion-by-criterion rationale.
 
 ## What is strongest
 
@@ -27,7 +27,7 @@ The earlier pre-agentic estimate was about **66/100**, and the single-defect age
 
 ## What keeps the score below a finished grand-prize submission
 
-- No durable live public judge URL: the static mirror is pushed to `gh-pages`, but Pages is not enabled; Render/Fly needs hosting credentials. No separate video-platform hosting; repo-hosted walkthrough video exists at https://github.com/23092-ctrl/firebreak.
+- No durable live public judge URL: the static mirror is pushed to `gh-pages`, but Pages is not enabled; Render needs the user account/credentials. The fallback walkthrough video is repo-hosted and predates the `/agentic` selector; YouTube upload is pending user action. Final local edits are uncommitted.
 - No human approval, upstream disclosure, merge, or independent security audit.
 - The agentic workflow covers 4 single-file defects and uses one model for all three roles; role separation is not independent-model validation.
 - The agent process is constrained by read-only snapshots and post-call fingerprints, not an OS-level sandbox.

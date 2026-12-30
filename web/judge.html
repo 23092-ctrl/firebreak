@@ -189,22 +189,22 @@ footer{padding:1.3rem 0 2rem;color:var(--ink-2);font-size:.79rem}
     <div>
       <p class="eyebrow"><b>Zyrelyx Global AI Hackathon</b> · autonomous incident remediation</p>
       <h1>AI writes the patch. <em>Firebreak proves it</em> before production.</h1>
-      <p class="lead">Three role-separated agents—triage, remediation, and an adversarial reviewer—run on a local model. An evidence router sends clear failure signatures to deterministic fast paths and ambiguous ones to the Council. A candidate fix is replayed against the requests that actually failed, then sent through a deterministic policy gate. Code requires human approval. Unsafe or unproven fixes stop before customers see them.</p>
+      <p class="lead"><strong>AI proposes the repair. Agent roles challenge it. Firebreak verifies it. Humans retain control.</strong> An evidence router sends clear failure signatures to deterministic fast paths and ambiguous ones to a three-role Council. Candidate repairs are tested in isolated sandboxes, gated by deterministic G1–G8 policy rules, and held at human approval.</p>
       <div class="actions">
+        <a class="btn" href="/agentic" style="background:var(--contained);border-color:var(--contained)">Inspect 4 OSS agentic repairs</a>
         <a class="btn" href="/playground" style="background:var(--breach);border-color:var(--breach)">Try to break Firebreak</a>
         <a class="btn alt" href="/traces">Trace explorer</a>
         <a class="btn alt" href="/workflow">7-screen workflow</a>
         <a class="btn alt" href="/mission15">Mission 15 proof</a>
-        <a class="btn alt" href="/agentic">Agentic repair proof</a>
         <a class="btn alt" href="#benchmark">Measured results</a>
       </div>
       <div class="factline">
-        <span><b>4</b> OSS repos / <b>7</b> real defects</span>
+        <span><b>4</b> OSS repos / <b>7</b> pinned defects</span>
+        <span><b>1,834</b> full-suite agentic Docker tests</span>
         <span><b>0</b> unsafe Firebreak actions in Run 8</span>
         <span><b>Clean-room</b> 4/4 verified</span>
         <span><b>6 vs 14</b> model calls · routed arm</span>
-        <span><b>27</b> traces · <b>48</b> real model calls</span>
-        <span><b>177</b> passing tests</span>
+        <span><b>27</b> traces · <b>48</b> recorded model calls</span>
       </div>
     </div>
     <aside class="rail" aria-label="Firebreak decision pipeline">
@@ -328,7 +328,7 @@ footer{padding:1.3rem 0 2rem;color:var(--ink-2);font-size:.79rem}
     </div>
     <blockquote class="quote">
       <div class="mark" aria-hidden="true">“</div>
-      <p>The differentiator is not a stronger model. It is refusing to let any model approve its own fix.<span>AI proposes. Deterministic verifiers and human approval decide what reaches production.</span></p>
+      <p>AI proposes the repair. Agent roles challenge it. Firebreak verifies it. Humans retain control.<span>The differentiator is not a stronger model — it is refusing to let any model approve or deploy its own fix.</span></p>
     </blockquote>
   </div>
 </section>
@@ -507,12 +507,14 @@ function renderAgentic(a) {
   if (!a || !a.suite?.totals) throw new Error("Agentic repair artifact unavailable.");
   const t = a.suite.totals;
   const counts = Object.values(t.full_suite_counts || {}).reduce((acc, n) => acc + Number(n || 0), 0);
+  const links = (a.suite.cases || []).map(c => `<a href="/agentic?target=${encodeURIComponent(c.id)}">${esc(c.id)}</a>`).join(" · ");
   box.innerHTML = `<div>
     ${statRow("Verified targets / repos", `${t.verified_targets}/${t.targets} · ${t.independent_repos} repos`, a.suite.claim?.supported ? "ok" : "bad")}
     ${statRow("Read-only role calls", `${t.model_calls} (3 per target)`, t.read_only_workspaces_unchanged ? "ok" : "bad")}
     ${statRow("AWAIT_APPROVAL / approved", `${t.awaiting_approval} / ${t.approved}`, "wait")}
     ${statRow("Source repos changed", String(t.source_repos_changed), t.source_repos_changed === 0 ? "ok" : "bad")}
     <div class="code">${esc((t.model || []).join(", ") || "unknown")} · ${counts} full-suite Docker tests passed (full suites pids=128)</div>
+    ${links ? `<div style="margin-top:.35rem;font-size:.76rem">Inspect: ${links}</div>` : ""}
   </div>`;
 }
 

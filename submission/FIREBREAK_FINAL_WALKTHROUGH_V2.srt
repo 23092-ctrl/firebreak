@@ -1,0 +1,136 @@
+1
+00:00:00,700 --> 00:00:04,900
+AI agents can write patches, but they do not get to deploy on trust.
+
+2
+00:00:04,900 --> 00:00:06,587
+Take this real model patch.
+
+3
+00:00:06,587 --> 00:00:10,775
+On current traffic, it looks perfect: twenty-five for twenty-five green.
+
+4
+00:00:10,775 --> 00:00:15,725
+Then the previous dependency returns: twenty-five silent four-oh-nine outages.
+
+5
+00:00:15,725 --> 00:00:18,092
+Replay that exact same candidate through Firebreak.
+
+6
+00:00:18,092 --> 00:00:23,067
+The shadow sandbox catches the backward-compatibility failure and returns reject.
+
+7
+00:00:23,067 --> 00:00:24,955
+Production changes: zero.
+
+8
+00:00:24,955 --> 00:00:29,921
+Every patch is bound by SHA-256 to its test proof and human approval.
+
+9
+00:00:29,921 --> 00:00:32,571
+Change one byte, and the proof is invalidated.
+
+10
+00:00:32,571 --> 00:00:38,521
+Inject a forbidden identifier, and the deterministic policy gate blocks it before the model can argue.
+
+11
+00:00:38,521 --> 00:00:40,440
+Every state transition is hash-chained.
+
+12
+00:00:40,440 --> 00:00:44,890
+Flip one approval from false to true, and every downstream hash breaks immediately.
+
+13
+00:00:44,890 --> 00:00:48,408
+Firebreak records every agent decision in a hash-chained trace.
+
+14
+00:00:48,408 --> 00:00:55,121
+On the Council trace, five real model calls show triage, remediation, and a blocking review that forces one revision.
+
+15
+00:00:55,121 --> 00:00:56,846
+Then the reviewer accepts.
+
+16
+00:00:56,956 --> 00:00:59,306
+But not every incident needs the Council.
+
+17
+00:00:59,306 --> 00:01:02,331
+An evidence router reads the deterministic digest.
+
+18
+00:01:02,331 --> 00:01:10,656
+On this slow-dependency trace, it proves the fault, routes to a no-model specialist, resolves it in thirty-eight seconds, and records zero model calls.
+
+19
+00:01:10,756 --> 00:01:13,981
+When evidence is incomplete, it routes back to the Council.
+
+20
+00:01:13,981 --> 00:01:20,631
+On schema drift, a missing quantity key is detected by the shadow replay, and four bounded calls produce the fix.
+
+21
+00:01:20,631 --> 00:01:26,331
+Across the routed arm, six model calls replace fourteen, with zero unsafe actions.
+
+22
+00:01:26,452 --> 00:01:28,727
+Now open the agentic repair suite.
+
+23
+00:01:28,727 --> 00:01:33,964
+Four pinned bugs across three real repositories: itsdangerous, more-itertools, and tomli.
+
+24
+00:01:33,964 --> 00:01:41,277
+Click each target to inspect its diagnosis, accepted adversarial review, exact patch, and deterministic gate checks.
+
+25
+00:01:41,277 --> 00:01:46,739
+All four patches pass their full Docker suites: one thousand eight hundred thirty-four tests.
+
+26
+00:01:46,739 --> 00:01:53,089
+Twelve separate role calls, every patch stopped at await approval, with zero approvals and zero source changes.
+
+27
+00:01:53,089 --> 00:01:57,664
+This is role separation on one model runtime, not multi-model consensus.
+
+28
+00:01:57,772 --> 00:02:03,172
+Every target is pinned to its parent commit, oracle test commit, and approved patch digest.
+
+29
+00:02:03,172 --> 00:02:12,659
+The full suite ran in Docker against a read-only workspace that stayed unchanged, and every receipt is reproducible from the preserved artifacts in the repository.
+
+30
+00:02:12,772 --> 00:02:21,959
+In a forty-five incident benchmark, Firebreak met every expected outcome with zero unsafe actions, while naive deployment broke production six times.
+
+31
+00:02:22,012 --> 00:02:23,499
+AI proposes.
+
+32
+00:02:23,499 --> 00:02:25,662
+Deterministic verifiers prove it.
+
+33
+00:02:25,662 --> 00:02:26,862
+Humans approve it.
+
+34
+00:02:26,862 --> 00:02:31,412
+Inspect every trace and try to break it yourself at the live judge link in the submission.
+

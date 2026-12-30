@@ -8,7 +8,7 @@ dependencies = ["fastapi", "uvicorn", "pydantic", "anthropic"]
 packages = ["firebreak"]
 
 [tool.pytest.ini_options]
-markers = ["docker: needs a Docker daemon"]
+markers = ["docker: needs a Docker daemon", "browser: needs local Chromium and Playwright"]
 pythonpath = ["."]
 norecursedirs = ["results", "runtime", ".git", ".venv", ".pytest_cache"]
 

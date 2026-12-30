@@ -62,7 +62,9 @@ def main(argv=None) -> int:
         decisions = [str(c.get("decision")) for c in artifact.get("candidates") or []]
         failed = bool(artifact.get("errors")) or (a.fail_on_reject and "REJECT" in decisions)
         summary = dict(
-            passed=not failed, artifact=artifact.get("artifact"), decisions=decisions,
+            passed=not failed, artifact=artifact.get("artifact"),
+            base_commit=(artifact.get("source") or {}).get("base_commit"),
+            decisions=decisions,
             candidates=[dict(id=c.get("id"), decision=c.get("decision"), state=c.get("state"),
                              summary=(c.get("test_proof") or {}).get("summary"),
                              patch_hash=c.get("patch_hash"), chain_ok=(c.get("hash_chain") or {}).get("ok"))
@@ -76,10 +78,11 @@ def main(argv=None) -> int:
     text = render_summary(artifact, failed=failed) if artifact else f"## Firebreak Patch Gate\n\n**Result: failed** — {summary['error']}\n"
     print(json.dumps(summary, indent=2))
     if os.environ.get("GITHUB_OUTPUT"):
+        clean = lambda v: str(v or "").replace("\r", "").replace("\n", "")
         with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
             out.write(f"passed={'true' if summary.get('passed') else 'false'}\n")
-            out.write(f"artifact={summary.get('artifact') or ''}\n")
-            out.write(f"decisions={','.join(summary.get('decisions') or [])}\n")
+            out.write(f"artifact={clean(summary.get('artifact'))}\n")
+            out.write(f"decisions={clean(','.join(summary.get('decisions') or []))}\n")
     if os.environ.get("GITHUB_STEP_SUMMARY"):
         with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as out:
             out.write(text)

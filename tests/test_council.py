@@ -160,3 +160,17 @@ def test_engine_preserves_review_event_type(tmp_path):
     events = [e["event"] for e in store.events(inc)]
     assert [e["type"] for e in events] == ["state", "agent_review", "agent_call"]
     assert events[1]["action"] == "ACCEPT" and events[2]["role"] == "remediation"
+
+
+def test_accept_with_high_severity_finding_still_blocks(monkeypatch):
+    seen = []
+    stub(monkeypatch, [
+        action("0.2"),
+        review("ACCEPT", [dict(severity="high", code="compatibility", detail="breaks old client")]),
+        action("0.1"),
+        review("ACCEPT", []),
+    ], seen)
+    c = CouncilAgent(model="test")
+    p = c.propose(ctx(), dx())
+    assert p.action["changes"]["INV_TIMEOUT"] == "0.1"
+    assert len(seen) == 4

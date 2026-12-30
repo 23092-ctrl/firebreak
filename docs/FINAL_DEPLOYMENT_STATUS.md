@@ -1,14 +1,14 @@
 # Final Deployment Status
 
 **Date:** 2026-12-30  
-**Current status:** local/trusted deployment ready; public source repository published at https://github.com/23092-ctrl/firebreak (`main`); GitHub Actions green for both test jobs; static judge mirror published to `gh-pages`; no durable public judge URL is live because GitHub Pages is not enabled and no Render/Fly deployment was authorized.
+**Current status:** final local workspace and read-only container smoke verified; public source repository at https://github.com/23092-ctrl/firebreak (`main` at `5bee2e8`); GitHub Actions green on `5bee2e8` for both test jobs; static judge mirror published to `gh-pages`; final local edits remain uncommitted; no durable public judge URL is live because GitHub Pages is not enabled and no Render/Fly deployment was performed.
 
 ## Available deployment artifacts
 
 - Read-only judge app: `firebreak/judge.py` with `web/*.html`.
 - Judge container: `Dockerfile`, base `python:3.14-slim`, pinned `fastapi==0.168.4` and `uvicorn==0.58.0`, non-root `65534:65534`, `/healthz`, `PORT=7860`.
 - Deployment configs: `render.yaml` (Render Docker web service, free plan) and `fly.toml` (Fly.io app, TLS, auto-stop/start).
-- Deployment guide: `docs/DEPLOY_PUBLIC_JUDGE.md`.
+- Deployment guides: `deployment/RENDER_FINAL_DEPLOYMENT_GUIDE.md` and historical `docs/DEPLOY_PUBLIC_JUDGE.md`; post-deploy smoke script `deployment/RENDER_POST_DEPLOYMENT_SMOKE_TEST.sh`.
 - Local console: `firebreak/server.py`, loopback by default; not intended for public exposure.
 
 ## What was actually performed
@@ -21,17 +21,17 @@
 
 ## Agentic update smoke verification
 
-The `Dockerfile` includes `web/agentic.html`, the minimal canonical `results/agentic_repair/` artifacts, and `results/agentic_repair_suite/` (with snapshots, candidates, and failed attempt archives excluded via `.dockerignore`). The image was rebuilt as `sha256:2aff0c0129ec193a60ea05321e434a4fe4febea4d7cffb8daae7c752660f349d` (210,078,480 bytes) and smoked read-only as non-root `65534:65534`:
+The `Dockerfile` includes `web/agentic.html`, the minimal canonical `results/agentic_repair/` artifacts, and `results/agentic_repair_suite/` (with snapshots, candidates, and failed attempt archives excluded via `.dockerignore`). The final image was rebuilt as `sha256:103841367a3225dd044fa2263eb1c692ccd0ac6841a669a2839cb70b216fa020` (210,094,585 bytes) and smoked read-only as non-root `65534:65534` under strict Host allowlisting with a non-default `PORT=18080`:
 
-- all 10 pages including `/agentic` returned `200`;
+- all 10 page URLs including `/agentic` returned `200`; `/agentic` contains all four selectable targets and per-case evidence;
 - `/api/judge` returned 11 allowlisted claims and the wired 4/4 `VERIFIED` agentic suite;
 - `/api/agentic-repair` returned `claim.outcome=VERIFIED`, `suite.claim.outcome=VERIFIED`, 12 model calls, `approved=false`, `source_repo_changed=false`;
 - `/api/workflow` carried the same 4/4 verified agentic suite;
 - `/api/verify?claim=agentic_repair` returned `VERIFIED`; `/api/verify?claim=agentic_suite` returned `VERIFIED` (72 SHA-256 receipts); `/api/verify?claim=agentic_self_approval` returned `CONTRADICTED`;
-- `POST /api/agentic-repair`, `POST /api/verify?claim=agentic_suite`, and `POST /agentic` returned `405`; no `/home/` paths appeared;
-- the container reported `health=healthy`.
+- `POST /api/judge`, `POST /api/agentic-repair`, and `POST /api/verify?claim=agentic_suite` returned `405`; no `/home/`, `/Users/`, or `C:\\Users` paths appeared;
+- the container health check (reading `PORT` dynamically) reported `health=healthy`; smoke script passed all assertions.
 
-`docs/SUBMISSION_PACKAGE_SHA256SUMS.txt` is regenerated and verified with `sha256sum -c` after the final doc edits.
+`docs/SUBMISSION_PACKAGE_SHA256SUMS.txt` is regenerated after the final doc edits and verified with `sha256sum -c`. Final local test gate: 191 non-Docker tests (incl. 3 browser tests) passed and 23 Docker-marked tests passed. Public `5bee2e8` CI remains 200 tests (177 + 23).
 
 ## Required smoke checks
 
@@ -52,7 +52,8 @@ The `Dockerfile` includes `web/agentic.html`, the minimal canonical `results/age
 - No Render/Fly hosting credentials or written deployment authorization for a live runtime.
 - Judge portal is read-only and public-safe; the interactive console remains loopback-only.
 - Public source repository, repo-hosted video, and green GitHub Actions CI are in place; static mirror only, no live per-request judge URL.
-- Before sharing any live URL, check for secrets, host-local paths, rate limiting, and exact claim output.
+- Before sharing any live URL, run `deployment/RENDER_POST_DEPLOYMENT_SMOKE_TEST.sh [URL]` and confirm secrets, host-local paths, Host allowlisting, rate limiting, and exact claim output.
+- Commit and push the final workspace first; Render builds from GitHub, not from this local working tree.
 
 ## Bottom line
 

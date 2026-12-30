@@ -531,18 +531,30 @@ def _result_patch_sha256(result: dict) -> str:
     return digest
 
 
+def _check_approvable_result(result: dict) -> None:
+    if not isinstance(result, dict):
+        raise PatchGateError("candidate result must be an object")
+    if result.get("decision") != "AWAIT_APPROVAL" or result.get("state") != "AWAITING_APPROVAL":
+        raise PatchGateError("only a candidate in AWAIT_APPROVAL can be approved")
+    if result.get("approved") is True:
+        raise PatchGateError("candidate result is already marked approved")
+    if result.get("source_repo_changed") is not False:
+        raise PatchGateError("candidate result must confirm the source repository is unchanged")
+    if (result.get("test_proof") or {}).get("passed") is not True:
+        raise PatchGateError("candidate result must include passing test proof")
+    if "gate" in result and (result.get("gate") or {}).get("decision") != "AWAIT_APPROVAL":
+        raise PatchGateError("candidate gate record does not match AWAIT_APPROVAL")
+    if "hash_chain" in result and (result.get("hash_chain") or {}).get("ok") is not True:
+        raise PatchGateError("candidate hash chain is missing or invalid")
+
+
 def approve_candidate(result: dict, operator: str) -> dict:
     """Record an explicit human approval bound to this exact candidate result.
 
     This does not change the source repository or promote the patch. The approval
     binds the candidate id, action hash, patch hash, full patch digest and base commit.
     """
-    if not isinstance(result, dict):
-        raise PatchGateError("candidate result must be an object")
-    if result.get("decision") != "AWAIT_APPROVAL" or result.get("state") != "AWAITING_APPROVAL":
-        raise PatchGateError("only a candidate in AWAIT_APPROVAL can be approved")
-    if result.get("source_repo_changed") is not False:
-        raise PatchGateError("candidate result must confirm the source repository is unchanged")
+    _check_approvable_result(result)
     op = _valid_operator(operator)
     patch_sha = _result_patch_sha256(result)
     base = (result.get("test_proof") or {}).get("base_commit")
@@ -566,10 +578,7 @@ def validate_approval(result: dict, approval: dict | None) -> dict:
     """Verify an approval still matches the current result, hashes and base commit."""
     if not isinstance(result, dict) or not isinstance(approval, dict) or approval.get("approved") is not True:
         raise PatchGateError("explicit human approval is required before promotion")
-    if result.get("decision") != "AWAIT_APPROVAL" or result.get("state") != "AWAITING_APPROVAL":
-        raise PatchGateError("candidate is not awaiting approval")
-    if result.get("source_repo_changed") is not False:
-        raise PatchGateError("candidate result must confirm the source repository is unchanged")
+    _check_approvable_result(result)
     _valid_operator(approval.get("operator"))
     patch_sha = _result_patch_sha256(result)
     base = (result.get("test_proof") or {}).get("base_commit")

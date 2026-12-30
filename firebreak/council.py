@@ -103,7 +103,7 @@ class CouncilAgent:
                 return prop
             dv = verdict.model_dump()
             last_verdict = dv
-            blocking = verdict.decision == "REVISE" and any(f.severity == "high" for f in verdict.findings)
+            blocking = any(f.severity == "high" for f in verdict.findings)
             if not blocking:
                 self._record_review(round_=round_, action="ACCEPT", verdict=dv, blocking=False)
                 self._sync_usage()
