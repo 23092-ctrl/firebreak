@@ -2,6 +2,8 @@
 import json
 from pathlib import Path
 
+import pytest
+
 from firebreak import repo_guard as rg
 from firebreak import repo_llm as rl
 from firebreak.store import Store, verify_chain
@@ -12,6 +14,8 @@ VALID = json.dumps({
     "edits": [{"old": "return subtotal", "new": "return subtotal - (subtotal * discount_pct / 100)"}],
     "rationale": "Apply discount to subtotal",
 })
+
+pytestmark = pytest.mark.docker
 
 
 def _stub_model(monkeypatch, responses):

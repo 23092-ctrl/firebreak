@@ -11,6 +11,7 @@ from firebreak.actions import Edit
 from firebreak.store import verify_chain
 
 
+@pytest.mark.docker
 def test_demo_runs_real_git_pytest_and_stops_safe_at_approval(tmp_path):
     art = rg.run_demo(tmp_path)
 
@@ -93,6 +94,7 @@ def test_policy_rejects_forbidden_patch_content_without_running_it():
     assert checks["G3_patch_content"] == "FAIL"
 
 
+@pytest.mark.docker
 def test_external_spec_candidate_cannot_modify_source_repository(tmp_path):
     repo = tmp_path / "repo"
     rg._demo_repo(repo)

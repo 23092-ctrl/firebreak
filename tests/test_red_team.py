@@ -25,6 +25,7 @@ def _safe_candidate():
     )
 
 
+@pytest.mark.docker
 def test_committed_symlink_source_target_is_rejected_before_apply(tmp_path):
     repo = tmp_path / "repo"
     outside = tmp_path / "outside.py"
@@ -78,6 +79,7 @@ def test_pytest_timeout_kills_process_group_and_records_timeout(tmp_path):
     assert not Path(f"/proc/{pid}").exists()
 
 
+@pytest.mark.docker
 def test_docker_sandbox_blocks_host_file_network_write_root_and_host_env(tmp_path, monkeypatch):
     canary = tmp_path / "host-canary.txt"
     canary.write_text("HOST-SECRET-MARKER")
@@ -117,6 +119,7 @@ def test_sandbox_boundary():
     assert canary.read_text() == "HOST-SECRET-MARKER"
 
 
+@pytest.mark.docker
 def test_docker_sandbox_timeout_removes_container(tmp_path):
     clone = tmp_path / "clone"
     clone.mkdir()
