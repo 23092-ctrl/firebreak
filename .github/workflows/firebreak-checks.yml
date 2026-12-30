@@ -20,4 +20,17 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install -e . pytest httpx
       - name: Run non-Docker tests
-        run: PYTHONPATH=. python -m pytest -q -m "not docker"
+        run: |
+          set +e
+          PYTHONPATH=. python -m pytest -q -m "not docker" > /tmp/pytest.out 2>&1
+          rc=$?
+          cat /tmp/pytest.out
+          if [ "$rc" -ne 0 ]; then
+            while IFS= read -r line; do
+              line=${line//'%'/%25}
+              line=${line//$'\r'/%0D}
+              line=${line//$'\n'/%0A}
+              echo "::error title=pytest-failure::$line"
+            done < <(tail -40 /tmp/pytest.out)
+          fi
+          exit "$rc"
