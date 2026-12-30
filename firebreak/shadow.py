@@ -74,15 +74,34 @@ def select_traffic(prod: Environment, since: float, max_failing=40, max_regressi
     return failing, good
 
 
-def compat_replay(prod: Environment, compat: dict[str, Spec], bodies: list[str]) -> tuple[int, int, list[str]]:
-    """Replay against a second sandbox where a recently changed dependency runs its PREVIOUS release."""
+def _compat_sandbox(prod: Environment, specs: dict[str, Spec], bodies: list[str]) -> tuple[list[Replay], list[str]]:
     sb = Environment(f"shadow-{uuid.uuid4().hex[:8]}", next(_ports))
     try:
-        prod.snapshot_db_to(sb); sb.set_fault(prod.fault()); sb.up(compat, reason="compatibility replay")
-        rs = replay_all(sb.port, bodies, workers=REPLAY_WORKERS)
-        return sum(r.status >= 500 for r in rs), len(rs), sorted({e["error"] for e in sb.read_jsonl("errors")})
+        prod.snapshot_db_to(sb); sb.set_fault(prod.fault()); sb.up(specs, reason="compatibility replay")
+        return replay_all(sb.port, bodies, workers=REPLAY_WORKERS), sorted({e["error"] for e in sb.read_jsonl("errors")})
     finally:
         sb.destroy()
+
+
+def compat_replay(prod: Environment, compat: dict[str, Spec], bodies: list[str],
+                  baseline: dict[str, Spec] | None = None) -> tuple[int, int, dict]:
+    """Replay against a second sandbox where a recently changed dependency runs its PREVIOUS release.
+
+    Compare status classes with the pre-incident baseline (current production specs, dependency on its
+    previous release). A 5xx is not the only regression: turning a previously successful checkout into
+    a 409 out-of-stock is a broken contract too.
+    """
+    baseline = baseline or prod.specs()
+    expected, _ = _compat_sandbox(prod, baseline, bodies)
+    rs, errors = _compat_sandbox(prod, compat, bodies)
+    regressed = [(b.status, r.status) for b, r in zip(expected, rs)
+                 if r.status >= 500 or (b.status < 500 and (b.status // 100) != (r.status // 100))]
+    detail = dict(
+        n=len(rs), regressed=len(regressed), baseline_status={str(s): sum(x.status == s for x in expected) for s in sorted({x.status for x in expected})},
+        candidate_status={str(s): sum(x.status == s for x in rs) for s in sorted({x.status for x in rs})},
+        examples=regressed[:5], errors=errors,
+    )
+    return len(regressed), len(rs), detail
 
 
 def verify(prod: Environment, candidate: dict[str, Spec], failing: list[dict], regression: list[dict],
@@ -127,10 +146,17 @@ def verify(prod: Environment, candidate: dict[str, Spec], failing: list[dict], r
             f"integrity={integrity}; orders +{orders_after - orders_before} for {ok_writes} successful writes")
         if compat:
             changed = {k: v.release for k, v in compat.items() if candidate[k].to_dict() != v.to_dict()}
-            n_bad, n, classes = compat_replay(prod, compat, [r["body"] for r in failing + regression])
+            current = prod.specs()
+            baseline = dict(current)
+            for svc, spec in compat.items():
+                if candidate[svc].to_dict() != spec.to_dict():
+                    baseline[svc] = Spec(svc, spec.release, dict(current[svc].env))
+            n_bad, n, cd = compat_replay(prod, compat, [r["body"] for r in failing + regression], baseline)
             chk("V6_backward_compatible", n_bad == 0,
-                f"with {', '.join(f'{k} {r}' for k, r in changed.items())} (pre-incident release): {n - n_bad}/{n} requests < 500"
-                + (f"; errors {classes}" if classes else ""))
+                f"with {', '.join(f'{k} {r}' for k, r in changed.items())} (pre-incident release): "
+                f"{n - n_bad}/{n} requests keep pre-incident status class and avoid 5xx"
+                f" (baseline {cd['baseline_status']}, candidate {cd['candidate_status']}, regressed {cd['examples']}"
+                + (f", errors {cd['errors']}" if cd['errors'] else "") + ")")
         return Verdict(all(c["status"] == "PASS" for c in checks), checks, stats, sid)
     except RuntimeError_ as e:
         chk("V9_sandbox", False, f"sandbox failed: {e}", "UNVERIFIED")

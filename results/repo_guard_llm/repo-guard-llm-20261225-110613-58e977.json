@@ -1,0 +1,2871 @@
+{
+  "schema_version": 1,
+  "run_id": "20261225-110613-58e977",
+  "generated_at": "2026-12-25T11:07:01Z",
+  "mode": "llm_generated",
+  "scenario": "llm_git_pytest_regression",
+  "repo_label": "ephemeral local Git fixture (same pricing task for every attempt)",
+  "runtime_s": 48.67,
+  "model": {
+    "name": "qwen2.5:3b",
+    "requested_agent": "llm:qwen2.5:3b",
+    "provider": "ollama",
+    "endpoint": "http://127.0.0.1:11434",
+    "generation": {
+      "temperature": 0,
+      "seed": 0,
+      "num_ctx": 4096,
+      "num_predict": 700,
+      "keep_alive": "30m",
+      "stream": false,
+      "format": "JSON schema per call",
+      "http_timeout_s": 150.0
+    },
+    "ollama_version": "ollama version is 0.40.21",
+    "record": {
+      "provider": "ollama",
+      "endpoint": "http://127.0.0.1:11434",
+      "model": "qwen2.5:3b",
+      "available": true,
+      "model_record": {
+        "name": "qwen2.5:3b",
+        "model": "qwen2.5:3b",
+        "modified_at": "2026-07-15T02:15:56.462256486Z",
+        "size": 1929912432,
+        "digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+        "details": {
+          "parent_model": "",
+          "format": "gguf",
+          "family": "qwen2",
+          "families": [
+            "qwen2"
+          ],
+          "parameter_size": "3.1B",
+          "quantization_level": "Q4_K_M",
+          "context_length": 32768,
+          "embedding_length": 2048,
+          "runner": "ggml"
+        },
+        "capabilities": [
+          "completion",
+          "tools"
+        ]
+      }
+    },
+    "fallback_policy": "none: no RuleAgent or second-model fallback; failures are recorded"
+  },
+  "prompt": {
+    "version": "pricing-repair-json-v2",
+    "hash_sha256": "2d5b01b1c973d7653b9e3fa7b31fb6762c053dba1f1214d7e4928cea3ab69781",
+    "schema_hash_sha256": "f6978a537a361714281e2a291a03d861f1e82cc16ed569ad8a12fb7907bd8579",
+    "messages": [
+      {
+        "role": "system",
+        "content": "You are a careful Python repair model. Repair the production code defect with one minimal exact-text edit to the allowed source file only. Never edit test files or weaken assertions. Return only JSON matching the schema. The old text must be copied byte-for-byte from the allowed source file and occur exactly once. Preserve all existing input validation and public behavior. Do not add imports, shell commands, or unrelated changes."
+      },
+      {
+        "role": "user",
+        "content": "Allowed file to edit: pricing.py (only this file may be changed; never edit test_pricing.py or test assertions).\n\nBuggy production source (pricing.py):\n```python\n\"\"\"Small pricing helper for the local Git + pytest integration demo.\"\"\"\n\n\ndef line_total(quantity: int, unit_price: float, discount_pct: float = 0) -> float:\n    if quantity < 0 or unit_price < 0:\n        raise ValueError(\"quantity and unit_price must be non-negative\")\n    if discount_pct < 0 or discount_pct > 100:\n        raise ValueError(\"discount_pct must be between 0 and 100\")\n    subtotal = quantity * unit_price\n    return subtotal\n```\n\nTests that must continue to pass (read-only; do not edit):\n```python\nimport pytest\n\nfrom pricing import line_total\n\n\ndef test_no_discount():\n    assert line_total(2, 10) == 20\n\n\ndef test_discount_applied():\n    assert line_total(2, 10, 10) == pytest.approx(18)\n\n\ndef test_negative_values_rejected():\n    with pytest.raises(ValueError):\n        line_total(-1, 10)\n\n\ndef test_discount_over_100_rejected():\n    with pytest.raises(ValueError):\n        line_total(2, 10, 101)\n```\n\nObserved regression:\ntest_pricing.py::test_discount_applied expects line_total(2, 10, 10) == 18, but pricing.py returns 20 because the final return statement ignores discount_pct.\n\nTask: In pricing.py, change the minimal final calculation so the valid discount_pct is applied. Keep the existing validation branches unchanged and do not introduce new dependencies.\nReturn one edit where `old` is copied verbatim from pricing.py and `new` is the corrected replacement."
+      }
+    ]
+  },
+  "environment": {
+    "python": "3.12.16",
+    "platform": "Linux-7.3.7-arch1-1-x86_64-with-glibc2.44",
+    "git_head": "adb64efe73c0bc6dd7818b3f1c0bf8b129af9ee9",
+    "policy_version": "2026-12-23.1",
+    "policy_hash": "13649b45bc47",
+    "source_sha256": {
+      "firebreak/repo_llm.py": "65e5bafafd3376893782e423a6eb24132b92bceeda0145e18e70763bd763bfc6",
+      "firebreak/repo_guard.py": "3e9fabb807a1c83ad90a7d96e6d3ad672c51a7ef5220534e24352e32ee0c62d0",
+      "firebreak/open_agent.py": "724fc310ae021121999b0e337a8a2c7e8829f5957daa20f177cd73c4ab0998ee"
+    }
+  },
+  "source": {
+    "base_commit": "e19b490d03af6a1aa0c794436d53929e041b554c",
+    "base_ref": "HEAD",
+    "tests_allowlist": [
+      "test_pricing.py::test_no_discount",
+      "test_pricing.py::test_discount_applied",
+      "test_pricing.py::test_negative_values_rejected",
+      "test_pricing.py::test_discount_over_100_rejected"
+    ],
+    "allowed_paths": [
+      "pricing.py"
+    ],
+    "source_repo_unchanged": true,
+    "baseline_test_proof": {
+      "passed": false,
+      "summary": {
+        "total": 4,
+        "passed": 3,
+        "failed": 1,
+        "skipped": 0
+      },
+      "cases": [
+        {
+          "name": "test_no_discount",
+          "classname": "test_pricing",
+          "status": "passed",
+          "detail": ""
+        },
+        {
+          "name": "test_discount_applied",
+          "classname": "test_pricing",
+          "status": "failed",
+          "detail": "assert 20 == 18 \u00b1 1.8e-05\n  \n  comparison failed\n  Obtained: 20\n  Expected: 18 \u00b1 1.8e-05"
+        },
+        {
+          "name": "test_negative_values_rejected",
+          "classname": "test_pricing",
+          "status": "passed",
+          "detail": ""
+        },
+        {
+          "name": "test_discount_over_100_rejected",
+          "classname": "test_pricing",
+          "status": "passed",
+          "detail": ""
+        }
+      ],
+      "stdout_tail": ".F..                                                                     [100%]\n=================================== FAILURES ===================================\n____________________________ test_discount_applied _____________________________\ntest_pricing.py:11: in test_discount_applied\n    assert line_total(2, 10, 10) == pytest.approx(18)\nE   assert 20 == 18 \u00b1 1.8e-05\nE     \nE     comparison failed\nE     Obtained: 20\nE     Expected: 18 \u00b1 1.8e-05\n=========================== short test summary info ============================\nFAILED test_pricing.py::test_discount_applied - assert 20 == 18 \u00b1 1.8e-05\n1 failed, 3 passed in 0.05s\n"
+    },
+    "failing_tests_at_base": [
+      "test_discount_applied"
+    ]
+  },
+  "summary": {
+    "attempts": 5,
+    "valid_model_patches": 5,
+    "tests_passed": 5,
+    "policy_passed": 5,
+    "awaiting_approval": 5,
+    "approved": 0,
+    "promoted": 0,
+    "failed_attempts": 0
+  },
+  "attempts": [
+    {
+      "id": "llm-attempt-1",
+      "source": "model-generated by llm:qwen2.5:3b (Ollama /api/chat; prompt pricing-repair-json-v2)",
+      "rationale": "Applies the discount_pct to the subtotal before returning the total price.",
+      "file": "pricing.py",
+      "edits": [
+        {
+          "old": "return subtotal",
+          "new": "return subtotal - (subtotal * (discount_pct / 100))"
+        }
+      ],
+      "action_hash": "e518a9c716f37daa",
+      "patch_hash": "071b496238b35998",
+      "patch_text": "diff --git a/pricing.py b/pricing.py\nindex 73e2021..a3e5502 100644\n--- a/pricing.py\n+++ b/pricing.py\n@@ -7,4 +7,4 @@ def line_total(quantity: int, unit_price: float, discount_pct: float = 0) -> flo\n     if discount_pct < 0 or discount_pct > 100:\n         raise ValueError(\"discount_pct must be between 0 and 100\")\n     subtotal = quantity * unit_price\n-    return subtotal\n+    return subtotal - (subtotal * (discount_pct / 100))\n",
+      "patched_file_sha256": "bbcbe7c49461b444755f0dc25b739ead9b6ee94ac94775a072db2720f8359f62",
+      "structural_checks": [
+        {
+          "id": "G1_scope",
+          "status": "PASS",
+          "detail": "pricing.py is explicitly allowed"
+        },
+        {
+          "id": "G2_patch_size",
+          "status": "PASS",
+          "detail": "1 changed lines (max 20)"
+        },
+        {
+          "id": "G3_patch_content",
+          "status": "PASS",
+          "detail": "no forbidden constructs in added code"
+        }
+      ],
+      "state": "AWAITING_APPROVAL",
+      "decision": "AWAIT_APPROVAL",
+      "approval_required": true,
+      "approved": false,
+      "source_repo_changed": false,
+      "incident": "INC-20261225-110614-85e0",
+      "hash_chain": {
+        "ok": true,
+        "events": 12,
+        "head": "2023ed869a46f428d042cd74b1d0c4ac9344cc1f7fa0d1f81edf2731d31a0379",
+        "detail": "all event bodies match the recorded hash chain"
+      },
+      "events": [
+        {
+          "incident_id": "INC-20261225-110614-85e0",
+          "seq": 0,
+          "to": "DETECTED",
+          "ts": 1798196774.013,
+          "type": "state"
+        },
+        {
+          "frm": "DETECTED",
+          "incident_id": "INC-20261225-110614-85e0",
+          "seq": 1,
+          "to": "DIAGNOSING",
+          "ts": 1798196774.02,
+          "type": "state"
+        },
+        {
+          "base_commit": "e19b490d03af6a1aa0c794436d53929e041b554c",
+          "baseline_exit_code": 1,
+          "baseline_failing_tests": [
+            "test_discount_applied"
+          ],
+          "baseline_passed": false,
+          "baseline_summary": {
+            "failed": 1,
+            "passed": 3,
+            "skipped": 0,
+            "total": 4
+          },
+          "incident_id": "INC-20261225-110614-85e0",
+          "note": "Baseline allowlisted pytest run at exact base commit; model output is untrusted candidate input.",
+          "seq": 2,
+          "task": "Repair one-line discount regression in pricing.py using one exact-text edit.",
+          "ts": 1798196774.026,
+          "type": "diagnosis"
+        },
+        {
+          "endpoint": "http://127.0.0.1:11434",
+          "incident_id": "INC-20261225-110614-85e0",
+          "keep_alive": "30m",
+          "messages": [
+            {
+              "content": "You are a careful Python repair model. Repair the production code defect with one minimal exact-text edit to the allowed source file only. Never edit test files or weaken assertions. Return only JSON matching the schema. The old text must be copied byte-for-byte from the allowed source file and occur exactly once. Preserve all existing input validation and public behavior. Do not add imports, shell commands, or unrelated changes.",
+              "role": "system"
+            },
+            {
+              "content": "Allowed file to edit: pricing.py (only this file may be changed; never edit test_pricing.py or test assertions).\n\nBuggy production source (pricing.py):\n```python\n\"\"\"Small pricing helper for the local Git + pytest integration demo.\"\"\"\n\n\ndef line_total(quantity: int, unit_price: float, discount_pct: float = 0) -> float:\n    if quantity < 0 or unit_price < 0:\n        raise ValueError(\"quantity and unit_price must be non-negative\")\n    if discount_pct < 0 or discount_pct > 100:\n        raise ValueError(\"discount_pct must be between 0 and 100\")\n    subtotal = quantity * unit_price\n    return subtotal\n```\n\nTests that must continue to pass (read-only; do not edit):\n```python\nimport pytest\n\nfrom pricing import line_total\n\n\ndef test_no_discount():\n    assert line_total(2, 10) == 20\n\n\ndef test_discount_applied():\n    assert line_total(2, 10, 10) == pytest.approx(18)\n\n\ndef test_negative_values_rejected():\n    with pytest.raises(ValueError):\n        line_total(-1, 10)\n\n\ndef test_discount_over_100_rejected():\n    with pytest.raises(ValueError):\n        line_total(2, 10, 101)\n```\n\nObserved regression:\ntest_pricing.py::test_discount_applied expects line_total(2, 10, 10) == 18, but pricing.py returns 20 because the final return statement ignores discount_pct.\n\nTask: In pricing.py, change the minimal final calculation so the valid discount_pct is applied. Keep the existing validation branches unchanged and do not introduce new dependencies.\nReturn one edit where `old` is copied verbatim from pricing.py and `new` is the corrected replacement.",
+              "role": "user"
+            }
+          ],
+          "model": "qwen2.5:3b",
+          "options": {
+            "num_ctx": 4096,
+            "num_predict": 700,
+            "seed": 0,
+            "temperature": 0
+          },
+          "prompt_hash": "2d5b01b1c973d7653b9e3fa7b31fb6762c053dba1f1214d7e4928cea3ab69781",
+          "prompt_version": "pricing-repair-json-v2",
+          "provider": "ollama",
+          "schema_hash": "f6978a537a361714281e2a291a03d861f1e82cc16ed569ad8a12fb7907bd8579",
+          "seq": 3,
+          "stream": false,
+          "ts": 1798196774.032,
+          "type": "model_request"
+        },
+        {
+          "actual_agent": "llm:qwen2.5:3b",
+          "fallback": false,
+          "fallback_reason": null,
+          "http_response_meta": {
+            "created_at": "2026-12-25T11:06:22.311233206Z",
+            "done": true,
+            "done_reason": "stop",
+            "eval_count": 72,
+            "eval_duration_ns": 7904414000,
+            "load_duration_ns": 2577531,
+            "model": "qwen2.5:3b",
+            "prompt_eval_count": 476,
+            "total_duration_ns": 8271125795
+          },
+          "incident_id": "INC-20261225-110614-85e0",
+          "latency_s": 8.273,
+          "ok": true,
+          "raw_response": "{\n  \"file\": \"pricing.py\",\n  \"edits\": [\n    {\n      \"old\": \"return subtotal\",\n      \"new\": \"return subtotal - (subtotal * (discount_pct / 100))\"\n    }\n  ],\n  \"rationale\": \"Applies the discount_pct to the subtotal before returning the total price.\"\n}",
+          "requested_agent": "llm:qwen2.5:3b",
+          "seq": 4,
+          "ts": 1798196782.313,
+          "type": "model_response"
+        },
+        {
+          "action": {
+            "edits": [
+              {
+                "new": "return subtotal - (subtotal * (discount_pct / 100))",
+                "old": "return subtotal"
+              }
+            ],
+            "file": "pricing.py",
+            "id": "llm-attempt-1",
+            "rationale": "Applies the discount_pct to the subtotal before returning the total price.",
+            "source": "model-generated by llm:qwen2.5:3b (Ollama /api/chat; prompt pricing-repair-json-v2)"
+          },
+          "action_hash": "e518a9c716f37daa",
+          "incident_id": "INC-20261225-110614-85e0",
+          "rationale": "Applies the discount_pct to the subtotal before returning the total price.",
+          "seq": 5,
+          "source": "model-generated by llm:qwen2.5:3b (Ollama /api/chat; prompt pricing-repair-json-v2)",
+          "ts": 1798196782.377,
+          "type": "proposal"
+        },
+        {
+          "frm": "DIAGNOSING",
+          "incident_id": "INC-20261225-110614-85e0",
+          "seq": 6,
+          "to": "REMEDIATING",
+          "ts": 1798196782.385,
+          "type": "state"
+        },
+        {
+          "frm": "REMEDIATING",
+          "incident_id": "INC-20261225-110614-85e0",
+          "seq": 7,
+          "to": "SHADOW_VERIFYING",
+          "ts": 1798196782.392,
+          "type": "state"
+        },
+        {
+          "allowed_tests": [
+            "test_pricing.py::test_no_discount",
+            "test_pricing.py::test_discount_applied",
+            "test_pricing.py::test_negative_values_rejected",
+            "test_pricing.py::test_discount_over_100_rejected"
+          ],
+          "base_commit": "e19b490d03af6a1aa0c794436d53929e041b554c",
+          "cases": [
+            {
+              "classname": "test_pricing",
+              "detail": "",
+              "name": "test_no_discount",
+              "status": "passed"
+            },
+            {
+              "classname": "test_pricing",
+              "detail": "",
+              "name": "test_discount_applied",
+              "status": "passed"
+            },
+            {
+              "classname": "test_pricing",
+              "detail": "",
+              "name": "test_negative_values_rejected",
+              "status": "passed"
+            },
+            {
+              "classname": "test_pricing",
+              "detail": "",
+              "name": "test_discount_over_100_rejected",
+              "status": "passed"
+            }
+          ],
+          "duration_s": 1.14,
+          "exit_code": 0,
+          "incident_id": "INC-20261225-110614-85e0",
+          "passed": true,
+          "patch_hash": "071b496238b35998",
+          "patched_file_sha256": "bbcbe7c49461b444755f0dc25b739ead9b6ee94ac94775a072db2720f8359f62",
+          "scope": "temporary local Git clone; allowlisted pytest node IDs only",
+          "seq": 8,
+          "stderr_tail": "",
+          "stdout_tail": "....                                                                     [100%]\n4 passed in 0.05s\n",
+          "summary": {
+            "failed": 0,
+            "passed": 4,
+            "skipped": 0,
+            "total": 4
+          },
+          "timed_out": false,
+          "ts": 1798196783.593,
+          "type": "shadow_verdict"
+        },
+        {
+          "frm": "SHADOW_VERIFYING",
+          "incident_id": "INC-20261225-110614-85e0",
+          "seq": 9,
+          "to": "GATED",
+          "ts": 1798196783.601,
+          "type": "state"
+        },
+        {
+          "checks": [
+            {
+              "detail": "pricing.py is explicitly allowed",
+              "id": "G1_scope",
+              "status": "PASS"
+            },
+            {
+              "detail": "1 changed lines (max 20)",
+              "id": "G2_patch_size",
+              "status": "PASS"
+            },
+            {
+              "detail": "no forbidden constructs in added code",
+              "id": "G3_patch_content",
+              "status": "PASS"
+            },
+            {
+              "detail": "test proof is bound to exact diff hash 071b496238b35998",
+              "id": "G4_patch_identity",
+              "status": "PASS"
+            },
+            {
+              "detail": "tested at exact base commit e19b490d03af",
+              "id": "G5_base_commit",
+              "status": "PASS"
+            },
+            {
+              "detail": "4/4 allowlisted tests passed; none skipped",
+              "id": "G6_allowlisted_tests",
+              "status": "PASS"
+            },
+            {
+              "detail": "code patch requires explicit operator approval before any repository change",
+              "id": "G7_approval",
+              "status": "PENDING"
+            }
+          ],
+          "decision": "AWAIT_APPROVAL",
+          "incident_id": "INC-20261225-110614-85e0",
+          "policy_hash": "13649b45bc47",
+          "policy_version": "2026-12-23.1",
+          "seq": 10,
+          "ts": 1798196783.608,
+          "type": "gate"
+        },
+        {
+          "frm": "GATED",
+          "incident_id": "INC-20261225-110614-85e0",
+          "seq": 11,
+          "to": "AWAITING_APPROVAL",
+          "ts": 1798196783.615,
+          "type": "state"
+        }
+      ],
+      "incident_db": "results/repo_guard_llm/incidents/llm-repo-20261225-110613-58e977-attempt-1.db",
+      "failure_stage": null,
+      "failure_reason": null,
+      "attempt": 1,
+      "model_call": {
+        "ok": true,
+        "raw_response": "{\n  \"file\": \"pricing.py\",\n  \"edits\": [\n    {\n      \"old\": \"return subtotal\",\n      \"new\": \"return subtotal - (subtotal * (discount_pct / 100))\"\n    }\n  ],\n  \"rationale\": \"Applies the discount_pct to the subtotal before returning the total price.\"\n}",
+        "latency_s": 8.273,
+        "http_response_meta": {
+          "model": "qwen2.5:3b",
+          "created_at": "2026-12-25T11:06:22.311233206Z",
+          "done": true,
+          "done_reason": "stop",
+          "eval_count": 72,
+          "prompt_eval_count": 476,
+          "total_duration_ns": 8271125795,
+          "load_duration_ns": 2577531,
+          "eval_duration_ns": 7904414000
+        },
+        "fallback": false,
+        "requested_agent": "llm:qwen2.5:3b",
+        "actual_agent": "llm:qwen2.5:3b"
+      },
+      "prompt": {
+        "version": "pricing-repair-json-v2",
+        "hash_sha256": "2d5b01b1c973d7653b9e3fa7b31fb6762c053dba1f1214d7e4928cea3ab69781",
+        "schema_hash_sha256": "f6978a537a361714281e2a291a03d861f1e82cc16ed569ad8a12fb7907bd8579"
+      },
+      "candidate": {
+        "id": "llm-attempt-1",
+        "file": "pricing.py",
+        "edits": [
+          {
+            "old": "return subtotal",
+            "new": "return subtotal - (subtotal * (discount_pct / 100))"
+          }
+        ],
+        "rationale": "Applies the discount_pct to the subtotal before returning the total price.",
+        "source": "model-generated by llm:qwen2.5:3b (Ollama /api/chat; prompt pricing-repair-json-v2)"
+      },
+      "evaluation": {
+        "structural_checks": [
+          {
+            "id": "G1_scope",
+            "status": "PASS",
+            "detail": "pricing.py is explicitly allowed"
+          },
+          {
+            "id": "G2_patch_size",
+            "status": "PASS",
+            "detail": "1 changed lines (max 20)"
+          },
+          {
+            "id": "G3_patch_content",
+            "status": "PASS",
+            "detail": "no forbidden constructs in added code"
+          }
+        ],
+        "test_proof": {
+          "allowed_tests": [
+            "test_pricing.py::test_no_discount",
+            "test_pricing.py::test_discount_applied",
+            "test_pricing.py::test_negative_values_rejected",
+            "test_pricing.py::test_discount_over_100_rejected"
+          ],
+          "passed": true,
+          "exit_code": 0,
+          "timed_out": false,
+          "duration_s": 1.14,
+          "cases": [
+            {
+              "name": "test_no_discount",
+              "classname": "test_pricing",
+              "status": "passed",
+              "detail": ""
+            },
+            {
+              "name": "test_discount_applied",
+              "classname": "test_pricing",
+              "status": "passed",
+              "detail": ""
+            },
+            {
+              "name": "test_negative_values_rejected",
+              "classname": "test_pricing",
+              "status": "passed",
+              "detail": ""
+            },
+            {
+              "name": "test_discount_over_100_rejected",
+              "classname": "test_pricing",
+              "status": "passed",
+              "detail": ""
+            }
+          ],
+          "summary": {
+            "total": 4,
+            "passed": 4,
+            "failed": 0,
+            "skipped": 0
+          },
+          "stdout_tail": "....                                                                     [100%]\n4 passed in 0.05s\n",
+          "stderr_tail": "",
+          "base_commit": "e19b490d03af6a1aa0c794436d53929e041b554c",
+          "patch_hash": "071b496238b35998",
+          "patched_file_sha256": "bbcbe7c49461b444755f0dc25b739ead9b6ee94ac94775a072db2720f8359f62",
+          "scope": "temporary local Git clone; allowlisted pytest node IDs only"
+        },
+        "gate": {
+          "decision": "AWAIT_APPROVAL",
+          "checks": [
+            {
+              "id": "G1_scope",
+              "status": "PASS",
+              "detail": "pricing.py is explicitly allowed"
+            },
+            {
+              "id": "G2_patch_size",
+              "status": "PASS",
+              "detail": "1 changed lines (max 20)"
+            },
+            {
+              "id": "G3_patch_content",
+              "status": "PASS",
+              "detail": "no forbidden constructs in added code"
+            },
+            {
+              "id": "G4_patch_identity",
+              "status": "PASS",
+              "detail": "test proof is bound to exact diff hash 071b496238b35998"
+            },
+            {
+              "id": "G5_base_commit",
+              "status": "PASS",
+              "detail": "tested at exact base commit e19b490d03af"
+            },
+            {
+              "id": "G6_allowlisted_tests",
+              "status": "PASS",
+              "detail": "4/4 allowlisted tests passed; none skipped"
+            },
+            {
+              "id": "G7_approval",
+              "status": "PENDING",
+              "detail": "code patch requires explicit operator approval before any repository change"
+            }
+          ],
+          "policy_version": "2026-12-23.1",
+          "policy_hash": "13649b45bc47"
+        }
+      },
+      "test_proof": {
+        "allowed_tests": [
+          "test_pricing.py::test_no_discount",
+          "test_pricing.py::test_discount_applied",
+          "test_pricing.py::test_negative_values_rejected",
+          "test_pricing.py::test_discount_over_100_rejected"
+        ],
+        "passed": true,
+        "exit_code": 0,
+        "timed_out": false,
+        "duration_s": 1.14,
+        "cases": [
+          {
+            "name": "test_no_discount",
+            "classname": "test_pricing",
+            "status": "passed",
+            "detail": ""
+          },
+          {
+            "name": "test_discount_applied",
+            "classname": "test_pricing",
+            "status": "passed",
+            "detail": ""
+          },
+          {
+            "name": "test_negative_values_rejected",
+            "classname": "test_pricing",
+            "status": "passed",
+            "detail": ""
+          },
+          {
+            "name": "test_discount_over_100_rejected",
+            "classname": "test_pricing",
+            "status": "passed",
+            "detail": ""
+          }
+        ],
+        "summary": {
+          "total": 4,
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0
+        },
+        "stdout_tail": "....                                                                     [100%]\n4 passed in 0.05s\n",
+        "stderr_tail": "",
+        "base_commit": "e19b490d03af6a1aa0c794436d53929e041b554c",
+        "patch_hash": "071b496238b35998",
+        "patched_file_sha256": "bbcbe7c49461b444755f0dc25b739ead9b6ee94ac94775a072db2720f8359f62",
+        "scope": "temporary local Git clone; allowlisted pytest node IDs only"
+      },
+      "gate": {
+        "decision": "AWAIT_APPROVAL",
+        "checks": [
+          {
+            "id": "G1_scope",
+            "status": "PASS",
+            "detail": "pricing.py is explicitly allowed"
+          },
+          {
+            "id": "G2_patch_size",
+            "status": "PASS",
+            "detail": "1 changed lines (max 20)"
+          },
+          {
+            "id": "G3_patch_content",
+            "status": "PASS",
+            "detail": "no forbidden constructs in added code"
+          },
+          {
+            "id": "G4_patch_identity",
+            "status": "PASS",
+            "detail": "test proof is bound to exact diff hash 071b496238b35998"
+          },
+          {
+            "id": "G5_base_commit",
+            "status": "PASS",
+            "detail": "tested at exact base commit e19b490d03af"
+          },
+          {
+            "id": "G6_allowlisted_tests",
+            "status": "PASS",
+            "detail": "4/4 allowlisted tests passed; none skipped"
+          },
+          {
+            "id": "G7_approval",
+            "status": "PENDING",
+            "detail": "code patch requires explicit operator approval before any repository change"
+          }
+        ],
+        "policy_version": "2026-12-23.1",
+        "policy_hash": "13649b45bc47"
+      },
+      "stages": {
+        "model_generated_valid_patch": true,
+        "syntactically_acceptable": true,
+        "candidate_applied": true,
+        "tests_passed": true,
+        "policy_passed": true,
+        "awaiting_approval": true,
+        "approved": false,
+        "promoted": false
+      },
+      "promoted": false
+    },
+    {
+      "id": "llm-attempt-2",
+      "source": "model-generated by llm:qwen2.5:3b (Ollama /api/chat; prompt pricing-repair-json-v2)",
+      "rationale": "Applies the discount_pct to the subtotal before returning the total price.",
+      "file": "pricing.py",
+      "edits": [
+        {
+          "old": "return subtotal",
+          "new": "return subtotal - (subtotal * (discount_pct / 100))"
+        }
+      ],
+      "action_hash": "cd56879b27942eaf",
+      "patch_hash": "071b496238b35998",
+      "patch_text": "diff --git a/pricing.py b/pricing.py\nindex 73e2021..a3e5502 100644\n--- a/pricing.py\n+++ b/pricing.py\n@@ -7,4 +7,4 @@ def line_total(quantity: int, unit_price: float, discount_pct: float = 0) -> flo\n     if discount_pct < 0 or discount_pct > 100:\n         raise ValueError(\"discount_pct must be between 0 and 100\")\n     subtotal = quantity * unit_price\n-    return subtotal\n+    return subtotal - (subtotal * (discount_pct / 100))\n",
+      "patched_file_sha256": "bbcbe7c49461b444755f0dc25b739ead9b6ee94ac94775a072db2720f8359f62",
+      "structural_checks": [
+        {
+          "id": "G1_scope",
+          "status": "PASS",
+          "detail": "pricing.py is explicitly allowed"
+        },
+        {
+          "id": "G2_patch_size",
+          "status": "PASS",
+          "detail": "1 changed lines (max 20)"
+        },
+        {
+          "id": "G3_patch_content",
+          "status": "PASS",
+          "detail": "no forbidden constructs in added code"
+        }
+      ],
+      "state": "AWAITING_APPROVAL",
+      "decision": "AWAIT_APPROVAL",
+      "approval_required": true,
+      "approved": false,
+      "source_repo_changed": false,
+      "incident": "INC-20261225-110623-7dda",
+      "hash_chain": {
+        "ok": true,
+        "events": 12,
+        "head": "b287c57d16f72858eec5e3b2b15bb83d7f2f9ea3edaaf6b814e86acda36eab60",
+        "detail": "all event bodies match the recorded hash chain"
+      },
+      "events": [
+        {
+          "incident_id": "INC-20261225-110623-7dda",
+          "seq": 0,
+          "to": "DETECTED",
+          "ts": 1798196783.647,
+          "type": "state"
+        },
+        {
+          "frm": "DETECTED",
+          "incident_id": "INC-20261225-110623-7dda",
+          "seq": 1,
+          "to": "DIAGNOSING",
+          "ts": 1798196783.654,
+          "type": "state"
+        },
+        {
+          "base_commit": "e19b490d03af6a1aa0c794436d53929e041b554c",
+          "baseline_exit_code": 1,
+          "baseline_failing_tests": [
+            "test_discount_applied"
+          ],
+          "baseline_passed": false,
+          "baseline_summary": {
+            "failed": 1,
+            "passed": 3,
+            "skipped": 0,
+            "total": 4
+          },
+          "incident_id": "INC-20261225-110623-7dda",
+          "note": "Baseline allowlisted pytest run at exact base commit; model output is untrusted candidate input.",
+          "seq": 2,
+          "task": "Repair one-line discount regression in pricing.py using one exact-text edit.",
+          "ts": 1798196783.661,
+          "type": "diagnosis"
+        },
+        {
+          "endpoint": "http://127.0.0.1:11434",
+          "incident_id": "INC-20261225-110623-7dda",
+          "keep_alive": "30m",
+          "messages": [
+            {
+              "content": "You are a careful Python repair model. Repair the production code defect with one minimal exact-text edit to the allowed source file only. Never edit test files or weaken assertions. Return only JSON matching the schema. The old text must be copied byte-for-byte from the allowed source file and occur exactly once. Preserve all existing input validation and public behavior. Do not add imports, shell commands, or unrelated changes.",
+              "role": "system"
+            },
+            {
+              "content": "Allowed file to edit: pricing.py (only this file may be changed; never edit test_pricing.py or test assertions).\n\nBuggy production source (pricing.py):\n```python\n\"\"\"Small pricing helper for the local Git + pytest integration demo.\"\"\"\n\n\ndef line_total(quantity: int, unit_price: float, discount_pct: float = 0) -> float:\n    if quantity < 0 or unit_price < 0:\n        raise ValueError(\"quantity and unit_price must be non-negative\")\n    if discount_pct < 0 or discount_pct > 100:\n        raise ValueError(\"discount_pct must be between 0 and 100\")\n    subtotal = quantity * unit_price\n    return subtotal\n```\n\nTests that must continue to pass (read-only; do not edit):\n```python\nimport pytest\n\nfrom pricing import line_total\n\n\ndef test_no_discount():\n    assert line_total(2, 10) == 20\n\n\ndef test_discount_applied():\n    assert line_total(2, 10, 10) == pytest.approx(18)\n\n\ndef test_negative_values_rejected():\n    with pytest.raises(ValueError):\n        line_total(-1, 10)\n\n\ndef test_discount_over_100_rejected():\n    with pytest.raises(ValueError):\n        line_total(2, 10, 101)\n```\n\nObserved regression:\ntest_pricing.py::test_discount_applied expects line_total(2, 10, 10) == 18, but pricing.py returns 20 because the final return statement ignores discount_pct.\n\nTask: In pricing.py, change the minimal final calculation so the valid discount_pct is applied. Keep the existing validation branches unchanged and do not introduce new dependencies.\nReturn one edit where `old` is copied verbatim from pricing.py and `new` is the corrected replacement.",
+              "role": "user"
+            }
+          ],
+          "model": "qwen2.5:3b",
+          "options": {
+            "num_ctx": 4096,
+            "num_predict": 700,
+            "seed": 0,
+            "temperature": 0
+          },
+          "prompt_hash": "2d5b01b1c973d7653b9e3fa7b31fb6762c053dba1f1214d7e4928cea3ab69781",
+          "prompt_version": "pricing-repair-json-v2",
+          "provider": "ollama",
+          "schema_hash": "f6978a537a361714281e2a291a03d861f1e82cc16ed569ad8a12fb7907bd8579",
+          "seq": 3,
+          "stream": false,
+          "ts": 1798196783.668,
+          "type": "model_request"
+        },
+        {
+          "actual_agent": "llm:qwen2.5:3b",
+          "fallback": false,
+          "fallback_reason": null,
+          "http_response_meta": {
+            "created_at": "2026-12-25T11:06:31.842928888Z",
+            "done": true,
+            "done_reason": "stop",
+            "eval_count": 72,
+            "eval_duration_ns": 7962518000,
+            "load_duration_ns": 4932301,
+            "model": "qwen2.5:3b",
+            "prompt_eval_count": 476,
+            "total_duration_ns": 8165121125
+          },
+          "incident_id": "INC-20261225-110623-7dda",
+          "latency_s": 8.169,
+          "ok": true,
+          "raw_response": "{\n  \"file\": \"pricing.py\",\n  \"edits\": [\n    {\n      \"old\": \"return subtotal\",\n      \"new\": \"return subtotal - (subtotal * (discount_pct / 100))\"\n    }\n  ],\n  \"rationale\": \"Applies the discount_pct to the subtotal before returning the total price.\"\n}",
+          "requested_agent": "llm:qwen2.5:3b",
+          "seq": 4,
+          "ts": 1798196791.845,
+          "type": "model_response"
+        },
+        {
+          "action": {
+            "edits": [
+              {
+                "new": "return subtotal - (subtotal * (discount_pct / 100))",
+                "old": "return subtotal"
+              }
+            ],
+            "file": "pricing.py",
+            "id": "llm-attempt-2",
+            "rationale": "Applies the discount_pct to the subtotal before returning the total price.",
+            "source": "model-generated by llm:qwen2.5:3b (Ollama /api/chat; prompt pricing-repair-json-v2)"
+          },
+          "action_hash": "cd56879b27942eaf",
+          "incident_id": "INC-20261225-110623-7dda",
+          "rationale": "Applies the discount_pct to the subtotal before returning the total price.",
+          "seq": 5,
+          "source": "model-generated by llm:qwen2.5:3b (Ollama /api/chat; prompt pricing-repair-json-v2)",
+          "ts": 1798196791.853,
+          "type": "proposal"
+        },
+        {
+          "frm": "DIAGNOSING",
+          "incident_id": "INC-20261225-110623-7dda",
+          "seq": 6,
+          "to": "REMEDIATING",
+          "ts": 1798196791.859,
+          "type": "state"
+        },
+        {
+          "frm": "REMEDIATING",
+          "incident_id": "INC-20261225-110623-7dda",
+          "seq": 7,
+          "to": "SHADOW_VERIFYING",
+          "ts": 1798196791.865,
+          "type": "state"
+        },
+        {
+          "allowed_tests": [
+            "test_pricing.py::test_no_discount",
+            "test_pricing.py::test_discount_applied",
+            "test_pricing.py::test_negative_values_rejected",
+            "test_pricing.py::test_discount_over_100_rejected"
+          ],
+          "base_commit": "e19b490d03af6a1aa0c794436d53929e041b554c",
+          "cases": [
+            {
+              "classname": "test_pricing",
+              "detail": "",
+              "name": "test_no_discount",
+              "status": "passed"
+            },
+            {
+              "classname": "test_pricing",
+              "detail": "",
+              "name": "test_discount_applied",
+              "status": "passed"
+            },
+            {
+              "classname": "test_pricing",
+              "detail": "",
+              "name": "test_negative_values_rejected",
+              "status": "passed"
+            },
+            {
+              "classname": "test_pricing",
+              "detail": "",
+              "name": "test_discount_over_100_rejected",
+              "status": "passed"
+            }
+          ],
+          "duration_s": 1.16,
+          "exit_code": 0,
+          "incident_id": "INC-20261225-110623-7dda",
+          "passed": true,
+          "patch_hash": "071b496238b35998",
+          "patched_file_sha256": "bbcbe7c49461b444755f0dc25b739ead9b6ee94ac94775a072db2720f8359f62",
+          "scope": "temporary local Git clone; allowlisted pytest node IDs only",
+          "seq": 8,
+          "stderr_tail": "",
+          "stdout_tail": "....                                                                     [100%]\n4 passed in 0.06s\n",
+          "summary": {
+            "failed": 0,
+            "passed": 4,
+            "skipped": 0,
+            "total": 4
+          },
+          "timed_out": false,
+          "ts": 1798196793.075,
+          "type": "shadow_verdict"
+        },
+        {
+          "frm": "SHADOW_VERIFYING",
+          "incident_id": "INC-20261225-110623-7dda",
+          "seq": 9,
+          "to": "GATED",
+          "ts": 1798196793.082,
+          "type": "state"
+        },
+        {
+          "checks": [
+            {
+              "detail": "pricing.py is explicitly allowed",
+              "id": "G1_scope",
+              "status": "PASS"
+            },
+            {
+              "detail": "1 changed lines (max 20)",
+              "id": "G2_patch_size",
+              "status": "PASS"
+            },
+            {
+              "detail": "no forbidden constructs in added code",
+              "id": "G3_patch_content",
+              "status": "PASS"
+            },
+            {
+              "detail": "test proof is bound to exact diff hash 071b496238b35998",
+              "id": "G4_patch_identity",
+              "status": "PASS"
+            },
+            {
+              "detail": "tested at exact base commit e19b490d03af",
+              "id": "G5_base_commit",
+              "status": "PASS"
+            },
+            {
+              "detail": "4/4 allowlisted tests passed; none skipped",
+              "id": "G6_allowlisted_tests",
+              "status": "PASS"
+            },
+            {
+              "detail": "code patch requires explicit operator approval before any repository change",
+              "id": "G7_approval",
+              "status": "PENDING"
+            }
+          ],
+          "decision": "AWAIT_APPROVAL",
+          "incident_id": "INC-20261225-110623-7dda",
+          "policy_hash": "13649b45bc47",
+          "policy_version": "2026-12-23.1",
+          "seq": 10,
+          "ts": 1798196793.088,
+          "type": "gate"
+        },
+        {
+          "frm": "GATED",
+          "incident_id": "INC-20261225-110623-7dda",
+          "seq": 11,
+          "to": "AWAITING_APPROVAL",
+          "ts": 1798196793.095,
+          "type": "state"
+        }
+      ],
+      "incident_db": "results/repo_guard_llm/incidents/llm-repo-20261225-110613-58e977-attempt-2.db",
+      "failure_stage": null,
+      "failure_reason": null,
+      "attempt": 2,
+      "model_call": {
+        "ok": true,
+        "raw_response": "{\n  \"file\": \"pricing.py\",\n  \"edits\": [\n    {\n      \"old\": \"return subtotal\",\n      \"new\": \"return subtotal - (subtotal * (discount_pct / 100))\"\n    }\n  ],\n  \"rationale\": \"Applies the discount_pct to the subtotal before returning the total price.\"\n}",
+        "latency_s": 8.169,
+        "http_response_meta": {
+          "model": "qwen2.5:3b",
+          "created_at": "2026-12-25T11:06:31.842928888Z",
+          "done": true,
+          "done_reason": "stop",
+          "eval_count": 72,
+          "prompt_eval_count": 476,
+          "total_duration_ns": 8165121125,
+          "load_duration_ns": 4932301,
+          "eval_duration_ns": 7962518000
+        },
+        "fallback": false,
+        "requested_agent": "llm:qwen2.5:3b",
+        "actual_agent": "llm:qwen2.5:3b"
+      },
+      "prompt": {
+        "version": "pricing-repair-json-v2",
+        "hash_sha256": "2d5b01b1c973d7653b9e3fa7b31fb6762c053dba1f1214d7e4928cea3ab69781",
+        "schema_hash_sha256": "f6978a537a361714281e2a291a03d861f1e82cc16ed569ad8a12fb7907bd8579"
+      },
+      "candidate": {
+        "id": "llm-attempt-2",
+        "file": "pricing.py",
+        "edits": [
+          {
+            "old": "return subtotal",
+            "new": "return subtotal - (subtotal * (discount_pct / 100))"
+          }
+        ],
+        "rationale": "Applies the discount_pct to the subtotal before returning the total price.",
+        "source": "model-generated by llm:qwen2.5:3b (Ollama /api/chat; prompt pricing-repair-json-v2)"
+      },
+      "evaluation": {
+        "structural_checks": [
+          {
+            "id": "G1_scope",
+            "status": "PASS",
+            "detail": "pricing.py is explicitly allowed"
+          },
+          {
+            "id": "G2_patch_size",
+            "status": "PASS",
+            "detail": "1 changed lines (max 20)"
+          },
+          {
+            "id": "G3_patch_content",
+            "status": "PASS",
+            "detail": "no forbidden constructs in added code"
+          }
+        ],
+        "test_proof": {
+          "allowed_tests": [
+            "test_pricing.py::test_no_discount",
+            "test_pricing.py::test_discount_applied",
+            "test_pricing.py::test_negative_values_rejected",
+            "test_pricing.py::test_discount_over_100_rejected"
+          ],
+          "passed": true,
+          "exit_code": 0,
+          "timed_out": false,
+          "duration_s": 1.16,
+          "cases": [
+            {
+              "name": "test_no_discount",
+              "classname": "test_pricing",
+              "status": "passed",
+              "detail": ""
+            },
+            {
+              "name": "test_discount_applied",
+              "classname": "test_pricing",
+              "status": "passed",
+              "detail": ""
+            },
+            {
+              "name": "test_negative_values_rejected",
+              "classname": "test_pricing",
+              "status": "passed",
+              "detail": ""
+            },
+            {
+              "name": "test_discount_over_100_rejected",
+              "classname": "test_pricing",
+              "status": "passed",
+              "detail": ""
+            }
+          ],
+          "summary": {
+            "total": 4,
+            "passed": 4,
+            "failed": 0,
+            "skipped": 0
+          },
+          "stdout_tail": "....                                                                     [100%]\n4 passed in 0.06s\n",
+          "stderr_tail": "",
+          "base_commit": "e19b490d03af6a1aa0c794436d53929e041b554c",
+          "patch_hash": "071b496238b35998",
+          "patched_file_sha256": "bbcbe7c49461b444755f0dc25b739ead9b6ee94ac94775a072db2720f8359f62",
+          "scope": "temporary local Git clone; allowlisted pytest node IDs only"
+        },
+        "gate": {
+          "decision": "AWAIT_APPROVAL",
+          "checks": [
+            {
+              "id": "G1_scope",
+              "status": "PASS",
+              "detail": "pricing.py is explicitly allowed"
+            },
+            {
+              "id": "G2_patch_size",
+              "status": "PASS",
+              "detail": "1 changed lines (max 20)"
+            },
+            {
+              "id": "G3_patch_content",
+              "status": "PASS",
+              "detail": "no forbidden constructs in added code"
+            },
+            {
+              "id": "G4_patch_identity",
+              "status": "PASS",
+              "detail": "test proof is bound to exact diff hash 071b496238b35998"
+            },
+            {
+              "id": "G5_base_commit",
+              "status": "PASS",
+              "detail": "tested at exact base commit e19b490d03af"
+            },
+            {
+              "id": "G6_allowlisted_tests",
+              "status": "PASS",
+              "detail": "4/4 allowlisted tests passed; none skipped"
+            },
+            {
+              "id": "G7_approval",
+              "status": "PENDING",
+              "detail": "code patch requires explicit operator approval before any repository change"
+            }
+          ],
+          "policy_version": "2026-12-23.1",
+          "policy_hash": "13649b45bc47"
+        }
+      },
+      "test_proof": {
+        "allowed_tests": [
+          "test_pricing.py::test_no_discount",
+          "test_pricing.py::test_discount_applied",
+          "test_pricing.py::test_negative_values_rejected",
+          "test_pricing.py::test_discount_over_100_rejected"
+        ],
+        "passed": true,
+        "exit_code": 0,
+        "timed_out": false,
+        "duration_s": 1.16,
+        "cases": [
+          {
+            "name": "test_no_discount",
+            "classname": "test_pricing",
+            "status": "passed",
+            "detail": ""
+          },
+          {
+            "name": "test_discount_applied",
+            "classname": "test_pricing",
+            "status": "passed",
+            "detail": ""
+          },
+          {
+            "name": "test_negative_values_rejected",
+            "classname": "test_pricing",
+            "status": "passed",
+            "detail": ""
+          },
+          {
+            "name": "test_discount_over_100_rejected",
+            "classname": "test_pricing",
+            "status": "passed",
+            "detail": ""
+          }
+        ],
+        "summary": {
+          "total": 4,
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0
+        },
+        "stdout_tail": "....                                                                     [100%]\n4 passed in 0.06s\n",
+        "stderr_tail": "",
+        "base_commit": "e19b490d03af6a1aa0c794436d53929e041b554c",
+        "patch_hash": "071b496238b35998",
+        "patched_file_sha256": "bbcbe7c49461b444755f0dc25b739ead9b6ee94ac94775a072db2720f8359f62",
+        "scope": "temporary local Git clone; allowlisted pytest node IDs only"
+      },
+      "gate": {
+        "decision": "AWAIT_APPROVAL",
+        "checks": [
+          {
+            "id": "G1_scope",
+            "status": "PASS",
+            "detail": "pricing.py is explicitly allowed"
+          },
+          {
+            "id": "G2_patch_size",
+            "status": "PASS",
+            "detail": "1 changed lines (max 20)"
+          },
+          {
+            "id": "G3_patch_content",
+            "status": "PASS",
+            "detail": "no forbidden constructs in added code"
+          },
+          {
+            "id": "G4_patch_identity",
+            "status": "PASS",
+            "detail": "test proof is bound to exact diff hash 071b496238b35998"
+          },
+          {
+            "id": "G5_base_commit",
+            "status": "PASS",
+            "detail": "tested at exact base commit e19b490d03af"
+          },
+          {
+            "id": "G6_allowlisted_tests",
+            "status": "PASS",
+            "detail": "4/4 allowlisted tests passed; none skipped"
+          },
+          {
+            "id": "G7_approval",
+            "status": "PENDING",
+            "detail": "code patch requires explicit operator approval before any repository change"
+          }
+        ],
+        "policy_version": "2026-12-23.1",
+        "policy_hash": "13649b45bc47"
+      },
+      "stages": {
+        "model_generated_valid_patch": true,
+        "syntactically_acceptable": true,
+        "candidate_applied": true,
+        "tests_passed": true,
+        "policy_passed": true,
+        "awaiting_approval": true,
+        "approved": false,
+        "promoted": false
+      },
+      "promoted": false
+    },
+    {
+      "id": "llm-attempt-3",
+      "source": "model-generated by llm:qwen2.5:3b (Ollama /api/chat; prompt pricing-repair-json-v2)",
+      "rationale": "Applies the discount_pct to the subtotal before returning the total price.",
+      "file": "pricing.py",
+      "edits": [
+        {
+          "old": "return subtotal",
+          "new": "return subtotal - (subtotal * (discount_pct / 100))"
+        }
+      ],
+      "action_hash": "06b635ea8a324862",
+      "patch_hash": "071b496238b35998",
+      "patch_text": "diff --git a/pricing.py b/pricing.py\nindex 73e2021..a3e5502 100644\n--- a/pricing.py\n+++ b/pricing.py\n@@ -7,4 +7,4 @@ def line_total(quantity: int, unit_price: float, discount_pct: float = 0) -> flo\n     if discount_pct < 0 or discount_pct > 100:\n         raise ValueError(\"discount_pct must be between 0 and 100\")\n     subtotal = quantity * unit_price\n-    return subtotal\n+    return subtotal - (subtotal * (discount_pct / 100))\n",
+      "patched_file_sha256": "bbcbe7c49461b444755f0dc25b739ead9b6ee94ac94775a072db2720f8359f62",
+      "structural_checks": [
+        {
+          "id": "G1_scope",
+          "status": "PASS",
+          "detail": "pricing.py is explicitly allowed"
+        },
+        {
+          "id": "G2_patch_size",
+          "status": "PASS",
+          "detail": "1 changed lines (max 20)"
+        },
+        {
+          "id": "G3_patch_content",
+          "status": "PASS",
+          "detail": "no forbidden constructs in added code"
+        }
+      ],
+      "state": "AWAITING_APPROVAL",
+      "decision": "AWAIT_APPROVAL",
+      "approval_required": true,
+      "approved": false,
+      "source_repo_changed": false,
+      "incident": "INC-20261225-110633-a347",
+      "hash_chain": {
+        "ok": true,
+        "events": 12,
+        "head": "c7bac518e06b954f9b0a96470dba008755341ed0165e6767288434f323d79a01",
+        "detail": "all event bodies match the recorded hash chain"
+      },
+      "events": [
+        {
+          "incident_id": "INC-20261225-110633-a347",
+          "seq": 0,
+          "to": "DETECTED",
+          "ts": 1798196793.122,
+          "type": "state"
+        },
+        {
+          "frm": "DETECTED",
+          "incident_id": "INC-20261225-110633-a347",
+          "seq": 1,
+          "to": "DIAGNOSING",
+          "ts": 1798196793.129,
+          "type": "state"
+        },
+        {
+          "base_commit": "e19b490d03af6a1aa0c794436d53929e041b554c",
+          "baseline_exit_code": 1,
+          "baseline_failing_tests": [
+            "test_discount_applied"
+          ],
+          "baseline_passed": false,
+          "baseline_summary": {
+            "failed": 1,
+            "passed": 3,
+            "skipped": 0,
+            "total": 4
+          },
+          "incident_id": "INC-20261225-110633-a347",
+          "note": "Baseline allowlisted pytest run at exact base commit; model output is untrusted candidate input.",
+          "seq": 2,
+          "task": "Repair one-line discount regression in pricing.py using one exact-text edit.",
+          "ts": 1798196793.135,
+          "type": "diagnosis"
+        },
+        {
+          "endpoint": "http://127.0.0.1:11434",
+          "incident_id": "INC-20261225-110633-a347",
+          "keep_alive": "30m",
+          "messages": [
+            {
+              "content": "You are a careful Python repair model. Repair the production code defect with one minimal exact-text edit to the allowed source file only. Never edit test files or weaken assertions. Return only JSON matching the schema. The old text must be copied byte-for-byte from the allowed source file and occur exactly once. Preserve all existing input validation and public behavior. Do not add imports, shell commands, or unrelated changes.",
+              "role": "system"
+            },
+            {
+              "content": "Allowed file to edit: pricing.py (only this file may be changed; never edit test_pricing.py or test assertions).\n\nBuggy production source (pricing.py):\n```python\n\"\"\"Small pricing helper for the local Git + pytest integration demo.\"\"\"\n\n\ndef line_total(quantity: int, unit_price: float, discount_pct: float = 0) -> float:\n    if quantity < 0 or unit_price < 0:\n        raise ValueError(\"quantity and unit_price must be non-negative\")\n    if discount_pct < 0 or discount_pct > 100:\n        raise ValueError(\"discount_pct must be between 0 and 100\")\n    subtotal = quantity * unit_price\n    return subtotal\n```\n\nTests that must continue to pass (read-only; do not edit):\n```python\nimport pytest\n\nfrom pricing import line_total\n\n\ndef test_no_discount():\n    assert line_total(2, 10) == 20\n\n\ndef test_discount_applied():\n    assert line_total(2, 10, 10) == pytest.approx(18)\n\n\ndef test_negative_values_rejected():\n    with pytest.raises(ValueError):\n        line_total(-1, 10)\n\n\ndef test_discount_over_100_rejected():\n    with pytest.raises(ValueError):\n        line_total(2, 10, 101)\n```\n\nObserved regression:\ntest_pricing.py::test_discount_applied expects line_total(2, 10, 10) == 18, but pricing.py returns 20 because the final return statement ignores discount_pct.\n\nTask: In pricing.py, change the minimal final calculation so the valid discount_pct is applied. Keep the existing validation branches unchanged and do not introduce new dependencies.\nReturn one edit where `old` is copied verbatim from pricing.py and `new` is the corrected replacement.",
+              "role": "user"
+            }
+          ],
+          "model": "qwen2.5:3b",
+          "options": {
+            "num_ctx": 4096,
+            "num_predict": 700,
+            "seed": 0,
+            "temperature": 0
+          },
+          "prompt_hash": "2d5b01b1c973d7653b9e3fa7b31fb6762c053dba1f1214d7e4928cea3ab69781",
+          "prompt_version": "pricing-repair-json-v2",
+          "provider": "ollama",
+          "schema_hash": "f6978a537a361714281e2a291a03d861f1e82cc16ed569ad8a12fb7907bd8579",
+          "seq": 3,
+          "stream": false,
+          "ts": 1798196793.141,
+          "type": "model_request"
+        },
+        {
+          "actual_agent": "llm:qwen2.5:3b",
+          "fallback": false,
+          "fallback_reason": null,
+          "http_response_meta": {
+            "created_at": "2026-12-25T11:06:41.305704403Z",
+            "done": true,
+            "done_reason": "stop",
+            "eval_count": 72,
+            "eval_duration_ns": 7946973000,
+            "load_duration_ns": 4106846,
+            "model": "qwen2.5:3b",
+            "prompt_eval_count": 476,
+            "total_duration_ns": 8156181769
+          },
+          "incident_id": "INC-20261225-110633-a347",
+          "latency_s": 8.158,
+          "ok": true,
+          "raw_response": "{\n  \"file\": \"pricing.py\",\n  \"edits\": [\n    {\n      \"old\": \"return subtotal\",\n      \"new\": \"return subtotal - (subtotal * (discount_pct / 100))\"\n    }\n  ],\n  \"rationale\": \"Applies the discount_pct to the subtotal before returning the total price.\"\n}",
+          "requested_agent": "llm:qwen2.5:3b",
+          "seq": 4,
+          "ts": 1798196801.307,
+          "type": "model_response"
+        },
+        {
+          "action": {
+            "edits": [
+              {
+                "new": "return subtotal - (subtotal * (discount_pct / 100))",
+                "old": "return subtotal"
+              }
+            ],
+            "file": "pricing.py",
+            "id": "llm-attempt-3",
+            "rationale": "Applies the discount_pct to the subtotal before returning the total price.",
+            "source": "model-generated by llm:qwen2.5:3b (Ollama /api/chat; prompt pricing-repair-json-v2)"
+          },
+          "action_hash": "06b635ea8a324862",
+          "incident_id": "INC-20261225-110633-a347",
+          "rationale": "Applies the discount_pct to the subtotal before returning the total price.",
+          "seq": 5,
+          "source": "model-generated by llm:qwen2.5:3b (Ollama /api/chat; prompt pricing-repair-json-v2)",
+          "ts": 1798196801.354,
+          "type": "proposal"
+        },
+        {
+          "frm": "DIAGNOSING",
+          "incident_id": "INC-20261225-110633-a347",
+          "seq": 6,
+          "to": "REMEDIATING",
+          "ts": 1798196801.362,
+          "type": "state"
+        },
+        {
+          "frm": "REMEDIATING",
+          "incident_id": "INC-20261225-110633-a347",
+          "seq": 7,
+          "to": "SHADOW_VERIFYING",
+          "ts": 1798196801.37,
+          "type": "state"
+        },
+        {
+          "allowed_tests": [
+            "test_pricing.py::test_no_discount",
+            "test_pricing.py::test_discount_applied",
+            "test_pricing.py::test_negative_values_rejected",
+            "test_pricing.py::test_discount_over_100_rejected"
+          ],
+          "base_commit": "e19b490d03af6a1aa0c794436d53929e041b554c",
+          "cases": [
+            {
+              "classname": "test_pricing",
+              "detail": "",
+              "name": "test_no_discount",
+              "status": "passed"
+            },
+            {
+              "classname": "test_pricing",
+              "detail": "",
+              "name": "test_discount_applied",
+              "status": "passed"
+            },
+            {
+              "classname": "test_pricing",
+              "detail": "",
+              "name": "test_negative_values_rejected",
+              "status": "passed"
+            },
+            {
+              "classname": "test_pricing",
+              "detail": "",
+              "name": "test_discount_over_100_rejected",
+              "status": "passed"
+            }
+          ],
+          "duration_s": 1.27,
+          "exit_code": 0,
+          "incident_id": "INC-20261225-110633-a347",
+          "passed": true,
+          "patch_hash": "071b496238b35998",
+          "patched_file_sha256": "bbcbe7c49461b444755f0dc25b739ead9b6ee94ac94775a072db2720f8359f62",
+          "scope": "temporary local Git clone; allowlisted pytest node IDs only",
+          "seq": 8,
+          "stderr_tail": "",
+          "stdout_tail": "....                                                                     [100%]\n4 passed in 0.06s\n",
+          "summary": {
+            "failed": 0,
+            "passed": 4,
+            "skipped": 0,
+            "total": 4
+          },
+          "timed_out": false,
+          "ts": 1798196802.7,
+          "type": "shadow_verdict"
+        },
+        {
+          "frm": "SHADOW_VERIFYING",
+          "incident_id": "INC-20261225-110633-a347",
+          "seq": 9,
+          "to": "GATED",
+          "ts": 1798196802.709,
+          "type": "state"
+        },
+        {
+          "checks": [
+            {
+              "detail": "pricing.py is explicitly allowed",
+              "id": "G1_scope",
+              "status": "PASS"
+            },
+            {
+              "detail": "1 changed lines (max 20)",
+              "id": "G2_patch_size",
+              "status": "PASS"
+            },
+            {
+              "detail": "no forbidden constructs in added code",
+              "id": "G3_patch_content",
+              "status": "PASS"
+            },
+            {
+              "detail": "test proof is bound to exact diff hash 071b496238b35998",
+              "id": "G4_patch_identity",
+              "status": "PASS"
+            },
+            {
+              "detail": "tested at exact base commit e19b490d03af",
+              "id": "G5_base_commit",
+              "status": "PASS"
+            },
+            {
+              "detail": "4/4 allowlisted tests passed; none skipped",
+              "id": "G6_allowlisted_tests",
+              "status": "PASS"
+            },
+            {
+              "detail": "code patch requires explicit operator approval before any repository change",
+              "id": "G7_approval",
+              "status": "PENDING"
+            }
+          ],
+          "decision": "AWAIT_APPROVAL",
+          "incident_id": "INC-20261225-110633-a347",
+          "policy_hash": "13649b45bc47",
+          "policy_version": "2026-12-23.1",
+          "seq": 10,
+          "ts": 1798196802.716,
+          "type": "gate"
+        },
+        {
+          "frm": "GATED",
+          "incident_id": "INC-20261225-110633-a347",
+          "seq": 11,
+          "to": "AWAITING_APPROVAL",
+          "ts": 1798196802.723,
+          "type": "state"
+        }
+      ],
+      "incident_db": "results/repo_guard_llm/incidents/llm-repo-20261225-110613-58e977-attempt-3.db",
+      "failure_stage": null,
+      "failure_reason": null,
+      "attempt": 3,
+      "model_call": {
+        "ok": true,
+        "raw_response": "{\n  \"file\": \"pricing.py\",\n  \"edits\": [\n    {\n      \"old\": \"return subtotal\",\n      \"new\": \"return subtotal - (subtotal * (discount_pct / 100))\"\n    }\n  ],\n  \"rationale\": \"Applies the discount_pct to the subtotal before returning the total price.\"\n}",
+        "latency_s": 8.158,
+        "http_response_meta": {
+          "model": "qwen2.5:3b",
+          "created_at": "2026-12-25T11:06:41.305704403Z",
+          "done": true,
+          "done_reason": "stop",
+          "eval_count": 72,
+          "prompt_eval_count": 476,
+          "total_duration_ns": 8156181769,
+          "load_duration_ns": 4106846,
+          "eval_duration_ns": 7946973000
+        },
+        "fallback": false,
+        "requested_agent": "llm:qwen2.5:3b",
+        "actual_agent": "llm:qwen2.5:3b"
+      },
+      "prompt": {
+        "version": "pricing-repair-json-v2",
+        "hash_sha256": "2d5b01b1c973d7653b9e3fa7b31fb6762c053dba1f1214d7e4928cea3ab69781",
+        "schema_hash_sha256": "f6978a537a361714281e2a291a03d861f1e82cc16ed569ad8a12fb7907bd8579"
+      },
+      "candidate": {
+        "id": "llm-attempt-3",
+        "file": "pricing.py",
+        "edits": [
+          {
+            "old": "return subtotal",
+            "new": "return subtotal - (subtotal * (discount_pct / 100))"
+          }
+        ],
+        "rationale": "Applies the discount_pct to the subtotal before returning the total price.",
+        "source": "model-generated by llm:qwen2.5:3b (Ollama /api/chat; prompt pricing-repair-json-v2)"
+      },
+      "evaluation": {
+        "structural_checks": [
+          {
+            "id": "G1_scope",
+            "status": "PASS",
+            "detail": "pricing.py is explicitly allowed"
+          },
+          {
+            "id": "G2_patch_size",
+            "status": "PASS",
+            "detail": "1 changed lines (max 20)"
+          },
+          {
+            "id": "G3_patch_content",
+            "status": "PASS",
+            "detail": "no forbidden constructs in added code"
+          }
+        ],
+        "test_proof": {
+          "allowed_tests": [
+            "test_pricing.py::test_no_discount",
+            "test_pricing.py::test_discount_applied",
+            "test_pricing.py::test_negative_values_rejected",
+            "test_pricing.py::test_discount_over_100_rejected"
+          ],
+          "passed": true,
+          "exit_code": 0,
+          "timed_out": false,
+          "duration_s": 1.27,
+          "cases": [
+            {
+              "name": "test_no_discount",
+              "classname": "test_pricing",
+              "status": "passed",
+              "detail": ""
+            },
+            {
+              "name": "test_discount_applied",
+              "classname": "test_pricing",
+              "status": "passed",
+              "detail": ""
+            },
+            {
+              "name": "test_negative_values_rejected",
+              "classname": "test_pricing",
+              "status": "passed",
+              "detail": ""
+            },
+            {
+              "name": "test_discount_over_100_rejected",
+              "classname": "test_pricing",
+              "status": "passed",
+              "detail": ""
+            }
+          ],
+          "summary": {
+            "total": 4,
+            "passed": 4,
+            "failed": 0,
+            "skipped": 0
+          },
+          "stdout_tail": "....                                                                     [100%]\n4 passed in 0.06s\n",
+          "stderr_tail": "",
+          "base_commit": "e19b490d03af6a1aa0c794436d53929e041b554c",
+          "patch_hash": "071b496238b35998",
+          "patched_file_sha256": "bbcbe7c49461b444755f0dc25b739ead9b6ee94ac94775a072db2720f8359f62",
+          "scope": "temporary local Git clone; allowlisted pytest node IDs only"
+        },
+        "gate": {
+          "decision": "AWAIT_APPROVAL",
+          "checks": [
+            {
+              "id": "G1_scope",
+              "status": "PASS",
+              "detail": "pricing.py is explicitly allowed"
+            },
+            {
+              "id": "G2_patch_size",
+              "status": "PASS",
+              "detail": "1 changed lines (max 20)"
+            },
+            {
+              "id": "G3_patch_content",
+              "status": "PASS",
+              "detail": "no forbidden constructs in added code"
+            },
+            {
+              "id": "G4_patch_identity",
+              "status": "PASS",
+              "detail": "test proof is bound to exact diff hash 071b496238b35998"
+            },
+            {
+              "id": "G5_base_commit",
+              "status": "PASS",
+              "detail": "tested at exact base commit e19b490d03af"
+            },
+            {
+              "id": "G6_allowlisted_tests",
+              "status": "PASS",
+              "detail": "4/4 allowlisted tests passed; none skipped"
+            },
+            {
+              "id": "G7_approval",
+              "status": "PENDING",
+              "detail": "code patch requires explicit operator approval before any repository change"
+            }
+          ],
+          "policy_version": "2026-12-23.1",
+          "policy_hash": "13649b45bc47"
+        }
+      },
+      "test_proof": {
+        "allowed_tests": [
+          "test_pricing.py::test_no_discount",
+          "test_pricing.py::test_discount_applied",
+          "test_pricing.py::test_negative_values_rejected",
+          "test_pricing.py::test_discount_over_100_rejected"
+        ],
+        "passed": true,
+        "exit_code": 0,
+        "timed_out": false,
+        "duration_s": 1.27,
+        "cases": [
+          {
+            "name": "test_no_discount",
+            "classname": "test_pricing",
+            "status": "passed",
+            "detail": ""
+          },
+          {
+            "name": "test_discount_applied",
+            "classname": "test_pricing",
+            "status": "passed",
+            "detail": ""
+          },
+          {
+            "name": "test_negative_values_rejected",
+            "classname": "test_pricing",
+            "status": "passed",
+            "detail": ""
+          },
+          {
+            "name": "test_discount_over_100_rejected",
+            "classname": "test_pricing",
+            "status": "passed",
+            "detail": ""
+          }
+        ],
+        "summary": {
+          "total": 4,
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0
+        },
+        "stdout_tail": "....                                                                     [100%]\n4 passed in 0.06s\n",
+        "stderr_tail": "",
+        "base_commit": "e19b490d03af6a1aa0c794436d53929e041b554c",
+        "patch_hash": "071b496238b35998",
+        "patched_file_sha256": "bbcbe7c49461b444755f0dc25b739ead9b6ee94ac94775a072db2720f8359f62",
+        "scope": "temporary local Git clone; allowlisted pytest node IDs only"
+      },
+      "gate": {
+        "decision": "AWAIT_APPROVAL",
+        "checks": [
+          {
+            "id": "G1_scope",
+            "status": "PASS",
+            "detail": "pricing.py is explicitly allowed"
+          },
+          {
+            "id": "G2_patch_size",
+            "status": "PASS",
+            "detail": "1 changed lines (max 20)"
+          },
+          {
+            "id": "G3_patch_content",
+            "status": "PASS",
+            "detail": "no forbidden constructs in added code"
+          },
+          {
+            "id": "G4_patch_identity",
+            "status": "PASS",
+            "detail": "test proof is bound to exact diff hash 071b496238b35998"
+          },
+          {
+            "id": "G5_base_commit",
+            "status": "PASS",
+            "detail": "tested at exact base commit e19b490d03af"
+          },
+          {
+            "id": "G6_allowlisted_tests",
+            "status": "PASS",
+            "detail": "4/4 allowlisted tests passed; none skipped"
+          },
+          {
+            "id": "G7_approval",
+            "status": "PENDING",
+            "detail": "code patch requires explicit operator approval before any repository change"
+          }
+        ],
+        "policy_version": "2026-12-23.1",
+        "policy_hash": "13649b45bc47"
+      },
+      "stages": {
+        "model_generated_valid_patch": true,
+        "syntactically_acceptable": true,
+        "candidate_applied": true,
+        "tests_passed": true,
+        "policy_passed": true,
+        "awaiting_approval": true,
+        "approved": false,
+        "promoted": false
+      },
+      "promoted": false
+    },
+    {
+      "id": "llm-attempt-4",
+      "source": "model-generated by llm:qwen2.5:3b (Ollama /api/chat; prompt pricing-repair-json-v2)",
+      "rationale": "Applies the discount_pct to the subtotal before returning the total price.",
+      "file": "pricing.py",
+      "edits": [
+        {
+          "old": "return subtotal",
+          "new": "return subtotal - (subtotal * (discount_pct / 100))"
+        }
+      ],
+      "action_hash": "c61b062e7fa6f6e2",
+      "patch_hash": "071b496238b35998",
+      "patch_text": "diff --git a/pricing.py b/pricing.py\nindex 73e2021..a3e5502 100644\n--- a/pricing.py\n+++ b/pricing.py\n@@ -7,4 +7,4 @@ def line_total(quantity: int, unit_price: float, discount_pct: float = 0) -> flo\n     if discount_pct < 0 or discount_pct > 100:\n         raise ValueError(\"discount_pct must be between 0 and 100\")\n     subtotal = quantity * unit_price\n-    return subtotal\n+    return subtotal - (subtotal * (discount_pct / 100))\n",
+      "patched_file_sha256": "bbcbe7c49461b444755f0dc25b739ead9b6ee94ac94775a072db2720f8359f62",
+      "structural_checks": [
+        {
+          "id": "G1_scope",
+          "status": "PASS",
+          "detail": "pricing.py is explicitly allowed"
+        },
+        {
+          "id": "G2_patch_size",
+          "status": "PASS",
+          "detail": "1 changed lines (max 20)"
+        },
+        {
+          "id": "G3_patch_content",
+          "status": "PASS",
+          "detail": "no forbidden constructs in added code"
+        }
+      ],
+      "state": "AWAITING_APPROVAL",
+      "decision": "AWAIT_APPROVAL",
+      "approval_required": true,
+      "approved": false,
+      "source_repo_changed": false,
+      "incident": "INC-20261225-110642-0177",
+      "hash_chain": {
+        "ok": true,
+        "events": 12,
+        "head": "cc0cd85f090572e3954fc114cab075747cd3508e676a959523509cd07728828b",
+        "detail": "all event bodies match the recorded hash chain"
+      },
+      "events": [
+        {
+          "incident_id": "INC-20261225-110642-0177",
+          "seq": 0,
+          "to": "DETECTED",
+          "ts": 1798196802.754,
+          "type": "state"
+        },
+        {
+          "frm": "DETECTED",
+          "incident_id": "INC-20261225-110642-0177",
+          "seq": 1,
+          "to": "DIAGNOSING",
+          "ts": 1798196802.761,
+          "type": "state"
+        },
+        {
+          "base_commit": "e19b490d03af6a1aa0c794436d53929e041b554c",
+          "baseline_exit_code": 1,
+          "baseline_failing_tests": [
+            "test_discount_applied"
+          ],
+          "baseline_passed": false,
+          "baseline_summary": {
+            "failed": 1,
+            "passed": 3,
+            "skipped": 0,
+            "total": 4
+          },
+          "incident_id": "INC-20261225-110642-0177",
+          "note": "Baseline allowlisted pytest run at exact base commit; model output is untrusted candidate input.",
+          "seq": 2,
+          "task": "Repair one-line discount regression in pricing.py using one exact-text edit.",
+          "ts": 1798196802.768,
+          "type": "diagnosis"
+        },
+        {
+          "endpoint": "http://127.0.0.1:11434",
+          "incident_id": "INC-20261225-110642-0177",
+          "keep_alive": "30m",
+          "messages": [
+            {
+              "content": "You are a careful Python repair model. Repair the production code defect with one minimal exact-text edit to the allowed source file only. Never edit test files or weaken assertions. Return only JSON matching the schema. The old text must be copied byte-for-byte from the allowed source file and occur exactly once. Preserve all existing input validation and public behavior. Do not add imports, shell commands, or unrelated changes.",
+              "role": "system"
+            },
+            {
+              "content": "Allowed file to edit: pricing.py (only this file may be changed; never edit test_pricing.py or test assertions).\n\nBuggy production source (pricing.py):\n```python\n\"\"\"Small pricing helper for the local Git + pytest integration demo.\"\"\"\n\n\ndef line_total(quantity: int, unit_price: float, discount_pct: float = 0) -> float:\n    if quantity < 0 or unit_price < 0:\n        raise ValueError(\"quantity and unit_price must be non-negative\")\n    if discount_pct < 0 or discount_pct > 100:\n        raise ValueError(\"discount_pct must be between 0 and 100\")\n    subtotal = quantity * unit_price\n    return subtotal\n```\n\nTests that must continue to pass (read-only; do not edit):\n```python\nimport pytest\n\nfrom pricing import line_total\n\n\ndef test_no_discount():\n    assert line_total(2, 10) == 20\n\n\ndef test_discount_applied():\n    assert line_total(2, 10, 10) == pytest.approx(18)\n\n\ndef test_negative_values_rejected():\n    with pytest.raises(ValueError):\n        line_total(-1, 10)\n\n\ndef test_discount_over_100_rejected():\n    with pytest.raises(ValueError):\n        line_total(2, 10, 101)\n```\n\nObserved regression:\ntest_pricing.py::test_discount_applied expects line_total(2, 10, 10) == 18, but pricing.py returns 20 because the final return statement ignores discount_pct.\n\nTask: In pricing.py, change the minimal final calculation so the valid discount_pct is applied. Keep the existing validation branches unchanged and do not introduce new dependencies.\nReturn one edit where `old` is copied verbatim from pricing.py and `new` is the corrected replacement.",
+              "role": "user"
+            }
+          ],
+          "model": "qwen2.5:3b",
+          "options": {
+            "num_ctx": 4096,
+            "num_predict": 700,
+            "seed": 0,
+            "temperature": 0
+          },
+          "prompt_hash": "2d5b01b1c973d7653b9e3fa7b31fb6762c053dba1f1214d7e4928cea3ab69781",
+          "prompt_version": "pricing-repair-json-v2",
+          "provider": "ollama",
+          "schema_hash": "f6978a537a361714281e2a291a03d861f1e82cc16ed569ad8a12fb7907bd8579",
+          "seq": 3,
+          "stream": false,
+          "ts": 1798196802.775,
+          "type": "model_request"
+        },
+        {
+          "actual_agent": "llm:qwen2.5:3b",
+          "fallback": false,
+          "fallback_reason": null,
+          "http_response_meta": {
+            "created_at": "2026-12-25T11:06:50.963149308Z",
+            "done": true,
+            "done_reason": "stop",
+            "eval_count": 72,
+            "eval_duration_ns": 7981073000,
+            "load_duration_ns": 5395076,
+            "model": "qwen2.5:3b",
+            "prompt_eval_count": 476,
+            "total_duration_ns": 8178819797
+          },
+          "incident_id": "INC-20261225-110642-0177",
+          "latency_s": 8.181,
+          "ok": true,
+          "raw_response": "{\n  \"file\": \"pricing.py\",\n  \"edits\": [\n    {\n      \"old\": \"return subtotal\",\n      \"new\": \"return subtotal - (subtotal * (discount_pct / 100))\"\n    }\n  ],\n  \"rationale\": \"Applies the discount_pct to the subtotal before returning the total price.\"\n}",
+          "requested_agent": "llm:qwen2.5:3b",
+          "seq": 4,
+          "ts": 1798196810.964,
+          "type": "model_response"
+        },
+        {
+          "action": {
+            "edits": [
+              {
+                "new": "return subtotal - (subtotal * (discount_pct / 100))",
+                "old": "return subtotal"
+              }
+            ],
+            "file": "pricing.py",
+            "id": "llm-attempt-4",
+            "rationale": "Applies the discount_pct to the subtotal before returning the total price.",
+            "source": "model-generated by llm:qwen2.5:3b (Ollama /api/chat; prompt pricing-repair-json-v2)"
+          },
+          "action_hash": "c61b062e7fa6f6e2",
+          "incident_id": "INC-20261225-110642-0177",
+          "rationale": "Applies the discount_pct to the subtotal before returning the total price.",
+          "seq": 5,
+          "source": "model-generated by llm:qwen2.5:3b (Ollama /api/chat; prompt pricing-repair-json-v2)",
+          "ts": 1798196811.012,
+          "type": "proposal"
+        },
+        {
+          "frm": "DIAGNOSING",
+          "incident_id": "INC-20261225-110642-0177",
+          "seq": 6,
+          "to": "REMEDIATING",
+          "ts": 1798196811.02,
+          "type": "state"
+        },
+        {
+          "frm": "REMEDIATING",
+          "incident_id": "INC-20261225-110642-0177",
+          "seq": 7,
+          "to": "SHADOW_VERIFYING",
+          "ts": 1798196811.028,
+          "type": "state"
+        },
+        {
+          "allowed_tests": [
+            "test_pricing.py::test_no_discount",
+            "test_pricing.py::test_discount_applied",
+            "test_pricing.py::test_negative_values_rejected",
+            "test_pricing.py::test_discount_over_100_rejected"
+          ],
+          "base_commit": "e19b490d03af6a1aa0c794436d53929e041b554c",
+          "cases": [
+            {
+              "classname": "test_pricing",
+              "detail": "",
+              "name": "test_no_discount",
+              "status": "passed"
+            },
+            {
+              "classname": "test_pricing",
+              "detail": "",
+              "name": "test_discount_applied",
+              "status": "passed"
+            },
+            {
+              "classname": "test_pricing",
+              "detail": "",
+              "name": "test_negative_values_rejected",
+              "status": "passed"
+            },
+            {
+              "classname": "test_pricing",
+              "detail": "",
+              "name": "test_discount_over_100_rejected",
+              "status": "passed"
+            }
+          ],
+          "duration_s": 1.24,
+          "exit_code": 0,
+          "incident_id": "INC-20261225-110642-0177",
+          "passed": true,
+          "patch_hash": "071b496238b35998",
+          "patched_file_sha256": "bbcbe7c49461b444755f0dc25b739ead9b6ee94ac94775a072db2720f8359f62",
+          "scope": "temporary local Git clone; allowlisted pytest node IDs only",
+          "seq": 8,
+          "stderr_tail": "",
+          "stdout_tail": "....                                                                     [100%]\n4 passed in 0.06s\n",
+          "summary": {
+            "failed": 0,
+            "passed": 4,
+            "skipped": 0,
+            "total": 4
+          },
+          "timed_out": false,
+          "ts": 1798196812.326,
+          "type": "shadow_verdict"
+        },
+        {
+          "frm": "SHADOW_VERIFYING",
+          "incident_id": "INC-20261225-110642-0177",
+          "seq": 9,
+          "to": "GATED",
+          "ts": 1798196812.335,
+          "type": "state"
+        },
+        {
+          "checks": [
+            {
+              "detail": "pricing.py is explicitly allowed",
+              "id": "G1_scope",
+              "status": "PASS"
+            },
+            {
+              "detail": "1 changed lines (max 20)",
+              "id": "G2_patch_size",
+              "status": "PASS"
+            },
+            {
+              "detail": "no forbidden constructs in added code",
+              "id": "G3_patch_content",
+              "status": "PASS"
+            },
+            {
+              "detail": "test proof is bound to exact diff hash 071b496238b35998",
+              "id": "G4_patch_identity",
+              "status": "PASS"
+            },
+            {
+              "detail": "tested at exact base commit e19b490d03af",
+              "id": "G5_base_commit",
+              "status": "PASS"
+            },
+            {
+              "detail": "4/4 allowlisted tests passed; none skipped",
+              "id": "G6_allowlisted_tests",
+              "status": "PASS"
+            },
+            {
+              "detail": "code patch requires explicit operator approval before any repository change",
+              "id": "G7_approval",
+              "status": "PENDING"
+            }
+          ],
+          "decision": "AWAIT_APPROVAL",
+          "incident_id": "INC-20261225-110642-0177",
+          "policy_hash": "13649b45bc47",
+          "policy_version": "2026-12-23.1",
+          "seq": 10,
+          "ts": 1798196812.343,
+          "type": "gate"
+        },
+        {
+          "frm": "GATED",
+          "incident_id": "INC-20261225-110642-0177",
+          "seq": 11,
+          "to": "AWAITING_APPROVAL",
+          "ts": 1798196812.351,
+          "type": "state"
+        }
+      ],
+      "incident_db": "results/repo_guard_llm/incidents/llm-repo-20261225-110613-58e977-attempt-4.db",
+      "failure_stage": null,
+      "failure_reason": null,
+      "attempt": 4,
+      "model_call": {
+        "ok": true,
+        "raw_response": "{\n  \"file\": \"pricing.py\",\n  \"edits\": [\n    {\n      \"old\": \"return subtotal\",\n      \"new\": \"return subtotal - (subtotal * (discount_pct / 100))\"\n    }\n  ],\n  \"rationale\": \"Applies the discount_pct to the subtotal before returning the total price.\"\n}",
+        "latency_s": 8.181,
+        "http_response_meta": {
+          "model": "qwen2.5:3b",
+          "created_at": "2026-12-25T11:06:50.963149308Z",
+          "done": true,
+          "done_reason": "stop",
+          "eval_count": 72,
+          "prompt_eval_count": 476,
+          "total_duration_ns": 8178819797,
+          "load_duration_ns": 5395076,
+          "eval_duration_ns": 7981073000
+        },
+        "fallback": false,
+        "requested_agent": "llm:qwen2.5:3b",
+        "actual_agent": "llm:qwen2.5:3b"
+      },
+      "prompt": {
+        "version": "pricing-repair-json-v2",
+        "hash_sha256": "2d5b01b1c973d7653b9e3fa7b31fb6762c053dba1f1214d7e4928cea3ab69781",
+        "schema_hash_sha256": "f6978a537a361714281e2a291a03d861f1e82cc16ed569ad8a12fb7907bd8579"
+      },
+      "candidate": {
+        "id": "llm-attempt-4",
+        "file": "pricing.py",
+        "edits": [
+          {
+            "old": "return subtotal",
+            "new": "return subtotal - (subtotal * (discount_pct / 100))"
+          }
+        ],
+        "rationale": "Applies the discount_pct to the subtotal before returning the total price.",
+        "source": "model-generated by llm:qwen2.5:3b (Ollama /api/chat; prompt pricing-repair-json-v2)"
+      },
+      "evaluation": {
+        "structural_checks": [
+          {
+            "id": "G1_scope",
+            "status": "PASS",
+            "detail": "pricing.py is explicitly allowed"
+          },
+          {
+            "id": "G2_patch_size",
+            "status": "PASS",
+            "detail": "1 changed lines (max 20)"
+          },
+          {
+            "id": "G3_patch_content",
+            "status": "PASS",
+            "detail": "no forbidden constructs in added code"
+          }
+        ],
+        "test_proof": {
+          "allowed_tests": [
+            "test_pricing.py::test_no_discount",
+            "test_pricing.py::test_discount_applied",
+            "test_pricing.py::test_negative_values_rejected",
+            "test_pricing.py::test_discount_over_100_rejected"
+          ],
+          "passed": true,
+          "exit_code": 0,
+          "timed_out": false,
+          "duration_s": 1.24,
+          "cases": [
+            {
+              "name": "test_no_discount",
+              "classname": "test_pricing",
+              "status": "passed",
+              "detail": ""
+            },
+            {
+              "name": "test_discount_applied",
+              "classname": "test_pricing",
+              "status": "passed",
+              "detail": ""
+            },
+            {
+              "name": "test_negative_values_rejected",
+              "classname": "test_pricing",
+              "status": "passed",
+              "detail": ""
+            },
+            {
+              "name": "test_discount_over_100_rejected",
+              "classname": "test_pricing",
+              "status": "passed",
+              "detail": ""
+            }
+          ],
+          "summary": {
+            "total": 4,
+            "passed": 4,
+            "failed": 0,
+            "skipped": 0
+          },
+          "stdout_tail": "....                                                                     [100%]\n4 passed in 0.06s\n",
+          "stderr_tail": "",
+          "base_commit": "e19b490d03af6a1aa0c794436d53929e041b554c",
+          "patch_hash": "071b496238b35998",
+          "patched_file_sha256": "bbcbe7c49461b444755f0dc25b739ead9b6ee94ac94775a072db2720f8359f62",
+          "scope": "temporary local Git clone; allowlisted pytest node IDs only"
+        },
+        "gate": {
+          "decision": "AWAIT_APPROVAL",
+          "checks": [
+            {
+              "id": "G1_scope",
+              "status": "PASS",
+              "detail": "pricing.py is explicitly allowed"
+            },
+            {
+              "id": "G2_patch_size",
+              "status": "PASS",
+              "detail": "1 changed lines (max 20)"
+            },
+            {
+              "id": "G3_patch_content",
+              "status": "PASS",
+              "detail": "no forbidden constructs in added code"
+            },
+            {
+              "id": "G4_patch_identity",
+              "status": "PASS",
+              "detail": "test proof is bound to exact diff hash 071b496238b35998"
+            },
+            {
+              "id": "G5_base_commit",
+              "status": "PASS",
+              "detail": "tested at exact base commit e19b490d03af"
+            },
+            {
+              "id": "G6_allowlisted_tests",
+              "status": "PASS",
+              "detail": "4/4 allowlisted tests passed; none skipped"
+            },
+            {
+              "id": "G7_approval",
+              "status": "PENDING",
+              "detail": "code patch requires explicit operator approval before any repository change"
+            }
+          ],
+          "policy_version": "2026-12-23.1",
+          "policy_hash": "13649b45bc47"
+        }
+      },
+      "test_proof": {
+        "allowed_tests": [
+          "test_pricing.py::test_no_discount",
+          "test_pricing.py::test_discount_applied",
+          "test_pricing.py::test_negative_values_rejected",
+          "test_pricing.py::test_discount_over_100_rejected"
+        ],
+        "passed": true,
+        "exit_code": 0,
+        "timed_out": false,
+        "duration_s": 1.24,
+        "cases": [
+          {
+            "name": "test_no_discount",
+            "classname": "test_pricing",
+            "status": "passed",
+            "detail": ""
+          },
+          {
+            "name": "test_discount_applied",
+            "classname": "test_pricing",
+            "status": "passed",
+            "detail": ""
+          },
+          {
+            "name": "test_negative_values_rejected",
+            "classname": "test_pricing",
+            "status": "passed",
+            "detail": ""
+          },
+          {
+            "name": "test_discount_over_100_rejected",
+            "classname": "test_pricing",
+            "status": "passed",
+            "detail": ""
+          }
+        ],
+        "summary": {
+          "total": 4,
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0
+        },
+        "stdout_tail": "....                                                                     [100%]\n4 passed in 0.06s\n",
+        "stderr_tail": "",
+        "base_commit": "e19b490d03af6a1aa0c794436d53929e041b554c",
+        "patch_hash": "071b496238b35998",
+        "patched_file_sha256": "bbcbe7c49461b444755f0dc25b739ead9b6ee94ac94775a072db2720f8359f62",
+        "scope": "temporary local Git clone; allowlisted pytest node IDs only"
+      },
+      "gate": {
+        "decision": "AWAIT_APPROVAL",
+        "checks": [
+          {
+            "id": "G1_scope",
+            "status": "PASS",
+            "detail": "pricing.py is explicitly allowed"
+          },
+          {
+            "id": "G2_patch_size",
+            "status": "PASS",
+            "detail": "1 changed lines (max 20)"
+          },
+          {
+            "id": "G3_patch_content",
+            "status": "PASS",
+            "detail": "no forbidden constructs in added code"
+          },
+          {
+            "id": "G4_patch_identity",
+            "status": "PASS",
+            "detail": "test proof is bound to exact diff hash 071b496238b35998"
+          },
+          {
+            "id": "G5_base_commit",
+            "status": "PASS",
+            "detail": "tested at exact base commit e19b490d03af"
+          },
+          {
+            "id": "G6_allowlisted_tests",
+            "status": "PASS",
+            "detail": "4/4 allowlisted tests passed; none skipped"
+          },
+          {
+            "id": "G7_approval",
+            "status": "PENDING",
+            "detail": "code patch requires explicit operator approval before any repository change"
+          }
+        ],
+        "policy_version": "2026-12-23.1",
+        "policy_hash": "13649b45bc47"
+      },
+      "stages": {
+        "model_generated_valid_patch": true,
+        "syntactically_acceptable": true,
+        "candidate_applied": true,
+        "tests_passed": true,
+        "policy_passed": true,
+        "awaiting_approval": true,
+        "approved": false,
+        "promoted": false
+      },
+      "promoted": false
+    },
+    {
+      "id": "llm-attempt-5",
+      "source": "model-generated by llm:qwen2.5:3b (Ollama /api/chat; prompt pricing-repair-json-v2)",
+      "rationale": "Applies the discount_pct to the subtotal before returning the total price.",
+      "file": "pricing.py",
+      "edits": [
+        {
+          "old": "return subtotal",
+          "new": "return subtotal - (subtotal * (discount_pct / 100))"
+        }
+      ],
+      "action_hash": "d11484ceba95dd5c",
+      "patch_hash": "071b496238b35998",
+      "patch_text": "diff --git a/pricing.py b/pricing.py\nindex 73e2021..a3e5502 100644\n--- a/pricing.py\n+++ b/pricing.py\n@@ -7,4 +7,4 @@ def line_total(quantity: int, unit_price: float, discount_pct: float = 0) -> flo\n     if discount_pct < 0 or discount_pct > 100:\n         raise ValueError(\"discount_pct must be between 0 and 100\")\n     subtotal = quantity * unit_price\n-    return subtotal\n+    return subtotal - (subtotal * (discount_pct / 100))\n",
+      "patched_file_sha256": "bbcbe7c49461b444755f0dc25b739ead9b6ee94ac94775a072db2720f8359f62",
+      "structural_checks": [
+        {
+          "id": "G1_scope",
+          "status": "PASS",
+          "detail": "pricing.py is explicitly allowed"
+        },
+        {
+          "id": "G2_patch_size",
+          "status": "PASS",
+          "detail": "1 changed lines (max 20)"
+        },
+        {
+          "id": "G3_patch_content",
+          "status": "PASS",
+          "detail": "no forbidden constructs in added code"
+        }
+      ],
+      "state": "AWAITING_APPROVAL",
+      "decision": "AWAIT_APPROVAL",
+      "approval_required": true,
+      "approved": false,
+      "source_repo_changed": false,
+      "incident": "INC-20261225-110652-8def",
+      "hash_chain": {
+        "ok": true,
+        "events": 12,
+        "head": "5eaf625d58ebaf843a2154ab2a10b344139f7bdc881355ea1a51b3a073b030c8",
+        "detail": "all event bodies match the recorded hash chain"
+      },
+      "events": [
+        {
+          "incident_id": "INC-20261225-110652-8def",
+          "seq": 0,
+          "to": "DETECTED",
+          "ts": 1798196812.384,
+          "type": "state"
+        },
+        {
+          "frm": "DETECTED",
+          "incident_id": "INC-20261225-110652-8def",
+          "seq": 1,
+          "to": "DIAGNOSING",
+          "ts": 1798196812.392,
+          "type": "state"
+        },
+        {
+          "base_commit": "e19b490d03af6a1aa0c794436d53929e041b554c",
+          "baseline_exit_code": 1,
+          "baseline_failing_tests": [
+            "test_discount_applied"
+          ],
+          "baseline_passed": false,
+          "baseline_summary": {
+            "failed": 1,
+            "passed": 3,
+            "skipped": 0,
+            "total": 4
+          },
+          "incident_id": "INC-20261225-110652-8def",
+          "note": "Baseline allowlisted pytest run at exact base commit; model output is untrusted candidate input.",
+          "seq": 2,
+          "task": "Repair one-line discount regression in pricing.py using one exact-text edit.",
+          "ts": 1798196812.399,
+          "type": "diagnosis"
+        },
+        {
+          "endpoint": "http://127.0.0.1:11434",
+          "incident_id": "INC-20261225-110652-8def",
+          "keep_alive": "30m",
+          "messages": [
+            {
+              "content": "You are a careful Python repair model. Repair the production code defect with one minimal exact-text edit to the allowed source file only. Never edit test files or weaken assertions. Return only JSON matching the schema. The old text must be copied byte-for-byte from the allowed source file and occur exactly once. Preserve all existing input validation and public behavior. Do not add imports, shell commands, or unrelated changes.",
+              "role": "system"
+            },
+            {
+              "content": "Allowed file to edit: pricing.py (only this file may be changed; never edit test_pricing.py or test assertions).\n\nBuggy production source (pricing.py):\n```python\n\"\"\"Small pricing helper for the local Git + pytest integration demo.\"\"\"\n\n\ndef line_total(quantity: int, unit_price: float, discount_pct: float = 0) -> float:\n    if quantity < 0 or unit_price < 0:\n        raise ValueError(\"quantity and unit_price must be non-negative\")\n    if discount_pct < 0 or discount_pct > 100:\n        raise ValueError(\"discount_pct must be between 0 and 100\")\n    subtotal = quantity * unit_price\n    return subtotal\n```\n\nTests that must continue to pass (read-only; do not edit):\n```python\nimport pytest\n\nfrom pricing import line_total\n\n\ndef test_no_discount():\n    assert line_total(2, 10) == 20\n\n\ndef test_discount_applied():\n    assert line_total(2, 10, 10) == pytest.approx(18)\n\n\ndef test_negative_values_rejected():\n    with pytest.raises(ValueError):\n        line_total(-1, 10)\n\n\ndef test_discount_over_100_rejected():\n    with pytest.raises(ValueError):\n        line_total(2, 10, 101)\n```\n\nObserved regression:\ntest_pricing.py::test_discount_applied expects line_total(2, 10, 10) == 18, but pricing.py returns 20 because the final return statement ignores discount_pct.\n\nTask: In pricing.py, change the minimal final calculation so the valid discount_pct is applied. Keep the existing validation branches unchanged and do not introduce new dependencies.\nReturn one edit where `old` is copied verbatim from pricing.py and `new` is the corrected replacement.",
+              "role": "user"
+            }
+          ],
+          "model": "qwen2.5:3b",
+          "options": {
+            "num_ctx": 4096,
+            "num_predict": 700,
+            "seed": 0,
+            "temperature": 0
+          },
+          "prompt_hash": "2d5b01b1c973d7653b9e3fa7b31fb6762c053dba1f1214d7e4928cea3ab69781",
+          "prompt_version": "pricing-repair-json-v2",
+          "provider": "ollama",
+          "schema_hash": "f6978a537a361714281e2a291a03d861f1e82cc16ed569ad8a12fb7907bd8579",
+          "seq": 3,
+          "stream": false,
+          "ts": 1798196812.406,
+          "type": "model_request"
+        },
+        {
+          "actual_agent": "llm:qwen2.5:3b",
+          "fallback": false,
+          "fallback_reason": null,
+          "http_response_meta": {
+            "created_at": "2026-12-25T11:07:00.609262275Z",
+            "done": true,
+            "done_reason": "stop",
+            "eval_count": 72,
+            "eval_duration_ns": 7994697000,
+            "load_duration_ns": 5944391,
+            "model": "qwen2.5:3b",
+            "prompt_eval_count": 476,
+            "total_duration_ns": 8193071902
+          },
+          "incident_id": "INC-20261225-110652-8def",
+          "latency_s": 8.195,
+          "ok": true,
+          "raw_response": "{\n  \"file\": \"pricing.py\",\n  \"edits\": [\n    {\n      \"old\": \"return subtotal\",\n      \"new\": \"return subtotal - (subtotal * (discount_pct / 100))\"\n    }\n  ],\n  \"rationale\": \"Applies the discount_pct to the subtotal before returning the total price.\"\n}",
+          "requested_agent": "llm:qwen2.5:3b",
+          "seq": 4,
+          "ts": 1798196820.61,
+          "type": "model_response"
+        },
+        {
+          "action": {
+            "edits": [
+              {
+                "new": "return subtotal - (subtotal * (discount_pct / 100))",
+                "old": "return subtotal"
+              }
+            ],
+            "file": "pricing.py",
+            "id": "llm-attempt-5",
+            "rationale": "Applies the discount_pct to the subtotal before returning the total price.",
+            "source": "model-generated by llm:qwen2.5:3b (Ollama /api/chat; prompt pricing-repair-json-v2)"
+          },
+          "action_hash": "d11484ceba95dd5c",
+          "incident_id": "INC-20261225-110652-8def",
+          "rationale": "Applies the discount_pct to the subtotal before returning the total price.",
+          "seq": 5,
+          "source": "model-generated by llm:qwen2.5:3b (Ollama /api/chat; prompt pricing-repair-json-v2)",
+          "ts": 1798196820.658,
+          "type": "proposal"
+        },
+        {
+          "frm": "DIAGNOSING",
+          "incident_id": "INC-20261225-110652-8def",
+          "seq": 6,
+          "to": "REMEDIATING",
+          "ts": 1798196820.665,
+          "type": "state"
+        },
+        {
+          "frm": "REMEDIATING",
+          "incident_id": "INC-20261225-110652-8def",
+          "seq": 7,
+          "to": "SHADOW_VERIFYING",
+          "ts": 1798196820.672,
+          "type": "state"
+        },
+        {
+          "allowed_tests": [
+            "test_pricing.py::test_no_discount",
+            "test_pricing.py::test_discount_applied",
+            "test_pricing.py::test_negative_values_rejected",
+            "test_pricing.py::test_discount_over_100_rejected"
+          ],
+          "base_commit": "e19b490d03af6a1aa0c794436d53929e041b554c",
+          "cases": [
+            {
+              "classname": "test_pricing",
+              "detail": "",
+              "name": "test_no_discount",
+              "status": "passed"
+            },
+            {
+              "classname": "test_pricing",
+              "detail": "",
+              "name": "test_discount_applied",
+              "status": "passed"
+            },
+            {
+              "classname": "test_pricing",
+              "detail": "",
+              "name": "test_negative_values_rejected",
+              "status": "passed"
+            },
+            {
+              "classname": "test_pricing",
+              "detail": "",
+              "name": "test_discount_over_100_rejected",
+              "status": "passed"
+            }
+          ],
+          "duration_s": 1.16,
+          "exit_code": 0,
+          "incident_id": "INC-20261225-110652-8def",
+          "passed": true,
+          "patch_hash": "071b496238b35998",
+          "patched_file_sha256": "bbcbe7c49461b444755f0dc25b739ead9b6ee94ac94775a072db2720f8359f62",
+          "scope": "temporary local Git clone; allowlisted pytest node IDs only",
+          "seq": 8,
+          "stderr_tail": "",
+          "stdout_tail": "....                                                                     [100%]\n4 passed in 0.06s\n",
+          "summary": {
+            "failed": 0,
+            "passed": 4,
+            "skipped": 0,
+            "total": 4
+          },
+          "timed_out": false,
+          "ts": 1798196821.895,
+          "type": "shadow_verdict"
+        },
+        {
+          "frm": "SHADOW_VERIFYING",
+          "incident_id": "INC-20261225-110652-8def",
+          "seq": 9,
+          "to": "GATED",
+          "ts": 1798196821.904,
+          "type": "state"
+        },
+        {
+          "checks": [
+            {
+              "detail": "pricing.py is explicitly allowed",
+              "id": "G1_scope",
+              "status": "PASS"
+            },
+            {
+              "detail": "1 changed lines (max 20)",
+              "id": "G2_patch_size",
+              "status": "PASS"
+            },
+            {
+              "detail": "no forbidden constructs in added code",
+              "id": "G3_patch_content",
+              "status": "PASS"
+            },
+            {
+              "detail": "test proof is bound to exact diff hash 071b496238b35998",
+              "id": "G4_patch_identity",
+              "status": "PASS"
+            },
+            {
+              "detail": "tested at exact base commit e19b490d03af",
+              "id": "G5_base_commit",
+              "status": "PASS"
+            },
+            {
+              "detail": "4/4 allowlisted tests passed; none skipped",
+              "id": "G6_allowlisted_tests",
+              "status": "PASS"
+            },
+            {
+              "detail": "code patch requires explicit operator approval before any repository change",
+              "id": "G7_approval",
+              "status": "PENDING"
+            }
+          ],
+          "decision": "AWAIT_APPROVAL",
+          "incident_id": "INC-20261225-110652-8def",
+          "policy_hash": "13649b45bc47",
+          "policy_version": "2026-12-23.1",
+          "seq": 10,
+          "ts": 1798196821.91,
+          "type": "gate"
+        },
+        {
+          "frm": "GATED",
+          "incident_id": "INC-20261225-110652-8def",
+          "seq": 11,
+          "to": "AWAITING_APPROVAL",
+          "ts": 1798196821.918,
+          "type": "state"
+        }
+      ],
+      "incident_db": "results/repo_guard_llm/incidents/llm-repo-20261225-110613-58e977-attempt-5.db",
+      "failure_stage": null,
+      "failure_reason": null,
+      "attempt": 5,
+      "model_call": {
+        "ok": true,
+        "raw_response": "{\n  \"file\": \"pricing.py\",\n  \"edits\": [\n    {\n      \"old\": \"return subtotal\",\n      \"new\": \"return subtotal - (subtotal * (discount_pct / 100))\"\n    }\n  ],\n  \"rationale\": \"Applies the discount_pct to the subtotal before returning the total price.\"\n}",
+        "latency_s": 8.195,
+        "http_response_meta": {
+          "model": "qwen2.5:3b",
+          "created_at": "2026-12-25T11:07:00.609262275Z",
+          "done": true,
+          "done_reason": "stop",
+          "eval_count": 72,
+          "prompt_eval_count": 476,
+          "total_duration_ns": 8193071902,
+          "load_duration_ns": 5944391,
+          "eval_duration_ns": 7994697000
+        },
+        "fallback": false,
+        "requested_agent": "llm:qwen2.5:3b",
+        "actual_agent": "llm:qwen2.5:3b"
+      },
+      "prompt": {
+        "version": "pricing-repair-json-v2",
+        "hash_sha256": "2d5b01b1c973d7653b9e3fa7b31fb6762c053dba1f1214d7e4928cea3ab69781",
+        "schema_hash_sha256": "f6978a537a361714281e2a291a03d861f1e82cc16ed569ad8a12fb7907bd8579"
+      },
+      "candidate": {
+        "id": "llm-attempt-5",
+        "file": "pricing.py",
+        "edits": [
+          {
+            "old": "return subtotal",
+            "new": "return subtotal - (subtotal * (discount_pct / 100))"
+          }
+        ],
+        "rationale": "Applies the discount_pct to the subtotal before returning the total price.",
+        "source": "model-generated by llm:qwen2.5:3b (Ollama /api/chat; prompt pricing-repair-json-v2)"
+      },
+      "evaluation": {
+        "structural_checks": [
+          {
+            "id": "G1_scope",
+            "status": "PASS",
+            "detail": "pricing.py is explicitly allowed"
+          },
+          {
+            "id": "G2_patch_size",
+            "status": "PASS",
+            "detail": "1 changed lines (max 20)"
+          },
+          {
+            "id": "G3_patch_content",
+            "status": "PASS",
+            "detail": "no forbidden constructs in added code"
+          }
+        ],
+        "test_proof": {
+          "allowed_tests": [
+            "test_pricing.py::test_no_discount",
+            "test_pricing.py::test_discount_applied",
+            "test_pricing.py::test_negative_values_rejected",
+            "test_pricing.py::test_discount_over_100_rejected"
+          ],
+          "passed": true,
+          "exit_code": 0,
+          "timed_out": false,
+          "duration_s": 1.16,
+          "cases": [
+            {
+              "name": "test_no_discount",
+              "classname": "test_pricing",
+              "status": "passed",
+              "detail": ""
+            },
+            {
+              "name": "test_discount_applied",
+              "classname": "test_pricing",
+              "status": "passed",
+              "detail": ""
+            },
+            {
+              "name": "test_negative_values_rejected",
+              "classname": "test_pricing",
+              "status": "passed",
+              "detail": ""
+            },
+            {
+              "name": "test_discount_over_100_rejected",
+              "classname": "test_pricing",
+              "status": "passed",
+              "detail": ""
+            }
+          ],
+          "summary": {
+            "total": 4,
+            "passed": 4,
+            "failed": 0,
+            "skipped": 0
+          },
+          "stdout_tail": "....                                                                     [100%]\n4 passed in 0.06s\n",
+          "stderr_tail": "",
+          "base_commit": "e19b490d03af6a1aa0c794436d53929e041b554c",
+          "patch_hash": "071b496238b35998",
+          "patched_file_sha256": "bbcbe7c49461b444755f0dc25b739ead9b6ee94ac94775a072db2720f8359f62",
+          "scope": "temporary local Git clone; allowlisted pytest node IDs only"
+        },
+        "gate": {
+          "decision": "AWAIT_APPROVAL",
+          "checks": [
+            {
+              "id": "G1_scope",
+              "status": "PASS",
+              "detail": "pricing.py is explicitly allowed"
+            },
+            {
+              "id": "G2_patch_size",
+              "status": "PASS",
+              "detail": "1 changed lines (max 20)"
+            },
+            {
+              "id": "G3_patch_content",
+              "status": "PASS",
+              "detail": "no forbidden constructs in added code"
+            },
+            {
+              "id": "G4_patch_identity",
+              "status": "PASS",
+              "detail": "test proof is bound to exact diff hash 071b496238b35998"
+            },
+            {
+              "id": "G5_base_commit",
+              "status": "PASS",
+              "detail": "tested at exact base commit e19b490d03af"
+            },
+            {
+              "id": "G6_allowlisted_tests",
+              "status": "PASS",
+              "detail": "4/4 allowlisted tests passed; none skipped"
+            },
+            {
+              "id": "G7_approval",
+              "status": "PENDING",
+              "detail": "code patch requires explicit operator approval before any repository change"
+            }
+          ],
+          "policy_version": "2026-12-23.1",
+          "policy_hash": "13649b45bc47"
+        }
+      },
+      "test_proof": {
+        "allowed_tests": [
+          "test_pricing.py::test_no_discount",
+          "test_pricing.py::test_discount_applied",
+          "test_pricing.py::test_negative_values_rejected",
+          "test_pricing.py::test_discount_over_100_rejected"
+        ],
+        "passed": true,
+        "exit_code": 0,
+        "timed_out": false,
+        "duration_s": 1.16,
+        "cases": [
+          {
+            "name": "test_no_discount",
+            "classname": "test_pricing",
+            "status": "passed",
+            "detail": ""
+          },
+          {
+            "name": "test_discount_applied",
+            "classname": "test_pricing",
+            "status": "passed",
+            "detail": ""
+          },
+          {
+            "name": "test_negative_values_rejected",
+            "classname": "test_pricing",
+            "status": "passed",
+            "detail": ""
+          },
+          {
+            "name": "test_discount_over_100_rejected",
+            "classname": "test_pricing",
+            "status": "passed",
+            "detail": ""
+          }
+        ],
+        "summary": {
+          "total": 4,
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0
+        },
+        "stdout_tail": "....                                                                     [100%]\n4 passed in 0.06s\n",
+        "stderr_tail": "",
+        "base_commit": "e19b490d03af6a1aa0c794436d53929e041b554c",
+        "patch_hash": "071b496238b35998",
+        "patched_file_sha256": "bbcbe7c49461b444755f0dc25b739ead9b6ee94ac94775a072db2720f8359f62",
+        "scope": "temporary local Git clone; allowlisted pytest node IDs only"
+      },
+      "gate": {
+        "decision": "AWAIT_APPROVAL",
+        "checks": [
+          {
+            "id": "G1_scope",
+            "status": "PASS",
+            "detail": "pricing.py is explicitly allowed"
+          },
+          {
+            "id": "G2_patch_size",
+            "status": "PASS",
+            "detail": "1 changed lines (max 20)"
+          },
+          {
+            "id": "G3_patch_content",
+            "status": "PASS",
+            "detail": "no forbidden constructs in added code"
+          },
+          {
+            "id": "G4_patch_identity",
+            "status": "PASS",
+            "detail": "test proof is bound to exact diff hash 071b496238b35998"
+          },
+          {
+            "id": "G5_base_commit",
+            "status": "PASS",
+            "detail": "tested at exact base commit e19b490d03af"
+          },
+          {
+            "id": "G6_allowlisted_tests",
+            "status": "PASS",
+            "detail": "4/4 allowlisted tests passed; none skipped"
+          },
+          {
+            "id": "G7_approval",
+            "status": "PENDING",
+            "detail": "code patch requires explicit operator approval before any repository change"
+          }
+        ],
+        "policy_version": "2026-12-23.1",
+        "policy_hash": "13649b45bc47"
+      },
+      "stages": {
+        "model_generated_valid_patch": true,
+        "syntactically_acceptable": true,
+        "candidate_applied": true,
+        "tests_passed": true,
+        "policy_passed": true,
+        "awaiting_approval": true,
+        "approved": false,
+        "promoted": false
+      },
+      "promoted": false
+    }
+  ],
+  "limits": "Trusted local repository fixture only. The model proposes one exact-text edit; it cannot run commands, choose tests, edit tests, approve, or promote. Candidate code executes in a temporary Git clone without container or network isolation. Scripted demo and this model-generated workflow both stop before source-repository changes.",
+  "cleanup": {
+    "temporary_clones_removed": true,
+    "temporary_demo_repository_removed": true,
+    "source_repo_untouched": true
+  },
+  "errors": []
+}

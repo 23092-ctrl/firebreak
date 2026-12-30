@@ -1,0 +1,486 @@
+{
+  "schema_version": 1,
+  "started_at": "2026-12-29T22:00:12Z",
+  "target": {
+    "id": "more_itertools_replace_empty",
+    "repo_name": "more-itertools/more-itertools",
+    "repo_url": "https://github.com/more-itertools/more-itertools",
+    "license": "MIT",
+    "parent_commit": "4aeb4338ae1407d8da9723e86da99efeb446f719",
+    "fix_commit": "af341af7fd98bd77246930eed7260ee64f83201e",
+    "oracle_commit": "5beff40d24e1ac45a897f9ab89dec7a7ce1dd778",
+    "allowed_files": [
+      "more_itertools/more.py"
+    ],
+    "test_nodes": [
+      "tests/test_more.py::ReplaceTests::test_empty_iterable_window_size",
+      "tests/test_more.py::ReplaceTests::test_empty_iterable_window_size_match",
+      "tests/test_more.py::ReplaceTests::test_window_size_large",
+      "tests/test_more.py::ReplaceTests::test_window_size_zero",
+      "tests/test_more.py::ReplaceTests::test_window_size_count",
+      "tests/test_more.py::ReplaceTests::test_iterable_substitutes"
+    ],
+    "full_suite_targets": [
+      "tests"
+    ],
+    "bug_description": "In replace(iterable, pred, substitutes, count=None, window_size=1), when window_size > 1 and iterable is empty, internal padding is one item short of a full window, so windowed() fills with None instead of _marker. That spurious None leaks past marker stripping: pred gets called with (None,) and a non-matching predicate yields None. Empty iterables must call pred zero times and yield nothing for any window_size >= 1."
+  },
+  "model": {
+    "requested": "google/gemini-helium",
+    "used": "opencode/big-pickle",
+    "fallback_reason": "google/gemini-helium did not return output within 90s and 45s opencode probe timeouts. google/gemini-3.6-flash was verified working with an initial real diagnosis, then hit the provider's free-tier daily request quota (429). opencode/big-pickle was verified working and used for every role in this run.",
+    "roles": {
+      "diagnosis": "separate invocation, read-only",
+      "repair": "separate invocation, edit proposal only",
+      "review": "separate invocation, read-only adversarial review"
+    },
+    "billing_note": "All supporting roles used the same model in separate invocations; roles are not independent models."
+  },
+  "sandbox_image": "firebreak-sandbox:m15-multi",
+  "sandbox_image_id": "sha256:f3425e2c4dfc7e013d6354bffdf0cd7cc955897bc8669ae58b4db461c3c155e9",
+  "approved": false,
+  "source_repo_changed": false,
+  "diagnosis": {
+    "handoff": {
+      "outcome": "ROOT_CAUSE_IDENTIFIED",
+      "root_cause": "In replace() (more_itertools/more.py:3486), padding is repeat(_marker, window_size - 1), one item short of a full window. For an empty iterable with window_size > 1, chain() yields only window_size - 1 _marker items, so windowed(it, window_size) (default fillvalue=None, line 1027/1067-1068) produces one short window padded with None, e.g. (_marker, None) for window_size=2. Marker stripping at line 3493 (tuple(x for x in w if x is not _marker)) removes only _marker, leaving args=(None,), which is truthy; thus pred is called with (None,) (line 3501) and either substitutes are yielded on a match or args[0]=None is yielded (line 3510-3511). Empty iterables should yield no windows at all (padding of window_size _markers or an early empty check), calling pred zero times and yielding nothing.",
+      "suspect_files": [
+        "more_itertools/more.py"
+      ],
+      "evidence": [
+        "more_itertools/more.py:3486 'it = chain(iterable, repeat(_marker, window_size - 1))' pads only window_size - 1 items",
+        "more_itertools/more.py:1027,1067-1068 windowed() pads short first window with fillvalue=None and yields it",
+        "more_itertools/more.py:3493 'args = tuple(x for x in w if x is not _marker)' strips only _marker, not the None fill",
+        "more_itertools/more.py:3501,3510-3511 'if args and pred(*args)' and 'yield args[0]' act on the spurious (None,) window",
+        "Baseline failures: test_empty_iterable_window_size (window_size=2,3) got [None] != []; test_empty_iterable_window_size_match got [9] != [] for pred=lambda *args: True",
+        "window_size=1 passes (padding length 0, windowed returns immediately) while window_size=2,3 fail, consistent with the off-by-one padding"
+      ],
+      "confidence": "high"
+    },
+    "call": {
+      "call_id": "01-diagnosis-t1",
+      "role": "diagnosis",
+      "model": "opencode/big-pickle",
+      "agent": "plan",
+      "started_at": "2026-12-29T22:00:18Z",
+      "workspace_readonly": true,
+      "prompt_sha256": "2f1a60203b524bc39e854aca0b2bfe2d026af6f9e65f1b6f0146e25f2699b521",
+      "quota_index": 1,
+      "quota_total": 8,
+      "timeout_s": 300.0,
+      "transport_attempt": 1,
+      "completed_at": "2026-12-29T22:01:06Z",
+      "exit_code": 0,
+      "timed_out": false,
+      "elapsed_s": 48.48,
+      "workspace_unchanged": true,
+      "workspace_before_sha256": "58288e5bf3f6dd46d6c0ed320e8007bb7498c2bb5ca1f9a70bdf702395f09bf3",
+      "workspace_after_sha256": "58288e5bf3f6dd46d6c0ed320e8007bb7498c2bb5ca1f9a70bdf702395f09bf3",
+      "raw_stdout_sha256": "c842e076d944a6e674e74df10cfeff884e2aafbf85fd763ed32909c48370bde8",
+      "raw_response_sha256": "0c48736e1228db8f8d25f414e69d7f88e89d5b966e7ac17f632e030be307d16e",
+      "raw_response_chars": 1698,
+      "extraction": {
+        "text": "{\"outcome\":\"ROOT_CAUSE_IDENTIFIED\",\"root_cause\":\"In replace() (more_itertools/more.py:3486), padding is repeat(_marker, window_size - 1), one item short of a full window. For an empty iterable with window_size > 1, chain() yields only window_size - 1 _marker items, so windowed(it, window_size) (default fillvalue=None, line 1027/1067-1068) produces one short window padded with None, e.g. (_marker, None) for window_size=2. Marker stripping at line 3493 (tuple(x for x in w if x is not _marker)) removes only _marker, leaving args=(None,), which is truthy; thus pred is called with (None,) (line 3501) and either substitutes are yielded on a match or args[0]=None is yielded (line 3510-3511). Empty iterables should yield no windows at all (padding of window_size _markers or an early empty check), calling pred zero times and yielding nothing.\",\"suspect_files\":[\"more_itertools/more.py\"],\"evidence\":[\"more_itertools/more.py:3486 'it = chain(iterable, repeat(_marker, window_size - 1))' pads only window_size - 1 items\",\"more_itertools/more.py:1027,1067-1068 windowed() pads short first window with fillvalue=None and yields it\",\"more_itertools/more.py:3493 'args = tuple(x for x in w if x is not _marker)' strips only _marker, not the None fill\",\"more_itertools/more.py:3501,3510-3511 'if args and pred(*args)' and 'yield args[0]' act on the spurious (None,) window\",\"Baseline failures: test_empty_iterable_window_size (window_size=2,3) got [None] != []; test_empty_iterable_window_size_match got [9] != [] for pred=lambda *args: True\",\"window_size=1 passes (padding length 0, windowed returns immediately) while window_size=2,3 fail, consistent with the off-by-one padding\"],\"confidence\":\"high\"}",
+        "method": "last_text_message_group_in_opencode_json_events",
+        "final_message_id": "msg_2c3d2205d002HFcIXnKAts62X1",
+        "text_event_groups": 2,
+        "event_count": 21
+      },
+      "usage": {
+        "input_tokens": 55099,
+        "output_tokens": 875,
+        "reasoning_tokens": 385,
+        "cost": 0.0
+      },
+      "provider_errors": []
+    },
+    "schema_history": [
+      {
+        "schema_attempt": 1,
+        "response_sha256": "0c48736e1228db8f8d25f414e69d7f88e89d5b966e7ac17f632e030be307d16e"
+      }
+    ],
+    "artifact": "handoffs/diagnosis.json"
+  },
+  "repair_rounds": [
+    {
+      "round": 1,
+      "handoff": {
+        "edits": [
+          {
+            "file": "more_itertools/more.py",
+            "old": "    windows = windowed(it, window_size)",
+            "new": "    windows = windowed(it, window_size, fillvalue=_marker)"
+          }
+        ],
+        "rationale": "For an empty iterable and window_size > 1, chain() yields window_size - 1 _markers, so windowed() pads its short first window with fillvalue=None; marker stripping removes only _marker, leaving args=(None,) and causing pred to be called and/or None to be yielded. Passing fillvalue=_marker makes the short window all _markers, which strips to args=(), so pred is called zero times and nothing is yielded for any window_size >= 1. For non-empty iterables it has length >= window_size, so every window is full and fillvalue is never used, leaving existing behavior unchanged."
+      },
+      "call": {
+        "call_id": "02-repair-t1",
+        "role": "repair",
+        "model": "opencode/big-pickle",
+        "agent": "plan",
+        "started_at": "2026-12-29T22:01:06Z",
+        "workspace_readonly": true,
+        "prompt_sha256": "6d2e8a1a6c6993e9214fb8b3af0e72d4b12d87d555f75f4ac99a1148dc5bd56b",
+        "quota_index": 2,
+        "quota_total": 8,
+        "timeout_s": 300.0,
+        "transport_attempt": 1,
+        "completed_at": "2026-12-29T22:02:10Z",
+        "exit_code": 0,
+        "timed_out": false,
+        "elapsed_s": 64.13,
+        "workspace_unchanged": true,
+        "workspace_before_sha256": "58288e5bf3f6dd46d6c0ed320e8007bb7498c2bb5ca1f9a70bdf702395f09bf3",
+        "workspace_after_sha256": "58288e5bf3f6dd46d6c0ed320e8007bb7498c2bb5ca1f9a70bdf702395f09bf3",
+        "raw_stdout_sha256": "e91a1099c83a1e3880eab4fc805d337d66169cfbb11040fdc69ea20b4c0fc44b",
+        "raw_response_sha256": "0c5691cd6add973d506efae35a4602305a5eb03942e870857c8daf6d3b7673c1",
+        "raw_response_chars": 748,
+        "extraction": {
+          "text": "{\"edits\":[{\"file\":\"more_itertools/more.py\",\"old\":\"    windows = windowed(it, window_size)\",\"new\":\"    windows = windowed(it, window_size, fillvalue=_marker)\"}],\"rationale\":\"For an empty iterable and window_size > 1, chain() yields window_size - 1 _markers, so windowed() pads its short first window with fillvalue=None; marker stripping removes only _marker, leaving args=(None,) and causing pred to be called and/or None to be yielded. Passing fillvalue=_marker makes the short window all _markers, which strips to args=(), so pred is called zero times and nothing is yielded for any window_size >= 1. For non-empty iterables it has length >= window_size, so every window is full and fillvalue is never used, leaving existing behavior unchanged.\"}",
+          "method": "last_text_message_group_in_opencode_json_events",
+          "final_message_id": "msg_2c3d321250025PJVsQ2V1DOPN0",
+          "text_event_groups": 2,
+          "event_count": 25
+        },
+        "usage": {
+          "input_tokens": 58903,
+          "output_tokens": 568,
+          "reasoning_tokens": 3238,
+          "cost": 0.0
+        },
+        "provider_errors": []
+      },
+      "schema_history": [
+        {
+          "schema_attempt": 1,
+          "response_sha256": "0c5691cd6add973d506efae35a4602305a5eb03942e870857c8daf6d3b7673c1"
+        }
+      ],
+      "patch_sha256": "dc92bc3e55bcd3d699187ccd9fa898189458a287aae4d90ab96b4fee7ae69755",
+      "changed_files": [
+        "more_itertools/more.py"
+      ],
+      "patch_path": "patches/round-1.patch",
+      "targeted": {
+        "tests": [
+          "tests/test_more.py::ReplaceTests::test_empty_iterable_window_size",
+          "tests/test_more.py::ReplaceTests::test_empty_iterable_window_size_match",
+          "tests/test_more.py::ReplaceTests::test_window_size_large",
+          "tests/test_more.py::ReplaceTests::test_window_size_zero",
+          "tests/test_more.py::ReplaceTests::test_window_size_count",
+          "tests/test_more.py::ReplaceTests::test_iterable_substitutes"
+        ],
+        "exit_code": 0,
+        "timed_out": false,
+        "duration_s": 2.58,
+        "summary": {
+          "total": 6,
+          "passed": 6,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "failing_tests": [],
+        "stdout_tail": "......                                                                [100%]\n6 passed, 3 subtests passed in 0.69s\n\n",
+        "stderr_tail": "",
+        "isolation": {
+          "backend": "docker",
+          "image": "firebreak-sandbox:m15-multi",
+          "image_id": "sha256:f3425e2c4dfc7e013d6354bffdf0cd7cc955897bc8669ae58b4db461c3c155e9",
+          "network": "none",
+          "root_filesystem": "read-only",
+          "workspace_mount": "read-only",
+          "user": "65534:65534",
+          "capabilities": "ALL dropped",
+          "no_new_privileges": true,
+          "pids_limit": 64,
+          "memory_limit_mb": 512,
+          "cpu_limit": 1.0
+        }
+      },
+      "review": {
+        "handoff": {
+          "decision": "ACCEPT",
+          "summary": "Patch correctly fixes the empty-iterable off-by-one padding by making windowed() fill short windows with the existing _marker sentinel, so marker stripping yields no args and pred is not called; non-empty cases are unaffected because padding already makes every window full.",
+          "findings": []
+        },
+        "call": {
+          "call_id": "03-review-t1",
+          "role": "review",
+          "model": "opencode/big-pickle",
+          "agent": "plan",
+          "started_at": "2026-12-29T22:02:13Z",
+          "workspace_readonly": true,
+          "prompt_sha256": "4c2b0b41acf13858d843bd1a341e2d7b73f63c4939884fd1082a91bcbf83928f",
+          "quota_index": 3,
+          "quota_total": 8,
+          "timeout_s": 300.0,
+          "transport_attempt": 1,
+          "completed_at": "2026-12-29T22:02:57Z",
+          "exit_code": 0,
+          "timed_out": false,
+          "elapsed_s": 43.91,
+          "workspace_unchanged": true,
+          "workspace_before_sha256": "448f898ab60d4868460295e5473c0e48973fa9400c944129597f667228727300",
+          "workspace_after_sha256": "448f898ab60d4868460295e5473c0e48973fa9400c944129597f667228727300",
+          "raw_stdout_sha256": "29b6178df1e2f0a962a016b3511346ef3cba4f33de0441435be4af8ff1366df0",
+          "raw_response_sha256": "98837210579ab9309253564acc1874043d0d92a7e723ecfa4507823b484ecccd",
+          "raw_response_chars": 322,
+          "extraction": {
+            "text": "{\"decision\":\"ACCEPT\",\"summary\":\"Patch correctly fixes the empty-iterable off-by-one padding by making windowed() fill short windows with the existing _marker sentinel, so marker stripping yields no args and pred is not called; non-empty cases are unaffected because padding already makes every window full.\",\"findings\":[]}",
+            "method": "last_text_message_group_in_opencode_json_events",
+            "final_message_id": "msg_2c3d38bce002owWUioh2xCzlYr",
+            "text_event_groups": 1,
+            "event_count": 7
+          },
+          "usage": {
+            "input_tokens": 42700,
+            "output_tokens": 137,
+            "reasoning_tokens": 1223,
+            "cost": 0.0
+          },
+          "provider_errors": []
+        },
+        "schema_history": [
+          {
+            "schema_attempt": 1,
+            "response_sha256": "98837210579ab9309253564acc1874043d0d92a7e723ecfa4507823b484ecccd"
+          }
+        ]
+      }
+    }
+  ],
+  "model_calls": 3,
+  "accepted": {
+    "round": 1,
+    "patch_sha256": "dc92bc3e55bcd3d699187ccd9fa898189458a287aae4d90ab96b4fee7ae69755",
+    "changed_files": [
+      "more_itertools/more.py"
+    ],
+    "targeted": {
+      "tests": [
+        "tests/test_more.py::ReplaceTests::test_empty_iterable_window_size",
+        "tests/test_more.py::ReplaceTests::test_empty_iterable_window_size_match",
+        "tests/test_more.py::ReplaceTests::test_window_size_large",
+        "tests/test_more.py::ReplaceTests::test_window_size_zero",
+        "tests/test_more.py::ReplaceTests::test_window_size_count",
+        "tests/test_more.py::ReplaceTests::test_iterable_substitutes"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 2.58,
+      "summary": {
+        "total": 6,
+        "passed": 6,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "failing_tests": [],
+      "stdout_tail": "......                                                                [100%]\n6 passed, 3 subtests passed in 0.69s\n\n",
+      "stderr_tail": "",
+      "isolation": {
+        "backend": "docker",
+        "image": "firebreak-sandbox:m15-multi",
+        "image_id": "sha256:f3425e2c4dfc7e013d6354bffdf0cd7cc955897bc8669ae58b4db461c3c155e9",
+        "network": "none",
+        "root_filesystem": "read-only",
+        "workspace_mount": "read-only",
+        "user": "65534:65534",
+        "capabilities": "ALL dropped",
+        "no_new_privileges": true,
+        "pids_limit": 64,
+        "memory_limit_mb": 512,
+        "cpu_limit": 1.0
+      }
+    },
+    "review": {
+      "decision": "ACCEPT",
+      "summary": "Patch correctly fixes the empty-iterable off-by-one padding by making windowed() fill short windows with the existing _marker sentinel, so marker stripping yields no args and pred is not called; non-empty cases are unaffected because padding already makes every window full.",
+      "findings": []
+    },
+    "review_call": {
+      "call_id": "03-review-t1",
+      "role": "review",
+      "model": "opencode/big-pickle",
+      "agent": "plan",
+      "started_at": "2026-12-29T22:02:13Z",
+      "workspace_readonly": true,
+      "prompt_sha256": "4c2b0b41acf13858d843bd1a341e2d7b73f63c4939884fd1082a91bcbf83928f",
+      "quota_index": 3,
+      "quota_total": 8,
+      "timeout_s": 300.0,
+      "transport_attempt": 1,
+      "completed_at": "2026-12-29T22:02:57Z",
+      "exit_code": 0,
+      "timed_out": false,
+      "elapsed_s": 43.91,
+      "workspace_unchanged": true,
+      "workspace_before_sha256": "448f898ab60d4868460295e5473c0e48973fa9400c944129597f667228727300",
+      "workspace_after_sha256": "448f898ab60d4868460295e5473c0e48973fa9400c944129597f667228727300",
+      "raw_stdout_sha256": "29b6178df1e2f0a962a016b3511346ef3cba4f33de0441435be4af8ff1366df0",
+      "raw_response_sha256": "98837210579ab9309253564acc1874043d0d92a7e723ecfa4507823b484ecccd",
+      "raw_response_chars": 322,
+      "extraction": {
+        "text": "{\"decision\":\"ACCEPT\",\"summary\":\"Patch correctly fixes the empty-iterable off-by-one padding by making windowed() fill short windows with the existing _marker sentinel, so marker stripping yields no args and pred is not called; non-empty cases are unaffected because padding already makes every window full.\",\"findings\":[]}",
+        "method": "last_text_message_group_in_opencode_json_events",
+        "final_message_id": "msg_2c3d38bce002owWUioh2xCzlYr",
+        "text_event_groups": 1,
+        "event_count": 7
+      },
+      "usage": {
+        "input_tokens": 42700,
+        "output_tokens": 137,
+        "reasoning_tokens": 1223,
+        "cost": 0.0
+      },
+      "provider_errors": []
+    },
+    "repair_rationale": "For an empty iterable and window_size > 1, chain() yields window_size - 1 _markers, so windowed() pads its short first window with fillvalue=None; marker stripping removes only _marker, leaving args=(None,) and causing pred to be called and/or None to be yielded. Passing fillvalue=_marker makes the short window all _markers, which strips to args=(), so pred is called zero times and nothing is yielded for any window_size >= 1. For non-empty iterables it has length >= window_size, so every window is full and fillvalue is never used, leaving existing behavior unchanged.",
+    "repair_call": {
+      "call_id": "02-repair-t1",
+      "role": "repair",
+      "model": "opencode/big-pickle",
+      "agent": "plan",
+      "started_at": "2026-12-29T22:01:06Z",
+      "workspace_readonly": true,
+      "prompt_sha256": "6d2e8a1a6c6993e9214fb8b3af0e72d4b12d87d555f75f4ac99a1148dc5bd56b",
+      "quota_index": 2,
+      "quota_total": 8,
+      "timeout_s": 300.0,
+      "transport_attempt": 1,
+      "completed_at": "2026-12-29T22:02:10Z",
+      "exit_code": 0,
+      "timed_out": false,
+      "elapsed_s": 64.13,
+      "workspace_unchanged": true,
+      "workspace_before_sha256": "58288e5bf3f6dd46d6c0ed320e8007bb7498c2bb5ca1f9a70bdf702395f09bf3",
+      "workspace_after_sha256": "58288e5bf3f6dd46d6c0ed320e8007bb7498c2bb5ca1f9a70bdf702395f09bf3",
+      "raw_stdout_sha256": "e91a1099c83a1e3880eab4fc805d337d66169cfbb11040fdc69ea20b4c0fc44b",
+      "raw_response_sha256": "0c5691cd6add973d506efae35a4602305a5eb03942e870857c8daf6d3b7673c1",
+      "raw_response_chars": 748,
+      "extraction": {
+        "text": "{\"edits\":[{\"file\":\"more_itertools/more.py\",\"old\":\"    windows = windowed(it, window_size)\",\"new\":\"    windows = windowed(it, window_size, fillvalue=_marker)\"}],\"rationale\":\"For an empty iterable and window_size > 1, chain() yields window_size - 1 _markers, so windowed() pads its short first window with fillvalue=None; marker stripping removes only _marker, leaving args=(None,) and causing pred to be called and/or None to be yielded. Passing fillvalue=_marker makes the short window all _markers, which strips to args=(), so pred is called zero times and nothing is yielded for any window_size >= 1. For non-empty iterables it has length >= window_size, so every window is full and fillvalue is never used, leaving existing behavior unchanged.\"}",
+        "method": "last_text_message_group_in_opencode_json_events",
+        "final_message_id": "msg_2c3d321250025PJVsQ2V1DOPN0",
+        "text_event_groups": 2,
+        "event_count": 25
+      },
+      "usage": {
+        "input_tokens": 58903,
+        "output_tokens": 568,
+        "reasoning_tokens": 3238,
+        "cost": 0.0
+      },
+      "provider_errors": []
+    }
+  },
+  "gate": {
+    "decision": "AWAIT_APPROVAL",
+    "state": "AWAITING_APPROVAL",
+    "approved": false,
+    "source_repo_changed": false,
+    "incident": "INC-20261229-220301-ec36",
+    "checks": [
+      {
+        "id": "G1_scope",
+        "status": "PASS",
+        "detail": "all changed files are explicitly allowed: ['more_itertools/more.py']"
+      },
+      {
+        "id": "G2_patch_size",
+        "status": "PASS",
+        "detail": "2 changed lines (max 20)"
+      },
+      {
+        "id": "G3_patch_content",
+        "status": "PASS",
+        "detail": "no forbidden constructs in added lines"
+      },
+      {
+        "id": "G8_change_relevance",
+        "status": "PASS",
+        "detail": "all 1 changed file(s) and 1 hunk(s) alter executable AST/tokens; comment, docstring, formatting-only, and no-op hunks rejected"
+      },
+      {
+        "id": "G4_patch_identity",
+        "status": "PASS",
+        "detail": "test proof is bound to exact diff hash dc92bc3e55bcd3d6"
+      },
+      {
+        "id": "G5_base_commit",
+        "status": "PASS",
+        "detail": "tested at exact base commit 5beff40d24e1"
+      },
+      {
+        "id": "G6_allowlisted_tests",
+        "status": "PASS",
+        "detail": "6/6 allowlisted tests passed; none skipped"
+      },
+      {
+        "id": "G7_approval",
+        "status": "PENDING",
+        "detail": "code patch requires explicit operator approval before any repository change"
+      }
+    ],
+    "patch_hash": "dc92bc3e55bcd3d6",
+    "hash_chain": {
+      "ok": true,
+      "events": 10,
+      "head": "06fe0fe22af7d5565545fa4ac52455ac988dc27ee5ec7f4eafd71bc4635f1cf8",
+      "detail": "all event bodies match the recorded hash chain"
+    },
+    "test_proof_summary": {
+      "total": 6,
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  "full_suite": {
+    "summary": {
+      "total": 767,
+      "passed": 766,
+      "failed": 1,
+      "errors": 0,
+      "skipped": 0
+    },
+    "exit_code": 1,
+    "duration_s": 42.1
+  },
+  "status": "gate_rejected",
+  "state": "REJECTED",
+  "finished_at": "2026-12-29T22:03:47Z",
+  "total_runtime_s": 215.34,
+  "oracle_matches_preserved": true,
+  "limitations": [
+    "One pinned single-file Python defect (more-itertools/more-itertools) was evaluated; this is a vertical slice, not a broad benchmark.",
+    "google/gemini-helium returned no output within 90s and 45s probe timeouts. google/gemini-3.6-flash completed one real diagnosis in an unfinished attempt, then hit its free-tier daily quota (429); the recorded completed run used opencode/big-pickle for all three roles.",
+    "Diagnosis, repair, and adversarial review were separate invocations of the same model; they are role separation, not independent-model validation.",
+    "Agent invocations ran locally through OpenCode's plan agent against read-only snapshots with a post-call tree fingerprint; this is not an OS-level sandbox for the model process. All candidate code validation ran in the existing no-network Docker sandbox.",
+    "The orchestrator applied the typed edits; the repair agent proposed them rather than writing files itself.",
+    "The source repository was not modified, no patch was approved or promoted, and G7 remains PENDING.",
+    "No upstream disclosure, merge, independent security audit, or human approval is claimed."
+  ],
+  "prior_attempt_note": null,
+  "trace_path": "runner/trace.jsonl",
+  "runner_state_path": "runner/state.json",
+  "workflow_state_path": "run/state.json",
+  "baseline_reproduced": {
+    "summary": {
+      "total": 6,
+      "passed": 4,
+      "failed": 2,
+      "errors": 0,
+      "skipped": 0
+    },
+    "exit_code": 1,
+    "failing_tests": [
+      "tests.test_more.ReplaceTests::test_empty_iterable_window_size",
+      "tests.test_more.ReplaceTests::test_empty_iterable_window_size_match"
+    ]
+  },
+  "generated_at": "2026-12-29T22:03:47Z"
+}

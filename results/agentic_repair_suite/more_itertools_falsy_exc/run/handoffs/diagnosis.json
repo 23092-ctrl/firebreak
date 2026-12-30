@@ -1,0 +1,14 @@
+{
+  "outcome": "ROOT_CAUSE_IDENTIFIED",
+  "root_cause": "In more_itertools/more.py, both one() (lines ~659-667) and only() (lines ~3682-3689) use `raise too_long or ValueError(msg)` (and one() also `raise too_short or ValueError('too few items in iterable (expected 1)')`). This has two defects matching the failures: (1) a custom exception instance whose __bool__ returns False is treated as falsy by `or`, so it is discarded and ValueError is raised instead (seen in test_falsy_custom_exception for both OneTests/OnlyTests). (2) For the too_long case, the default error message is eagerly constructed via an f-string that calls repr() on items (`{first!r}, {second!r}`) before the raise, even when a non-None custom too_long exception was supplied; this triggers repr side effects and can raise the wrong exception (seen in test_too_long_does_not_evaluate_repr for both). The code must use explicit `is not None` checks to decide whether to raise the provided exception, and only construct the default ValueError/message when no custom exception is provided.",
+  "suspect_files": [
+    "more_itertools/more.py"
+  ],
+  "evidence": [
+    "more_itertools/more.py:659-667 (one): builds msg with f'{first!r}, {second!r}' then executes `raise too_long or ValueError(msg)`; and `raise too_short or ValueError('too few items in iterable (expected 1)')`.",
+    "more_itertools/more.py:3682-3689 (only): builds msg with f'{first!r}, {second!r}' then executes `raise too_long or ValueError(msg)`.",
+    "Baseline failures: test_falsy_custom_exception (one/only) expect a falsy custom exception instance to be raised but got ValueError, confirming the `or` truthiness bug. test_too_long_does_not_evaluate_repr (one/only) pass a custom too_long and items with __repr__ raising RuntimeError; tests got RuntimeError from repr evaluation, confirming eager message construction.",
+    "Baseline: 4 failed, 6 passed in tests/test_more.py allowlisted cases (all 4 failures match these two bugs in one()/only())."
+  ],
+  "confidence": "high"
+}

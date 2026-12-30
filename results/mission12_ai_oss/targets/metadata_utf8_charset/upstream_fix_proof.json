@@ -1,0 +1,177 @@
+{
+  "allowed_tests": [
+    "tests/test_metadata.py::TestMetadata::test_from_email_description_content_type_lowercase_charset",
+    "tests/test_metadata.py::TestMetadata::test_valid_description_content_type",
+    "tests/test_metadata.py::TestMetadata::test_invalid_description_content_type",
+    "tests/test_metadata.py::TestMetadata::test_invalid_description_content_type_without_defects",
+    "tests/test_metadata.py::TestMetadata::test_invalid_charset_error_message"
+  ],
+  "passed": true,
+  "exit_code": 0,
+  "timed_out": false,
+  "duration_s": 2.55,
+  "cases": [
+    {
+      "name": "test_from_email_description_content_type_lowercase_charset",
+      "classname": "tests.test_metadata.TestMetadata",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "name": "test_valid_description_content_type[text/plain]",
+      "classname": "tests.test_metadata.TestMetadata",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "name": "test_valid_description_content_type[TEXT/PLAIN]",
+      "classname": "tests.test_metadata.TestMetadata",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "name": "test_valid_description_content_type[text/x-rst]",
+      "classname": "tests.test_metadata.TestMetadata",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "name": "test_valid_description_content_type[text/markdown]",
+      "classname": "tests.test_metadata.TestMetadata",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "name": "test_valid_description_content_type[text/plain; charset=UTF-8]",
+      "classname": "tests.test_metadata.TestMetadata",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "name": "test_valid_description_content_type[text/plain; charset=utf-8]",
+      "classname": "tests.test_metadata.TestMetadata",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "name": "test_valid_description_content_type[text/plain; charset=Utf-8]",
+      "classname": "tests.test_metadata.TestMetadata",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "name": "test_valid_description_content_type[text/x-rst; charset=UTF-8]",
+      "classname": "tests.test_metadata.TestMetadata",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "name": "test_valid_description_content_type[text/markdown; charset=UTF-8; variant=GFM]",
+      "classname": "tests.test_metadata.TestMetadata",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "name": "test_valid_description_content_type[text/markdown; charset=UTF-8; variant=CommonMark]",
+      "classname": "tests.test_metadata.TestMetadata",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "name": "test_valid_description_content_type[text/markdown; variant=GFM]",
+      "classname": "tests.test_metadata.TestMetadata",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "name": "test_valid_description_content_type[text/markdown; variant=CommonMark]",
+      "classname": "tests.test_metadata.TestMetadata",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "name": "test_invalid_description_content_type[application/json]",
+      "classname": "tests.test_metadata.TestMetadata",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "name": "test_invalid_description_content_type[text/plain; charset=ascii]",
+      "classname": "tests.test_metadata.TestMetadata",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "name": "test_invalid_description_content_type[text/markdown; variant=gfm]",
+      "classname": "tests.test_metadata.TestMetadata",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "name": "test_invalid_description_content_type[text/markdown; variant=commonmark]",
+      "classname": "tests.test_metadata.TestMetadata",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "name": "test_invalid_description_content_type[text/plain; {b}]",
+      "classname": "tests.test_metadata.TestMetadata",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "name": "test_invalid_description_content_type[text/plain; a}b]",
+      "classname": "tests.test_metadata.TestMetadata",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "name": "test_invalid_description_content_type[text/plain; x*]",
+      "classname": "tests.test_metadata.TestMetadata",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "name": "test_invalid_description_content_type_without_defects",
+      "classname": "tests.test_metadata.TestMetadata",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "name": "test_invalid_charset_error_message",
+      "classname": "tests.test_metadata.TestMetadata",
+      "status": "passed",
+      "detail": ""
+    }
+  ],
+  "summary": {
+    "total": 22,
+    "passed": 22,
+    "failed": 0,
+    "skipped": 0
+  },
+  "stdout_tail": "......................                                                   [100%]\n22 passed in 0.53s\n",
+  "stderr_tail": "",
+  "isolation": {
+    "backend": "docker",
+    "image": "firebreak-sandbox:pytest-9.2.0",
+    "image_id": "sha256:9a60517cd7e52f98abab6d3b7c896ca3a8ff143e2c2bde5da831436470a4c4a0",
+    "network": "none",
+    "root_filesystem": "read-only",
+    "workspace_mount": "read-only",
+    "user": "65534:65534",
+    "capabilities": "ALL dropped",
+    "no_new_privileges": true,
+    "pids_limit": 64,
+    "memory_limit_mb": 128,
+    "cpu_limit": 1.0,
+    "tmpfs": "/tmp rw,noexec,nosuid,size=16m",
+    "host_environment_passed": false,
+    "host_writable_mounts": false,
+    "report_transport": "base64 over container stdout from size-limited tmpfs",
+    "container_name": "firebreak-sandbox-e16113f69def",
+    "disposable": true
+  },
+  "commit": "abf000549c2ec5b31357046498d6e4f0f9d7d743",
+  "failing_tests": []
+}

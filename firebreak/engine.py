@@ -60,8 +60,12 @@ class Engine:
         for attempt in range(1, MAX_ATTEMPTS + 1):
             try:
                 prop = self.agent.propose(ctx, dx)
+                porigin = dict(getattr(self.agent, "last_proposal", {}) or {})
+                self._trace(inc, "propose")
             except Exception as e:
+                self._trace(inc, "propose")
                 st.event(inc, "proposal_error", attempt=attempt, error=f"{type(e).__name__}: {e}"); prop = None
+                porigin = {}
             if prop is None:
                 st.transition(inc, "ESCALATED", reason="agent has no further safe proposal", attempts=attempt - 1); return inc
             try:
@@ -69,7 +73,6 @@ class Engine:
             except A.InvalidAction as e:
                 st.event(inc, "proposal_invalid", attempt=attempt, action=prop.action, error=str(e))
                 ctx.attempts.append(dict(action=prop.action, invalid=str(e))); continue
-            self._trace(inc, "propose")
             prior = [a for a in ctx.attempts if a.get("action_hash") == A.action_hash(act)]
             if prior:   # identical to an action already refused: do not spend a sandbox on it again
                 st.event(inc, "proposal_repeat", attempt=attempt, action=act.model_dump(), previous=prior[-1].get("shadow") or prior[-1].get("gate"))
@@ -78,7 +81,11 @@ class Engine:
                 continue
             resolved = [e.model_dump() for e in A.resolve_line_edits(act).edits] if act.kind == "code_patch" else None
             st.event(inc, "proposal", attempt=attempt, action=act.model_dump(), action_hash=A.action_hash(act), rationale=prop.rationale,
-                     resolved_edits=resolved)
+                     resolved_edits=resolved,
+                     agent=porigin.get("agent", self.agent.name),
+                     requested_agent=self.agent.name,
+                     fallback=bool(porigin.get("fallback", False)),
+                     fallback_reason=porigin.get("reason"))
 
             pre = policy.evaluate(act, cand, dict(passed=True, checks=[]), policy.specs_hash(cand), promotions,
                                   {"operator": "-", "action_hash": A.action_hash(act), "specs_hash": policy.specs_hash(cand)})
@@ -123,7 +130,9 @@ class Engine:
 
     def _trace(self, inc, phase):
         for t in (self.agent.drain_trace() if hasattr(self.agent, "drain_trace") else []):
-            self.store.event(inc, "agent_call", phase=phase, **t)
+            event = dict(t)
+            kind = event.pop("event", "agent_call")
+            self.store.event(inc, kind, phase=phase, **event)
 
     def _diagnose_checked(self, inc, ctx) -> Diagnosis:
         """Agent diagnosis, then a deterministic evidence check. Inconsistent hypotheses are removed; if none
@@ -134,10 +143,13 @@ class Engine:
         feedback = None
         for round_ in (1, 2):
             t0 = time.time(); dx = self.agent.diagnose(ctx, feedback) if round_ == 2 else self.agent.diagnose(ctx)
+            origin = dict(getattr(self.agent, "last_diagnosis", {}) or {})
             self._trace(inc, "diagnose")
             rejected = [(h.category, r) for h in dx.hypotheses if (r := digest.check_hypothesis(h, dg))]
             kept = [h for h in dx.hypotheses if not digest.check_hypothesis(h, dg)]
-            self.store.event(inc, "diagnosis", agent=self.agent.name, round=round_, ms=round((time.time() - t0) * 1000),
+            self.store.event(inc, "diagnosis", agent=origin.get("agent", self.agent.name), round=round_, ms=round((time.time() - t0) * 1000),
+                             requested_agent=self.agent.name, fallback=bool(origin.get("fallback", False)),
+                             fallback_reason=origin.get("reason"),
                              **dx.model_dump(), evidence_check=[dict(category=c, rejected=r) for c, r in rejected])
             if kept:
                 return Diagnosis(outcome=dx.outcome if not rejected else ("ROOT_CAUSE_IDENTIFIED" if len(kept) == 1 else "AMBIGUOUS"),
@@ -146,8 +158,16 @@ class Engine:
                 return dx
             feedback = "; ".join(r for _, r in rejected)
         dx = RuleAgent().diagnose(ctx)
-        self.store.event(inc, "diagnosis", agent="rules(fallback)", round=3, **dx.model_dump(), evidence_check=[])
-        return dx
+        checked = [(h, digest.check_hypothesis(h, dg)) for h in dx.hypotheses]
+        rejected = [(h.category, r) for h, r in checked if r]
+        kept = [h for h, r in checked if not r]
+        self.store.event(inc, "diagnosis", agent="rules(fallback)", requested_agent=self.agent.name,
+                         fallback=True, fallback_reason="no hypothesis survived the evidence check", round=3,
+                         **dx.model_dump(), evidence_check=[dict(category=c, rejected=r) for c, r in rejected])
+        if not kept:
+            return Diagnosis(outcome="INSUFFICIENT_EVIDENCE")
+        return Diagnosis(outcome=dx.outcome if not rejected else ("ROOT_CAUSE_IDENTIFIED" if len(kept) == 1 else "AMBIGUOUS"),
+                         hypotheses=kept)
 
     def verify_recovery(self, t_promote: float) -> dict:
         """Operational check: uses only live production observations after promotion."""

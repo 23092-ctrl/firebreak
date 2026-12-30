@@ -1,0 +1,37 @@
+{
+  "call_id": "02-repair-t1",
+  "role": "repair",
+  "model": "opencode/big-pickle",
+  "agent": "plan",
+  "started_at": "2026-12-29T22:16:49Z",
+  "workspace_readonly": true,
+  "prompt_sha256": "b0360adab0dee5eaf3202404053165767afa55fa05c20b50bf62f122b40fe346",
+  "quota_index": 2,
+  "quota_total": 8,
+  "timeout_s": 300.0,
+  "transport_attempt": 1,
+  "completed_at": "2026-12-29T22:17:30Z",
+  "exit_code": 0,
+  "timed_out": false,
+  "elapsed_s": 41.03,
+  "workspace_unchanged": true,
+  "workspace_before_sha256": "be3a8fb6622c96aa2b0d97120d3c2efe42eeca063445a4e734eba2c1a9d47c9c",
+  "workspace_after_sha256": "be3a8fb6622c96aa2b0d97120d3c2efe42eeca063445a4e734eba2c1a9d47c9c",
+  "raw_stdout_sha256": "b319d3baaf0dd87387f70e564b982152a4fd96088fb58ce8040cf5d451a9e27d",
+  "raw_response_sha256": "7f9cfd471ceaf64e6052c3069892ae099ef319e43c4515e8f5b718c4ae00b0cc",
+  "raw_response_chars": 1812,
+  "extraction": {
+    "text": "{\"edits\":[{\"file\":\"src/tomli/_parser.py\",\"old\":\"MAX_INLINE_NESTING: Final = sys.getrecursionlimit()\",\"new\":\"MAX_INLINE_NESTING: Final = sys.getrecursionlimit()\\nMAX_KEY_PARTS: Final = sys.getrecursionlimit()\"},{\"file\":\"src/tomli/_parser.py\",\"old\":\"def parse_key(src: str, pos: Pos) -> tuple[Pos, Key]:\\n    pos, key_part = parse_key_part(src, pos)\\n    key: Key = (key_part,)\\n    pos = skip_chars(src, pos, TOML_WS)\\n    while True:\\n        try:\\n            char: str | None = src[pos]\\n        except IndexError:\\n            char = None\\n        if char != \\\".\\\":\\n            return pos, key\\n        pos += 1\\n        pos = skip_chars(src, pos, TOML_WS)\\n        pos, key_part = parse_key_part(src, pos)\\n        key += (key_part,)\\n        pos = skip_chars(src, pos, TOML_WS)\",\"new\":\"def parse_key(src: str, pos: Pos) -> tuple[Pos, Key]:\\n    pos, key_part = parse_key_part(src, pos)\\n    key: Key = (key_part,)\\n    pos = skip_chars(src, pos, TOML_WS)\\n    while True:\\n        try:\\n            char: str | None = src[pos]\\n        except IndexError:\\n            char = None\\n        if char != \\\".\\\":\\n            return pos, key\\n        pos += 1\\n        pos = skip_chars(src, pos, TOML_WS)\\n        pos, key_part = parse_key_part(src, pos)\\n        key += (key_part,)\\n        if len(key) > MAX_KEY_PARTS:\\n            raise RecursionError(\\n                f\\\"TOML key has more than the allowed {MAX_KEY_PARTS} parts\\\"\\n            )\\n        pos = skip_chars(src, pos, TOML_WS)\"}],\"rationale\":\"Adds MAX_KEY_PARTS=sys.getrecursionlimit() and enforces it in parse_key() after each dotted part is appended, mirroring the existing MAX_INLINE_NESTING guard pattern. This raises the expected RecursionError for pathologically long dotted keys without affecting normal key parsing or other behaviors.\"}",
+    "method": "last_text_message_group_in_opencode_json_events",
+    "final_message_id": "msg_2c3e0db850029BiZ3KQqFfZ4EI",
+    "text_event_groups": 1,
+    "event_count": 7
+  },
+  "usage": {
+    "input_tokens": 13794,
+    "output_tokens": 581,
+    "reasoning_tokens": 693,
+    "cost": 0.0
+  },
+  "provider_errors": []
+}

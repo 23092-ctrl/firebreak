@@ -5,3 +5,5 @@ __pycache__/
 runtime/
 spikes/s1/data/
 .env
+results/**/snapshots/
+results/**/candidates/

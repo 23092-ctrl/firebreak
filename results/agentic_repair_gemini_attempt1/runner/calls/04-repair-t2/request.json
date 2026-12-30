@@ -1,0 +1,13 @@
+{
+  "call_id": "04-repair-t2",
+  "role": "repair",
+  "model": "google/gemini-3.6-flash",
+  "agent": "plan",
+  "started_at": "2026-12-29T20:13:57Z",
+  "workspace_readonly": true,
+  "prompt_sha256": "9a4735a640de2b24c73d8ae30153445a445299a203f6ce3520c10b754db7df5c",
+  "quota_index": 4,
+  "quota_total": 8,
+  "timeout_s": 180.0,
+  "transport_attempt": 2
+}

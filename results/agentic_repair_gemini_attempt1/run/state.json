@@ -1,0 +1,45 @@
+{
+  "status": "diagnosing",
+  "schema_version": 1,
+  "started_at": "2026-12-29T20:05:29Z",
+  "target": {
+    "id": "itsdangerous_year_overflow",
+    "repo_name": "pallets/itsdangerous",
+    "repo_url": "https://github.com/pallets/itsdangerous",
+    "license": "BSD-3-Clause",
+    "parent_commit": "3b762645dab2250933311f8612989a4075100659",
+    "fix_commit": "37f09970fa32a330a6660ded3abdb264086531b5",
+    "oracle_commit": "b56ee639d0d67717477eb1b5e5a8a8c3d6f49969",
+    "allowed_files": [
+      "src/itsdangerous/timed.py"
+    ],
+    "test_nodes": [
+      "tests/test_itsdangerous/test_timed.py::TestTimestampSigner::test_malformed_future_timestamp",
+      "tests/test_itsdangerous/test_timed.py::TestTimestampSigner::test_malformed_timestamp",
+      "tests/test_itsdangerous/test_timed.py::TestTimestampSigner::test_timestamp_missing",
+      "tests/test_itsdangerous/test_timed.py::TestTimestampSigner::test_sig_error_date_signed",
+      "tests/test_itsdangerous/test_timed.py::TestTimestampSigner::test_max_age",
+      "tests/test_itsdangerous/test_timed.py::TestTimestampSigner::test_return_timestamp",
+      "tests/test_itsdangerous/test_timed.py::TestTimestampSigner::test_future_age"
+    ],
+    "full_suite_targets": [
+      "tests"
+    ],
+    "bug_description": "In TimestampSigner.unsign(), when signature verification fails and the decoded integer timestamp is too far in the future/past for Python's datetime.fromtimestamp(), timestamp_to_datetime() raises ValueError (year out of range) instead of BadTimeSignature('Malformed timestamp', payload=value) with date_signed=None. Handle that ValueError while preserving all existing signature and timestamp behavior."
+  },
+  "model": {
+    "requested": "google/gemini-helium",
+    "used": "google/gemini-3.6-flash",
+    "fallback_reason": "google/gemini-helium did not return output within 90s and 45s probe timeouts in opencode run; google/gemini-3.6-flash was verified working and used for every role invocation.",
+    "roles": {
+      "diagnosis": "separate invocation, read-only",
+      "repair": "separate invocation, edit proposal only",
+      "review": "separate invocation, read-only adversarial review"
+    },
+    "billing_note": "All supporting roles used the same model in separate invocations; roles are not independent models."
+  },
+  "sandbox_image": "firebreak-sandbox:m15-multi",
+  "sandbox_image_id": "sha256:f3425e2c4dfc7e013d6354bffdf0cd7cc955897bc8669ae58b4db461c3c155e9",
+  "approved": false,
+  "source_repo_changed": false
+}

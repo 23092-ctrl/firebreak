@@ -1,0 +1,474 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-12-27T20:40:48Z",
+  "mission": "Mission 15",
+  "model_requested": "opencode/big-pickle",
+  "prompt_version": "m15-multi-repo-json-v1",
+  "sandbox_image": "firebreak-sandbox:m15-multi",
+  "sandbox_image_id": "sha256:f3425e2c4dfc7e013d6354bffdf0cd7cc955897bc8669ae58b4db461c3c155e9",
+  "pinned_sandbox_packages": {
+    "pytest": "9.2.0",
+    "iniconfig": "2.3.1",
+    "pluggy": "1.7.0",
+    "Pygments": "2.21.1",
+    "freezegun": "1.5.5",
+    "python-dateutil": "4.0.0",
+    "tzdata": "2026.6"
+  },
+  "target_count": 4,
+  "independent_repo_count": 3,
+  "targets": [
+    {
+      "id": "itsdangerous_year_overflow",
+      "repo_name": "pallets/itsdangerous",
+      "repo_url": "https://github.com/pallets/itsdangerous",
+      "license": "BSD-3-Clause",
+      "category": "exception_handling_timestamp_boundary",
+      "reference": "https://github.com/pallets/itsdangerous/commit/37f09970fa32a330a6660ded3abdb264086531b5",
+      "parent_commit": "3b762645dab2250933311f8612989a4075100659",
+      "fix_commit": "37f09970fa32a330a6660ded3abdb264086531b5",
+      "oracle_commit": "b56ee639d0d67717477eb1b5e5a8a8c3d6f49969",
+      "overlay_diff_sha256": "82a86451525869d84d308862718093f8b58436236f11a01c44d4fd37b78e8b1f",
+      "allowed_files": [
+        "src/itsdangerous/timed.py"
+      ],
+      "test_files": [
+        "tests/test_itsdangerous/test_timed.py"
+      ],
+      "test_nodes": [
+        "tests/test_itsdangerous/test_timed.py::TestTimestampSigner::test_malformed_future_timestamp",
+        "tests/test_itsdangerous/test_timed.py::TestTimestampSigner::test_malformed_timestamp",
+        "tests/test_itsdangerous/test_timed.py::TestTimestampSigner::test_timestamp_missing",
+        "tests/test_itsdangerous/test_timed.py::TestTimestampSigner::test_sig_error_date_signed",
+        "tests/test_itsdangerous/test_timed.py::TestTimestampSigner::test_max_age",
+        "tests/test_itsdangerous/test_timed.py::TestTimestampSigner::test_return_timestamp",
+        "tests/test_itsdangerous/test_timed.py::TestTimestampSigner::test_future_age"
+      ],
+      "full_suite_targets": [
+        "tests"
+      ],
+      "pythonpath": "src",
+      "bug_description": "In TimestampSigner.unsign(), when signature verification fails and the decoded integer timestamp is too far in the future/past for Python's datetime.fromtimestamp(), timestamp_to_datetime() raises ValueError (year out of range) instead of BadTimeSignature('Malformed timestamp', payload=value) with date_signed=None. Handle that ValueError while preserving all existing signature and timestamp behavior.",
+      "baseline": {
+        "tests": [
+          "tests/test_itsdangerous/test_timed.py::TestTimestampSigner::test_malformed_future_timestamp",
+          "tests/test_itsdangerous/test_timed.py::TestTimestampSigner::test_malformed_timestamp",
+          "tests/test_itsdangerous/test_timed.py::TestTimestampSigner::test_timestamp_missing",
+          "tests/test_itsdangerous/test_timed.py::TestTimestampSigner::test_sig_error_date_signed",
+          "tests/test_itsdangerous/test_timed.py::TestTimestampSigner::test_max_age",
+          "tests/test_itsdangerous/test_timed.py::TestTimestampSigner::test_return_timestamp",
+          "tests/test_itsdangerous/test_timed.py::TestTimestampSigner::test_future_age"
+        ],
+        "exit_code": 1,
+        "timed_out": false,
+        "duration_s": 4.18,
+        "summary": {
+          "total": 7,
+          "passed": 6,
+          "failed": 1,
+          "errors": 0,
+          "skipped": 0
+        },
+        "failing_tests": [
+          "tests.test_itsdangerous.test_timed.TestTimestampSigner::test_malformed_future_timestamp"
+        ],
+        "stdout_tail": "F......                                                                  [100%]\n=================================== FAILURES ===================================\n_____________ TestTimestampSigner.test_malformed_future_timestamp ______________\ntests/test_itsdangerous/test_timed.py:77: in test_malformed_future_timestamp\n    signer.unsign(signed)\nsrc/itsdangerous/timed.py:127: in unsign\n    ts_dt = self.timestamp_to_datetime(ts_int)\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/itsdangerous/timed.py:47: in timestamp_to_datetime\n    return datetime.fromtimestamp(ts, tz=timezone.utc)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n/usr/local/lib/python3.14/site-packages/freezegun/api.py:392: in fromtimestamp\n    result = real_datetime.fromtimestamp(t, tz)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE   ValueError: year must be in 1..9999, not 695863352\n=========================== short test summary info ============================\nFAILED tests/test_itsdangerous/test_timed.py::TestTimestampSigner::test_malformed_future_timestamp\n1 failed, 6 passed in 0.52s\n\n",
+        "stderr_tail": "",
+        "isolation": {
+          "backend": "docker",
+          "image": "firebreak-sandbox:m15-multi",
+          "image_id": "sha256:f3425e2c4dfc7e013d6354bffdf0cd7cc955897bc8669ae58b4db461c3c155e9",
+          "network": "none",
+          "root_filesystem": "read-only",
+          "workspace_mount": "read-only",
+          "user": "65534:65534",
+          "capabilities": "ALL dropped",
+          "no_new_privileges": true,
+          "pids_limit": 64,
+          "memory_limit_mb": 512,
+          "cpu_limit": 1.0
+        }
+      },
+      "upstream_fix_check": {
+        "tests": [
+          "tests/test_itsdangerous/test_timed.py::TestTimestampSigner::test_malformed_future_timestamp",
+          "tests/test_itsdangerous/test_timed.py::TestTimestampSigner::test_malformed_timestamp",
+          "tests/test_itsdangerous/test_timed.py::TestTimestampSigner::test_timestamp_missing",
+          "tests/test_itsdangerous/test_timed.py::TestTimestampSigner::test_sig_error_date_signed",
+          "tests/test_itsdangerous/test_timed.py::TestTimestampSigner::test_max_age",
+          "tests/test_itsdangerous/test_timed.py::TestTimestampSigner::test_return_timestamp",
+          "tests/test_itsdangerous/test_timed.py::TestTimestampSigner::test_future_age"
+        ],
+        "exit_code": 0,
+        "timed_out": false,
+        "duration_s": 2.22,
+        "summary": {
+          "total": 7,
+          "passed": 7,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "failing_tests": [],
+        "stdout_tail": ".......                                                                  [100%]\n7 passed in 0.40s\n\n",
+        "stderr_tail": "",
+        "isolation": {
+          "backend": "docker",
+          "image": "firebreak-sandbox:m15-multi",
+          "image_id": "sha256:f3425e2c4dfc7e013d6354bffdf0cd7cc955897bc8669ae58b4db461c3c155e9",
+          "network": "none",
+          "root_filesystem": "read-only",
+          "workspace_mount": "read-only",
+          "user": "65534:65534",
+          "capabilities": "ALL dropped",
+          "no_new_privileges": true,
+          "pids_limit": 64,
+          "memory_limit_mb": 512,
+          "cpu_limit": 1.0
+        }
+      },
+      "baseline_fails_as_expected": true,
+      "upstream_fix_passes_as_expected": true
+    },
+    {
+      "id": "more_itertools_replace_empty",
+      "repo_name": "more-itertools/more-itertools",
+      "repo_url": "https://github.com/more-itertools/more-itertools",
+      "license": "MIT",
+      "category": "iterator_sentinel_padding",
+      "reference": "https://github.com/more-itertools/more-itertools/issues/1336",
+      "parent_commit": "4aeb4338ae1407d8da9723e86da99efeb446f719",
+      "fix_commit": "af341af7fd98bd77246930eed7260ee64f83201e",
+      "oracle_commit": "5beff40d24e1ac45a897f9ab89dec7a7ce1dd778",
+      "overlay_diff_sha256": "4365f02eb0c3906bcce926aa6179e82ed4b6631384641ad153c12cd4f4484477",
+      "allowed_files": [
+        "more_itertools/more.py"
+      ],
+      "test_files": [
+        "tests/test_more.py"
+      ],
+      "test_nodes": [
+        "tests/test_more.py::ReplaceTests::test_empty_iterable_window_size",
+        "tests/test_more.py::ReplaceTests::test_empty_iterable_window_size_match",
+        "tests/test_more.py::ReplaceTests::test_window_size_large",
+        "tests/test_more.py::ReplaceTests::test_window_size_zero",
+        "tests/test_more.py::ReplaceTests::test_window_size_count",
+        "tests/test_more.py::ReplaceTests::test_iterable_substitutes"
+      ],
+      "full_suite_targets": [
+        "tests"
+      ],
+      "pythonpath": ".",
+      "bug_description": "In replace(iterable, pred, substitutes, count=None, window_size=1), when window_size > 1 and iterable is empty, internal padding is one item short of a full window, so windowed() fills with None instead of _marker. That spurious None leaks past marker stripping: pred gets called with (None,) and a non-matching predicate yields None. Empty iterables must call pred zero times and yield nothing for any window_size >= 1.",
+      "baseline": {
+        "tests": [
+          "tests/test_more.py::ReplaceTests::test_empty_iterable_window_size",
+          "tests/test_more.py::ReplaceTests::test_empty_iterable_window_size_match",
+          "tests/test_more.py::ReplaceTests::test_window_size_large",
+          "tests/test_more.py::ReplaceTests::test_window_size_zero",
+          "tests/test_more.py::ReplaceTests::test_window_size_count",
+          "tests/test_more.py::ReplaceTests::test_iterable_substitutes"
+        ],
+        "exit_code": 1,
+        "timed_out": false,
+        "duration_s": 3.7,
+        "summary": {
+          "total": 6,
+          "passed": 4,
+          "failed": 2,
+          "errors": 0,
+          "skipped": 0
+        },
+        "failing_tests": [
+          "tests.test_more.ReplaceTests::test_empty_iterable_window_size",
+          "tests.test_more.ReplaceTests::test_empty_iterable_window_size_match"
+        ],
+        "stdout_tail": ".F....                                                                [100%]\n=================================== FAILURES ===================================\n_________ ReplaceTests.test_empty_iterable_window_size (window_size=2) _________\ntests/test_more.py:4268: in test_empty_iterable_window_size\n    self.assertEqual(actual, [])\nE   AssertionError: Lists differ: [None] != []\nE   \nE   First list contains 1 additional elements.\nE   First extra element 0:\nE   None\nE   \nE   - [None]\nE   + []\n_________ ReplaceTests.test_empty_iterable_window_size (window_size=3) _________\ntests/test_more.py:4268: in test_empty_iterable_window_size\n    self.assertEqual(actual, [])\nE   AssertionError: Lists differ: [None] != []\nE   \nE   First list contains 1 additional elements.\nE   First extra element 0:\nE   None\nE   \nE   - [None]\nE   + []\n______________ ReplaceTests.test_empty_iterable_window_size_match ______________\ntests/test_more.py:4275: in test_empty_iterable_window_size_match\n    self.assertEqual(actual, [])\nE   AssertionError: Lists differ: [9] != []\nE   \nE   First list contains 1 additional elements.\nE   First extra element 0:\nE   9\nE   \nE   - [9]\nE   ?  -\nE   \nE   + []\n=========================== short test summary info ============================\nSUBFAILED(window_size=2) tests/test_more.py::ReplaceTests::test_empty_iterable_window_size\nSUBFAILED(window_size=3) tests/test_more.py::ReplaceTests::test_empty_iterable_window_size\nFAILED tests/test_more.py::ReplaceTests::test_empty_iterable_window_size_match\n3 failed, 5 passed, 1 subtests passed in 1.86s\n\n",
+        "stderr_tail": "",
+        "isolation": {
+          "backend": "docker",
+          "image": "firebreak-sandbox:m15-multi",
+          "image_id": "sha256:f3425e2c4dfc7e013d6354bffdf0cd7cc955897bc8669ae58b4db461c3c155e9",
+          "network": "none",
+          "root_filesystem": "read-only",
+          "workspace_mount": "read-only",
+          "user": "65534:65534",
+          "capabilities": "ALL dropped",
+          "no_new_privileges": true,
+          "pids_limit": 64,
+          "memory_limit_mb": 512,
+          "cpu_limit": 1.0
+        }
+      },
+      "upstream_fix_check": {
+        "tests": [
+          "tests/test_more.py::ReplaceTests::test_empty_iterable_window_size",
+          "tests/test_more.py::ReplaceTests::test_empty_iterable_window_size_match",
+          "tests/test_more.py::ReplaceTests::test_window_size_large",
+          "tests/test_more.py::ReplaceTests::test_window_size_zero",
+          "tests/test_more.py::ReplaceTests::test_window_size_count",
+          "tests/test_more.py::ReplaceTests::test_iterable_substitutes"
+        ],
+        "exit_code": 0,
+        "timed_out": false,
+        "duration_s": 2.46,
+        "summary": {
+          "total": 6,
+          "passed": 6,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "failing_tests": [],
+        "stdout_tail": "......                                                                [100%]\n6 passed, 3 subtests passed in 0.65s\n\n",
+        "stderr_tail": "",
+        "isolation": {
+          "backend": "docker",
+          "image": "firebreak-sandbox:m15-multi",
+          "image_id": "sha256:f3425e2c4dfc7e013d6354bffdf0cd7cc955897bc8669ae58b4db461c3c155e9",
+          "network": "none",
+          "root_filesystem": "read-only",
+          "workspace_mount": "read-only",
+          "user": "65534:65534",
+          "capabilities": "ALL dropped",
+          "no_new_privileges": true,
+          "pids_limit": 64,
+          "memory_limit_mb": 512,
+          "cpu_limit": 1.0
+        }
+      },
+      "baseline_fails_as_expected": true,
+      "upstream_fix_passes_as_expected": true
+    },
+    {
+      "id": "more_itertools_falsy_exc",
+      "repo_name": "more-itertools/more-itertools",
+      "repo_url": "https://github.com/more-itertools/more-itertools",
+      "license": "MIT",
+      "category": "truthiness_lazy_evaluation",
+      "reference": "https://github.com/more-itertools/more-itertools/commit/def2dabea858b6ecb84ee0c52e6e07929f2c409c",
+      "parent_commit": "9ed3dbb0ae527230cd156d91d0af305478558fba",
+      "fix_commit": "def2dabea858b6ecb84ee0c52e6e07929f2c409c",
+      "oracle_commit": "d07df15d91fac5155bab243a89c22438b865cf5f",
+      "overlay_diff_sha256": "65bcb94c63da8b3fb99223e6a8ce254ac199daeddff738216faa2ff03d7aa423",
+      "allowed_files": [
+        "more_itertools/more.py"
+      ],
+      "test_files": [
+        "tests/test_more.py"
+      ],
+      "test_nodes": [
+        "tests/test_more.py::OneTests::test_falsy_custom_exception",
+        "tests/test_more.py::OneTests::test_too_long_does_not_evaluate_repr",
+        "tests/test_more.py::OneTests::test_basic",
+        "tests/test_more.py::OneTests::test_too_short_new",
+        "tests/test_more.py::OneTests::test_too_long",
+        "tests/test_more.py::OneTests::test_too_long_default_message",
+        "tests/test_more.py::OnlyTests::test_falsy_custom_exception",
+        "tests/test_more.py::OnlyTests::test_too_long_does_not_evaluate_repr",
+        "tests/test_more.py::OnlyTests::test_custom_exception",
+        "tests/test_more.py::OnlyTests::test_default_exception_message"
+      ],
+      "full_suite_targets": [
+        "tests"
+      ],
+      "pythonpath": ".",
+      "bug_description": "one(iterable, too_short=None, too_long=None) and only(iterable, default=None, too_long=None) use `raise too_long or ValueError(msg)` (and `too_short or ValueError(...)`). Two bugs occur: (1) a custom exception whose __bool__ returns False is silently replaced with ValueError; (2) the default error message (calling repr() on items) is eagerly evaluated even when a custom too_long exception was supplied, so a faulty __repr__ shadows the requested exception. Use explicit `is not None` checks and only construct the default message when raising ValueError.",
+      "baseline": {
+        "tests": [
+          "tests/test_more.py::OneTests::test_falsy_custom_exception",
+          "tests/test_more.py::OneTests::test_too_long_does_not_evaluate_repr",
+          "tests/test_more.py::OneTests::test_basic",
+          "tests/test_more.py::OneTests::test_too_short_new",
+          "tests/test_more.py::OneTests::test_too_long",
+          "tests/test_more.py::OneTests::test_too_long_default_message",
+          "tests/test_more.py::OnlyTests::test_falsy_custom_exception",
+          "tests/test_more.py::OnlyTests::test_too_long_does_not_evaluate_repr",
+          "tests/test_more.py::OnlyTests::test_custom_exception",
+          "tests/test_more.py::OnlyTests::test_default_exception_message"
+        ],
+        "exit_code": 1,
+        "timed_out": false,
+        "duration_s": 4.39,
+        "summary": {
+          "total": 10,
+          "passed": 6,
+          "failed": 4,
+          "errors": 0,
+          "skipped": 0
+        },
+        "failing_tests": [
+          "tests.test_more.OneTests::test_falsy_custom_exception",
+          "tests.test_more.OneTests::test_too_long_does_not_evaluate_repr",
+          "tests.test_more.OnlyTests::test_falsy_custom_exception",
+          "tests.test_more.OnlyTests::test_too_long_does_not_evaluate_repr"
+        ],
+        "stdout_tail": "t_falsy_custom_exception _____________________\ntests/test_more.py:802: in test_falsy_custom_exception\n    self.assertRaises(\ntests/test_more.py:803: in <lambda>\n    FalsyError, lambda: mi.one(count(), too_long=too_long)\n                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nmore_itertools/more.py:665: in one\n    raise too_long or ValueError(msg)\nE   ValueError: Expected exactly one item in iterable, but got 0, 1, and perhaps more.\n________________ OneTests.test_too_long_does_not_evaluate_repr _________________\ntests/test_more.py:817: in test_too_long_does_not_evaluate_repr\n    self.assertRaises(\ntests/test_more.py:818: in <lambda>\n    OverflowError, lambda: mi.one(it, too_long=OverflowError)\n                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nmore_itertools/more.py:662: in one\n    f'Expected exactly one item in iterable, but got {first!r}, '\n                                                     ^^^^^^^^^\ntests/test_more.py:814: in __repr__\n    raise RuntimeError('repr should not be called')\nE   RuntimeError: repr should not be called\n____________________ OnlyTests.test_falsy_custom_exception _____________________\ntests/test_more.py:4421: in test_falsy_custom_exception\n    self.assertRaises(\ntests/test_more.py:4422: in <lambda>\n    FalsyError, lambda: mi.only([1, 2], too_long=too_long)\n                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nmore_itertools/more.py:3688: in only\n    raise too_long or ValueError(msg)\nE   ValueError: Expected exactly one item in iterable, but got 1, 2, and perhaps more.\n________________ OnlyTests.test_too_long_does_not_evaluate_repr ________________\ntests/test_more.py:4430: in test_too_long_does_not_evaluate_repr\n    self.assertRaises(\ntests/test_more.py:4432: in <lambda>\n    lambda: mi.only(\nmore_itertools/more.py:3685: in only\n    f'Expected exactly one item in iterable, but got {first!r}, '\n                                                     ^^^^^^^^^\ntests/test_more.py:4428: in __repr__\n    raise RuntimeError('repr should not be called')\nE   RuntimeError: repr should not be called\n=========================== short test summary info ============================\nFAILED tests/test_more.py::OneTests::test_falsy_custom_exception - ValueError...\nFAILED tests/test_more.py::OneTests::test_too_long_does_not_evaluate_repr - R...\nFAILED tests/test_more.py::OnlyTests::test_falsy_custom_exception - ValueErro...\nFAILED tests/test_more.py::OnlyTests::test_too_long_does_not_evaluate_repr - ...\n4 failed, 6 passed in 2.61s\n\n",
+        "stderr_tail": "",
+        "isolation": {
+          "backend": "docker",
+          "image": "firebreak-sandbox:m15-multi",
+          "image_id": "sha256:f3425e2c4dfc7e013d6354bffdf0cd7cc955897bc8669ae58b4db461c3c155e9",
+          "network": "none",
+          "root_filesystem": "read-only",
+          "workspace_mount": "read-only",
+          "user": "65534:65534",
+          "capabilities": "ALL dropped",
+          "no_new_privileges": true,
+          "pids_limit": 64,
+          "memory_limit_mb": 512,
+          "cpu_limit": 1.0
+        }
+      },
+      "upstream_fix_check": {
+        "tests": [
+          "tests/test_more.py::OneTests::test_falsy_custom_exception",
+          "tests/test_more.py::OneTests::test_too_long_does_not_evaluate_repr",
+          "tests/test_more.py::OneTests::test_basic",
+          "tests/test_more.py::OneTests::test_too_short_new",
+          "tests/test_more.py::OneTests::test_too_long",
+          "tests/test_more.py::OneTests::test_too_long_default_message",
+          "tests/test_more.py::OnlyTests::test_falsy_custom_exception",
+          "tests/test_more.py::OnlyTests::test_too_long_does_not_evaluate_repr",
+          "tests/test_more.py::OnlyTests::test_custom_exception",
+          "tests/test_more.py::OnlyTests::test_default_exception_message"
+        ],
+        "exit_code": 0,
+        "timed_out": false,
+        "duration_s": 2.44,
+        "summary": {
+          "total": 10,
+          "passed": 10,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "failing_tests": [],
+        "stdout_tail": "..........                                                               [100%]\n10 passed in 0.65s\n\n",
+        "stderr_tail": "",
+        "isolation": {
+          "backend": "docker",
+          "image": "firebreak-sandbox:m15-multi",
+          "image_id": "sha256:f3425e2c4dfc7e013d6354bffdf0cd7cc955897bc8669ae58b4db461c3c155e9",
+          "network": "none",
+          "root_filesystem": "read-only",
+          "workspace_mount": "read-only",
+          "user": "65534:65534",
+          "capabilities": "ALL dropped",
+          "no_new_privileges": true,
+          "pids_limit": 64,
+          "memory_limit_mb": 512,
+          "cpu_limit": 1.0
+        }
+      },
+      "baseline_fails_as_expected": true,
+      "upstream_fix_passes_as_expected": true
+    },
+    {
+      "id": "tomli_key_recursion",
+      "repo_name": "hukkin/tomli",
+      "repo_url": "https://github.com/hukkin/tomli",
+      "license": "MIT",
+      "category": "parser_dos_resource_limit",
+      "reference": "https://github.com/hukkin/tomli/pull/286",
+      "parent_commit": "c20c49113890c226ffb27a67befe20d14fcf0c73",
+      "fix_commit": "e1fdb94bc998377f1c2545c7cd4f70ff2a3fb4e4",
+      "oracle_commit": "278545e0106832f23c4be0f76ae8b04be62862b2",
+      "overlay_diff_sha256": "5f68bc5efb35cdcd869dea247d7628b8a700e3b45a13c7f478e7f7f934f99c92",
+      "allowed_files": [
+        "src/tomli/_parser.py"
+      ],
+      "test_files": [
+        "tests/test_misc.py"
+      ],
+      "test_nodes": [
+        "tests/test_misc.py::TestMiscellaneous::test_key_recursion_limit",
+        "tests/test_misc.py::TestMiscellaneous::test_inline_array_recursion_limit",
+        "tests/test_misc.py::TestMiscellaneous::test_inline_table_recursion_limit",
+        "tests/test_misc.py::TestMiscellaneous::test_load",
+        "tests/test_misc.py::TestMiscellaneous::test_incorrect_load"
+      ],
+      "full_suite_targets": [
+        "tests"
+      ],
+      "pythonpath": "src",
+      "bug_description": "tomli's parse_key() places no limit on the number of dotted parts in a TOML key, enabling quadratic parsing work on pathologically long dotted keys (e.g. 'a.' * N + 'a = 1'). Mirror MAX_INLINE_NESTING by defining MAX_KEY_PARTS = sys.getrecursionlimit() and raising RecursionError(f'TOML key has more than the allowed {MAX_KEY_PARTS} parts') when len(key) > MAX_KEY_PARTS.",
+      "baseline": {
+        "tests": [
+          "tests/test_misc.py::TestMiscellaneous::test_key_recursion_limit",
+          "tests/test_misc.py::TestMiscellaneous::test_inline_array_recursion_limit",
+          "tests/test_misc.py::TestMiscellaneous::test_inline_table_recursion_limit",
+          "tests/test_misc.py::TestMiscellaneous::test_load",
+          "tests/test_misc.py::TestMiscellaneous::test_incorrect_load"
+        ],
+        "exit_code": 1,
+        "timed_out": false,
+        "duration_s": 1.88,
+        "summary": {
+          "total": 5,
+          "passed": 4,
+          "failed": 1,
+          "errors": 0,
+          "skipped": 0
+        },
+        "failing_tests": [
+          "tests.test_misc.TestMiscellaneous::test_key_recursion_limit"
+        ],
+        "stdout_tail": "F....                                                                    [100%]\n=================================== FAILURES ===================================\n__________________ TestMiscellaneous.test_key_recursion_limit __________________\ntests/test_misc.py:144: in test_key_recursion_limit\n    with self.assertRaisesRegex(\nE   AssertionError: RecursionError not raised\n=========================== short test summary info ============================\nFAILED tests/test_misc.py::TestMiscellaneous::test_key_recursion_limit - Asse...\n1 failed, 4 passed in 0.13s\n\n",
+        "stderr_tail": "",
+        "isolation": {
+          "backend": "docker",
+          "image": "firebreak-sandbox:m15-multi",
+          "image_id": "sha256:f3425e2c4dfc7e013d6354bffdf0cd7cc955897bc8669ae58b4db461c3c155e9",
+          "network": "none",
+          "root_filesystem": "read-only",
+          "workspace_mount": "read-only",
+          "user": "65534:65534",
+          "capabilities": "ALL dropped",
+          "no_new_privileges": true,
+          "pids_limit": 64,
+          "memory_limit_mb": 512,
+          "cpu_limit": 1.0
+        }
+      },
+      "upstream_fix_check": {
+        "tests": [
+          "tests/test_misc.py::TestMiscellaneous::test_key_recursion_limit",
+          "tests/test_misc.py::TestMiscellaneous::test_inline_array_recursion_limit",
+          "tests/test_misc.py::TestMiscellaneous::test_inline_table_recursion_limit",
+          "tests/test_misc.py::TestMiscellaneous::test_load",
+          "tests/test_misc.py::TestMiscellaneous::test_incorrect_load"
+        ],
+        "exit_code": 0,
+        "timed_out": false,
+        "duration_s": 1.86,
+        "summary": {
+          "total": 5,
+          "passed": 5,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "failing_tests": [],
+        "stdout_tail": ".....                                                                    [100%]\n5 passed in 0.10s\n\n",
+        "stderr_tail": "",
+        "isolation": {
+          "backend": "docker",
+          "image": "firebreak-sandbox:m15-multi",
+          "image_id": "sha256:f3425e2c4dfc7e013d6354bffdf0cd7cc955897bc8669ae58b4db461c3c155e9",
+          "network": "none",
+          "root_filesystem": "read-only",
+          "workspace_mount": "read-only",
+          "user": "65534:65534",
+          "capabilities": "ALL dropped",
+          "no_new_privileges": true,
+          "pids_limit": 64,
+          "memory_limit_mb": 512,
+          "cpu_limit": 1.0
+        }
+      },
+      "baseline_fails_as_expected": true,
+      "upstream_fix_passes_as_expected": true
+    }
+  ]
+}

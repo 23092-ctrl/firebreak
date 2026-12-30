@@ -1,0 +1,16 @@
+{
+  "completed_at": "2026-12-27T20:47:01Z",
+  "command_exit_code": 0,
+  "timed_out": false,
+  "timeout_s": 240.0,
+  "raw_stdout_sha256": "6fc439086958a5cf4a79440befd5bd7ce178026d5cbf6b7b5a8f990883ba9ca6",
+  "raw_model_response_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "raw_model_response_chars": 0,
+  "extraction": {
+    "text": "",
+    "method": "last_text_message_group_in_opencode_json_events",
+    "final_message_id": "",
+    "text_event_groups": 0,
+    "event_count": 10
+  }
+}

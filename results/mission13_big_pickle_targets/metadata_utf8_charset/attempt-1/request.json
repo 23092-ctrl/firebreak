@@ -1,0 +1,99 @@
+{
+  "generated_at": "2026-12-27T02:42:41Z",
+  "attempt": 1,
+  "target": "metadata_utf8_charset",
+  "model_requested": "opencode/big-pickle",
+  "command": [
+    "opencode",
+    "run",
+    "--pure",
+    "--agent",
+    "plan",
+    "--model",
+    "opencode/big-pickle",
+    "--format",
+    "json"
+  ],
+  "prompt_argument_sha256": "ad47c37a5b5088d9cc145d07fca5a61094c79a63cd3bb521184eb76b520eadce",
+  "prompt_argument_chars": 8809,
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are a careful Python library repair model. Diagnose the reported real regression at a fixed commit and return a minimal repair as exact text edits. Modify only the allowed production source file(s). Never edit tests, weaken assertions, add network/subprocess/credential behavior, or make unrelated changes. Do not add comment-only, docstring-only, formatting-only, or no-op changes. Each `old` string must be copied byte-for-byte from the current allowed source file and occur exactly once; `new` is the exact replacement. Preserve public behavior and existing tests. Return only JSON matching the schema."
+    },
+    {
+      "role": "user",
+      "content": "Repository: https://github.com/pypa/packaging\nRegression parent commit: 58c6cd700bdfd33cb3ebfbb9ad5d8cfde4e82f08\nRegression description: Core metadata validation for Description-Content-Type rejects UTF-8 charset spellings that differ in letter case, such as 'text/plain; charset=utf-8' or 'text/plain; charset=Utf-8'. The charset comparison must accept UTF-8 case-insensitively while still rejecting non-UTF-8 charsets and preserving all existing content-type validation.\n\nFailing regression tests (must pass after the repair):\n```python\n    def test_from_email_description_content_type_lowercase_charset(self) -> None:\n        meta = metadata.Metadata.from_email(\n            \"Metadata-Version: 2.6\\n\"\n            \"Name: packaging\\n\"\n            \"Version: 1.0\\n\"\n            \"Description-Content-Type: text/plain; charset=utf-8\\n\"\n        )\n\n        assert meta.description_content_type == \"text/plain; charset=utf-8\"\n```\n\n```python\n    @pytest.mark.parametrize(\n        \"content_type\",\n        [\n            \"text/plain\",\n            \"TEXT/PLAIN\",\n            \"text/x-rst\",\n            \"text/markdown\",\n            \"text/plain; charset=UTF-8\",\n            \"text/plain; charset=utf-8\",\n            \"text/plain; charset=Utf-8\",\n            \"text/x-rst; charset=UTF-8\",\n            \"text/markdown; charset=UTF-8; variant=GFM\",\n            \"text/markdown; charset=UTF-8; variant=CommonMark\",\n            \"text/markdown; variant=GFM\",\n            \"text/markdown; variant=CommonMark\",\n        ],\n    )\n    def test_valid_description_content_type(self, content_type: str) -> None:\n        meta = metadata.Metadata.from_raw(\n            {\"description_content_type\": content_type}, validate=False\n        )\n\n        assert meta.description_content_type == content_type\n```\n\nRelevant production source at the regression commit:\n`src/packaging/metadata.py` (allowed):\n```python\n    def _process_description_content_type(self, value: str) -> str:\n        content_types = {\"text/plain\", \"text/x-rst\", \"text/markdown\"}\n        invalid_msg = (\n            f\"{self.raw_name!r} must be one of {list(content_types)}, not {value!r}\"\n        )\n        message = email.message.EmailMessage()\n        try:\n            message[\"content-type\"] = value\n        # The email parser can raise IndexError on malformed RFC 2231\n        # parameters such as \"text/plain; x*\".\n        except (ValueError, IndexError) as exc:\n            msg = f\"{value!r} is not a valid content type for {self.raw_name!r}\"\n            raise self._invalid_metadata(msg, cause=exc) from exc\n        content_type_header = message[\"content-type\"]\n        if content_type_header.defects:\n            defect = content_type_header.defects[0]\n            msg = (\n                f\"{value!r} is not a valid content type for {self.raw_name!r}: {defect}\"\n            )\n            raise self._invalid_metadata(msg, cause=defect) from defect\n\n        content_type, parameters = (\n            # Defaults to `text/plain` if parsing failed.\n            message.get_content_type().lower(),\n            content_type_header.params,\n        )\n        # Check if content-type is valid or defaulted to `text/plain` and thus was\n        # not parseable.\n        if content_type not in content_types or content_type not in value.lower():\n            raise self._invalid_metadata(invalid_msg)\n\n        charset = parameters.get(\"charset\", \"UTF-8\")\n        if charset != \"UTF-8\":\n            raise self._invalid_metadata(\n                f\"{self.raw_name!r} can only specify the UTF-8 charset, not {charset!r}\"\n            )\n\n        markdown_variants = {\"GFM\", \"CommonMark\"}\n        variant = parameters.get(\"variant\", \"GFM\")  # Use an acceptable default.\n        if content_type == \"text/markdown\" and variant not in markdown_variants:\n            raise self._invalid_metadata(\n                f\"valid Markdown variants for {self.raw_name!r} are \"\n                f\"{list(markdown_variants)}, not {variant!r}\",\n            )\n        return value\n```\n\nBaseline at this commit: {\"failed\": 3, \"passed\": 19, \"skipped\": 0, \"total\": 22}; failing nodes: [\"test_from_email_description_content_type_lowercase_charset\", \"test_valid_description_content_type[text/plain; charset=utf-8]\", \"test_valid_description_content_type[text/plain; charset=Utf-8]\"].\nBaseline output tail:\n```text\nobject at 0x7f52f88a0e20>\n        parameters = mappingproxy({'charset': 'utf-8'})\n        self       = <packaging.metadata._Validator object at 0x7f52f86c2550>\n        value      = 'text/plain; charset=utf-8'\n_ TestMetadata.test_valid_description_content_type[text/plain; charset=Utf-8] __\ntests/test_metadata.py:602: in test_valid_description_content_type\n    assert meta.description_content_type == content_type\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n        content_type = 'text/plain; charset=Utf-8'\n        meta       = <packaging.metadata.Metadata object at 0x7f52f88a0c00>\n        self       = <tests.test_metadata.TestMetadata object at 0x7f52f887b2f0>\nsrc/packaging/metadata.py:587: in __get__\n    value = converter(value)\n            ^^^^^^^^^^^^^^^^\n        _owner     = <class 'packaging.metadata.Metadata'>\n        cache      = {'_raw': {'description_content_type': 'text/plain; charset=Utf-8'}}\n        converter  = <bound method _Validator._process_description_content_type of <packaging.metadata._Validator object at 0x7f52f86c2550>>\n        instance   = <packaging.metadata.Metadata object at 0x7f52f88a0c00>\n        self       = <packaging.metadata._Validator object at 0x7f52f86c2550>\n        value      = 'text/plain; charset=Utf-8'\nsrc/packaging/metadata.py:672: in _process_description_content_type\n    raise self._invalid_metadata(\nE   packaging.metadata.InvalidMetadata: 'description-content-type' can only specify the UTF-8 charset, not 'Utf-8'\n        charset    = 'Utf-8'\n        content_type = 'text/plain'\n        content_type_header = 'text/plain; charset=\"Utf-8\"'\n        content_types = {'text/markdown', 'text/plain', 'text/x-rst'}\n        invalid_msg = \"'description-content-type' must be one of ['text/x-rst', 'text/markdown', 'text/plain'], not 'text/plain; char\n...[truncated 700 chars]\n```\n\nExisting tests that must keep passing (do not regress):\n```python\n    @pytest.mark.parametrize(\n        \"content_type\",\n        [\n            \"application/json\",\n            \"text/plain; charset=ascii\",\n            \"text/markdown; variant=gfm\",\n            \"text/markdown; variant=commonmark\",\n            \"text/plain; {b}\",\n            \"text/plain; a}b\",\n            \"text/plain; x*\",\n        ],\n    )\n    def test_invalid_description_content_type(self, content_type: str) -> None:\n        meta = metadata.Metadata.from_raw(\n            {\"description_content_type\": content_type}, validate=False\n        )\n\n        with pytest.raises(metadata.InvalidMetadata):\n            meta.description_content_type  # noqa: B018\n```\n\n```python\n    def test_invalid_description_content_type_without_defects(self) -> None:\n        meta = metadata.Metadata.from_raw(\n            {\"description_content_type\": \"application/octet-stream\"}, validate=False\n        )\n\n        with pytest.raises(metadata.InvalidMetadata):\n            meta.description_content_type  # noqa: B018\n```\n\n```python\n    def test_invalid_charset_error_message(self) -> None:\n        meta = metadata.Metadata.from_raw(\n            {\"description_content_type\": \"text/plain; charset=iso-8859-1\"},\n            validate=False,\n        )\n\n        with pytest.raises(metadata.InvalidMetadata, match=\"iso-8859-1\"):\n            meta.description_content_type  # noqa: B018\n```\n\nAllowed production files (only these may change):\n- src/packaging/metadata.py\n\nDo not edit tests, metadata, dependencies, or any file outside the allowed list. Do not add unrelated, comment-only, docstring-only, formatting-only, or no-op changes.\n\nTask: analyze the defect and generate the minimal exact repair. Return JSON with:\n- `edits`: one or more exact replacements, each with `file`, `old`, and `new`; `old` must be a byte-for-byte substring occurring exactly once in the current allowed source file.\n- `rationale`: concise explanation of the root cause and repair.\nDo not return a unified diff and do not wrap the JSON in markdown."
+    }
+  ],
+  "messages_sha256": "a46a3d841eba3a768e717b8c008adfaff39f135a41626f3cff850f6db5c0845c",
+  "target_context": {
+    "parent": "58c6cd700bdfd33cb3ebfbb9ad5d8cfde4e82f08",
+    "fix": "abf000549c2ec5b31357046498d6e4f0f9d7d743",
+    "oracle_commit": "56f60d6dc11aea4cec366a43d66350b74e62d930",
+    "allowed": [
+      "src/packaging/metadata.py"
+    ],
+    "bug_description": "Core metadata validation for Description-Content-Type rejects UTF-8 charset spellings that differ in letter case, such as 'text/plain; charset=utf-8' or 'text/plain; charset=Utf-8'. The charset comparison must accept UTF-8 case-insensitively while still rejecting non-UTF-8 charsets and preserving all existing content-type validation."
+  },
+  "baseline_summary": {
+    "total": 22,
+    "passed": 19,
+    "failed": 3,
+    "skipped": 0
+  },
+  "baseline_failing_tests": [
+    "test_from_email_description_content_type_lowercase_charset",
+    "test_valid_description_content_type[text/plain; charset=utf-8]",
+    "test_valid_description_content_type[text/plain; charset=Utf-8]"
+  ],
+  "feedback_used": false,
+  "feedback_from": null,
+  "opencode_inventory": {
+    "command": "opencode models",
+    "exit_code": 0,
+    "available_models": [
+      "opencode/big-pickle",
+      "opencode/deepseek-v4.1-flash-free",
+      "opencode/flint-v1.1-free",
+      "opencode/hy4-flash-free",
+      "opencode/iceman-free",
+      "opencode/mimo-v2.6-flash-free",
+      "opencode/muse-ember-1.1-free",
+      "opencode/nemotron-3.5-lightning-free",
+      "opencode/nemotron-3.5-super-vl-free",
+      "google/deep-research-max-preview-04-2026",
+      "google/deep-research-preview-04-2026",
+      "google/gemini-2.5-flash-lite",
+      "google/gemini-2.5-flash-preview-tts",
+      "google/gemini-2.5-pro-preview-tts",
+      "google/gemini-3-flash-preview",
+      "google/gemini-3-pro-image",
+      "google/gemini-3.1-flash-lite",
+      "google/gemini-3.1-flash-lite-image",
+      "google/gemini-3.1-flash-live-preview",
+      "google/gemini-3.1-flash-tts-preview",
+      "google/gemini-3.1-pro-preview",
+      "google/gemini-3.1-pro-preview-customtools",
+      "google/gemini-3.5-flash-lite",
+      "google/gemini-3.5-live-translate-preview",
+      "google/gemini-3.6-flash",
+      "google/gemini-3.8-flash",
+      "google/gemini-4-carbon",
+      "google/gemini-4-hydrogen",
+      "google/gemini-4-neon",
+      "google/gemini-embedding-001",
+      "google/gemini-embedding-2",
+      "google/gemini-flash-latest",
+      "google/gemini-flash-lite-latest",
+      "google/gemini-helium",
+      "google/gemini-pro-latest",
+      "google/gemma-4-26b-a4b-it",
+      "google/gemma-4-31b-it",
+      "google/lyria-3-clip-preview",
+      "google/lyria-3-pro-preview"
+    ],
+    "big_pickle_available": true,
+    "version": "1.19.6"
+  }
+}

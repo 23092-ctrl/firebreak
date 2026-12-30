@@ -1,0 +1,15 @@
+{
+  "edits": [
+    {
+      "file": "more_itertools/more.py",
+      "old": "    for first in iterator:\n        for second in iterator:\n            msg = (\n                f'Expected exactly one item in iterable, but got {first!r}, '\n                f'{second!r}, and perhaps more.'\n            )\n            raise too_long or ValueError(msg)\n        return first\n    raise too_short or ValueError('too few items in iterable (expected 1)')",
+      "new": "    for first in iterator:\n        for second in iterator:\n            if too_long is not None:\n                raise too_long\n            msg = (\n                f'Expected exactly one item in iterable, but got {first!r}, '\n                f'{second!r}, and perhaps more.'\n            )\n            raise ValueError(msg)\n        return first\n    if too_short is not None:\n        raise too_short\n    raise ValueError('too few items in iterable (expected 1)')"
+    },
+    {
+      "file": "more_itertools/more.py",
+      "old": "    for first in iterator:\n        for second in iterator:\n            msg = (\n                f'Expected exactly one item in iterable, but got {first!r}, '\n                f'{second!r}, and perhaps more.'\n            )\n            raise too_long or ValueError(msg)\n        return first\n    return default",
+      "new": "    for first in iterator:\n        for second in iterator:\n            if too_long is not None:\n                raise too_long\n            msg = (\n                f'Expected exactly one item in iterable, but got {first!r}, '\n                f'{second!r}, and perhaps more.'\n            )\n            raise ValueError(msg)\n        return first\n    return default"
+    }
+  ],
+  "rationale": "Replaces truthiness-based `or` raises with explicit `is not None` checks in one() and only(), so falsy custom exceptions are preserved. Also raises a supplied too_long immediately and only builds the default repr-containing message when falling back to ValueError, avoiding eager __repr__ evaluation side effects. No other behavior changes."
+}

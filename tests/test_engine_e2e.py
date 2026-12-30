@@ -86,6 +86,15 @@ class ScriptedAgent:
         return Proposal(action=self.plan.pop(0), rationale="scripted") if self.plan else None
 
 
+def test_malformed_dependency_escalates_without_touching_production(world):
+    env, store = world
+    before = {k: v.to_dict() for k, v in env.specs().items()}
+    state, evs = run(env, store, lambda e: e.set_fault({"mode": "malformed"}))
+    assert state == "ESCALATED", [(e["type"], e.get("to"), e.get("reason")) for e in evs]
+    assert not kinds(evs, "proposal") and not kinds(evs, "gate")
+    assert {k: v.to_dict() for k, v in env.specs().items()} == before
+
+
 def test_schema_drift_wrong_fix_rejected_then_patch_proven_approved_and_resolved(world):
     from firebreak import actions as A, policy as P
     env, store = world

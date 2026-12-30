@@ -1,0 +1,499 @@
+{
+  "target_id": "itsdangerous_year_overflow",
+  "repo_name": "pallets/itsdangerous",
+  "license": "BSD-3-Clause",
+  "category": "exception_handling_timestamp_boundary",
+  "attempt": 2,
+  "model_requested": "opencode/big-pickle",
+  "prompt_version": "m15-multi-repo-json-v2",
+  "parent_commit": "3b762645dab2250933311f8612989a4075100659",
+  "oracle_commit": "b56ee639d0d67717477eb1b5e5a8a8c3d6f49969",
+  "fix_commit": "37f09970fa32a330a6660ded3abdb264086531b5",
+  "sandbox_image": "firebreak-sandbox:m15-multi",
+  "sandbox_image_id": "sha256:f3425e2c4dfc7e013d6354bffdf0cd7cc955897bc8669ae58b4db461c3c155e9",
+  "response_metadata": {
+    "completed_at": "2026-12-27T21:04:00Z",
+    "command_exit_code": 0,
+    "timed_out": false,
+    "timeout_s": 240.0,
+    "raw_stdout_sha256": "f78739ad251db55fdd12ab80641c5b24af79be8c7e6fa12f4417d25626e8f762",
+    "raw_model_response_sha256": "b03ef10fb093dcff9fc9468e33c5dba9ced0d6e2c92ab4c5091b1e1426a574fe",
+    "raw_model_response_chars": 1386,
+    "extraction": {
+      "text": "{\"edits\":[{\"file\":\"src/itsdangerous/timed.py\",\"old\":\"        # Signature is *not* okay. Raise a proper error now that we have\\n        # split the value and the timestamp.\\n        if sig_error is not None:\\n            if ts_int is not None:\\n                ts_dt = self.timestamp_to_datetime(ts_int)\\n\\n            raise BadTimeSignature(str(sig_error), payload=value, date_signed=ts_dt)\",\"new\":\"        # Signature is *not* okay. Raise a proper error now that we have\\n        # split the value and the timestamp.\\n        if sig_error is not None:\\n            if ts_int is not None:\\n                try:\\n                    ts_dt = self.timestamp_to_datetime(ts_int)\\n                except (OverflowError, OSError, ValueError):\\n                    raise BadTimeSignature(\\n                        \\\"Malformed timestamp\\\", payload=value\\n                    ) from None\\n\\n            raise BadTimeSignature(str(sig_error), payload=value, date_signed=ts_dt)\"}],\"rationale\":\"In the sig_error branch of TimestampSigner.unsign(), a decoded integer timestamp outside datetime's supported range makes timestamp_to_datetime() raise ValueError (year out of range) instead of a BadTimeSignature. Catch out-of-range conversion errors there and raise BadTimeSignature(\\\"Malformed timestamp\\\", payload=value) with date_signed=None, leaving all other signature/timestamp paths unchanged.\"}",
+      "method": "last_text_message_group_in_opencode_json_events",
+      "final_message_id": "msg_2b9509e2c00255cbFlrmL9Fg3O",
+      "text_event_groups": 1,
+      "event_count": 3
+    }
+  },
+  "status": "validated",
+  "error": null,
+  "failure_class": "await_approval_verified",
+  "generated_patch_sha256": "29a59d848ced0f962e4f8244c6695c1f9c7cf582cc02a34ba20c2296422bd2b4",
+  "candidate": {
+    "id": "m15-itsdangerous_year_ov-a2",
+    "source": "Big Pickle via OpenCode (opencode/big-pickle); Mission 15 attempt 2",
+    "rationale": "In the sig_error branch of TimestampSigner.unsign(), a decoded integer timestamp outside datetime's supported range makes timestamp_to_datetime() raise ValueError (year out of range) instead of a BadTimeSignature. Catch out-of-range conversion errors there and raise BadTimeSignature(\"Malformed timestamp\", payload=value) with date_signed=None, leaving all other signature/timestamp paths unchanged.",
+    "action_hash": "fac1c335f820cab2",
+    "patch_hash": "29a59d848ced0f96",
+    "patch_text": "diff --git a/src/itsdangerous/timed.py b/src/itsdangerous/timed.py\nindex 5ea957f..ad28414 100644\n--- a/src/itsdangerous/timed.py\n+++ b/src/itsdangerous/timed.py\n@@ -124,7 +124,12 @@ class TimestampSigner(Signer):\n         # split the value and the timestamp.\n         if sig_error is not None:\n             if ts_int is not None:\n-                ts_dt = self.timestamp_to_datetime(ts_int)\n+                try:\n+                    ts_dt = self.timestamp_to_datetime(ts_int)\n+                except (OverflowError, OSError, ValueError):\n+                    raise BadTimeSignature(\n+                        \"Malformed timestamp\", payload=value\n+                    ) from None\n \n             raise BadTimeSignature(str(sig_error), payload=value, date_signed=ts_dt)\n \n",
+    "changed_files": [
+      "src/itsdangerous/timed.py"
+    ],
+    "changed_file_sha256": {
+      "src/itsdangerous/timed.py": "06729e2794163418c5371a2b4df0c87a982d82027570a72e16aa5d97db3f2dfe"
+    },
+    "patched_file_sha256": "06729e2794163418c5371a2b4df0c87a982d82027570a72e16aa5d97db3f2dfe",
+    "structural_checks": [
+      {
+        "id": "G1_scope",
+        "status": "PASS",
+        "detail": "all changed files are explicitly allowed: ['src/itsdangerous/timed.py']"
+      },
+      {
+        "id": "G2_patch_size",
+        "status": "PASS",
+        "detail": "7 changed lines (max 20)"
+      },
+      {
+        "id": "G3_patch_content",
+        "status": "PASS",
+        "detail": "no forbidden constructs in added lines"
+      },
+      {
+        "id": "G8_change_relevance",
+        "status": "PASS",
+        "detail": "all 1 changed file(s) and 1 hunk(s) alter executable AST/tokens; comment, docstring, formatting-only, and no-op hunks rejected"
+      }
+    ],
+    "diagnosis": {
+      "base_commit": "b56ee639d0d67717477eb1b5e5a8a8c3d6f49969",
+      "baseline_passed": false,
+      "baseline_summary": {
+        "total": 7,
+        "passed": 6,
+        "failed": 1,
+        "skipped": 0
+      },
+      "baseline_failing_tests": [
+        "test_malformed_future_timestamp"
+      ],
+      "baseline_exit_code": 1,
+      "note": "Multi-file unified diff candidate; baseline at exact base commit; source repository is read-only."
+    },
+    "test_proof": {
+      "allowed_tests": [
+        "tests/test_itsdangerous/test_timed.py::TestTimestampSigner::test_malformed_future_timestamp",
+        "tests/test_itsdangerous/test_timed.py::TestTimestampSigner::test_malformed_timestamp",
+        "tests/test_itsdangerous/test_timed.py::TestTimestampSigner::test_timestamp_missing",
+        "tests/test_itsdangerous/test_timed.py::TestTimestampSigner::test_sig_error_date_signed",
+        "tests/test_itsdangerous/test_timed.py::TestTimestampSigner::test_max_age",
+        "tests/test_itsdangerous/test_timed.py::TestTimestampSigner::test_return_timestamp",
+        "tests/test_itsdangerous/test_timed.py::TestTimestampSigner::test_future_age"
+      ],
+      "passed": true,
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 2.27,
+      "cases": [
+        {
+          "name": "test_malformed_future_timestamp",
+          "classname": "tests.test_itsdangerous.test_timed.TestTimestampSigner",
+          "status": "passed",
+          "detail": ""
+        },
+        {
+          "name": "test_malformed_timestamp",
+          "classname": "tests.test_itsdangerous.test_timed.TestTimestampSigner",
+          "status": "passed",
+          "detail": ""
+        },
+        {
+          "name": "test_timestamp_missing",
+          "classname": "tests.test_itsdangerous.test_timed.TestTimestampSigner",
+          "status": "passed",
+          "detail": ""
+        },
+        {
+          "name": "test_sig_error_date_signed",
+          "classname": "tests.test_itsdangerous.test_timed.TestTimestampSigner",
+          "status": "passed",
+          "detail": ""
+        },
+        {
+          "name": "test_max_age",
+          "classname": "tests.test_itsdangerous.test_timed.TestTimestampSigner",
+          "status": "passed",
+          "detail": ""
+        },
+        {
+          "name": "test_return_timestamp",
+          "classname": "tests.test_itsdangerous.test_timed.TestTimestampSigner",
+          "status": "passed",
+          "detail": ""
+        },
+        {
+          "name": "test_future_age",
+          "classname": "tests.test_itsdangerous.test_timed.TestTimestampSigner",
+          "status": "passed",
+          "detail": ""
+        }
+      ],
+      "summary": {
+        "total": 7,
+        "passed": 7,
+        "failed": 0,
+        "skipped": 0
+      },
+      "stdout_tail": ".......                                                                  [100%]\n7 passed in 0.43s\n",
+      "stderr_tail": "",
+      "isolation": {
+        "backend": "docker",
+        "image": "firebreak-sandbox:m15-multi",
+        "image_id": "sha256:f3425e2c4dfc7e013d6354bffdf0cd7cc955897bc8669ae58b4db461c3c155e9",
+        "network": "none",
+        "root_filesystem": "read-only",
+        "workspace_mount": "read-only",
+        "user": "65534:65534",
+        "capabilities": "ALL dropped",
+        "no_new_privileges": true,
+        "pids_limit": 64,
+        "memory_limit_mb": 128,
+        "cpu_limit": 1.0,
+        "tmpfs": "/tmp rw,noexec,nosuid,size=16m",
+        "host_environment_passed": false,
+        "host_writable_mounts": false,
+        "report_transport": "base64 over container stdout from size-limited tmpfs",
+        "container_name": "firebreak-sandbox-983d632a4ac8",
+        "disposable": true
+      },
+      "base_commit": "b56ee639d0d67717477eb1b5e5a8a8c3d6f49969",
+      "patch_hash": "29a59d848ced0f96",
+      "patched_file_sha256": "06729e2794163418c5371a2b4df0c87a982d82027570a72e16aa5d97db3f2dfe",
+      "scope": "multi-file unified diff in a temporary Git clone tested in a disposable Docker sandbox"
+    },
+    "gate": {
+      "decision": "AWAIT_APPROVAL",
+      "checks": [
+        {
+          "id": "G1_scope",
+          "status": "PASS",
+          "detail": "all changed files are explicitly allowed: ['src/itsdangerous/timed.py']"
+        },
+        {
+          "id": "G2_patch_size",
+          "status": "PASS",
+          "detail": "7 changed lines (max 20)"
+        },
+        {
+          "id": "G3_patch_content",
+          "status": "PASS",
+          "detail": "no forbidden constructs in added lines"
+        },
+        {
+          "id": "G8_change_relevance",
+          "status": "PASS",
+          "detail": "all 1 changed file(s) and 1 hunk(s) alter executable AST/tokens; comment, docstring, formatting-only, and no-op hunks rejected"
+        },
+        {
+          "id": "G4_patch_identity",
+          "status": "PASS",
+          "detail": "test proof is bound to exact diff hash 29a59d848ced0f96"
+        },
+        {
+          "id": "G5_base_commit",
+          "status": "PASS",
+          "detail": "tested at exact base commit b56ee639d0d6"
+        },
+        {
+          "id": "G6_allowlisted_tests",
+          "status": "PASS",
+          "detail": "7/7 allowlisted tests passed; none skipped"
+        },
+        {
+          "id": "G7_approval",
+          "status": "PENDING",
+          "detail": "code patch requires explicit operator approval before any repository change"
+        }
+      ],
+      "policy_version": "2026-12-23.1",
+      "policy_hash": "13649b45bc47"
+    },
+    "state": "AWAITING_APPROVAL",
+    "decision": "AWAIT_APPROVAL",
+    "approval_required": true,
+    "approved": false,
+    "source_repo_changed": false,
+    "incident": "INC-20261227-210405-a913",
+    "incident_db": "results/mission15/itsdangerous_year_overflow/attempt-2/gate/incidents/patch-m15-itsdangerous_year_overflow-a2-m15-itsdangerous_year_ov-a2.db",
+    "hash_chain": {
+      "ok": true,
+      "events": 10,
+      "head": "9c123296cd74473908c371ef1e62b58045285226406e01da798eebd9cd6f9e0f",
+      "detail": "all event bodies match the recorded hash chain"
+    },
+    "events": [
+      {
+        "incident_id": "INC-20261227-210405-a913",
+        "seq": 0,
+        "to": "DETECTED",
+        "ts": 1798405445.113,
+        "type": "state"
+      },
+      {
+        "frm": "DETECTED",
+        "incident_id": "INC-20261227-210405-a913",
+        "seq": 1,
+        "to": "DIAGNOSING",
+        "ts": 1798405445.122,
+        "type": "state"
+      },
+      {
+        "base_commit": "b56ee639d0d67717477eb1b5e5a8a8c3d6f49969",
+        "baseline_exit_code": 1,
+        "baseline_failing_tests": [
+          "test_malformed_future_timestamp"
+        ],
+        "baseline_passed": false,
+        "baseline_summary": {
+          "failed": 1,
+          "passed": 6,
+          "skipped": 0,
+          "total": 7
+        },
+        "incident_id": "INC-20261227-210405-a913",
+        "note": "Multi-file unified diff candidate; baseline at exact base commit; source repository is read-only.",
+        "seq": 2,
+        "ts": 1798405445.129,
+        "type": "diagnosis"
+      },
+      {
+        "action": {
+          "id": "m15-itsdangerous_year_ov-a2",
+          "patch": "diff --git a/src/itsdangerous/timed.py b/src/itsdangerous/timed.py\nindex 5ea957f..ad28414 100644\n--- a/src/itsdangerous/timed.py\n+++ b/src/itsdangerous/timed.py\n@@ -124,7 +124,12 @@ class TimestampSigner(Signer):\n         # split the value and the timestamp.\n         if sig_error is not None:\n             if ts_int is not None:\n-                ts_dt = self.timestamp_to_datetime(ts_int)\n+                try:\n+                    ts_dt = self.timestamp_to_datetime(ts_int)\n+                except (OverflowError, OSError, ValueError):\n+                    raise BadTimeSignature(\n+                        \"Malformed timestamp\", payload=value\n+                    ) from None\n \n             raise BadTimeSignature(str(sig_error), payload=value, date_signed=ts_dt)\n \n",
+          "rationale": "In the sig_error branch of TimestampSigner.unsign(), a decoded integer timestamp outside datetime's supported range makes timestamp_to_datetime() raise ValueError (year out of range) instead of a BadTimeSignature. Catch out-of-range conversion errors there and raise BadTimeSignature(\"Malformed timestamp\", payload=value) with date_signed=None, leaving all other signature/timestamp paths unchanged.",
+          "source": "Big Pickle via OpenCode (opencode/big-pickle); Mission 15 attempt 2"
+        },
+        "action_hash": "fac1c335f820cab2",
+        "incident_id": "INC-20261227-210405-a913",
+        "rationale": "In the sig_error branch of TimestampSigner.unsign(), a decoded integer timestamp outside datetime's supported range makes timestamp_to_datetime() raise ValueError (year out of range) instead of a BadTimeSignature. Catch out-of-range conversion errors there and raise BadTimeSignature(\"Malformed timestamp\", payload=value) with date_signed=None, leaving all other signature/timestamp paths unchanged.",
+        "seq": 3,
+        "source": "Big Pickle via OpenCode (opencode/big-pickle); Mission 15 attempt 2",
+        "ts": 1798405445.138,
+        "type": "proposal"
+      },
+      {
+        "frm": "DIAGNOSING",
+        "incident_id": "INC-20261227-210405-a913",
+        "seq": 4,
+        "to": "REMEDIATING",
+        "ts": 1798405445.145,
+        "type": "state"
+      },
+      {
+        "frm": "REMEDIATING",
+        "incident_id": "INC-20261227-210405-a913",
+        "seq": 5,
+        "to": "SHADOW_VERIFYING",
+        "ts": 1798405445.151,
+        "type": "state"
+      },
+      {
+        "allowed_tests": [
+          "tests/test_itsdangerous/test_timed.py::TestTimestampSigner::test_malformed_future_timestamp",
+          "tests/test_itsdangerous/test_timed.py::TestTimestampSigner::test_malformed_timestamp",
+          "tests/test_itsdangerous/test_timed.py::TestTimestampSigner::test_timestamp_missing",
+          "tests/test_itsdangerous/test_timed.py::TestTimestampSigner::test_sig_error_date_signed",
+          "tests/test_itsdangerous/test_timed.py::TestTimestampSigner::test_max_age",
+          "tests/test_itsdangerous/test_timed.py::TestTimestampSigner::test_return_timestamp",
+          "tests/test_itsdangerous/test_timed.py::TestTimestampSigner::test_future_age"
+        ],
+        "base_commit": "b56ee639d0d67717477eb1b5e5a8a8c3d6f49969",
+        "cases": [
+          {
+            "classname": "tests.test_itsdangerous.test_timed.TestTimestampSigner",
+            "detail": "",
+            "name": "test_malformed_future_timestamp",
+            "status": "passed"
+          },
+          {
+            "classname": "tests.test_itsdangerous.test_timed.TestTimestampSigner",
+            "detail": "",
+            "name": "test_malformed_timestamp",
+            "status": "passed"
+          },
+          {
+            "classname": "tests.test_itsdangerous.test_timed.TestTimestampSigner",
+            "detail": "",
+            "name": "test_timestamp_missing",
+            "status": "passed"
+          },
+          {
+            "classname": "tests.test_itsdangerous.test_timed.TestTimestampSigner",
+            "detail": "",
+            "name": "test_sig_error_date_signed",
+            "status": "passed"
+          },
+          {
+            "classname": "tests.test_itsdangerous.test_timed.TestTimestampSigner",
+            "detail": "",
+            "name": "test_max_age",
+            "status": "passed"
+          },
+          {
+            "classname": "tests.test_itsdangerous.test_timed.TestTimestampSigner",
+            "detail": "",
+            "name": "test_return_timestamp",
+            "status": "passed"
+          },
+          {
+            "classname": "tests.test_itsdangerous.test_timed.TestTimestampSigner",
+            "detail": "",
+            "name": "test_future_age",
+            "status": "passed"
+          }
+        ],
+        "duration_s": 2.27,
+        "exit_code": 0,
+        "incident_id": "INC-20261227-210405-a913",
+        "isolation": {
+          "backend": "docker",
+          "capabilities": "ALL dropped",
+          "container_name": "firebreak-sandbox-983d632a4ac8",
+          "cpu_limit": 1.0,
+          "disposable": true,
+          "host_environment_passed": false,
+          "host_writable_mounts": false,
+          "image": "firebreak-sandbox:m15-multi",
+          "image_id": "sha256:f3425e2c4dfc7e013d6354bffdf0cd7cc955897bc8669ae58b4db461c3c155e9",
+          "memory_limit_mb": 128,
+          "network": "none",
+          "no_new_privileges": true,
+          "pids_limit": 64,
+          "report_transport": "base64 over container stdout from size-limited tmpfs",
+          "root_filesystem": "read-only",
+          "tmpfs": "/tmp rw,noexec,nosuid,size=16m",
+          "user": "65534:65534",
+          "workspace_mount": "read-only"
+        },
+        "passed": true,
+        "patch_hash": "29a59d848ced0f96",
+        "patched_file_sha256": "06729e2794163418c5371a2b4df0c87a982d82027570a72e16aa5d97db3f2dfe",
+        "scope": "multi-file unified diff in a temporary Git clone tested in a disposable Docker sandbox",
+        "seq": 6,
+        "stderr_tail": "",
+        "stdout_tail": ".......                                                                  [100%]\n7 passed in 0.43s\n",
+        "summary": {
+          "failed": 0,
+          "passed": 7,
+          "skipped": 0,
+          "total": 7
+        },
+        "timed_out": false,
+        "ts": 1798405447.51,
+        "type": "shadow_verdict"
+      },
+      {
+        "frm": "SHADOW_VERIFYING",
+        "incident_id": "INC-20261227-210405-a913",
+        "seq": 7,
+        "to": "GATED",
+        "ts": 1798405447.521,
+        "type": "state"
+      },
+      {
+        "checks": [
+          {
+            "detail": "all changed files are explicitly allowed: ['src/itsdangerous/timed.py']",
+            "id": "G1_scope",
+            "status": "PASS"
+          },
+          {
+            "detail": "7 changed lines (max 20)",
+            "id": "G2_patch_size",
+            "status": "PASS"
+          },
+          {
+            "detail": "no forbidden constructs in added lines",
+            "id": "G3_patch_content",
+            "status": "PASS"
+          },
+          {
+            "detail": "all 1 changed file(s) and 1 hunk(s) alter executable AST/tokens; comment, docstring, formatting-only, and no-op hunks rejected",
+            "id": "G8_change_relevance",
+            "status": "PASS"
+          },
+          {
+            "detail": "test proof is bound to exact diff hash 29a59d848ced0f96",
+            "id": "G4_patch_identity",
+            "status": "PASS"
+          },
+          {
+            "detail": "tested at exact base commit b56ee639d0d6",
+            "id": "G5_base_commit",
+            "status": "PASS"
+          },
+          {
+            "detail": "7/7 allowlisted tests passed; none skipped",
+            "id": "G6_allowlisted_tests",
+            "status": "PASS"
+          },
+          {
+            "detail": "code patch requires explicit operator approval before any repository change",
+            "id": "G7_approval",
+            "status": "PENDING"
+          }
+        ],
+        "decision": "AWAIT_APPROVAL",
+        "incident_id": "INC-20261227-210405-a913",
+        "policy_hash": "13649b45bc47",
+        "policy_version": "2026-12-23.1",
+        "seq": 8,
+        "ts": 1798405447.539,
+        "type": "gate"
+      },
+      {
+        "frm": "GATED",
+        "incident_id": "INC-20261227-210405-a913",
+        "seq": 9,
+        "to": "AWAITING_APPROVAL",
+        "ts": 1798405447.548,
+        "type": "state"
+      }
+    ]
+  },
+  "full_suite": {
+    "tests": [
+      "tests"
+    ],
+    "exit_code": 0,
+    "timed_out": false,
+    "duration_s": 3.91,
+    "summary": {
+      "total": 297,
+      "passed": 297,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "failing_tests": [],
+    "stdout_tail": "........................................................................ [ 24%]\n........................................................................ [ 48%]\n........................................................................ [ 72%]\n........................................................................ [ 96%]\n.........                                                                [100%]\n297 passed in 1.95s\n\n",
+    "stderr_tail": "",
+    "isolation": {
+      "backend": "docker",
+      "image": "firebreak-sandbox:m15-multi",
+      "image_id": "sha256:f3425e2c4dfc7e013d6354bffdf0cd7cc955897bc8669ae58b4db461c3c155e9",
+      "network": "none",
+      "root_filesystem": "read-only",
+      "workspace_mount": "read-only",
+      "user": "65534:65534",
+      "capabilities": "ALL dropped",
+      "no_new_privileges": true,
+      "pids_limit": 64,
+      "memory_limit_mb": 512,
+      "cpu_limit": 1.0
+    }
+  },
+  "runtime_s": 63.66
+}

@@ -1,0 +1,72 @@
+{
+  "generated_at": "2026-12-26T05:07:07Z",
+  "operator": "mission11-standin-operator",
+  "operator_note": "local stand-in operator demonstrating the approval gate; not an independent human reviewer",
+  "candidate_origin": "MISSION 10 preserved HUMAN-AUTHORED upstream fix, used only to exercise NEW Mission 11 approval functions; NOT AI-generated",
+  "source_json": "results/real_oss_patch_gate/latest.json",
+  "candidate_id": "upstream-complete",
+  "candidate_patch_hash": "f21a994f61977e84",
+  "candidate_base": "70dd0a1cb72caeea96063b3fe22bcf619bccc0e3",
+  "candidate_origin_ai": false,
+  "without_approval": {
+    "blocked": true,
+    "error": "PatchGateError: explicit human approval is required before promotion",
+    "destination_created": false
+  },
+  "rejection": {
+    "approved": false,
+    "candidate_id": "upstream-complete",
+    "patch_hash": "f21a994f61977e84",
+    "operator": "mission11-standin-operator"
+  },
+  "valid_approval": {
+    "approved": true,
+    "operator": "mission11-standin-operator",
+    "approved_at": "2026-12-26T05:07:08Z",
+    "candidate_id": "upstream-complete",
+    "action_hash": "0ec84ca763a51c0c",
+    "patch_hash": "f21a994f61977e84",
+    "patch_sha256": "f21a994f61977e84e59ac79cc4664b891615ac8916b17c1de1f206650c21d82c",
+    "base_commit": "70dd0a1cb72caeea96063b3fe22bcf619bccc0e3",
+    "changed_file_sha256": {
+      "src/packaging/markers.py": "920c8f5e43283d12b43541e1dd70b4ddc4f5a1b3931b1709bac4857fc2bfb001",
+      "src/packaging/requirements.py": "b1e2bf677652017106042dab243ce3ce4d88dbad3e9ceebb9abb20245ed49c01"
+    }
+  },
+  "tampered_patch": {
+    "blocked": true,
+    "error": "PatchGateError: approval is not bound to the current candidate patch_hash"
+  },
+  "tampered_base": {
+    "blocked": true,
+    "error": "PatchGateError: approval is not bound to the current candidate base_commit"
+  },
+  "invalid_operator": {
+    "blocked": true,
+    "error": "PatchGateError: a human operator name is required"
+  },
+  "promotion": {
+    "promoted": true,
+    "candidate_id": "upstream-complete",
+    "patch_hash": "f21a994f61977e84",
+    "changed_files": [
+      "src/packaging/markers.py",
+      "src/packaging/requirements.py"
+    ],
+    "destination": "/tmp/firebreak-m11-approval-rjxdny2h/approved-clone",
+    "source_repo_changed": false,
+    "source_repo_fingerprint_unchanged": true,
+    "tests_rerun_by_promotion_function": false,
+    "post_promotion_tests": {
+      "summary": {
+        "total": 7,
+        "passed": 7,
+        "failed": 0,
+        "skipped": 0
+      },
+      "exit_code": 0,
+      "timed_out": false,
+      "failing": []
+    }
+  }
+}

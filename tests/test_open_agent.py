@@ -4,7 +4,7 @@ import pytest
 from firebreak import open_agent as O
 from firebreak.agents import Context, Diagnosis, Hypothesis
 
-DG = dict(error_clusters=[dict(error="KeyError", share=1.0, count=30, line=38, function="checkout", release="v1", sample="'qty'")],
+DG = dict(error_clusters=[dict(error="KeyError", file="app.py", share=1.0, count=30, line=38, function="checkout", release="v1", sample="'qty'")],
           checkout_deploys_in_window=[], dependency_deploys_in_window=[dict(service="inventory", release="v2", previous="v1", actor="other-team")],
           running={"checkout": dict(release="v1", env={}), "inventory": dict(release="v2", env={})},
           dependency_probe=dict(ok=True, latency_ms=3.0, error=None),
@@ -29,11 +29,25 @@ def test_defaults_construct():
     assert a.provider == "ollama" and a.base.startswith("http") and a.model == O.MODEL and a.name == f"llm:{O.MODEL}"
 
 
+@pytest.mark.parametrize("bad", ["http://models.example.test", "ftp://127.0.0.1:11434", "http://user:pw@127.0.0.1:11434",
+                                 "http://127.0.0.1:11434/v1?x=1"])
+def test_model_endpoint_rejects_unsafe_urls(bad):
+    with pytest.raises(O.LLMError):
+        O.OpenModelAgent(base=bad)
+
+
+def test_model_endpoint_allows_loopback_http_and_https_remote():
+    assert O.OpenModelAgent(base="http://127.0.0.1:11434/").base == "http://127.0.0.1:11434"
+    assert O.OpenModelAgent(base="https://models.example.test/v1").base == "https://models.example.test/v1"
+
+
 def test_diagnosis_uses_digest_and_caps_output(monkeypatch):
     seen = []; stub(monkeypatch, [dict(outcome="ROOT_CAUSE_IDENTIFIED", hypotheses=[dict(category="dependency_contract_change", service="inventory", summary="x", evidence=[])])], seen)
-    d = O.OpenModelAgent().diagnose(ctx())
+    a = O.OpenModelAgent(); d = a.diagnose(ctx())
     assert d.hypotheses[0].category == "dependency_contract_change"
-    assert seen[0]["options"]["num_predict"] == O.MAX_OUT_TOKENS and "missing_keys" in seen[0]["messages"][1]["content"]
+    assert a.last_diagnosis == dict(agent=a.name, fallback=False, reason=None)
+    assert seen[0]["options"]["num_predict"] == O.MAX_OUT_TOKENS and seen[0]["options"]["seed"] == 0
+    assert "missing_keys" in seen[0]["messages"][1]["content"]
 
 
 def test_two_step_patch_targets_stack_trace_line(monkeypatch):
@@ -44,6 +58,7 @@ def test_two_step_patch_targets_stack_trace_line(monkeypatch):
     p = O.OpenModelAgent().propose(ctx(), dx)
     assert p.action["kind"] == "code_patch" and p.action["line_edits"][0]["line"] == 38
     assert "raised at line 38" in seen[1]["messages"][1]["content"]
+    assert "falling back to the old key" in seen[1]["messages"][1]["content"]
 
 
 @pytest.mark.parametrize("bad", ["not json", O.LLMError("TimeoutError: timed out")])
@@ -55,6 +70,8 @@ def test_model_failure_degrades_to_rules(monkeypatch, bad):
     c = ctx(); c.env = Env()
     a = O.OpenModelAgent(); d = a.diagnose(c)
     assert isinstance(d, Diagnosis) and a.usage["degraded"]
+    assert a.last_diagnosis["agent"] == "rules(fallback)" and a.last_diagnosis["fallback"] is True
+    assert a.last_diagnosis["reason"] and a.last_diagnosis["reason"].startswith("diagnose:")
 
 
 def test_diagnosis_constrains_action_kinds(monkeypatch):
@@ -77,6 +94,29 @@ def test_patch_without_failing_line_is_not_attempted(monkeypatch):
     assert len(seen) == 1 and any("not justified" in d for d in a.usage["degraded"])
 
 
+@pytest.mark.parametrize("cluster", [
+    dict(error="JSONDecodeError", file="decoder.py", line=355, function="raw_decode", release="v1", sample=""),
+    dict(error="KeyError", file="app.py", line=9999, function="checkout", release="v1", sample="'qty'"),
+    dict(error="KeyError", file="app.py", line=0, function="checkout", release="v1", sample="'qty'"),
+    dict(error="KeyError", file="app.py", line=True, function="checkout", release="v1", sample="'qty'"),
+    dict(error="KeyError", file="app.py", line=38, function="checkout", release="v0-old", sample="'qty'"),
+    dict(error="KeyError", line=38, function="checkout", release="v1", sample="'qty'"),
+])
+def test_malformed_error_cluster_cannot_patch_or_crash(monkeypatch, cluster):
+    seen = []; stub(monkeypatch, [dict(kind="code_patch", service="checkout", to_release="", inv_timeout="", fallback="", rationale="r")], seen)
+    class Env:
+        def read_jsonl(self, k): return []
+        def state(self): return {"history": [], "specs": {}}
+    c = ctx(); c.env = Env()
+    dg = dict(DG, error_clusters=[dict(share=1.0, count=9, **cluster)])
+    c.digest = dg
+    dx = Diagnosis(outcome="ROOT_CAUSE_IDENTIFIED", hypotheses=[Hypothesis(category="dependency_contract_change", service="inventory", summary="x")])
+    a = O.OpenModelAgent(); p = a.propose(c, dx)
+    assert p is None and len(seen) == 1
+    assert any("no failing checkout app.py" in d for d in a.usage["degraded"])
+    assert not any("IndexError" in d for d in a.usage["degraded"])
+
+
 def test_timeout_options_exclude_values_that_cannot_meet_objective_and_refused_ones():
     dg = dict(DG, latency=dict(checkout_timeout_s=1.0, latency_objective_p95_ms=300.0, probe_exceeds_timeout=True),
               dependency_probe=dict(ok=True, latency_ms=1800.0, error=None))
@@ -86,3 +126,16 @@ def test_timeout_options_exclude_values_that_cannot_meet_objective_and_refused_o
     healthy = dict(DG, latency=dict(checkout_timeout_s=1.0, latency_objective_p95_ms=300.0, probe_exceeds_timeout=False),
                    dependency_probe=dict(ok=True, latency_ms=3.0, error=None))
     assert "2.0" in O.timeout_options(healthy, [])
+
+
+def test_proposal_failure_is_marked_as_rules_fallback(monkeypatch):
+    seen = []; stub(monkeypatch, [O.LLMError("TimeoutError: timed out")], seen)
+    class Env:
+        def read_jsonl(self, k): return []
+        def state(self): return {"history": [], "specs": {}}
+    c = ctx(); c.env = Env()
+    dx = Diagnosis(outcome="ROOT_CAUSE_IDENTIFIED", hypotheses=[Hypothesis(category="dependency_latency", service="inventory", summary="slow")])
+    a = O.OpenModelAgent(); p = a.propose(c, dx)
+    assert p is not None and p.action["kind"] == "set_config"
+    assert a.last_proposal["agent"] == "rules(fallback)" and a.last_proposal["fallback"] is True
+    assert a.last_proposal["reason"] and a.last_proposal["reason"].startswith("propose:")

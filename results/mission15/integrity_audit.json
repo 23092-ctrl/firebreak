@@ -1,0 +1,15 @@
+{
+  "ok": true,
+  "problems": [],
+  "targets": 4,
+  "repos": 3,
+  "full_suite_effective": {
+    "itsdangerous_year_overflow": 297,
+    "more_itertools_replace_empty": 767,
+    "more_itertools_falsy_exc": 753,
+    "tomli_key_recursion": 17
+  },
+  "claim": "VERIFIED",
+  "public_api_bytes": 45524,
+  "api_host_path_free": true
+}

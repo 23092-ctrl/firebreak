@@ -23,6 +23,23 @@ def test_config_allowlist_and_ranges(changes):
     with pytest.raises(A.InvalidAction): A.candidate_specs(CUR, A.parse(dict(kind="set_config", service="checkout", changes=changes)))
 
 
+def test_rollback_to_unknown_release_is_invalid_not_a_crash():
+    with pytest.raises(A.InvalidAction, match="unknown release"):
+        A.candidate_specs(CUR, A.parse(dict(kind="rollback", service="checkout", to_release="v1.1-rc1-does-not-exist")))
+
+
+@pytest.mark.parametrize("bad", ["../inventory/v1", "../../spikes/s1", "/tmp/v1", "v1/../../inventory/v1", "..", "."])
+def test_release_paths_cannot_escape_their_service(bad):
+    with pytest.raises(A.InvalidAction, match="invalid release"):
+        A.candidate_specs(CUR, A.parse(dict(kind="rollback", service="checkout", to_release=bad)))
+
+
+@pytest.mark.parametrize("bad", ["/etc/passwd", "../inventory/v1/app.py", "other.py"])
+def test_patch_file_is_restricted_to_app_py(bad):
+    with pytest.raises(A.InvalidAction):
+        A.parse(dict(FIX, file=bad))
+
+
 def test_patch_requires_unique_match_and_compiles():
     with pytest.raises(A.InvalidAction, match="exactly once"):
         A.candidate_specs(CUR, A.parse(dict(FIX, edits=[dict(old="return", new="return")])))

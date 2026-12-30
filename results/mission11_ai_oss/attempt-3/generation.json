@@ -1,0 +1,57 @@
+{
+  "generated_at": "2026-12-26T05:04:17Z",
+  "origin": "AI model output from Ollama qwen2.5:3b; Firebreak serialized the model's exact edits into a git unified diff without manual rewriting",
+  "model": {
+    "provider": "ollama",
+    "model": "qwen2.5:3b",
+    "endpoint": "http://127.0.0.1:11434",
+    "options": {
+      "temperature": 0,
+      "seed": 0,
+      "num_ctx": 4096,
+      "num_predict": 700
+    },
+    "keep_alive": "30m",
+    "timeout_s": 150.0,
+    "fallback": "none",
+    "available": true,
+    "tags_record": {
+      "name": "qwen2.5:3b",
+      "model": "qwen2.5:3b",
+      "modified_at": "2026-07-15T02:15:56.462256486Z",
+      "size": 1929912432,
+      "digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+      "details": {
+        "parent_model": "",
+        "format": "gguf",
+        "family": "qwen2",
+        "families": [
+          "qwen2"
+        ],
+        "parameter_size": "3.1B",
+        "quantization_level": "Q4_K_M",
+        "context_length": 32768,
+        "embedding_length": 2048,
+        "runner": "ggml"
+      },
+      "capabilities": [
+        "completion",
+        "tools"
+      ]
+    },
+    "tags_error": null
+  },
+  "prompt_version": "mission11-packaging-repair-json-v1",
+  "raw_response_sha256": "057651e02c2643dcb08f573347f767af0db703a88d9ac5bea7294e9b4c4d0a0c",
+  "generated_patch_sha256": "863a5302b90b9bfaf3415cd812e3b5b5d428a777afe23d0902d0e58038166aab",
+  "changed_files": [
+    "src/packaging/markers.py",
+    "src/packaging/requirements.py"
+  ],
+  "changed_file_sha256": {
+    "src/packaging/markers.py": "cad2d87409b3baf270b5623af544c18b70c4b30853cc58124c08be566bfbcd74",
+    "src/packaging/requirements.py": "c560411d3f6b6ff0249bb03ec056fdcf97fd39833672cdde1dee6ff61f8544b2"
+  },
+  "model_edits_sha256": "3e3dc96a2db6f84bc81a6450aa0a440ec3c2aa6ed65b32708ba5ad099c9816a1",
+  "manual_rewrite": false
+}

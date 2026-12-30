@@ -1,0 +1,358 @@
+[
+  {
+    "incident_id": "INC-20261225-004441-b0ee",
+    "seq": 0,
+    "to": "DETECTED",
+    "ts": 1798159481.847,
+    "type": "state"
+  },
+  {
+    "incident_id": "INC-20261225-004441-b0ee",
+    "incident_start": 1798159481.1247017,
+    "seq": 1,
+    "slo": {
+      "breaches": [
+        "error_rate"
+      ],
+      "error_rate": 0.179,
+      "n": 39,
+      "p95_ms": 33.6,
+      "state": "BREACH",
+      "status_counts": {
+        "200": 32,
+        "500": 7
+      },
+      "window_s": 30.0
+    },
+    "ts": 1798159481.854,
+    "type": "detection"
+  },
+  {
+    "failing": 23,
+    "incident_id": "INC-20261225-004441-b0ee",
+    "regression": 40,
+    "seq": 2,
+    "ts": 1798159483.866,
+    "type": "traffic_captured",
+    "waited_s": 2.0
+  },
+  {
+    "frm": "DETECTED",
+    "incident_id": "INC-20261225-004441-b0ee",
+    "seq": 3,
+    "to": "DIAGNOSING",
+    "ts": 1798159483.875,
+    "type": "state"
+  },
+  {
+    "checkout_deploys_in_window": [
+      {
+        "previous": "v1",
+        "release": "v2"
+      }
+    ],
+    "contract": {
+      "checkout_reads_keys": [
+        "qty"
+      ],
+      "dependency_returns_keys": [
+        "qty",
+        "sku"
+      ],
+      "missing_keys": []
+    },
+    "dependency_deploys_in_window": [],
+    "dependency_probe": {
+      "error": null,
+      "latency_ms": 58.1,
+      "ok": true
+    },
+    "error_clusters": [
+      {
+        "count": 22,
+        "error": "KeyError",
+        "function": "checkout",
+        "line": 34,
+        "release": "v2",
+        "sample": "'coupon'",
+        "share": 1.0
+      }
+    ],
+    "incident_id": "INC-20261225-004441-b0ee",
+    "latency": {
+      "checkout_timeout_s": 1.0,
+      "latency_objective_p95_ms": 300.0,
+      "note": "checkout waits up to its timeout for inventory; any timeout above 0.30 s cannot meet the latency objective while inventory is slower than that",
+      "probe_exceeds_timeout": false
+    },
+    "running": {
+      "checkout": {
+        "env": {
+          "INV_TIMEOUT": "1.0"
+        },
+        "release": "v2"
+      },
+      "inventory": {
+        "env": {},
+        "release": "v1"
+      }
+    },
+    "seq": 4,
+    "ts": 1798159484.92,
+    "type": "digest"
+  },
+  {
+    "answer": {
+      "hypotheses": [
+        {
+          "category": "bad_deploy",
+          "evidence": [
+            "error_clusters.error = 'KeyError', error_clusters.count = 22, error_clusters.line = 34, error_clusters.function = 'check",
+            "running.checkout.release = 'v2', running.checkout.env = {'INV_TIMEOUT': '1.0'}"
+          ],
+          "service": "checkout",
+          "summary": "The recent checkout release (v2) broke it, leading to a KeyError when trying to access the 'coupon' key."
+        },
+        {
+          "category": "dependency_contract_change",
+          "evidence": [
+            "contract.missing_keys = ['coupon']"
+          ],
+          "service": "inventory",
+          "summary": "The dependency (inventory) changed its response format, causing the checkout to fail due to missing keys."
+        },
+        {
+          "category": "dependency_latency",
+          "evidence": [
+            "dependency_probe.ok = true, dependency_probe.error = null, latency.checkout_timeout_s = 1.0, latency.probe_exceeds = 'ex"
+          ],
+          "service": "inventory",
+          "summary": "The inventory is too slow, causing the checkout to timeout and fail."
+        }
+      ],
+      "outcome": "AMBIGUOUS"
+    },
+    "incident_id": "INC-20261225-004441-b0ee",
+    "model": "qwen2.5:3b",
+    "out_tokens": 286,
+    "phase": "diagnose",
+    "seconds": 46.5,
+    "seq": 5,
+    "ts": 1798159531.465,
+    "type": "agent_call"
+  },
+  {
+    "agent": "llm:qwen2.5:3b",
+    "evidence_check": [
+      {
+        "category": "dependency_contract_change",
+        "rejected": "contract change claimed, but every key checkout reads is present in the dependency response"
+      },
+      {
+        "category": "dependency_latency",
+        "rejected": "latency claimed, but the dependency probe answered within checkout's timeout"
+      }
+    ],
+    "hypotheses": [
+      {
+        "category": "bad_deploy",
+        "evidence": [
+          "error_clusters.error = 'KeyError', error_clusters.count = 22, error_clusters.line = 34, error_clusters.function = 'check",
+          "running.checkout.release = 'v2', running.checkout.env = {'INV_TIMEOUT': '1.0'}"
+        ],
+        "service": "checkout",
+        "summary": "The recent checkout release (v2) broke it, leading to a KeyError when trying to access the 'coupon' key."
+      },
+      {
+        "category": "dependency_contract_change",
+        "evidence": [
+          "contract.missing_keys = ['coupon']"
+        ],
+        "service": "inventory",
+        "summary": "The dependency (inventory) changed its response format, causing the checkout to fail due to missing keys."
+      },
+      {
+        "category": "dependency_latency",
+        "evidence": [
+          "dependency_probe.ok = true, dependency_probe.error = null, latency.checkout_timeout_s = 1.0, latency.probe_exceeds = 'ex"
+        ],
+        "service": "inventory",
+        "summary": "The inventory is too slow, causing the checkout to timeout and fail."
+      }
+    ],
+    "incident_id": "INC-20261225-004441-b0ee",
+    "ms": 46544,
+    "outcome": "AMBIGUOUS",
+    "round": 1,
+    "seq": 6,
+    "ts": 1798159531.471,
+    "type": "diagnosis"
+  },
+  {
+    "frm": "DIAGNOSING",
+    "incident_id": "INC-20261225-004441-b0ee",
+    "seq": 7,
+    "to": "REMEDIATING",
+    "ts": 1798159531.478,
+    "type": "state"
+  },
+  {
+    "answer": {
+      "fallback": "accept_pending",
+      "inv_timeout": "1.0",
+      "kind": "rollback",
+      "rationale": "The recent checkout release (v2) broke the system, indicated by the 'KeyError' on line 34. This suggests that the checkout release might have introduced a bug that caused the system to fail when trying to fetch stock from the inventory. The",
+      "service": "checkout",
+      "to_release": "v1"
+    },
+    "incident_id": "INC-20261225-004441-b0ee",
+    "model": "qwen2.5:3b",
+    "out_tokens": 104,
+    "phase": "propose",
+    "seconds": 13.6,
+    "seq": 8,
+    "ts": 1798159545.071,
+    "type": "agent_call"
+  },
+  {
+    "action": {
+      "kind": "rollback",
+      "service": "checkout",
+      "to_release": "v1"
+    },
+    "action_hash": "6d6bdf742409",
+    "attempt": 1,
+    "incident_id": "INC-20261225-004441-b0ee",
+    "rationale": "The recent checkout release (v2) broke the system, indicated by the 'KeyError' on line 34. This suggests that the checkout release might have introduced a bug that caused the system to fail when trying to fetch stock from the inventory. The",
+    "resolved_edits": null,
+    "seq": 9,
+    "ts": 1798159545.077,
+    "type": "proposal"
+  },
+  {
+    "attempt": 1,
+    "frm": "REMEDIATING",
+    "incident_id": "INC-20261225-004441-b0ee",
+    "seq": 10,
+    "to": "SHADOW_VERIFYING",
+    "ts": 1798159545.084,
+    "type": "state"
+  },
+  {
+    "attempt": 1,
+    "checks": [
+      {
+        "detail": "23/23 previously failing requests now < 500",
+        "id": "V1_failing_requests_recovered",
+        "status": "PASS"
+      },
+      {
+        "detail": "40/40 regression requests keep their status class",
+        "id": "V2_no_regression",
+        "status": "PASS"
+      },
+      {
+        "detail": "p95 72.5 ms (SLO 300.0 ms)",
+        "id": "V3_latency_slo",
+        "status": "PASS"
+      },
+      {
+        "detail": "sandbox error log classes: none",
+        "id": "V4_no_new_error_classes",
+        "status": "PASS"
+      },
+      {
+        "detail": "integrity=ok; orders +63 for 63 successful writes",
+        "id": "V5_data_integrity",
+        "status": "PASS"
+      }
+    ],
+    "incident_id": "INC-20261225-004441-b0ee",
+    "passed": true,
+    "sandbox": "shadow-aeecb030",
+    "seq": 11,
+    "specs_hash": "c30dbfc7f5f90812",
+    "stats": {
+      "n_failing": 23,
+      "n_regression": 40,
+      "p95_ms": 72.5,
+      "sandbox_ready_s": 6.65
+    },
+    "ts": 1798159553.413,
+    "type": "shadow_verdict"
+  },
+  {
+    "frm": "SHADOW_VERIFYING",
+    "incident_id": "INC-20261225-004441-b0ee",
+    "seq": 12,
+    "to": "GATED",
+    "ts": 1798159553.42,
+    "type": "state"
+  },
+  {
+    "attempt": 1,
+    "checks": [
+      {
+        "detail": "checkout is owned by Firebreak",
+        "id": "P1_ownership",
+        "status": "PASS"
+      },
+      {
+        "detail": "shadow replay passed all invariants",
+        "id": "P5_shadow_proof",
+        "status": "PASS"
+      },
+      {
+        "detail": "0 promotions so far (max 2)",
+        "id": "P6_attempt_budget",
+        "status": "PASS"
+      }
+    ],
+    "decision": "PROMOTE",
+    "incident_id": "INC-20261225-004441-b0ee",
+    "policy_hash": "13649b45bc47",
+    "policy_version": "2026-12-23.1",
+    "seq": 13,
+    "ts": 1798159553.426,
+    "type": "gate"
+  },
+  {
+    "frm": "GATED",
+    "incident_id": "INC-20261225-004441-b0ee",
+    "seq": 14,
+    "to": "PROMOTING",
+    "ts": 1798159553.432,
+    "type": "state"
+  },
+  {
+    "frm": "PROMOTING",
+    "incident_id": "INC-20261225-004441-b0ee",
+    "seq": 15,
+    "specs_hash": "c30dbfc7f5f90812",
+    "to": "VERIFYING_RECOVERY",
+    "ts": 1798159557.733,
+    "type": "state"
+  },
+  {
+    "error_rate": 0.0,
+    "incident_id": "INC-20261225-004441-b0ee",
+    "n": 124,
+    "p95_ms": 18.5,
+    "recovered": true,
+    "seq": 16,
+    "statuses": [
+      200
+    ],
+    "ts": 1798159565.836,
+    "type": "recovery"
+  },
+  {
+    "frm": "VERIFYING_RECOVERY",
+    "incident_id": "INC-20261225-004441-b0ee",
+    "mttr_s": 84.7,
+    "seq": 17,
+    "to": "RESOLVED",
+    "ts": 1798159565.854,
+    "type": "state"
+  }
+]

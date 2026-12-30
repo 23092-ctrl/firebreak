@@ -1,0 +1,38 @@
+{
+  "tests": [
+    "tests/test_misc.py::TestMiscellaneous::test_key_recursion_limit",
+    "tests/test_misc.py::TestMiscellaneous::test_inline_array_recursion_limit",
+    "tests/test_misc.py::TestMiscellaneous::test_inline_table_recursion_limit",
+    "tests/test_misc.py::TestMiscellaneous::test_load",
+    "tests/test_misc.py::TestMiscellaneous::test_incorrect_load"
+  ],
+  "exit_code": 1,
+  "timed_out": false,
+  "duration_s": 3.57,
+  "summary": {
+    "total": 5,
+    "passed": 4,
+    "failed": 1,
+    "errors": 0,
+    "skipped": 0
+  },
+  "failing_tests": [
+    "tests.test_misc.TestMiscellaneous::test_key_recursion_limit"
+  ],
+  "stdout_tail": "F....                                                                    [100%]\n=================================== FAILURES ===================================\n__________________ TestMiscellaneous.test_key_recursion_limit __________________\ntests/test_misc.py:144: in test_key_recursion_limit\n    with self.assertRaisesRegex(\nE   AssertionError: RecursionError not raised\n=========================== short test summary info ============================\nFAILED tests/test_misc.py::TestMiscellaneous::test_key_recursion_limit - Asse...\n1 failed, 4 passed in 0.18s\n\n",
+  "stderr_tail": "",
+  "isolation": {
+    "backend": "docker",
+    "image": "firebreak-sandbox:m15-multi",
+    "image_id": "sha256:f3425e2c4dfc7e013d6354bffdf0cd7cc955897bc8669ae58b4db461c3c155e9",
+    "network": "none",
+    "root_filesystem": "read-only",
+    "workspace_mount": "read-only",
+    "user": "65534:65534",
+    "capabilities": "ALL dropped",
+    "no_new_privileges": true,
+    "pids_limit": 64,
+    "memory_limit_mb": 512,
+    "cpu_limit": 1.0
+  }
+}

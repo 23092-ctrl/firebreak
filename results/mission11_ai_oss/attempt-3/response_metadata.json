@@ -1,0 +1,23 @@
+{
+  "completed_at": "2026-12-26T05:04:16Z",
+  "http_response_sha256": "1850c5baabade6b55526b16e587ddecc1a872c2917f3e79b5a10e76da96c4fa7",
+  "raw_response_sha256": "057651e02c2643dcb08f573347f767af0db703a88d9ac5bea7294e9b4c4d0a0c",
+  "raw_response_chars": 806,
+  "request_body_sha256": "c70f442b12292a41199cc1a8429fa75e0dfc9f661dd9551abc4eac922372350a",
+  "call": {
+    "latency_s": 79.172,
+    "http_status": 200,
+    "endpoint": "http://127.0.0.1:11434/api/chat"
+  },
+  "response_meta": {
+    "model": "qwen2.5:3b",
+    "created_at": "2026-12-26T05:04:16.859470942Z",
+    "done": true,
+    "done_reason": "stop",
+    "eval_count": 193,
+    "prompt_eval_count": 2534,
+    "total_duration": 79171078627,
+    "load_duration": 5081400,
+    "eval_duration": 26151188000
+  }
+}

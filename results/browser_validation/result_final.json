@@ -1,0 +1,66 @@
+{
+  "base": "http://127.0.0.1:8080",
+  "checked_at": "2026-12-25T19:34:56Z",
+  "routes": {
+    "/": {
+      "dom": {
+        "title": "Firebreak console",
+        "body_len": 1838,
+        "has_sandbox_disclosure": false,
+        "has_stale_uncontained_claim": false,
+        "overflow": false,
+        "judgeCards": 0,
+        "cards": 0
+      },
+      "console_errors": [
+        {
+          "level": "SEVERE",
+          "message": "http://127.0.0.1:8080/favicon.ico - Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "source": "network",
+          "timestamp": 1798227300087
+        }
+      ],
+      "text_head": "Firebreak\nHealthy: 0% errors, p95 11.3 ms\nRespond automatically\nAgent\nLocal model\nRules only\nInvestigate now\nRestore healthy system\nSame-candidate comparison \u2192\nReal Git + pytest validation \u2192\n1 \u00b7 Real Git + pytest validation\nCandidate patch \u2192 temporary clone \u2192 allowlisted tests \u2192 REJECT or AWAITING_APPROVAL. No approval is fabricated.\n2 \u00b7 Same-candidate comparison\nOne candidate, two paths: naive direct deploy vs Firebreak evidence check, sandbox, gate, approval and recovery.\n3 \u00b7 Live local consol"
+    },
+    "/repo-guard": {
+      "dom": {
+        "title": "Firebreak \u2014 real Git + pytest candidate validation",
+        "body_len": 21690,
+        "has_sandbox_disclosure": true,
+        "has_stale_uncontained_claim": false,
+        "overflow": false,
+        "judgeCards": 0,
+        "cards": 7
+      },
+      "console_errors": [],
+      "text_head": "Firebreak\nLocal integration only\nSame-candidate comparison\nOpen live console\nScripted JSON\nModel-generated JSON\nReal Git. Real pytest. No approval without proof.\nA candidate patch is applied only inside a temporary clone at an exact base commit, bound to its exact diff hash, and tested with explicit allowlisted pytest node IDs. Candidate pytest runs by default in a disposable Docker sandbox (no network, read-only root/workspace, non-root user, dropped capabilities, pids/memory/CPU limits); the D"
+    },
+    "/compare": {
+      "dom": {
+        "title": "Firebreak \u2014 same candidate, two paths",
+        "body_len": 6147,
+        "has_sandbox_disclosure": false,
+        "has_stale_uncontained_claim": false,
+        "overflow": false,
+        "judgeCards": 0,
+        "cards": 2
+      },
+      "console_errors": [],
+      "text_head": "Firebreak\nLocal comparison only\nReal Git + pytest validation\nOpen live console\nRaw JSON\nSame incident. Same candidate. Two paths.\nOne model proposal is applied unchanged to a naive direct deployment and to Firebreak's evidence check, shadow replay, policy gate and approval path. The difference is the guardrail, not a different answer.\nScenario: schema_drift\nModel: qwen2.5:3b\nGenerated: 2026-12-25T08:56:00Z\nRuntime: 170.2 s\nRequested: both\nArchived model candidate\nExact qwen2.5:3b proposal archiv"
+    }
+  },
+  "checks": {
+    "no_unexpected_console_errors": true,
+    "favicon_404_observed": true,
+    "sandbox_disclosure_on_guard_page": true,
+    "no_stale_uncontained_claim": true,
+    "no_horizontal_overflow_desktop": true,
+    "no_horizontal_overflow_mobile": true
+  },
+  "responsive": {
+    "innerWidth": 390,
+    "scrollWidth": 375,
+    "overflow": false
+  },
+  "ok": true
+}

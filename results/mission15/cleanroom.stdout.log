@@ -1,0 +1,23 @@
+[cleanroom] workdir=/tmp/firebreak-m15-cleanroom-20261228c
+[cleanroom] cloned itsdangerous HEAD=672971d66a2ef9f85151e53283113f33d642dabd
+[cleanroom] cloned more-itertools HEAD=a49d0c5db3087f8788b0c0c9cf11769e1240850d
+[cleanroom] cloned tomli HEAD=43a86ade8b795c6ef9b4ec53372a607cd1ed426f
+[cleanroom] image=firebreak-sandbox:m15-cleanroom id=sha256:f3425e2c4dfc7e013d6354bffdf0cd7cc955897bc8669ae58b4db461c3c155e9
+[prepare] itsdangerous_year_overflow (pallets/itsdangerous)...
+{"target": "itsdangerous_year_overflow", "baseline": {"total": 7, "passed": 6, "failed": 1, "errors": 0, "skipped": 0}, "baseline_fails": true, "upstream_fix": {"total": 7, "passed": 7, "failed": 0, "errors": 0, "skipped": 0}, "upstream_passes": true}
+[prepare] more_itertools_replace_empty (more-itertools/more-itertools)...
+{"target": "more_itertools_replace_empty", "baseline": {"total": 6, "passed": 4, "failed": 2, "errors": 0, "skipped": 0}, "baseline_fails": true, "upstream_fix": {"total": 6, "passed": 6, "failed": 0, "errors": 0, "skipped": 0}, "upstream_passes": true}
+[prepare] more_itertools_falsy_exc (more-itertools/more-itertools)...
+{"target": "more_itertools_falsy_exc", "baseline": {"total": 10, "passed": 6, "failed": 4, "errors": 0, "skipped": 0}, "baseline_fails": true, "upstream_fix": {"total": 10, "passed": 10, "failed": 0, "errors": 0, "skipped": 0}, "upstream_passes": true}
+[prepare] tomli_key_recursion (hukkin/tomli)...
+{"target": "tomli_key_recursion", "baseline": {"total": 5, "passed": 4, "failed": 1, "errors": 0, "skipped": 0}, "baseline_fails": true, "upstream_fix": {"total": 5, "passed": 5, "failed": 0, "errors": 0, "skipped": 0}, "upstream_passes": true}
+[cleanroom] prepare ok=True rc=0
+[cleanroom] itsdangerous_year_overflow: patch sha256=29a59d848ced0f96
+[cleanroom] itsdangerous_year_overflow: gate=AWAIT_APPROVAL gate_ok=True full_ok=True full={'total': 297, 'passed': 297, 'failed': 0, 'errors': 0, 'skipped': 0}
+[cleanroom] more_itertools_replace_empty: patch sha256=7b9eeff007dc1705
+[cleanroom] more_itertools_replace_empty: gate=AWAIT_APPROVAL gate_ok=True full_ok=True full={'total': 767, 'passed': 767, 'failed': 0, 'errors': 0, 'skipped': 0}
+[cleanroom] more_itertools_falsy_exc: patch sha256=0c69e8abaa8640b1
+[cleanroom] more_itertools_falsy_exc: gate=AWAIT_APPROVAL gate_ok=True full_ok=True full={'total': 753, 'passed': 753, 'failed': 0, 'errors': 0, 'skipped': 0}
+[cleanroom] tomli_key_recursion: patch sha256=a9016ddbb3a30ecb
+[cleanroom] tomli_key_recursion: gate=AWAIT_APPROVAL gate_ok=True full_ok=True full={'total': 17, 'passed': 17, 'failed': 0, 'errors': 0, 'skipped': 0}
+[cleanroom] all_ok=True duration=157.61s result=/tmp/firebreak-m15-cleanroom-20261228c/cleanroom_result.json

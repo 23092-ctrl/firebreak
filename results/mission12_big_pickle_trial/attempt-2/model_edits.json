@@ -1,0 +1,10 @@
+{
+  "edits": [
+    {
+      "file": "src/packaging/utils.py",
+      "old": "_wheel_name_regex = re.compile(r\"^[\\w._]+$\", re.UNICODE)",
+      "new": "_wheel_name_regex = re.compile(r\"\\A[\\w._]+\\Z\", re.UNICODE)"
+    }
+  ],
+  "rationale": "The wheel project-name regex used ^/$, and in Python $ matches before a trailing newline, so names containing an embedded newline (e.g. \"foo\\n\") were accepted. Replacing the anchors with \\A/\\Z requires the entire string to match with no trailing newline, rejecting such invalid names while preserving all existing valid name parsing."
+}

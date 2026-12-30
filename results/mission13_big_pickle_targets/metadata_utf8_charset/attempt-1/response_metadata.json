@@ -1,0 +1,26 @@
+{
+  "completed_at": "2026-12-27T02:43:25Z",
+  "command_exit_code": 0,
+  "timed_out": false,
+  "timeout_s": 300.0,
+  "raw_stdout_sha256": "379e766e48785e1849cef3478fb871e400d768ee320fd710b60ee882f3d3d61e",
+  "raw_stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "raw_model_response_sha256": "6f07fb77e08839dc8543f95e5ca0447ed3bd709387ab01afb686ee06a760a759",
+  "raw_model_response_chars": 951,
+  "extraction": {
+    "text": "{\n  \"edits\": [\n    {\n      \"file\": \"src/packaging/metadata.py\",\n      \"old\": \"        charset = parameters.get(\\\"charset\\\", \\\"UTF-8\\\")\\n        if charset != \\\"UTF-8\\\":\\n            raise self._invalid_metadata(\\n                f\\\"{self.raw_name!r} can only specify the UTF-8 charset, not {charset!r}\\\"\\n            )\",\n      \"new\": \"        charset = parameters.get(\\\"charset\\\", \\\"UTF-8\\\")\\n        if charset.upper() != \\\"UTF-8\\\":\\n            raise self._invalid_metadata(\\n                f\\\"{self.raw_name!r} can only specify the UTF-8 charset, not {charset!r}\\\"\\n            )\"\n    }\n  ],\n  \"rationale\": \"Root cause: charset validation compared the parsed parameter value to \\\"UTF-8\\\" with case-sensitive equality, so valid RFC-compliant spellings like \\\"utf-8\\\"/\\\"Utf-8\\\" were rejected. Fix: compare case-insensitively (charset.upper()) while keeping the allowed charset restricted to UTF-8 and preserving the original value/error behavior.\"\n}",
+    "method": "last_text_message_group_in_opencode_json_events",
+    "final_message_id": "msg_2b5615603002Uqu2xmYB4sP2hy",
+    "text_event_groups": 1,
+    "event_count": 7
+  },
+  "observed": {
+    "event_types": [
+      "step_finish",
+      "step_start",
+      "text",
+      "tool_use"
+    ],
+    "model_identifiers": {}
+  }
+}

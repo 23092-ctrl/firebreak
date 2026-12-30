@@ -1,0 +1,13 @@
+{
+  "outcome": "ROOT_CAUSE_IDENTIFIED",
+  "root_cause": "In src/tomli/_parser.py, parse_key() (lines ~463-478) builds dotted keys in an unbounded while loop, appending each part with no count/limit check. Unlike parse_value() inline nesting (lines ~684-693), which uses MAX_INLINE_NESTING = sys.getrecursionlimit() and raises a RecursionError when exceeded, key parsing has no analogous MAX_KEY_PARTS guard. This allows pathologically long dotted keys (e.g. 'a.'*N + 'a = 1') to consume quadratic work and never trigger the expected RecursionError, matching the baseline failure where test_key_recursion_limit expected 'TOML key has more than the allowed [0-9]+ parts' but none was raised.",
+  "suspect_files": [
+    "src/tomli/_parser.py"
+  ],
+  "evidence": [
+    "tests/test_misc.py::TestMiscellaneous::test_key_recursion_limit (lines 144-166) accepts nest_count=310 and sys.getrecursionlimit()-2, but expects RecursionError matching 'TOML key has more than the allowed [0-9]+ parts' for nest_count=sys.getrecursionlimit()+2; baseline failed with 'AssertionError: RecursionError not raised'.",
+    "src/tomli/_parser.py defines MAX_INLINE_NESTING: Final = sys.getrecursionlimit() (line 35) and parse_value() raises RecursionError('TOML inline arrays/tables are nested more than the allowed {MAX_INLINE_NESTING} levels') when nest_lvl > MAX_INLINE_NESTING (lines 687-693), showing the established limit/exception pattern.",
+    "src/tomli/_parser.py parse_key() (lines 463-478) loops on '.' and does `key += (key_part,)` with no limit check or RecursionError, so long dotted keys are parsed without bound."
+  ],
+  "confidence": "high"
+}

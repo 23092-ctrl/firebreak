@@ -1,0 +1,175 @@
+{
+  "allowed_tests": [
+    "tests/test_utils.py::test_parse_wheel_invalid_filename",
+    "tests/test_utils.py::test_parse_wheel_filename",
+    "tests/test_utils.py::test_parse_wheel_unsorted_tags_valid_by_default"
+  ],
+  "passed": true,
+  "exit_code": 0,
+  "timed_out": false,
+  "duration_s": 2.03,
+  "cases": [
+    {
+      "name": "test_parse_wheel_invalid_filename[foo-1.0.whl]",
+      "classname": "tests.test_utils",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "name": "test_parse_wheel_invalid_filename[foo-1.0-py3-none-any.wheel]",
+      "classname": "tests.test_utils",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "name": "test_parse_wheel_invalid_filename[foo__bar-1.0-py3-none-any.whl]",
+      "classname": "tests.test_utils",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "name": "test_parse_wheel_invalid_filename[foo\\n-1.0-py3-none-any.whl]",
+      "classname": "tests.test_utils",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "name": "test_parse_wheel_invalid_filename[foo#bar-1.0-py3-none-any.whl]",
+      "classname": "tests.test_utils",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "name": "test_parse_wheel_invalid_filename[-1.0-py3-none-any.whl]",
+      "classname": "tests.test_utils",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "name": "test_parse_wheel_invalid_filename[-1.0-200-py3-none-any.whl]",
+      "classname": "tests.test_utils",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "name": "test_parse_wheel_invalid_filename[foobar-1.x-py3-none-any.whl]",
+      "classname": "tests.test_utils",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "name": "test_parse_wheel_invalid_filename[foo-1.0-abc-py3-none-any.whl]",
+      "classname": "tests.test_utils",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "name": "test_parse_wheel_invalid_filename[foo-1.0-200-py3-none-any-junk.whl]",
+      "classname": "tests.test_utils",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "name": "test_parse_wheel_invalid_filename[foo-1.0--none-any.whl]",
+      "classname": "tests.test_utils",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "name": "test_parse_wheel_invalid_filename[foo-1.0-py3-none-.whl]",
+      "classname": "tests.test_utils",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "name": "test_parse_wheel_invalid_filename[foo-1.0-py3.-none-any.whl]",
+      "classname": "tests.test_utils",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "name": "test_parse_wheel_filename[foo-1.0-py3-none-any.whl-foo-version0-build0-tags0]",
+      "classname": "tests.test_utils",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "name": "test_parse_wheel_filename[some_PACKAGE-1.0-py3-none-any.whl-some-package-version1-build1-tags1]",
+      "classname": "tests.test_utils",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "name": "test_parse_wheel_filename[foo-1.0-1000-py3-none-any.whl-foo-version2-build2-tags2]",
+      "classname": "tests.test_utils",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "name": "test_parse_wheel_filename[foo-1.0-1000abc-py3-none-any.whl-foo-version3-build3-tags3]",
+      "classname": "tests.test_utils",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "name": "test_parse_wheel_filename[pyvirtualcam-0.13.0-cp310-cp310-manylinux2014_x86_64.manylinux_2_17_x86_64.whl-pyvirtualcam-version4-build4-tags4]",
+      "classname": "tests.test_utils",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "name": "test_parse_wheel_filename[foo_b\\xe1r-1.0-py3-none-any.whl-foo-b\\xe1r-version5-build5-tags5]",
+      "classname": "tests.test_utils",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "name": "test_parse_wheel_filename[foo_b\\xe1r-1.0-1000-py3-none-any.whl-foo-b\\xe1r-version6-build6-tags6]",
+      "classname": "tests.test_utils",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "name": "test_parse_wheel_unsorted_tags_valid_by_default[pyvirtualcam-0.13.0-cp310-cp310-manylinux_2_17_x86_64.manylinux2014_x86_64.whl]",
+      "classname": "tests.test_utils",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "name": "test_parse_wheel_unsorted_tags_valid_by_default[foo-1.0-py3.py2-none-any.whl]",
+      "classname": "tests.test_utils",
+      "status": "passed",
+      "detail": ""
+    }
+  ],
+  "summary": {
+    "total": 22,
+    "passed": 22,
+    "failed": 0,
+    "skipped": 0
+  },
+  "stdout_tail": "......................                                                   [100%]\n22 passed in 0.11s\n",
+  "stderr_tail": "",
+  "isolation": {
+    "backend": "docker",
+    "image": "firebreak-sandbox:pytest-9.2.0",
+    "image_id": "sha256:9a60517cd7e52f98abab6d3b7c896ca3a8ff143e2c2bde5da831436470a4c4a0",
+    "network": "none",
+    "root_filesystem": "read-only",
+    "workspace_mount": "read-only",
+    "user": "65534:65534",
+    "capabilities": "ALL dropped",
+    "no_new_privileges": true,
+    "pids_limit": 64,
+    "memory_limit_mb": 128,
+    "cpu_limit": 1.0,
+    "tmpfs": "/tmp rw,noexec,nosuid,size=16m",
+    "host_environment_passed": false,
+    "host_writable_mounts": false,
+    "report_transport": "base64 over container stdout from size-limited tmpfs",
+    "container_name": "firebreak-sandbox-fa19c148ca0b",
+    "disposable": true
+  },
+  "commit": "8af75907bf1140071a6a706874fcf1d73cc39c71",
+  "failing_tests": []
+}

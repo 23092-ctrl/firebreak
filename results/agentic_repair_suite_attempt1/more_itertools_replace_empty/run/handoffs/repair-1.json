@@ -1,0 +1,10 @@
+{
+  "edits": [
+    {
+      "file": "more_itertools/more.py",
+      "old": "    windows = windowed(it, window_size)",
+      "new": "    windows = windowed(it, window_size, fillvalue=_marker)"
+    }
+  ],
+  "rationale": "For an empty iterable and window_size > 1, chain() yields window_size - 1 _markers, so windowed() pads its short first window with fillvalue=None; marker stripping removes only _marker, leaving args=(None,) and causing pred to be called and/or None to be yielded. Passing fillvalue=_marker makes the short window all _markers, which strips to args=(), so pred is called zero times and nothing is yielded for any window_size >= 1. For non-empty iterables it has length >= window_size, so every window is full and fillvalue is never used, leaving existing behavior unchanged."
+}

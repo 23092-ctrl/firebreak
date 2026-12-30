@@ -1,0 +1,37 @@
+{
+  "tests": [
+    "tests/test_more.py::ReplaceTests::test_empty_iterable_window_size",
+    "tests/test_more.py::ReplaceTests::test_empty_iterable_window_size_match",
+    "tests/test_more.py::ReplaceTests::test_window_size_large",
+    "tests/test_more.py::ReplaceTests::test_window_size_zero",
+    "tests/test_more.py::ReplaceTests::test_window_size_count",
+    "tests/test_more.py::ReplaceTests::test_iterable_substitutes"
+  ],
+  "exit_code": 0,
+  "timed_out": false,
+  "duration_s": 4.24,
+  "summary": {
+    "total": 6,
+    "passed": 6,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "failing_tests": [],
+  "stdout_tail": "......                                                                [100%]\n6 passed, 3 subtests passed in 0.68s\n\n",
+  "stderr_tail": "",
+  "isolation": {
+    "backend": "docker",
+    "image": "firebreak-sandbox:m15-multi",
+    "image_id": "sha256:f3425e2c4dfc7e013d6354bffdf0cd7cc955897bc8669ae58b4db461c3c155e9",
+    "network": "none",
+    "root_filesystem": "read-only",
+    "workspace_mount": "read-only",
+    "user": "65534:65534",
+    "capabilities": "ALL dropped",
+    "no_new_privileges": true,
+    "pids_limit": 64,
+    "memory_limit_mb": 512,
+    "cpu_limit": 1.0
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "ok": true,
+  "rules_state": "ESCALATED",
+  "llm_state": "RESOLVED",
+  "llm_approval": {
+    "incident": "INC-20261226-005434-f89f",
+    "action": {
+      "kind": "code_patch",
+      "service": "checkout",
+      "base_release": "v1",
+      "file": "app.py",
+      "edits": [],
+      "line_edits": [
+        {
+          "line": 38,
+          "new_line": "available = stock.get('quantity', stock.get('qty', None))"
+        }
+      ]
+    },
+    "action_hash": "9a9861c81524",
+    "specs_hash": "61fed2b4cedf54c2",
+    "shadow_passed": true,
+    "decision": null
+  },
+  "benchmark_rows": 45
+}

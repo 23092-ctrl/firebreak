@@ -1,0 +1,36 @@
+{
+  "call_id": "04-repair-t2",
+  "role": "repair",
+  "model": "google/gemini-3.6-flash",
+  "agent": "plan",
+  "started_at": "2026-12-29T20:13:57Z",
+  "workspace_readonly": true,
+  "prompt_sha256": "9a4735a640de2b24c73d8ae30153445a445299a203f6ce3520c10b754db7df5c",
+  "quota_index": 4,
+  "quota_total": 8,
+  "timeout_s": 180.0,
+  "transport_attempt": 2,
+  "completed_at": "2026-12-29T20:15:27Z",
+  "exit_code": 1,
+  "timed_out": false,
+  "elapsed_s": 89.99,
+  "workspace_unchanged": true,
+  "workspace_before_sha256": "3b98b7dda2ffc567af641dd6c97e9c40b904caf4ff776ea30f40c81868d72f29",
+  "workspace_after_sha256": "3b98b7dda2ffc567af641dd6c97e9c40b904caf4ff776ea30f40c81868d72f29",
+  "raw_stdout_sha256": "02272023a3a87c82389a9ed19e025e9626875f969284e30e1b3975521e9e3e17",
+  "raw_response_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "raw_response_chars": 0,
+  "extraction": {
+    "text": "",
+    "method": "last_text_message_group_in_opencode_json_events",
+    "final_message_id": "",
+    "text_event_groups": 0,
+    "event_count": 1
+  },
+  "usage": {
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "reasoning_tokens": 0,
+    "cost": 0.0
+  }
+}

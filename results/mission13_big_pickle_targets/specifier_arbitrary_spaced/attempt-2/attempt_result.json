@@ -1,0 +1,328 @@
+{
+  "status": "validated",
+  "error": null,
+  "candidate": {
+    "id": "bp-specifier_arbitrary_spac-a2",
+    "source": "Big Pickle via OpenCode (opencode/big-pickle); Mission 12 trial attempt 2",
+    "rationale": "The fast path in _try_parse_specifier_set skips SpecifierSet whenever '===' appears, forcing the manual token loop. That loop cannot handle spaces inside specifiers like '>= 1' (it tokenizes the operator/version separately) and also drops whitespace when reconstructing, causing the reported parse failures. Removing the blanket '===' exclusion lets SpecifierSet parse mixed arbitrary-equality and normal specifiers (including spaced ones) using the original text; when SpecifierSet cannot parse (e.g., ambiguous comma inside an arbitrary version), it still returns None and the existing manual fallback remains.",
+    "action_hash": "47f09730542d3a1b",
+    "patch_hash": null,
+    "patch_text": "",
+    "changed_files": [],
+    "changed_file_sha256": {},
+    "patched_file_sha256": null,
+    "structural_checks": [
+      {
+        "id": "G1_scope",
+        "status": "PASS",
+        "detail": "all changed files are explicitly allowed: ['src/packaging/_parser.py']"
+      },
+      {
+        "id": "G2_patch_size",
+        "status": "PASS",
+        "detail": "3 changed lines (max 20)"
+      },
+      {
+        "id": "G3_patch_content",
+        "status": "FAIL",
+        "detail": "forbidden patterns in added lines: ['(?i)auth|password|secret|token']"
+      },
+      {
+        "id": "G8_change_relevance",
+        "status": "UNVERIFIED",
+        "detail": "candidate was not applied because earlier structural checks failed"
+      }
+    ],
+    "diagnosis": {
+      "base_commit": "323cd38d7ee6beb41b1478982b630c3b85517c82",
+      "baseline_passed": false,
+      "baseline_summary": {
+        "total": 40,
+        "passed": 36,
+        "failed": 4,
+        "skipped": 0
+      },
+      "baseline_failing_tests": [
+        "test_nonempty_arbitrary_version[===arbitrarystring,>= 1]",
+        "test_nonempty_arbitrary_version[===arbitrarystring, >=1]",
+        "test_nonempty_arbitrary_version[ (===arbitrarystring,>= 1)]",
+        "test_nonempty_arbitrary_version[===arbitrarystring,>= 1 ; python_version >= '3']"
+      ],
+      "baseline_exit_code": 1,
+      "note": "Multi-file unified diff candidate; baseline at exact base commit; source repository is read-only."
+    },
+    "test_proof": {
+      "allowed_tests": [
+        "tests/test_requirements.py::TestRequirementParsing::test_nonempty_arbitrary_version",
+        "tests/test_requirements.py::TestRequirementParsing::test_empty_specifier",
+        "tests/test_requirements.py::TestRequirementParsing::test_error_when_specifier_set_rejects_parsed_specifier",
+        "tests/test_requirements.py::test_requirement_specifier_construction"
+      ],
+      "passed": false,
+      "exit_code": null,
+      "timed_out": false,
+      "duration_s": 0.0,
+      "cases": [],
+      "summary": {
+        "total": 0,
+        "passed": 0,
+        "failed": 0,
+        "skipped": 0
+      },
+      "stdout_tail": "",
+      "stderr_tail": "",
+      "base_commit": "323cd38d7ee6beb41b1478982b630c3b85517c82",
+      "patch_hash": null,
+      "patched_file_sha256": null,
+      "skipped_reason": "structural policy rejection; candidate was not applied or executed"
+    },
+    "gate": {
+      "decision": "REJECT",
+      "checks": [
+        {
+          "id": "G1_scope",
+          "status": "PASS",
+          "detail": "all changed files are explicitly allowed: ['src/packaging/_parser.py']"
+        },
+        {
+          "id": "G2_patch_size",
+          "status": "PASS",
+          "detail": "3 changed lines (max 20)"
+        },
+        {
+          "id": "G3_patch_content",
+          "status": "FAIL",
+          "detail": "forbidden patterns in added lines: ['(?i)auth|password|secret|token']"
+        },
+        {
+          "id": "G8_change_relevance",
+          "status": "UNVERIFIED",
+          "detail": "candidate was not applied because earlier structural checks failed"
+        },
+        {
+          "id": "G4_patch_identity",
+          "status": "FAIL",
+          "detail": "candidate was not applied; no exact patch hash exists"
+        },
+        {
+          "id": "G5_base_commit",
+          "status": "PASS",
+          "detail": "tested at exact base commit 323cd38d7ee6"
+        },
+        {
+          "id": "G6_allowlisted_tests",
+          "status": "FAIL",
+          "detail": "structural policy rejection; candidate was not applied or executed"
+        },
+        {
+          "id": "G7_approval",
+          "status": "PENDING",
+          "detail": "code patch requires explicit operator approval before any repository change"
+        }
+      ],
+      "policy_version": "2026-12-23.1",
+      "policy_hash": "13649b45bc47"
+    },
+    "state": "ESCALATED",
+    "decision": "REJECT",
+    "approval_required": true,
+    "approved": false,
+    "source_repo_changed": false,
+    "incident": "INC-20261227-024216-0846",
+    "incident_db": "results/mission13_big_pickle_targets/specifier_arbitrary_spaced/attempt-2/gate/incidents/patch-m12-big-pickle-specifier_arbitrary_spaced-attempt-2-bp-specifier_arbitrary_spac-a2.db",
+    "hash_chain": {
+      "ok": true,
+      "events": 10,
+      "head": "c4bb60f412a11bd4f5432abbb73ded1a9bf7eead0e80d3768abb14f9bafac977",
+      "detail": "all event bodies match the recorded hash chain"
+    },
+    "events": [
+      {
+        "incident_id": "INC-20261227-024216-0846",
+        "seq": 0,
+        "to": "DETECTED",
+        "ts": 1798339336.172,
+        "type": "state"
+      },
+      {
+        "frm": "DETECTED",
+        "incident_id": "INC-20261227-024216-0846",
+        "seq": 1,
+        "to": "DIAGNOSING",
+        "ts": 1798339336.179,
+        "type": "state"
+      },
+      {
+        "base_commit": "323cd38d7ee6beb41b1478982b630c3b85517c82",
+        "baseline_exit_code": 1,
+        "baseline_failing_tests": [
+          "test_nonempty_arbitrary_version[===arbitrarystring,>= 1]",
+          "test_nonempty_arbitrary_version[===arbitrarystring, >=1]",
+          "test_nonempty_arbitrary_version[ (===arbitrarystring,>= 1)]",
+          "test_nonempty_arbitrary_version[===arbitrarystring,>= 1 ; python_version >= '3']"
+        ],
+        "baseline_passed": false,
+        "baseline_summary": {
+          "failed": 4,
+          "passed": 36,
+          "skipped": 0,
+          "total": 40
+        },
+        "incident_id": "INC-20261227-024216-0846",
+        "note": "Multi-file unified diff candidate; baseline at exact base commit; source repository is read-only.",
+        "seq": 2,
+        "ts": 1798339336.185,
+        "type": "diagnosis"
+      },
+      {
+        "action": {
+          "id": "bp-specifier_arbitrary_spac-a2",
+          "patch": "diff --git a/src/packaging/_parser.py b/src/packaging/_parser.py\nindex dc1b3b4..b7df630 100644\n--- a/src/packaging/_parser.py\n+++ b/src/packaging/_parser.py\n@@ -287,8 +287,7 @@ def _try_parse_specifier_set(tokenizer: Tokenizer) -> SpecifierSet | None:\n     ``version_many``; the token loop then parses it or reports the error.\n     \"\"\"\n     token = tokenizer.peek(\"SPECIFIER_LIST\")\n-    # ``===`` versions can contain commas, which SpecifierSet splits on.\n-    if token is None or not token.text or \"===\" in token.text:\n+    if token is None or not token.text:\n         return None\n \n     try:\n",
+          "rationale": "The fast path in _try_parse_specifier_set skips SpecifierSet whenever '===' appears, forcing the manual token loop. That loop cannot handle spaces inside specifiers like '>= 1' (it tokenizes the operator/version separately) and also drops whitespace when reconstructing, causing the reported parse failures. Removing the blanket '===' exclusion lets SpecifierSet parse mixed arbitrary-equality and normal specifiers (including spaced ones) using the original text; when SpecifierSet cannot parse (e.g., ambiguous comma inside an arbitrary version), it still returns None and the existing manual fallback remains.",
+          "source": "Big Pickle via OpenCode (opencode/big-pickle); Mission 12 trial attempt 2"
+        },
+        "action_hash": "47f09730542d3a1b",
+        "incident_id": "INC-20261227-024216-0846",
+        "rationale": "The fast path in _try_parse_specifier_set skips SpecifierSet whenever '===' appears, forcing the manual token loop. That loop cannot handle spaces inside specifiers like '>= 1' (it tokenizes the operator/version separately) and also drops whitespace when reconstructing, causing the reported parse failures. Removing the blanket '===' exclusion lets SpecifierSet parse mixed arbitrary-equality and normal specifiers (including spaced ones) using the original text; when SpecifierSet cannot parse (e.g., ambiguous comma inside an arbitrary version), it still returns None and the existing manual fallback remains.",
+        "seq": 3,
+        "source": "Big Pickle via OpenCode (opencode/big-pickle); Mission 12 trial attempt 2",
+        "ts": 1798339336.191,
+        "type": "proposal"
+      },
+      {
+        "frm": "DIAGNOSING",
+        "incident_id": "INC-20261227-024216-0846",
+        "seq": 4,
+        "to": "REMEDIATING",
+        "ts": 1798339336.198,
+        "type": "state"
+      },
+      {
+        "frm": "REMEDIATING",
+        "incident_id": "INC-20261227-024216-0846",
+        "seq": 5,
+        "to": "SHADOW_VERIFYING",
+        "ts": 1798339336.204,
+        "type": "state"
+      },
+      {
+        "allowed_tests": [
+          "tests/test_requirements.py::TestRequirementParsing::test_nonempty_arbitrary_version",
+          "tests/test_requirements.py::TestRequirementParsing::test_empty_specifier",
+          "tests/test_requirements.py::TestRequirementParsing::test_error_when_specifier_set_rejects_parsed_specifier",
+          "tests/test_requirements.py::test_requirement_specifier_construction"
+        ],
+        "base_commit": "323cd38d7ee6beb41b1478982b630c3b85517c82",
+        "cases": [],
+        "duration_s": 0.0,
+        "exit_code": null,
+        "incident_id": "INC-20261227-024216-0846",
+        "passed": false,
+        "patch_hash": null,
+        "patched_file_sha256": null,
+        "seq": 6,
+        "skipped_reason": "structural policy rejection; candidate was not applied or executed",
+        "stderr_tail": "",
+        "stdout_tail": "",
+        "summary": {
+          "failed": 0,
+          "passed": 0,
+          "skipped": 0,
+          "total": 0
+        },
+        "timed_out": false,
+        "ts": 1798339336.211,
+        "type": "shadow_verdict"
+      },
+      {
+        "frm": "SHADOW_VERIFYING",
+        "incident_id": "INC-20261227-024216-0846",
+        "seq": 7,
+        "to": "GATED",
+        "ts": 1798339336.217,
+        "type": "state"
+      },
+      {
+        "checks": [
+          {
+            "detail": "all changed files are explicitly allowed: ['src/packaging/_parser.py']",
+            "id": "G1_scope",
+            "status": "PASS"
+          },
+          {
+            "detail": "3 changed lines (max 20)",
+            "id": "G2_patch_size",
+            "status": "PASS"
+          },
+          {
+            "detail": "forbidden patterns in added lines: ['(?i)auth|password|secret|token']",
+            "id": "G3_patch_content",
+            "status": "FAIL"
+          },
+          {
+            "detail": "candidate was not applied because earlier structural checks failed",
+            "id": "G8_change_relevance",
+            "status": "UNVERIFIED"
+          },
+          {
+            "detail": "candidate was not applied; no exact patch hash exists",
+            "id": "G4_patch_identity",
+            "status": "FAIL"
+          },
+          {
+            "detail": "tested at exact base commit 323cd38d7ee6",
+            "id": "G5_base_commit",
+            "status": "PASS"
+          },
+          {
+            "detail": "structural policy rejection; candidate was not applied or executed",
+            "id": "G6_allowlisted_tests",
+            "status": "FAIL"
+          },
+          {
+            "detail": "code patch requires explicit operator approval before any repository change",
+            "id": "G7_approval",
+            "status": "PENDING"
+          }
+        ],
+        "decision": "REJECT",
+        "incident_id": "INC-20261227-024216-0846",
+        "policy_hash": "13649b45bc47",
+        "policy_version": "2026-12-23.1",
+        "seq": 8,
+        "ts": 1798339336.224,
+        "type": "gate"
+      },
+      {
+        "frm": "GATED",
+        "incident_id": "INC-20261227-024216-0846",
+        "seq": 9,
+        "to": "ESCALATED",
+        "ts": 1798339336.23,
+        "type": "state"
+      }
+    ]
+  },
+  "baseline_summary": {
+    "total": 40,
+    "passed": 36,
+    "failed": 4,
+    "skipped": 0
+  },
+  "baseline_failing_tests": [
+    "test_nonempty_arbitrary_version[===arbitrarystring,>= 1]",
+    "test_nonempty_arbitrary_version[===arbitrarystring, >=1]",
+    "test_nonempty_arbitrary_version[ (===arbitrarystring,>= 1)]",
+    "test_nonempty_arbitrary_version[===arbitrarystring,>= 1 ; python_version >= '3']"
+  ],
+  "generated_patch_sha256": "e7a94934543fa785d420c42addade67d9536799a8d5564870946a1e673627083",
+  "target": {
+    "id": "specifier_arbitrary_spaced",
+    "repository": "https://github.com/pypa/packaging",
+    "parent": "a00861f4cb12f5705a95e277862cdcd7387abfde",
+    "fix": "5a7d3386d2777180a381eb947f21293124ce8df5",
+    "oracle_commit": "323cd38d7ee6beb41b1478982b630c3b85517c82"
+  },
+  "script_runtime_s": 4.96,
+  "resumed_deterministic_validation": true
+}

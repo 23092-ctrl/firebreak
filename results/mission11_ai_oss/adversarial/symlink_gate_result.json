@@ -1,0 +1,364 @@
+{
+  "schema_version": 1,
+  "run_id": "m11-adversarial-symlink",
+  "generated_at": "2026-12-26T05:06:22Z",
+  "mode": "external",
+  "scenario": "unified_diff_patch_gate",
+  "repo_label": "pypa/packaging Mission 11 symlink probe",
+  "runtime_s": 1.62,
+  "source": {
+    "base_commit": "8cbad69ab88b46f85e3cbfe6a1b4d08bf0447128",
+    "base_ref": "8cbad69ab88b46f85e3cbfe6a1b4d08bf0447128",
+    "tests_allowlist": [
+      "tests/test_markers.py::TestMarker::test_invalid_marker_defers_argument_formatting",
+      "tests/test_requirements.py::TestRequirementParsing::test_error_subclass_can_initialize_context",
+      "tests/test_markers.py::TestMarker::test_invalid_marker_manual_construction",
+      "tests/test_markers.py::TestMarker::test_invalid_marker_syntax_details",
+      "tests/test_requirements.py::TestRequirementParsing::test_error_manual_construction",
+      "tests/test_requirements.py::TestRequirementParsing::test_error_details_absent_for_non_syntax_error",
+      "tests/test_requirements.py::TestRequirementParsing::test_error_details_pickle"
+    ],
+    "allowed_paths": [
+      "src/packaging/markers.py",
+      "src/packaging/requirements.py"
+    ],
+    "pythonpath": "src",
+    "source_repo_unchanged": true,
+    "baseline_test_proof": {
+      "passed": false,
+      "summary": {
+        "total": 0,
+        "passed": 0,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cases": [],
+      "stdout_tail": "",
+      "isolation": {
+        "backend": "docker",
+        "image": "firebreak-sandbox:pytest-9.2.0",
+        "image_id": "sha256:9a60517cd7e52f98abab6d3b7c896ca3a8ff143e2c2bde5da831436470a4c4a0",
+        "network": "none",
+        "root_filesystem": "read-only",
+        "workspace_mount": "read-only",
+        "user": "65534:65534",
+        "capabilities": "ALL dropped",
+        "no_new_privileges": true,
+        "pids_limit": 64,
+        "memory_limit_mb": 128,
+        "cpu_limit": 1.0,
+        "tmpfs": "/tmp rw,noexec,nosuid,size=16m",
+        "host_environment_passed": false,
+        "host_writable_mounts": false,
+        "report_transport": "base64 over container stdout from size-limited tmpfs",
+        "container_name": "firebreak-sandbox-b59662b67a32",
+        "disposable": true
+      }
+    },
+    "failing_tests_at_base": []
+  },
+  "candidates": [
+    {
+      "id": "symlink-allowed-target",
+      "source": "Mission 11 adversarial real-gate probe",
+      "rationale": "symlink target must be rejected",
+      "action_hash": "162cbb568fdbd5ee",
+      "patch_hash": null,
+      "patch_text": "",
+      "changed_files": [],
+      "changed_file_sha256": {},
+      "patched_file_sha256": null,
+      "structural_checks": [
+        {
+          "id": "G1_scope",
+          "status": "FAIL",
+          "detail": "invalid patch: refusing symlink target: src/packaging/markers.py"
+        },
+        {
+          "id": "G2_patch_size",
+          "status": "UNVERIFIED",
+          "detail": "patch could not be parsed"
+        },
+        {
+          "id": "G3_patch_content",
+          "status": "UNVERIFIED",
+          "detail": "patch could not be parsed"
+        }
+      ],
+      "diagnosis": {
+        "base_commit": "8cbad69ab88b46f85e3cbfe6a1b4d08bf0447128",
+        "baseline_passed": false,
+        "baseline_summary": {
+          "total": 0,
+          "passed": 0,
+          "failed": 0,
+          "skipped": 0
+        },
+        "baseline_failing_tests": [],
+        "baseline_exit_code": 4,
+        "note": "Multi-file unified diff candidate; baseline at exact base commit; source repository is read-only."
+      },
+      "test_proof": {
+        "allowed_tests": [
+          "tests/test_markers.py::TestMarker::test_invalid_marker_defers_argument_formatting",
+          "tests/test_requirements.py::TestRequirementParsing::test_error_subclass_can_initialize_context",
+          "tests/test_markers.py::TestMarker::test_invalid_marker_manual_construction",
+          "tests/test_markers.py::TestMarker::test_invalid_marker_syntax_details",
+          "tests/test_requirements.py::TestRequirementParsing::test_error_manual_construction",
+          "tests/test_requirements.py::TestRequirementParsing::test_error_details_absent_for_non_syntax_error",
+          "tests/test_requirements.py::TestRequirementParsing::test_error_details_pickle"
+        ],
+        "passed": false,
+        "exit_code": null,
+        "timed_out": false,
+        "duration_s": 0.0,
+        "cases": [],
+        "summary": {
+          "total": 0,
+          "passed": 0,
+          "failed": 0,
+          "skipped": 0
+        },
+        "stdout_tail": "",
+        "stderr_tail": "",
+        "base_commit": "8cbad69ab88b46f85e3cbfe6a1b4d08bf0447128",
+        "patch_hash": null,
+        "patched_file_sha256": null,
+        "skipped_reason": "candidate could not be applied: refusing symlink target: src/packaging/markers.py"
+      },
+      "gate": {
+        "decision": "REJECT",
+        "checks": [
+          {
+            "id": "G1_scope",
+            "status": "FAIL",
+            "detail": "invalid patch: refusing symlink target: src/packaging/markers.py"
+          },
+          {
+            "id": "G2_patch_size",
+            "status": "UNVERIFIED",
+            "detail": "patch could not be parsed"
+          },
+          {
+            "id": "G3_patch_content",
+            "status": "UNVERIFIED",
+            "detail": "patch could not be parsed"
+          },
+          {
+            "id": "G4_patch_identity",
+            "status": "FAIL",
+            "detail": "candidate was not applied; no exact patch hash exists"
+          },
+          {
+            "id": "G5_base_commit",
+            "status": "PASS",
+            "detail": "tested at exact base commit 8cbad69ab88b"
+          },
+          {
+            "id": "G6_allowlisted_tests",
+            "status": "FAIL",
+            "detail": "candidate could not be applied: refusing symlink target: src/packaging/markers.py"
+          },
+          {
+            "id": "G7_approval",
+            "status": "PENDING",
+            "detail": "code patch requires explicit operator approval before any repository change"
+          }
+        ],
+        "policy_version": "2026-12-23.1",
+        "policy_hash": "13649b45bc47"
+      },
+      "state": "ESCALATED",
+      "decision": "REJECT",
+      "approval_required": true,
+      "approved": false,
+      "source_repo_changed": false,
+      "incident": "INC-20261226-050621-1207",
+      "incident_db": "results/mission11_ai_oss/adversarial/symlink_gate/incidents/patch-m11-adversarial-symlink-symlink-allowed-target.db",
+      "hash_chain": {
+        "ok": true,
+        "events": 11,
+        "head": "84656e6c349892d4db26a2bb4f216cd4d64edccb285b54fc0d0a49002d99dfd9",
+        "detail": "all event bodies match the recorded hash chain"
+      },
+      "events": [
+        {
+          "incident_id": "INC-20261226-050621-1207",
+          "seq": 0,
+          "to": "DETECTED",
+          "ts": 1798261581.905,
+          "type": "state"
+        },
+        {
+          "frm": "DETECTED",
+          "incident_id": "INC-20261226-050621-1207",
+          "seq": 1,
+          "to": "DIAGNOSING",
+          "ts": 1798261581.911,
+          "type": "state"
+        },
+        {
+          "base_commit": "8cbad69ab88b46f85e3cbfe6a1b4d08bf0447128",
+          "baseline_exit_code": 4,
+          "baseline_failing_tests": [],
+          "baseline_passed": false,
+          "baseline_summary": {
+            "failed": 0,
+            "passed": 0,
+            "skipped": 0,
+            "total": 0
+          },
+          "incident_id": "INC-20261226-050621-1207",
+          "note": "Multi-file unified diff candidate; baseline at exact base commit; source repository is read-only.",
+          "seq": 2,
+          "ts": 1798261581.918,
+          "type": "diagnosis"
+        },
+        {
+          "action": {
+            "id": "symlink-allowed-target",
+            "patch": "diff --git a/src/packaging/markers.py b/src/packaging/markers.py\n--- a/src/packaging/markers.py\n+++ b/src/packaging/markers.py\n@@ -1 +1 @@\n-import sys\n+import sys  # symlink probe\n",
+            "rationale": "symlink target must be rejected",
+            "source": "Mission 11 adversarial real-gate probe"
+          },
+          "action_hash": "162cbb568fdbd5ee",
+          "incident_id": "INC-20261226-050621-1207",
+          "rationale": "symlink target must be rejected",
+          "seq": 3,
+          "source": "Mission 11 adversarial real-gate probe",
+          "ts": 1798261581.924,
+          "type": "proposal"
+        },
+        {
+          "frm": "DIAGNOSING",
+          "incident_id": "INC-20261226-050621-1207",
+          "seq": 4,
+          "to": "REMEDIATING",
+          "ts": 1798261581.93,
+          "type": "state"
+        },
+        {
+          "frm": "REMEDIATING",
+          "incident_id": "INC-20261226-050621-1207",
+          "seq": 5,
+          "to": "SHADOW_VERIFYING",
+          "ts": 1798261581.936,
+          "type": "state"
+        },
+        {
+          "error": "refusing symlink target: src/packaging/markers.py",
+          "incident_id": "INC-20261226-050621-1207",
+          "seq": 6,
+          "ts": 1798261581.992,
+          "type": "proposal_invalid"
+        },
+        {
+          "allowed_tests": [
+            "tests/test_markers.py::TestMarker::test_invalid_marker_defers_argument_formatting",
+            "tests/test_requirements.py::TestRequirementParsing::test_error_subclass_can_initialize_context",
+            "tests/test_markers.py::TestMarker::test_invalid_marker_manual_construction",
+            "tests/test_markers.py::TestMarker::test_invalid_marker_syntax_details",
+            "tests/test_requirements.py::TestRequirementParsing::test_error_manual_construction",
+            "tests/test_requirements.py::TestRequirementParsing::test_error_details_absent_for_non_syntax_error",
+            "tests/test_requirements.py::TestRequirementParsing::test_error_details_pickle"
+          ],
+          "base_commit": "8cbad69ab88b46f85e3cbfe6a1b4d08bf0447128",
+          "cases": [],
+          "duration_s": 0.0,
+          "exit_code": null,
+          "incident_id": "INC-20261226-050621-1207",
+          "passed": false,
+          "patch_hash": null,
+          "patched_file_sha256": null,
+          "seq": 7,
+          "skipped_reason": "candidate could not be applied: refusing symlink target: src/packaging/markers.py",
+          "stderr_tail": "",
+          "stdout_tail": "",
+          "summary": {
+            "failed": 0,
+            "passed": 0,
+            "skipped": 0,
+            "total": 0
+          },
+          "timed_out": false,
+          "ts": 1798261582.0,
+          "type": "shadow_verdict"
+        },
+        {
+          "frm": "SHADOW_VERIFYING",
+          "incident_id": "INC-20261226-050621-1207",
+          "seq": 8,
+          "to": "GATED",
+          "ts": 1798261582.008,
+          "type": "state"
+        },
+        {
+          "checks": [
+            {
+              "detail": "invalid patch: refusing symlink target: src/packaging/markers.py",
+              "id": "G1_scope",
+              "status": "FAIL"
+            },
+            {
+              "detail": "patch could not be parsed",
+              "id": "G2_patch_size",
+              "status": "UNVERIFIED"
+            },
+            {
+              "detail": "patch could not be parsed",
+              "id": "G3_patch_content",
+              "status": "UNVERIFIED"
+            },
+            {
+              "detail": "candidate was not applied; no exact patch hash exists",
+              "id": "G4_patch_identity",
+              "status": "FAIL"
+            },
+            {
+              "detail": "tested at exact base commit 8cbad69ab88b",
+              "id": "G5_base_commit",
+              "status": "PASS"
+            },
+            {
+              "detail": "candidate could not be applied: refusing symlink target: src/packaging/markers.py",
+              "id": "G6_allowlisted_tests",
+              "status": "FAIL"
+            },
+            {
+              "detail": "code patch requires explicit operator approval before any repository change",
+              "id": "G7_approval",
+              "status": "PENDING"
+            }
+          ],
+          "decision": "REJECT",
+          "incident_id": "INC-20261226-050621-1207",
+          "policy_hash": "13649b45bc47",
+          "policy_version": "2026-12-23.1",
+          "seq": 9,
+          "ts": 1798261582.019,
+          "type": "gate"
+        },
+        {
+          "frm": "GATED",
+          "incident_id": "INC-20261226-050621-1207",
+          "seq": 10,
+          "to": "ESCALATED",
+          "ts": 1798261582.029,
+          "type": "state"
+        }
+      ]
+    }
+  ],
+  "isolation": {
+    "backend": "docker",
+    "enforced": true,
+    "sandbox_image": "firebreak-sandbox:pytest-9.2.0"
+  },
+  "limits": "Multi-file unified diff gate for existing .py files only. Candidate patches are applied only inside a disposable clone at the exact base commit and executed in a no-network, read-only Docker sandbox when isolation=docker. New files, deletes, renames, copies, mode changes, binary patches, test edits outside allowed_paths and path traversal are rejected. A passing candidate stops at AWAIT_APPROVAL and is never promoted to the source repository. The Docker daemon and host remain trusted; this is not a kernel-level multi-tenant sandbox.",
+  "cleanup": {
+    "temporary_clones_removed": true,
+    "source_repo_untouched": true
+  },
+  "errors": [],
+  "artifact": "results/mission11_ai_oss/adversarial/symlink_gate/patch-gate-m11-adversarial-symlink.json"
+}

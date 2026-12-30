@@ -1,0 +1,25 @@
+{
+  "completed_at": "2026-12-27T02:01:02Z",
+  "command_exit_code": 0,
+  "timed_out": false,
+  "timeout_s": 300.0,
+  "raw_stdout_sha256": "45a004c83bab400afb49de65ac432feb974391249a10b879466705da83270237",
+  "raw_stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "raw_model_response_sha256": "60a26ffd2123f8bdb126a5d814cd37a89c854773d6ebb115a05acd73b19c92f9",
+  "raw_model_response_chars": 560,
+  "extraction": {
+    "text": "{\n  \"edits\": [\n    {\n      \"file\": \"src/packaging/utils.py\",\n      \"old\": \"_wheel_name_regex = re.compile(r\\\"^[\\\\w._]+$\\\", re.UNICODE)\",\n      \"new\": \"_wheel_name_regex = re.compile(r\\\"^[\\\\w._]+\\\\\\\\Z\\\", re.UNICODE)\"\n    }\n  ],\n  \"rationale\": \"Python's `$` in regex matches before a trailing newline, so `^[\\\\w._]+$` incorrectly accepted names containing a trailing newline (e.g. `foo\\\\n`). Replacing `$` with `\\\\Z` anchors the match to the true end of the string, rejecting embedded/trailing newlines while preserving all existing valid wheel name behavior.\"\n}",
+    "method": "last_text_message_group_in_opencode_json_events",
+    "final_message_id": "msg_2b53a5e23001nK84PDaMrJIcAW",
+    "text_event_groups": 1,
+    "event_count": 3
+  },
+  "observed": {
+    "event_types": [
+      "step_finish",
+      "step_start",
+      "text"
+    ],
+    "model_identifiers": {}
+  }
+}

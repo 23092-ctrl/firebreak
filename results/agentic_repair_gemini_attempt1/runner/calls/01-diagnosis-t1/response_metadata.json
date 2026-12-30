@@ -1,0 +1,36 @@
+{
+  "call_id": "01-diagnosis-t1",
+  "role": "diagnosis",
+  "model": "google/gemini-3.6-flash",
+  "agent": "plan",
+  "started_at": "2026-12-29T20:05:34Z",
+  "workspace_readonly": true,
+  "prompt_sha256": "ffaa784fc9682f033e5985610e6f0b0fd856d4d2b9b6ec0965ed6847e42c92cf",
+  "quota_index": 1,
+  "quota_total": 8,
+  "timeout_s": 180.0,
+  "transport_attempt": 1,
+  "completed_at": "2026-12-29T20:08:34Z",
+  "exit_code": null,
+  "timed_out": true,
+  "elapsed_s": 180.07,
+  "workspace_unchanged": true,
+  "workspace_before_sha256": "3b98b7dda2ffc567af641dd6c97e9c40b904caf4ff776ea30f40c81868d72f29",
+  "workspace_after_sha256": "3b98b7dda2ffc567af641dd6c97e9c40b904caf4ff776ea30f40c81868d72f29",
+  "raw_stdout_sha256": "82f9c55dc1dec417dec9f081ea431a6819e7c303fb10ed2d1ff9a25a5dbd8c92",
+  "raw_response_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "raw_response_chars": 0,
+  "extraction": {
+    "text": "",
+    "method": "last_text_message_group_in_opencode_json_events",
+    "final_message_id": "",
+    "text_event_groups": 0,
+    "event_count": 15
+  },
+  "usage": {
+    "input_tokens": 111146,
+    "output_tokens": 285,
+    "reasoning_tokens": 4585,
+    "cost": 0.22443
+  }
+}

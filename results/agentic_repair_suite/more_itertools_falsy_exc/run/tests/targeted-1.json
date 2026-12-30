@@ -1,0 +1,41 @@
+{
+  "tests": [
+    "tests/test_more.py::OneTests::test_falsy_custom_exception",
+    "tests/test_more.py::OneTests::test_too_long_does_not_evaluate_repr",
+    "tests/test_more.py::OneTests::test_basic",
+    "tests/test_more.py::OneTests::test_too_short_new",
+    "tests/test_more.py::OneTests::test_too_long",
+    "tests/test_more.py::OneTests::test_too_long_default_message",
+    "tests/test_more.py::OnlyTests::test_falsy_custom_exception",
+    "tests/test_more.py::OnlyTests::test_too_long_does_not_evaluate_repr",
+    "tests/test_more.py::OnlyTests::test_custom_exception",
+    "tests/test_more.py::OnlyTests::test_default_exception_message"
+  ],
+  "exit_code": 0,
+  "timed_out": false,
+  "duration_s": 4.47,
+  "summary": {
+    "total": 10,
+    "passed": 10,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "failing_tests": [],
+  "stdout_tail": "..........                                                               [100%]\n10 passed in 0.68s\n\n",
+  "stderr_tail": "",
+  "isolation": {
+    "backend": "docker",
+    "image": "firebreak-sandbox:m15-multi",
+    "image_id": "sha256:f3425e2c4dfc7e013d6354bffdf0cd7cc955897bc8669ae58b4db461c3c155e9",
+    "network": "none",
+    "root_filesystem": "read-only",
+    "workspace_mount": "read-only",
+    "user": "65534:65534",
+    "capabilities": "ALL dropped",
+    "no_new_privileges": true,
+    "pids_limit": 64,
+    "memory_limit_mb": 512,
+    "cpu_limit": 1.0
+  }
+}

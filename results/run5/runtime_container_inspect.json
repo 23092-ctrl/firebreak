@@ -1,0 +1,36 @@
+{
+  "checkout": {
+    "user": "1001:1004",
+    "ReadonlyRootfs": true,
+    "CapDrop": [
+      "ALL"
+    ],
+    "SecurityOpt": [
+      "no-new-privileges:true"
+    ],
+    "PidsLimit": 128,
+    "Memory": 100663296,
+    "NanoCpus": 1000000000,
+    "Tmpfs": {
+      "/tmp": "rw,noexec,nosuid,size=16m"
+    },
+    "NetworkMode": "fb-bench-prod"
+  },
+  "inventory": {
+    "user": "1001:1004",
+    "ReadonlyRootfs": true,
+    "CapDrop": [
+      "ALL"
+    ],
+    "SecurityOpt": [
+      "no-new-privileges:true"
+    ],
+    "PidsLimit": 128,
+    "Memory": 100663296,
+    "NanoCpus": 1000000000,
+    "Tmpfs": {
+      "/tmp": "rw,noexec,nosuid,size=16m"
+    },
+    "NetworkMode": "fb-bench-prod"
+  }
+}

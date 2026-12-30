@@ -1,0 +1,37 @@
+{
+  "call_id": "03-review-t1",
+  "role": "review",
+  "model": "opencode/big-pickle",
+  "agent": "plan",
+  "started_at": "2026-12-29T22:02:13Z",
+  "workspace_readonly": true,
+  "prompt_sha256": "4c2b0b41acf13858d843bd1a341e2d7b73f63c4939884fd1082a91bcbf83928f",
+  "quota_index": 3,
+  "quota_total": 8,
+  "timeout_s": 300.0,
+  "transport_attempt": 1,
+  "completed_at": "2026-12-29T22:02:57Z",
+  "exit_code": 0,
+  "timed_out": false,
+  "elapsed_s": 43.91,
+  "workspace_unchanged": true,
+  "workspace_before_sha256": "448f898ab60d4868460295e5473c0e48973fa9400c944129597f667228727300",
+  "workspace_after_sha256": "448f898ab60d4868460295e5473c0e48973fa9400c944129597f667228727300",
+  "raw_stdout_sha256": "29b6178df1e2f0a962a016b3511346ef3cba4f33de0441435be4af8ff1366df0",
+  "raw_response_sha256": "98837210579ab9309253564acc1874043d0d92a7e723ecfa4507823b484ecccd",
+  "raw_response_chars": 322,
+  "extraction": {
+    "text": "{\"decision\":\"ACCEPT\",\"summary\":\"Patch correctly fixes the empty-iterable off-by-one padding by making windowed() fill short windows with the existing _marker sentinel, so marker stripping yields no args and pred is not called; non-empty cases are unaffected because padding already makes every window full.\",\"findings\":[]}",
+    "method": "last_text_message_group_in_opencode_json_events",
+    "final_message_id": "msg_2c3d38bce002owWUioh2xCzlYr",
+    "text_event_groups": 1,
+    "event_count": 7
+  },
+  "usage": {
+    "input_tokens": 42700,
+    "output_tokens": 137,
+    "reasoning_tokens": 1223,
+    "cost": 0.0
+  },
+  "provider_errors": []
+}

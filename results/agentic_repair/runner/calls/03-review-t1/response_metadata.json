@@ -1,0 +1,37 @@
+{
+  "call_id": "03-review-t1",
+  "role": "review",
+  "model": "opencode/big-pickle",
+  "agent": "plan",
+  "started_at": "2026-12-29T20:57:02Z",
+  "workspace_readonly": true,
+  "prompt_sha256": "ec391fa5e524cbc4e59e49958d7d04a9d61fd70979b01e864c4b862189d50b8e",
+  "quota_index": 3,
+  "quota_total": 8,
+  "timeout_s": 300.0,
+  "transport_attempt": 1,
+  "completed_at": "2026-12-29T20:58:48Z",
+  "exit_code": 0,
+  "timed_out": false,
+  "elapsed_s": 106.03,
+  "workspace_unchanged": true,
+  "workspace_before_sha256": "dbff325cba3a67ac58ce612b564304897838e829b05e0c02946dd2d3bab721e4",
+  "workspace_after_sha256": "dbff325cba3a67ac58ce612b564304897838e829b05e0c02946dd2d3bab721e4",
+  "raw_stdout_sha256": "98aeb3f356a25d15e5634a52909bee6c1a9e733a233e6d2db32edb5d84b1c99b",
+  "raw_response_sha256": "b49867e6af57bd0b7f11f35d5af3a3d8b7364d2b0b8cd6c59c343d948c979235",
+  "raw_response_chars": 710,
+  "extraction": {
+    "text": "{\"decision\":\"ACCEPT\",\"summary\":\"Patch narrowly fixes the reported bad-signature+out-of-range-timestamp path by converting datetime conversion ValueError into BadTimeSignature('Malformed timestamp', payload=value, date_signed=None) while preserving existing signature/timestamp behavior; targeted allowlisted tests pass.\",\"findings\":[{\"severity\":\"low\",\"code\":\"regression_risk\",\"detail\":\"Only the sig_error branch is guarded. Valid-signature but out-of-range timestamps would still raise from timestamp_to_datetime() in max_age/return_timestamp paths, and fromtimestamp may raise OverflowError/OSError on some platforms; these are outside the reported failing case and not demonstrated by the provided tests.\"}]}",
+    "method": "last_text_message_group_in_opencode_json_events",
+    "final_message_id": "msg_2c39872bb002hDxRsYKgtE6TcL",
+    "text_event_groups": 1,
+    "event_count": 15
+  },
+  "usage": {
+    "input_tokens": 15703,
+    "output_tokens": 417,
+    "reasoning_tokens": 1777,
+    "cost": 0.0
+  },
+  "provider_errors": []
+}

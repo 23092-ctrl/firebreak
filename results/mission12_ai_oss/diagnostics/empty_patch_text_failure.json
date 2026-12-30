@@ -1,0 +1,18 @@
+{
+  "diagnosed_at": "2026-12-27T02:04:22Z",
+  "observed_symptom": "Candidate JSON showed G1_scope FAIL, git apply --check failed for pricing.py, patch_text was empty, and test proof was skipped.",
+  "classification": "test_fixture_invalid_patch_application_failure_not_model_or_extraction_failure",
+  "model_attempt_existed": false,
+  "evidence": {
+    "source_test": "tests/test_patch_gate.py::test_reference_gate_rejects_trailing_whitespace_noop_without_executing",
+    "test_patch_before_fix": "diff --git a/pricing.py b/pricing.py\\n--- a/pricing.py\\n+++ b/pricing.py\\n@@ -1 +1 @@\\n-from math_utils import discounted\\n+from math_utils import discounted   \\n",
+    "candidate_preserved_before_gate": true,
+    "patch_parser_result": "parse_patch accepted the diff as one hunk for pricing.py, proving parser extraction did not discard it",
+    "git_apply_check_result": "git apply --check rejected the zero-context hunk unless --unidiff-zero is supplied; Patch Gate intentionally invokes git apply without --unidiff-zero",
+    "empty_patch_text_cause": "firebreak/patch_gate.py initializes patch_info.patch_text to an empty string and only replaces it after _apply_patch succeeds; therefore an application failure returns an empty inspected patch_text even though candidate.patch was preserved in the incident proposal event",
+    "base_revision_verified": "HEAD:pricing.py line 1 was exactly 'from math_utils import discounted'"
+  },
+  "correction": "Changed only the test fixture to construct a normal context-bearing git diff via _patch_for with a trailing-whitespace-only edit. G8_change_relevance correctly rejects it as FAIL without test execution. No Patch Gate security rule or acceptance test assertion was weakened.",
+  "verification": "30 passed for tests/test_patch_gate.py, tests/test_repo_guard.py, and tests/test_red_team.py.",
+  "historical_artifacts_modified": false
+}

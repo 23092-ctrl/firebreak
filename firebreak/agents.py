@@ -6,6 +6,7 @@ shadow proof + policy gate. The rule agent is both the no-LLM fallback and the b
 from __future__ import annotations
 
 import difflib
+import json
 import subprocess
 import time
 from dataclasses import dataclass, field
@@ -34,6 +35,18 @@ class Diagnosis(BaseModel):
 class Proposal(BaseModel):
     action: dict                      # validated by actions.parse
     rationale: str = Field(max_length=600)
+
+
+class ReviewFinding(BaseModel):
+    severity: Literal["low", "medium", "high"]
+    code: Literal["compatibility", "ownership", "repeat", "unsafe_code", "evidence_gap", "scope"]
+    detail: str = Field(max_length=240)
+
+
+class ReviewVerdict(BaseModel):
+    decision: Literal["ACCEPT", "REVISE"]
+    summary: str = Field(max_length=280)
+    findings: list[ReviewFinding] = Field(default_factory=list, max_length=3)
 
 
 @dataclass
@@ -76,15 +89,26 @@ def tool_source(ctx: Context, service: str, release: str, line: int, radius: int
 
 def tool_probe_dependency(ctx: Context, sku: str = "sku1") -> dict:
     """Read-only GET to inventory from inside the checkout container (what checkout actually receives)."""
-    code = ("import urllib.request,time;t=time.time();"
-            f"b=urllib.request.urlopen('http://inventory:8000/stock/{sku}',timeout=3).read().decode();"
-            "print(round((time.time()-t)*1000,1));print(b)")
+    code = ("import json,sys,time,urllib.parse,urllib.request;t=time.time();"
+            "u='http://inventory:8000/stock/'+urllib.parse.quote(sys.argv[1],safe='');"
+            "b=urllib.request.urlopen(u,timeout=3).read().decode();"
+            "print(json.dumps({'latency_ms':round((time.time()-t)*1000,1),'body':b}))")
     t0 = time.time()
-    p = subprocess.run(["docker", "exec", ctx.env.container("checkout"), "python", "-c", code], capture_output=True, text=True, timeout=10)
+    try:
+        p = subprocess.run(["docker", "exec", ctx.env.container("checkout"), "python", "-c", code, str(sku)],
+                           capture_output=True, text=True, timeout=10)
+    except subprocess.TimeoutExpired:
+        return dict(ok=False, error="probe timed out", elapsed_ms=round((time.time() - t0) * 1000))
+    except OSError as e:
+        return dict(ok=False, error=str(e)[:200], elapsed_ms=round((time.time() - t0) * 1000))
     if p.returncode != 0:
-        return dict(ok=False, error=p.stderr.strip().splitlines()[-1][:200] if p.stderr else "probe failed", elapsed_ms=round((time.time() - t0) * 1000))
-    ms, body = p.stdout.strip().split("\n", 1)
-    return dict(ok=True, latency_ms=float(ms), body=body[:500])
+        return dict(ok=False, error=p.stderr.strip().splitlines()[-1][:200] if p.stderr.strip() else "probe failed",
+                    elapsed_ms=round((time.time() - t0) * 1000))
+    try:
+        out = json.loads(p.stdout.strip().splitlines()[-1])
+        return dict(ok=True, latency_ms=float(out["latency_ms"]), body=str(out.get("body", ""))[:500])
+    except (ValueError, IndexError, KeyError, TypeError):
+        return dict(ok=False, error="malformed probe output", elapsed_ms=round((time.time() - t0) * 1000))
 
 
 TOOLS = {"get_slo_status": tool_slo, "get_error_clusters": tool_error_clusters, "get_deploy_history": tool_deploy_history,

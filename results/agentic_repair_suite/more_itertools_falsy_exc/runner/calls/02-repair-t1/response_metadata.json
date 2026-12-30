@@ -1,0 +1,37 @@
+{
+  "call_id": "02-repair-t1",
+  "role": "repair",
+  "model": "opencode/big-pickle",
+  "agent": "plan",
+  "started_at": "2026-12-29T22:12:45Z",
+  "workspace_readonly": true,
+  "prompt_sha256": "0e041d5cf6128b800e7c0199a221b4d83bc46c344bd5b14fd56c9dbd40b51313",
+  "quota_index": 2,
+  "quota_total": 8,
+  "timeout_s": 300.0,
+  "transport_attempt": 1,
+  "completed_at": "2026-12-29T22:14:15Z",
+  "exit_code": 0,
+  "timed_out": false,
+  "elapsed_s": 89.82,
+  "workspace_unchanged": true,
+  "workspace_before_sha256": "1b576e2e901a468ce2ff70c3d2c60be259b18cebd7b09462e89c0740babb4519",
+  "workspace_after_sha256": "1b576e2e901a468ce2ff70c3d2c60be259b18cebd7b09462e89c0740babb4519",
+  "raw_stdout_sha256": "b178ee4f0185fbd8e3e205719367cefb741875a48d884964b794b212a2314ee4",
+  "raw_response_sha256": "1004a4a065b72e118314aa6dea4b67e028555ff4b4a6590fe32b49b2792ff9bd",
+  "raw_response_chars": 2075,
+  "extraction": {
+    "text": "{\n  \"edits\": [\n    {\n      \"file\": \"more_itertools/more.py\",\n      \"old\": \"    for first in iterator:\\n        for second in iterator:\\n            msg = (\\n                f'Expected exactly one item in iterable, but got {first!r}, '\\n                f'{second!r}, and perhaps more.'\\n            )\\n            raise too_long or ValueError(msg)\\n        return first\\n    raise too_short or ValueError('too few items in iterable (expected 1)')\",\n      \"new\": \"    for first in iterator:\\n        for second in iterator:\\n            if too_long is not None:\\n                raise too_long\\n            msg = (\\n                f'Expected exactly one item in iterable, but got {first!r}, '\\n                f'{second!r}, and perhaps more.'\\n            )\\n            raise ValueError(msg)\\n        return first\\n    if too_short is not None:\\n        raise too_short\\n    raise ValueError('too few items in iterable (expected 1)')\"\n    },\n    {\n      \"file\": \"more_itertools/more.py\",\n      \"old\": \"    for first in iterator:\\n        for second in iterator:\\n            msg = (\\n                f'Expected exactly one item in iterable, but got {first!r}, '\\n                f'{second!r}, and perhaps more.'\\n            )\\n            raise too_long or ValueError(msg)\\n        return first\\n    return default\",\n      \"new\": \"    for first in iterator:\\n        for second in iterator:\\n            if too_long is not None:\\n                raise too_long\\n            msg = (\\n                f'Expected exactly one item in iterable, but got {first!r}, '\\n                f'{second!r}, and perhaps more.'\\n            )\\n            raise ValueError(msg)\\n        return first\\n    return default\"\n    }\n  ],\n  \"rationale\": \"Replaces truthiness-based `or` raises with explicit `is not None` checks in one() and only(), so falsy custom exceptions are preserved. Also raises a supplied too_long immediately and only builds the default repr-containing message when falling back to ValueError, avoiding eager __repr__ evaluation side effects. No other behavior changes.\"\n}",
+    "method": "last_text_message_group_in_opencode_json_events",
+    "final_message_id": "msg_2c3de0f88001m7pbXSf7I24YQO",
+    "text_event_groups": 1,
+    "event_count": 22
+  },
+  "usage": {
+    "input_tokens": 43848,
+    "output_tokens": 1254,
+    "reasoning_tokens": 2654,
+    "cost": 0.0
+  },
+  "provider_errors": []
+}

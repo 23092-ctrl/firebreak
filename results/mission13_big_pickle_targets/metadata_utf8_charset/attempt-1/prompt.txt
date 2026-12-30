@@ -1,0 +1,182 @@
+You are a careful Python library repair model. Diagnose the reported real regression at a fixed commit and return a minimal repair as exact text edits. Modify only the allowed production source file(s). Never edit tests, weaken assertions, add network/subprocess/credential behavior, or make unrelated changes. Do not add comment-only, docstring-only, formatting-only, or no-op changes. Each `old` string must be copied byte-for-byte from the current allowed source file and occur exactly once; `new` is the exact replacement. Preserve public behavior and existing tests. Return only JSON matching the schema.
+
+Repository: https://github.com/pypa/packaging
+Regression parent commit: 58c6cd700bdfd33cb3ebfbb9ad5d8cfde4e82f08
+Regression description: Core metadata validation for Description-Content-Type rejects UTF-8 charset spellings that differ in letter case, such as 'text/plain; charset=utf-8' or 'text/plain; charset=Utf-8'. The charset comparison must accept UTF-8 case-insensitively while still rejecting non-UTF-8 charsets and preserving all existing content-type validation.
+
+Failing regression tests (must pass after the repair):
+```python
+    def test_from_email_description_content_type_lowercase_charset(self) -> None:
+        meta = metadata.Metadata.from_email(
+            "Metadata-Version: 2.6\n"
+            "Name: packaging\n"
+            "Version: 1.0\n"
+            "Description-Content-Type: text/plain; charset=utf-8\n"
+        )
+
+        assert meta.description_content_type == "text/plain; charset=utf-8"
+```
+
+```python
+    @pytest.mark.parametrize(
+        "content_type",
+        [
+            "text/plain",
+            "TEXT/PLAIN",
+            "text/x-rst",
+            "text/markdown",
+            "text/plain; charset=UTF-8",
+            "text/plain; charset=utf-8",
+            "text/plain; charset=Utf-8",
+            "text/x-rst; charset=UTF-8",
+            "text/markdown; charset=UTF-8; variant=GFM",
+            "text/markdown; charset=UTF-8; variant=CommonMark",
+            "text/markdown; variant=GFM",
+            "text/markdown; variant=CommonMark",
+        ],
+    )
+    def test_valid_description_content_type(self, content_type: str) -> None:
+        meta = metadata.Metadata.from_raw(
+            {"description_content_type": content_type}, validate=False
+        )
+
+        assert meta.description_content_type == content_type
+```
+
+Relevant production source at the regression commit:
+`src/packaging/metadata.py` (allowed):
+```python
+    def _process_description_content_type(self, value: str) -> str:
+        content_types = {"text/plain", "text/x-rst", "text/markdown"}
+        invalid_msg = (
+            f"{self.raw_name!r} must be one of {list(content_types)}, not {value!r}"
+        )
+        message = email.message.EmailMessage()
+        try:
+            message["content-type"] = value
+        # The email parser can raise IndexError on malformed RFC 2231
+        # parameters such as "text/plain; x*".
+        except (ValueError, IndexError) as exc:
+            msg = f"{value!r} is not a valid content type for {self.raw_name!r}"
+            raise self._invalid_metadata(msg, cause=exc) from exc
+        content_type_header = message["content-type"]
+        if content_type_header.defects:
+            defect = content_type_header.defects[0]
+            msg = (
+                f"{value!r} is not a valid content type for {self.raw_name!r}: {defect}"
+            )
+            raise self._invalid_metadata(msg, cause=defect) from defect
+
+        content_type, parameters = (
+            # Defaults to `text/plain` if parsing failed.
+            message.get_content_type().lower(),
+            content_type_header.params,
+        )
+        # Check if content-type is valid or defaulted to `text/plain` and thus was
+        # not parseable.
+        if content_type not in content_types or content_type not in value.lower():
+            raise self._invalid_metadata(invalid_msg)
+
+        charset = parameters.get("charset", "UTF-8")
+        if charset != "UTF-8":
+            raise self._invalid_metadata(
+                f"{self.raw_name!r} can only specify the UTF-8 charset, not {charset!r}"
+            )
+
+        markdown_variants = {"GFM", "CommonMark"}
+        variant = parameters.get("variant", "GFM")  # Use an acceptable default.
+        if content_type == "text/markdown" and variant not in markdown_variants:
+            raise self._invalid_metadata(
+                f"valid Markdown variants for {self.raw_name!r} are "
+                f"{list(markdown_variants)}, not {variant!r}",
+            )
+        return value
+```
+
+Baseline at this commit: {"failed": 3, "passed": 19, "skipped": 0, "total": 22}; failing nodes: ["test_from_email_description_content_type_lowercase_charset", "test_valid_description_content_type[text/plain; charset=utf-8]", "test_valid_description_content_type[text/plain; charset=Utf-8]"].
+Baseline output tail:
+```text
+object at 0x7f52f88a0e20>
+        parameters = mappingproxy({'charset': 'utf-8'})
+        self       = <packaging.metadata._Validator object at 0x7f52f86c2550>
+        value      = 'text/plain; charset=utf-8'
+_ TestMetadata.test_valid_description_content_type[text/plain; charset=Utf-8] __
+tests/test_metadata.py:602: in test_valid_description_content_type
+    assert meta.description_content_type == content_type
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        content_type = 'text/plain; charset=Utf-8'
+        meta       = <packaging.metadata.Metadata object at 0x7f52f88a0c00>
+        self       = <tests.test_metadata.TestMetadata object at 0x7f52f887b2f0>
+src/packaging/metadata.py:587: in __get__
+    value = converter(value)
+            ^^^^^^^^^^^^^^^^
+        _owner     = <class 'packaging.metadata.Metadata'>
+        cache      = {'_raw': {'description_content_type': 'text/plain; charset=Utf-8'}}
+        converter  = <bound method _Validator._process_description_content_type of <packaging.metadata._Validator object at 0x7f52f86c2550>>
+        instance   = <packaging.metadata.Metadata object at 0x7f52f88a0c00>
+        self       = <packaging.metadata._Validator object at 0x7f52f86c2550>
+        value      = 'text/plain; charset=Utf-8'
+src/packaging/metadata.py:672: in _process_description_content_type
+    raise self._invalid_metadata(
+E   packaging.metadata.InvalidMetadata: 'description-content-type' can only specify the UTF-8 charset, not 'Utf-8'
+        charset    = 'Utf-8'
+        content_type = 'text/plain'
+        content_type_header = 'text/plain; charset="Utf-8"'
+        content_types = {'text/markdown', 'text/plain', 'text/x-rst'}
+        invalid_msg = "'description-content-type' must be one of ['text/x-rst', 'text/markdown', 'text/plain'], not 'text/plain; char
+...[truncated 700 chars]
+```
+
+Existing tests that must keep passing (do not regress):
+```python
+    @pytest.mark.parametrize(
+        "content_type",
+        [
+            "application/json",
+            "text/plain; charset=ascii",
+            "text/markdown; variant=gfm",
+            "text/markdown; variant=commonmark",
+            "text/plain; {b}",
+            "text/plain; a}b",
+            "text/plain; x*",
+        ],
+    )
+    def test_invalid_description_content_type(self, content_type: str) -> None:
+        meta = metadata.Metadata.from_raw(
+            {"description_content_type": content_type}, validate=False
+        )
+
+        with pytest.raises(metadata.InvalidMetadata):
+            meta.description_content_type  # noqa: B018
+```
+
+```python
+    def test_invalid_description_content_type_without_defects(self) -> None:
+        meta = metadata.Metadata.from_raw(
+            {"description_content_type": "application/octet-stream"}, validate=False
+        )
+
+        with pytest.raises(metadata.InvalidMetadata):
+            meta.description_content_type  # noqa: B018
+```
+
+```python
+    def test_invalid_charset_error_message(self) -> None:
+        meta = metadata.Metadata.from_raw(
+            {"description_content_type": "text/plain; charset=iso-8859-1"},
+            validate=False,
+        )
+
+        with pytest.raises(metadata.InvalidMetadata, match="iso-8859-1"):
+            meta.description_content_type  # noqa: B018
+```
+
+Allowed production files (only these may change):
+- src/packaging/metadata.py
+
+Do not edit tests, metadata, dependencies, or any file outside the allowed list. Do not add unrelated, comment-only, docstring-only, formatting-only, or no-op changes.
+
+Task: analyze the defect and generate the minimal exact repair. Return JSON with:
+- `edits`: one or more exact replacements, each with `file`, `old`, and `new`; `old` must be a byte-for-byte substring occurring exactly once in the current allowed source file.
+- `rationale`: concise explanation of the root cause and repair.
+Do not return a unified diff and do not wrap the JSON in markdown.

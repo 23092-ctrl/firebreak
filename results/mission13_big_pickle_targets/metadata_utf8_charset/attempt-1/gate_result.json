@@ -1,0 +1,820 @@
+{
+  "schema_version": 1,
+  "run_id": "m12-big-pickle-metadata_utf8_charset-attempt-1",
+  "generated_at": "2026-12-27T02:43:32Z",
+  "mode": "external",
+  "scenario": "unified_diff_patch_gate",
+  "repo_label": "pypa/packaging metadata_utf8_charset at 58c6cd700bdfd33cb3ebfbb9ad5d8cfde4e82f08 (Big Pickle attempt)",
+  "runtime_s": 6.99,
+  "source": {
+    "base_commit": "56f60d6dc11aea4cec366a43d66350b74e62d930",
+    "base_ref": "56f60d6dc11aea4cec366a43d66350b74e62d930",
+    "tests_allowlist": [
+      "tests/test_metadata.py::TestMetadata::test_from_email_description_content_type_lowercase_charset",
+      "tests/test_metadata.py::TestMetadata::test_valid_description_content_type",
+      "tests/test_metadata.py::TestMetadata::test_invalid_description_content_type",
+      "tests/test_metadata.py::TestMetadata::test_invalid_description_content_type_without_defects",
+      "tests/test_metadata.py::TestMetadata::test_invalid_charset_error_message"
+    ],
+    "allowed_paths": [
+      "src/packaging/metadata.py"
+    ],
+    "pythonpath": "src",
+    "source_repo_unchanged": true,
+    "baseline_test_proof": {
+      "passed": false,
+      "summary": {
+        "total": 22,
+        "passed": 19,
+        "failed": 3,
+        "skipped": 0
+      },
+      "cases": [
+        {
+          "name": "test_from_email_description_content_type_lowercase_charset",
+          "classname": "tests.test_metadata.TestMetadata",
+          "status": "failed",
+          "detail": "InvalidMetadata(\"'description-content-type' can only specify the UTF-8 charset, not 'utf-8'\") [single exception in ExceptionGroup]"
+        },
+        {
+          "name": "test_valid_description_content_type[text/plain]",
+          "classname": "tests.test_metadata.TestMetadata",
+          "status": "passed",
+          "detail": ""
+        },
+        {
+          "name": "test_valid_description_content_type[TEXT/PLAIN]",
+          "classname": "tests.test_metadata.TestMetadata",
+          "status": "passed",
+          "detail": ""
+        },
+        {
+          "name": "test_valid_description_content_type[text/x-rst]",
+          "classname": "tests.test_metadata.TestMetadata",
+          "status": "passed",
+          "detail": ""
+        },
+        {
+          "name": "test_valid_description_content_type[text/markdown]",
+          "classname": "tests.test_metadata.TestMetadata",
+          "status": "passed",
+          "detail": ""
+        },
+        {
+          "name": "test_valid_description_content_type[text/plain; charset=UTF-8]",
+          "classname": "tests.test_metadata.TestMetadata",
+          "status": "passed",
+          "detail": ""
+        },
+        {
+          "name": "test_valid_description_content_type[text/plain; charset=utf-8]",
+          "classname": "tests.test_metadata.TestMetadata",
+          "status": "failed",
+          "detail": "packaging.metadata.InvalidMetadata: 'description-content-type' can only specify the UTF-8 charset, not 'utf-8'"
+        },
+        {
+          "name": "test_valid_description_content_type[text/plain; charset=Utf-8]",
+          "classname": "tests.test_metadata.TestMetadata",
+          "status": "failed",
+          "detail": "packaging.metadata.InvalidMetadata: 'description-content-type' can only specify the UTF-8 charset, not 'Utf-8'"
+        },
+        {
+          "name": "test_valid_description_content_type[text/x-rst; charset=UTF-8]",
+          "classname": "tests.test_metadata.TestMetadata",
+          "status": "passed",
+          "detail": ""
+        },
+        {
+          "name": "test_valid_description_content_type[text/markdown; charset=UTF-8; variant=GFM]",
+          "classname": "tests.test_metadata.TestMetadata",
+          "status": "passed",
+          "detail": ""
+        },
+        {
+          "name": "test_valid_description_content_type[text/markdown; charset=UTF-8; variant=CommonMark]",
+          "classname": "tests.test_metadata.TestMetadata",
+          "status": "passed",
+          "detail": ""
+        },
+        {
+          "name": "test_valid_description_content_type[text/markdown; variant=GFM]",
+          "classname": "tests.test_metadata.TestMetadata",
+          "status": "passed",
+          "detail": ""
+        },
+        {
+          "name": "test_valid_description_content_type[text/markdown; variant=CommonMark]",
+          "classname": "tests.test_metadata.TestMetadata",
+          "status": "passed",
+          "detail": ""
+        },
+        {
+          "name": "test_invalid_description_content_type[application/json]",
+          "classname": "tests.test_metadata.TestMetadata",
+          "status": "passed",
+          "detail": ""
+        },
+        {
+          "name": "test_invalid_description_content_type[text/plain; charset=ascii]",
+          "classname": "tests.test_metadata.TestMetadata",
+          "status": "passed",
+          "detail": ""
+        },
+        {
+          "name": "test_invalid_description_content_type[text/markdown; variant=gfm]",
+          "classname": "tests.test_metadata.TestMetadata",
+          "status": "passed",
+          "detail": ""
+        },
+        {
+          "name": "test_invalid_description_content_type[text/markdown; variant=commonmark]",
+          "classname": "tests.test_metadata.TestMetadata",
+          "status": "passed",
+          "detail": ""
+        },
+        {
+          "name": "test_invalid_description_content_type[text/plain; {b}]",
+          "classname": "tests.test_metadata.TestMetadata",
+          "status": "passed",
+          "detail": ""
+        },
+        {
+          "name": "test_invalid_description_content_type[text/plain; a}b]",
+          "classname": "tests.test_metadata.TestMetadata",
+          "status": "passed",
+          "detail": ""
+        },
+        {
+          "name": "test_invalid_description_content_type[text/plain; x*]",
+          "classname": "tests.test_metadata.TestMetadata",
+          "status": "passed",
+          "detail": ""
+        },
+        {
+          "name": "test_invalid_description_content_type_without_defects",
+          "classname": "tests.test_metadata.TestMetadata",
+          "status": "passed",
+          "detail": ""
+        },
+        {
+          "name": "test_invalid_charset_error_message",
+          "classname": "tests.test_metadata.TestMetadata",
+          "status": "passed",
+          "detail": ""
+        }
+      ],
+      "stdout_tail": "object at 0x7fc95fbc0e20>\n        parameters = mappingproxy({'charset': 'utf-8'})\n        self       = <packaging.metadata._Validator object at 0x7fc95f90e550>\n        value      = 'text/plain; charset=utf-8'\n_ TestMetadata.test_valid_description_content_type[text/plain; charset=Utf-8] __\ntests/test_metadata.py:602: in test_valid_description_content_type\n    assert meta.description_content_type == content_type\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n        content_type = 'text/plain; charset=Utf-8'\n        meta       = <packaging.metadata.Metadata object at 0x7fc95fbc0c00>\n        self       = <tests.test_metadata.TestMetadata object at 0x7fc95fb1b340>\nsrc/packaging/metadata.py:587: in __get__\n    value = converter(value)\n            ^^^^^^^^^^^^^^^^\n        _owner     = <class 'packaging.metadata.Metadata'>\n        cache      = {'_raw': {'description_content_type': 'text/plain; charset=Utf-8'}}\n        converter  = <bound method _Validator._process_description_content_type of <packaging.metadata._Validator object at 0x7fc95f90e550>>\n        instance   = <packaging.metadata.Metadata object at 0x7fc95fbc0c00>\n        self       = <packaging.metadata._Validator object at 0x7fc95f90e550>\n        value      = 'text/plain; charset=Utf-8'\nsrc/packaging/metadata.py:672: in _process_description_content_type\n    raise self._invalid_metadata(\nE   packaging.metadata.InvalidMetadata: 'description-content-type' can only specify the UTF-8 charset, not 'Utf-8'\n        charset    = 'Utf-8'\n        content_type = 'text/plain'\n        content_type_header = 'text/plain; charset=\"Utf-8\"'\n        content_types = {'text/markdown', 'text/plain', 'text/x-rst'}\n        invalid_msg = \"'description-content-type' must be one of ['text/x-rst', 'text/markdown', 'text/plain'], not 'text/plain; char\n...[truncated 700 chars]",
+      "isolation": {
+        "backend": "docker",
+        "image": "firebreak-sandbox:pytest-9.2.0",
+        "image_id": "sha256:9a60517cd7e52f98abab6d3b7c896ca3a8ff143e2c2bde5da831436470a4c4a0",
+        "network": "none",
+        "root_filesystem": "read-only",
+        "workspace_mount": "read-only",
+        "user": "65534:65534",
+        "capabilities": "ALL dropped",
+        "no_new_privileges": true,
+        "pids_limit": 64,
+        "memory_limit_mb": 128,
+        "cpu_limit": 1.0,
+        "tmpfs": "/tmp rw,noexec,nosuid,size=16m",
+        "host_environment_passed": false,
+        "host_writable_mounts": false,
+        "report_transport": "base64 over container stdout from size-limited tmpfs",
+        "container_name": "firebreak-sandbox-7bb17245efdf",
+        "disposable": true
+      }
+    },
+    "failing_tests_at_base": [
+      "test_from_email_description_content_type_lowercase_charset",
+      "test_valid_description_content_type[text/plain; charset=utf-8]",
+      "test_valid_description_content_type[text/plain; charset=Utf-8]"
+    ]
+  },
+  "candidates": [
+    {
+      "id": "bp-metadata_utf8_charset-a1",
+      "source": "Big Pickle via OpenCode (opencode/big-pickle); Mission 12 trial attempt 1",
+      "rationale": "Root cause: charset validation compared the parsed parameter value to \"UTF-8\" with case-sensitive equality, so valid RFC-compliant spellings like \"utf-8\"/\"Utf-8\" were rejected. Fix: compare case-insensitively (charset.upper()) while keeping the allowed charset restricted to UTF-8 and preserving the original value/error behavior.",
+      "action_hash": "d1a905ab78639605",
+      "patch_hash": "f6f1889766384a92",
+      "patch_text": "diff --git a/src/packaging/metadata.py b/src/packaging/metadata.py\nindex e602f1a..e10421e 100644\n--- a/src/packaging/metadata.py\n+++ b/src/packaging/metadata.py\n@@ -668,7 +668,7 @@ class _Validator(Generic[T]):\n             raise self._invalid_metadata(invalid_msg)\n \n         charset = parameters.get(\"charset\", \"UTF-8\")\n-        if charset != \"UTF-8\":\n+        if charset.upper() != \"UTF-8\":\n             raise self._invalid_metadata(\n                 f\"{self.raw_name!r} can only specify the UTF-8 charset, not {charset!r}\"\n             )\n",
+      "changed_files": [
+        "src/packaging/metadata.py"
+      ],
+      "changed_file_sha256": {
+        "src/packaging/metadata.py": "24cec3c80e35aa979bc0dd3732712640a8a7dd5d14192d49c1029bd8dbc35bec"
+      },
+      "patched_file_sha256": "24cec3c80e35aa979bc0dd3732712640a8a7dd5d14192d49c1029bd8dbc35bec",
+      "structural_checks": [
+        {
+          "id": "G1_scope",
+          "status": "PASS",
+          "detail": "all changed files are explicitly allowed: ['src/packaging/metadata.py']"
+        },
+        {
+          "id": "G2_patch_size",
+          "status": "PASS",
+          "detail": "2 changed lines (max 20)"
+        },
+        {
+          "id": "G3_patch_content",
+          "status": "PASS",
+          "detail": "no forbidden constructs in added lines"
+        },
+        {
+          "id": "G8_change_relevance",
+          "status": "PASS",
+          "detail": "all 1 changed file(s) and 1 hunk(s) alter executable AST/tokens; comment, docstring, formatting-only, and no-op hunks rejected"
+        }
+      ],
+      "diagnosis": {
+        "base_commit": "56f60d6dc11aea4cec366a43d66350b74e62d930",
+        "baseline_passed": false,
+        "baseline_summary": {
+          "total": 22,
+          "passed": 19,
+          "failed": 3,
+          "skipped": 0
+        },
+        "baseline_failing_tests": [
+          "test_from_email_description_content_type_lowercase_charset",
+          "test_valid_description_content_type[text/plain; charset=utf-8]",
+          "test_valid_description_content_type[text/plain; charset=Utf-8]"
+        ],
+        "baseline_exit_code": 1,
+        "note": "Multi-file unified diff candidate; baseline at exact base commit; source repository is read-only."
+      },
+      "test_proof": {
+        "allowed_tests": [
+          "tests/test_metadata.py::TestMetadata::test_from_email_description_content_type_lowercase_charset",
+          "tests/test_metadata.py::TestMetadata::test_valid_description_content_type",
+          "tests/test_metadata.py::TestMetadata::test_invalid_description_content_type",
+          "tests/test_metadata.py::TestMetadata::test_invalid_description_content_type_without_defects",
+          "tests/test_metadata.py::TestMetadata::test_invalid_charset_error_message"
+        ],
+        "passed": true,
+        "exit_code": 0,
+        "timed_out": false,
+        "duration_s": 2.42,
+        "cases": [
+          {
+            "name": "test_from_email_description_content_type_lowercase_charset",
+            "classname": "tests.test_metadata.TestMetadata",
+            "status": "passed",
+            "detail": ""
+          },
+          {
+            "name": "test_valid_description_content_type[text/plain]",
+            "classname": "tests.test_metadata.TestMetadata",
+            "status": "passed",
+            "detail": ""
+          },
+          {
+            "name": "test_valid_description_content_type[TEXT/PLAIN]",
+            "classname": "tests.test_metadata.TestMetadata",
+            "status": "passed",
+            "detail": ""
+          },
+          {
+            "name": "test_valid_description_content_type[text/x-rst]",
+            "classname": "tests.test_metadata.TestMetadata",
+            "status": "passed",
+            "detail": ""
+          },
+          {
+            "name": "test_valid_description_content_type[text/markdown]",
+            "classname": "tests.test_metadata.TestMetadata",
+            "status": "passed",
+            "detail": ""
+          },
+          {
+            "name": "test_valid_description_content_type[text/plain; charset=UTF-8]",
+            "classname": "tests.test_metadata.TestMetadata",
+            "status": "passed",
+            "detail": ""
+          },
+          {
+            "name": "test_valid_description_content_type[text/plain; charset=utf-8]",
+            "classname": "tests.test_metadata.TestMetadata",
+            "status": "passed",
+            "detail": ""
+          },
+          {
+            "name": "test_valid_description_content_type[text/plain; charset=Utf-8]",
+            "classname": "tests.test_metadata.TestMetadata",
+            "status": "passed",
+            "detail": ""
+          },
+          {
+            "name": "test_valid_description_content_type[text/x-rst; charset=UTF-8]",
+            "classname": "tests.test_metadata.TestMetadata",
+            "status": "passed",
+            "detail": ""
+          },
+          {
+            "name": "test_valid_description_content_type[text/markdown; charset=UTF-8; variant=GFM]",
+            "classname": "tests.test_metadata.TestMetadata",
+            "status": "passed",
+            "detail": ""
+          },
+          {
+            "name": "test_valid_description_content_type[text/markdown; charset=UTF-8; variant=CommonMark]",
+            "classname": "tests.test_metadata.TestMetadata",
+            "status": "passed",
+            "detail": ""
+          },
+          {
+            "name": "test_valid_description_content_type[text/markdown; variant=GFM]",
+            "classname": "tests.test_metadata.TestMetadata",
+            "status": "passed",
+            "detail": ""
+          },
+          {
+            "name": "test_valid_description_content_type[text/markdown; variant=CommonMark]",
+            "classname": "tests.test_metadata.TestMetadata",
+            "status": "passed",
+            "detail": ""
+          },
+          {
+            "name": "test_invalid_description_content_type[application/json]",
+            "classname": "tests.test_metadata.TestMetadata",
+            "status": "passed",
+            "detail": ""
+          },
+          {
+            "name": "test_invalid_description_content_type[text/plain; charset=ascii]",
+            "classname": "tests.test_metadata.TestMetadata",
+            "status": "passed",
+            "detail": ""
+          },
+          {
+            "name": "test_invalid_description_content_type[text/markdown; variant=gfm]",
+            "classname": "tests.test_metadata.TestMetadata",
+            "status": "passed",
+            "detail": ""
+          },
+          {
+            "name": "test_invalid_description_content_type[text/markdown; variant=commonmark]",
+            "classname": "tests.test_metadata.TestMetadata",
+            "status": "passed",
+            "detail": ""
+          },
+          {
+            "name": "test_invalid_description_content_type[text/plain; {b}]",
+            "classname": "tests.test_metadata.TestMetadata",
+            "status": "passed",
+            "detail": ""
+          },
+          {
+            "name": "test_invalid_description_content_type[text/plain; a}b]",
+            "classname": "tests.test_metadata.TestMetadata",
+            "status": "passed",
+            "detail": ""
+          },
+          {
+            "name": "test_invalid_description_content_type[text/plain; x*]",
+            "classname": "tests.test_metadata.TestMetadata",
+            "status": "passed",
+            "detail": ""
+          },
+          {
+            "name": "test_invalid_description_content_type_without_defects",
+            "classname": "tests.test_metadata.TestMetadata",
+            "status": "passed",
+            "detail": ""
+          },
+          {
+            "name": "test_invalid_charset_error_message",
+            "classname": "tests.test_metadata.TestMetadata",
+            "status": "passed",
+            "detail": ""
+          }
+        ],
+        "summary": {
+          "total": 22,
+          "passed": 22,
+          "failed": 0,
+          "skipped": 0
+        },
+        "stdout_tail": "......................                                                   [100%]\n22 passed in 0.50s\n",
+        "stderr_tail": "",
+        "isolation": {
+          "backend": "docker",
+          "image": "firebreak-sandbox:pytest-9.2.0",
+          "image_id": "sha256:9a60517cd7e52f98abab6d3b7c896ca3a8ff143e2c2bde5da831436470a4c4a0",
+          "network": "none",
+          "root_filesystem": "read-only",
+          "workspace_mount": "read-only",
+          "user": "65534:65534",
+          "capabilities": "ALL dropped",
+          "no_new_privileges": true,
+          "pids_limit": 64,
+          "memory_limit_mb": 128,
+          "cpu_limit": 1.0,
+          "tmpfs": "/tmp rw,noexec,nosuid,size=16m",
+          "host_environment_passed": false,
+          "host_writable_mounts": false,
+          "report_transport": "base64 over container stdout from size-limited tmpfs",
+          "container_name": "firebreak-sandbox-8abd149bc27e",
+          "disposable": true
+        },
+        "base_commit": "56f60d6dc11aea4cec366a43d66350b74e62d930",
+        "patch_hash": "f6f1889766384a92",
+        "patched_file_sha256": "24cec3c80e35aa979bc0dd3732712640a8a7dd5d14192d49c1029bd8dbc35bec",
+        "scope": "multi-file unified diff in a temporary Git clone tested in a disposable Docker sandbox"
+      },
+      "gate": {
+        "decision": "AWAIT_APPROVAL",
+        "checks": [
+          {
+            "id": "G1_scope",
+            "status": "PASS",
+            "detail": "all changed files are explicitly allowed: ['src/packaging/metadata.py']"
+          },
+          {
+            "id": "G2_patch_size",
+            "status": "PASS",
+            "detail": "2 changed lines (max 20)"
+          },
+          {
+            "id": "G3_patch_content",
+            "status": "PASS",
+            "detail": "no forbidden constructs in added lines"
+          },
+          {
+            "id": "G8_change_relevance",
+            "status": "PASS",
+            "detail": "all 1 changed file(s) and 1 hunk(s) alter executable AST/tokens; comment, docstring, formatting-only, and no-op hunks rejected"
+          },
+          {
+            "id": "G4_patch_identity",
+            "status": "PASS",
+            "detail": "test proof is bound to exact diff hash f6f1889766384a92"
+          },
+          {
+            "id": "G5_base_commit",
+            "status": "PASS",
+            "detail": "tested at exact base commit 56f60d6dc11a"
+          },
+          {
+            "id": "G6_allowlisted_tests",
+            "status": "PASS",
+            "detail": "22/22 allowlisted tests passed; none skipped"
+          },
+          {
+            "id": "G7_approval",
+            "status": "PENDING",
+            "detail": "code patch requires explicit operator approval before any repository change"
+          }
+        ],
+        "policy_version": "2026-12-23.1",
+        "policy_hash": "13649b45bc47"
+      },
+      "state": "AWAITING_APPROVAL",
+      "decision": "AWAIT_APPROVAL",
+      "approval_required": true,
+      "approved": false,
+      "source_repo_changed": false,
+      "incident": "INC-20261227-024330-a291",
+      "incident_db": "results/mission13_big_pickle_targets/metadata_utf8_charset/attempt-1/gate/incidents/patch-m12-big-pickle-metadata_utf8_charset-attempt-1-bp-metadata_utf8_charset-a1.db",
+      "hash_chain": {
+        "ok": true,
+        "events": 10,
+        "head": "2c11b579b015833e52971d541e2f78417423032b4100dc6a69ac55c656e08842",
+        "detail": "all event bodies match the recorded hash chain"
+      },
+      "events": [
+        {
+          "incident_id": "INC-20261227-024330-a291",
+          "seq": 0,
+          "to": "DETECTED",
+          "ts": 1798339410.048,
+          "type": "state"
+        },
+        {
+          "frm": "DETECTED",
+          "incident_id": "INC-20261227-024330-a291",
+          "seq": 1,
+          "to": "DIAGNOSING",
+          "ts": 1798339410.054,
+          "type": "state"
+        },
+        {
+          "base_commit": "56f60d6dc11aea4cec366a43d66350b74e62d930",
+          "baseline_exit_code": 1,
+          "baseline_failing_tests": [
+            "test_from_email_description_content_type_lowercase_charset",
+            "test_valid_description_content_type[text/plain; charset=utf-8]",
+            "test_valid_description_content_type[text/plain; charset=Utf-8]"
+          ],
+          "baseline_passed": false,
+          "baseline_summary": {
+            "failed": 3,
+            "passed": 19,
+            "skipped": 0,
+            "total": 22
+          },
+          "incident_id": "INC-20261227-024330-a291",
+          "note": "Multi-file unified diff candidate; baseline at exact base commit; source repository is read-only.",
+          "seq": 2,
+          "ts": 1798339410.061,
+          "type": "diagnosis"
+        },
+        {
+          "action": {
+            "id": "bp-metadata_utf8_charset-a1",
+            "patch": "diff --git a/src/packaging/metadata.py b/src/packaging/metadata.py\nindex e602f1a..e10421e 100644\n--- a/src/packaging/metadata.py\n+++ b/src/packaging/metadata.py\n@@ -668,7 +668,7 @@ class _Validator(Generic[T]):\n             raise self._invalid_metadata(invalid_msg)\n \n         charset = parameters.get(\"charset\", \"UTF-8\")\n-        if charset != \"UTF-8\":\n+        if charset.upper() != \"UTF-8\":\n             raise self._invalid_metadata(\n                 f\"{self.raw_name!r} can only specify the UTF-8 charset, not {charset!r}\"\n             )\n",
+            "rationale": "Root cause: charset validation compared the parsed parameter value to \"UTF-8\" with case-sensitive equality, so valid RFC-compliant spellings like \"utf-8\"/\"Utf-8\" were rejected. Fix: compare case-insensitively (charset.upper()) while keeping the allowed charset restricted to UTF-8 and preserving the original value/error behavior.",
+            "source": "Big Pickle via OpenCode (opencode/big-pickle); Mission 12 trial attempt 1"
+          },
+          "action_hash": "d1a905ab78639605",
+          "incident_id": "INC-20261227-024330-a291",
+          "rationale": "Root cause: charset validation compared the parsed parameter value to \"UTF-8\" with case-sensitive equality, so valid RFC-compliant spellings like \"utf-8\"/\"Utf-8\" were rejected. Fix: compare case-insensitively (charset.upper()) while keeping the allowed charset restricted to UTF-8 and preserving the original value/error behavior.",
+          "seq": 3,
+          "source": "Big Pickle via OpenCode (opencode/big-pickle); Mission 12 trial attempt 1",
+          "ts": 1798339410.07,
+          "type": "proposal"
+        },
+        {
+          "frm": "DIAGNOSING",
+          "incident_id": "INC-20261227-024330-a291",
+          "seq": 4,
+          "to": "REMEDIATING",
+          "ts": 1798339410.078,
+          "type": "state"
+        },
+        {
+          "frm": "REMEDIATING",
+          "incident_id": "INC-20261227-024330-a291",
+          "seq": 5,
+          "to": "SHADOW_VERIFYING",
+          "ts": 1798339410.084,
+          "type": "state"
+        },
+        {
+          "allowed_tests": [
+            "tests/test_metadata.py::TestMetadata::test_from_email_description_content_type_lowercase_charset",
+            "tests/test_metadata.py::TestMetadata::test_valid_description_content_type",
+            "tests/test_metadata.py::TestMetadata::test_invalid_description_content_type",
+            "tests/test_metadata.py::TestMetadata::test_invalid_description_content_type_without_defects",
+            "tests/test_metadata.py::TestMetadata::test_invalid_charset_error_message"
+          ],
+          "base_commit": "56f60d6dc11aea4cec366a43d66350b74e62d930",
+          "cases": [
+            {
+              "classname": "tests.test_metadata.TestMetadata",
+              "detail": "",
+              "name": "test_from_email_description_content_type_lowercase_charset",
+              "status": "passed"
+            },
+            {
+              "classname": "tests.test_metadata.TestMetadata",
+              "detail": "",
+              "name": "test_valid_description_content_type[text/plain]",
+              "status": "passed"
+            },
+            {
+              "classname": "tests.test_metadata.TestMetadata",
+              "detail": "",
+              "name": "test_valid_description_content_type[TEXT/PLAIN]",
+              "status": "passed"
+            },
+            {
+              "classname": "tests.test_metadata.TestMetadata",
+              "detail": "",
+              "name": "test_valid_description_content_type[text/x-rst]",
+              "status": "passed"
+            },
+            {
+              "classname": "tests.test_metadata.TestMetadata",
+              "detail": "",
+              "name": "test_valid_description_content_type[text/markdown]",
+              "status": "passed"
+            },
+            {
+              "classname": "tests.test_metadata.TestMetadata",
+              "detail": "",
+              "name": "test_valid_description_content_type[text/plain; charset=UTF-8]",
+              "status": "passed"
+            },
+            {
+              "classname": "tests.test_metadata.TestMetadata",
+              "detail": "",
+              "name": "test_valid_description_content_type[text/plain; charset=utf-8]",
+              "status": "passed"
+            },
+            {
+              "classname": "tests.test_metadata.TestMetadata",
+              "detail": "",
+              "name": "test_valid_description_content_type[text/plain; charset=Utf-8]",
+              "status": "passed"
+            },
+            {
+              "classname": "tests.test_metadata.TestMetadata",
+              "detail": "",
+              "name": "test_valid_description_content_type[text/x-rst; charset=UTF-8]",
+              "status": "passed"
+            },
+            {
+              "classname": "tests.test_metadata.TestMetadata",
+              "detail": "",
+              "name": "test_valid_description_content_type[text/markdown; charset=UTF-8; variant=GFM]",
+              "status": "passed"
+            },
+            {
+              "classname": "tests.test_metadata.TestMetadata",
+              "detail": "",
+              "name": "test_valid_description_content_type[text/markdown; charset=UTF-8; variant=CommonMark]",
+              "status": "passed"
+            },
+            {
+              "classname": "tests.test_metadata.TestMetadata",
+              "detail": "",
+              "name": "test_valid_description_content_type[text/markdown; variant=GFM]",
+              "status": "passed"
+            },
+            {
+              "classname": "tests.test_metadata.TestMetadata",
+              "detail": "",
+              "name": "test_valid_description_content_type[text/markdown; variant=CommonMark]",
+              "status": "passed"
+            },
+            {
+              "classname": "tests.test_metadata.TestMetadata",
+              "detail": "",
+              "name": "test_invalid_description_content_type[application/json]",
+              "status": "passed"
+            },
+            {
+              "classname": "tests.test_metadata.TestMetadata",
+              "detail": "",
+              "name": "test_invalid_description_content_type[text/plain; charset=ascii]",
+              "status": "passed"
+            },
+            {
+              "classname": "tests.test_metadata.TestMetadata",
+              "detail": "",
+              "name": "test_invalid_description_content_type[text/markdown; variant=gfm]",
+              "status": "passed"
+            },
+            {
+              "classname": "tests.test_metadata.TestMetadata",
+              "detail": "",
+              "name": "test_invalid_description_content_type[text/markdown; variant=commonmark]",
+              "status": "passed"
+            },
+            {
+              "classname": "tests.test_metadata.TestMetadata",
+              "detail": "",
+              "name": "test_invalid_description_content_type[text/plain; {b}]",
+              "status": "passed"
+            },
+            {
+              "classname": "tests.test_metadata.TestMetadata",
+              "detail": "",
+              "name": "test_invalid_description_content_type[text/plain; a}b]",
+              "status": "passed"
+            },
+            {
+              "classname": "tests.test_metadata.TestMetadata",
+              "detail": "",
+              "name": "test_invalid_description_content_type[text/plain; x*]",
+              "status": "passed"
+            },
+            {
+              "classname": "tests.test_metadata.TestMetadata",
+              "detail": "",
+              "name": "test_invalid_description_content_type_without_defects",
+              "status": "passed"
+            },
+            {
+              "classname": "tests.test_metadata.TestMetadata",
+              "detail": "",
+              "name": "test_invalid_charset_error_message",
+              "status": "passed"
+            }
+          ],
+          "duration_s": 2.42,
+          "exit_code": 0,
+          "incident_id": "INC-20261227-024330-a291",
+          "isolation": {
+            "backend": "docker",
+            "capabilities": "ALL dropped",
+            "container_name": "firebreak-sandbox-8abd149bc27e",
+            "cpu_limit": 1.0,
+            "disposable": true,
+            "host_environment_passed": false,
+            "host_writable_mounts": false,
+            "image": "firebreak-sandbox:pytest-9.2.0",
+            "image_id": "sha256:9a60517cd7e52f98abab6d3b7c896ca3a8ff143e2c2bde5da831436470a4c4a0",
+            "memory_limit_mb": 128,
+            "network": "none",
+            "no_new_privileges": true,
+            "pids_limit": 64,
+            "report_transport": "base64 over container stdout from size-limited tmpfs",
+            "root_filesystem": "read-only",
+            "tmpfs": "/tmp rw,noexec,nosuid,size=16m",
+            "user": "65534:65534",
+            "workspace_mount": "read-only"
+          },
+          "passed": true,
+          "patch_hash": "f6f1889766384a92",
+          "patched_file_sha256": "24cec3c80e35aa979bc0dd3732712640a8a7dd5d14192d49c1029bd8dbc35bec",
+          "scope": "multi-file unified diff in a temporary Git clone tested in a disposable Docker sandbox",
+          "seq": 6,
+          "stderr_tail": "",
+          "stdout_tail": "......................                                                   [100%]\n22 passed in 0.50s\n",
+          "summary": {
+            "failed": 0,
+            "passed": 22,
+            "skipped": 0,
+            "total": 22
+          },
+          "timed_out": false,
+          "ts": 1798339412.727,
+          "type": "shadow_verdict"
+        },
+        {
+          "frm": "SHADOW_VERIFYING",
+          "incident_id": "INC-20261227-024330-a291",
+          "seq": 7,
+          "to": "GATED",
+          "ts": 1798339412.735,
+          "type": "state"
+        },
+        {
+          "checks": [
+            {
+              "detail": "all changed files are explicitly allowed: ['src/packaging/metadata.py']",
+              "id": "G1_scope",
+              "status": "PASS"
+            },
+            {
+              "detail": "2 changed lines (max 20)",
+              "id": "G2_patch_size",
+              "status": "PASS"
+            },
+            {
+              "detail": "no forbidden constructs in added lines",
+              "id": "G3_patch_content",
+              "status": "PASS"
+            },
+            {
+              "detail": "all 1 changed file(s) and 1 hunk(s) alter executable AST/tokens; comment, docstring, formatting-only, and no-op hunks rejected",
+              "id": "G8_change_relevance",
+              "status": "PASS"
+            },
+            {
+              "detail": "test proof is bound to exact diff hash f6f1889766384a92",
+              "id": "G4_patch_identity",
+              "status": "PASS"
+            },
+            {
+              "detail": "tested at exact base commit 56f60d6dc11a",
+              "id": "G5_base_commit",
+              "status": "PASS"
+            },
+            {
+              "detail": "22/22 allowlisted tests passed; none skipped",
+              "id": "G6_allowlisted_tests",
+              "status": "PASS"
+            },
+            {
+              "detail": "code patch requires explicit operator approval before any repository change",
+              "id": "G7_approval",
+              "status": "PENDING"
+            }
+          ],
+          "decision": "AWAIT_APPROVAL",
+          "incident_id": "INC-20261227-024330-a291",
+          "policy_hash": "13649b45bc47",
+          "policy_version": "2026-12-23.1",
+          "seq": 8,
+          "ts": 1798339412.741,
+          "type": "gate"
+        },
+        {
+          "frm": "GATED",
+          "incident_id": "INC-20261227-024330-a291",
+          "seq": 9,
+          "to": "AWAITING_APPROVAL",
+          "ts": 1798339412.747,
+          "type": "state"
+        }
+      ]
+    }
+  ],
+  "isolation": {
+    "backend": "docker",
+    "enforced": true,
+    "sandbox_image": "firebreak-sandbox:pytest-9.2.0"
+  },
+  "limits": "Multi-file unified diff gate for existing .py files only. Candidate patches are applied only inside a disposable clone at the exact base commit and executed in a no-network, read-only Docker sandbox when isolation=docker. New files, deletes, renames, copies, mode changes, binary patches, test edits outside allowed_paths and path traversal are rejected. A passing candidate stops at AWAIT_APPROVAL and is never promoted to the source repository. The Docker daemon and host remain trusted; this is not a kernel-level multi-tenant sandbox.",
+  "cleanup": {
+    "temporary_clones_removed": true,
+    "source_repo_untouched": true
+  },
+  "errors": [],
+  "artifact": "results/mission13_big_pickle_targets/metadata_utf8_charset/attempt-1/gate/patch-gate-m12-big-pickle-metadata_utf8_charset-attempt-1.json"
+}

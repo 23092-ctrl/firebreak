@@ -78,3 +78,7 @@ def test_backward_compatibility_catches_fix_that_only_works_with_new_dependency(
             line_edits=[dict(line=38, new_line="available = stock['quantity'] if 'quantity' in stock else stock['qty']")])))
     v2 = shadow.verify(prod, both, failing, good, compat=compat_of(both))
     assert v2.passed, v2.checks
+    silent_out_of_stock = A.candidate_specs(cur, A.parse(dict(kind="code_patch", service="checkout", base_release="v1",
+            line_edits=[dict(line=38, new_line="available = stock.get('quantity', 0)")])))
+    v3 = shadow.verify(prod, silent_out_of_stock, failing, good, compat=compat_of(silent_out_of_stock))
+    assert not v3.passed and "V6_backward_compatible" in ids(v3), v3.checks

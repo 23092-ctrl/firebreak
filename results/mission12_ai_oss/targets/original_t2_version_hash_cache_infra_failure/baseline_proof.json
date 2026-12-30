@@ -1,0 +1,53 @@
+{
+  "allowed_tests": [
+    "tests/test_version.py::test_trimmed_release_hash_from_unhashed_version",
+    "tests/test_version.py::test_trimmed_release_hash_from_prehashed_version",
+    "tests/test_version.py::TestVersion::test_version_hash",
+    "tests/test_version.py::TestVersion::test_version_hash_with_warm_key_cache",
+    "tests/test_version.py::TestVersion::test_base_version_hash"
+  ],
+  "passed": false,
+  "exit_code": 4,
+  "timed_out": false,
+  "duration_s": 2.26,
+  "cases": [
+    {
+      "name": "tests.test_version",
+      "classname": "",
+      "status": "failed",
+      "detail": "collection failure"
+    }
+  ],
+  "summary": {
+    "total": 1,
+    "passed": 0,
+    "failed": 1,
+    "skipped": 0
+  },
+  "stdout_tail": "\n==================================== ERRORS ====================================\n____________________ ERROR collecting tests/test_version.py ____________________\nImportError while importing test module '/workspace/tests/test_version.py'.\nHint: make sure your test modules/packages have valid Python names.\nTraceback:\n/usr/local/lib/python3.14/importlib/__init__.py:88: in import_module\n    return _bootstrap._gcd_import(name[level:], package, level)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\ntests/test_version.py:13: in <module>\n    import pretend\nE   ModuleNotFoundError: No module named 'pretend'\n=========================== short test summary info ============================\nERROR tests/test_version.py\n1 error in 0.39s\n",
+  "stderr_tail": "ERROR: found no collectors for /workspace/tests/test_version.py::test_trimmed_release_hash_from_unhashed_version\n\nERROR: found no collectors for /workspace/tests/test_version.py::test_trimmed_release_hash_from_prehashed_version\n\nERROR: found no collectors for /workspace/tests/test_version.py::TestVersion::test_version_hash\n\nERROR: found no collectors for /workspace/tests/test_version.py::TestVersion::test_version_hash_with_warm_key_cache\n\nERROR: found no collectors for /workspace/tests/test_version.py::TestVersion::test_base_version_hash\n\n",
+  "isolation": {
+    "backend": "docker",
+    "image": "firebreak-sandbox:pytest-9.2.0",
+    "image_id": "sha256:9a60517cd7e52f98abab6d3b7c896ca3a8ff143e2c2bde5da831436470a4c4a0",
+    "network": "none",
+    "root_filesystem": "read-only",
+    "workspace_mount": "read-only",
+    "user": "65534:65534",
+    "capabilities": "ALL dropped",
+    "no_new_privileges": true,
+    "pids_limit": 64,
+    "memory_limit_mb": 128,
+    "cpu_limit": 1.0,
+    "tmpfs": "/tmp rw,noexec,nosuid,size=16m",
+    "host_environment_passed": false,
+    "host_writable_mounts": false,
+    "report_transport": "base64 over container stdout from size-limited tmpfs",
+    "container_name": "firebreak-sandbox-87c5f758ab73",
+    "disposable": true
+  },
+  "base_commit": "04855efcc4a87e9e8eeb3cf97e58965fb646b103",
+  "failing_tests": [
+    "tests.test_version"
+  ]
+}

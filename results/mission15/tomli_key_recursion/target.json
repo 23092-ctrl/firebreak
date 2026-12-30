@@ -1,0 +1,106 @@
+{
+  "id": "tomli_key_recursion",
+  "repo_name": "hukkin/tomli",
+  "repo_url": "https://github.com/hukkin/tomli",
+  "license": "MIT",
+  "category": "parser_dos_resource_limit",
+  "reference": "https://github.com/hukkin/tomli/pull/286",
+  "parent_commit": "c20c49113890c226ffb27a67befe20d14fcf0c73",
+  "fix_commit": "e1fdb94bc998377f1c2545c7cd4f70ff2a3fb4e4",
+  "oracle_commit": "278545e0106832f23c4be0f76ae8b04be62862b2",
+  "overlay_diff_sha256": "5f68bc5efb35cdcd869dea247d7628b8a700e3b45a13c7f478e7f7f934f99c92",
+  "allowed_files": [
+    "src/tomli/_parser.py"
+  ],
+  "test_files": [
+    "tests/test_misc.py"
+  ],
+  "test_nodes": [
+    "tests/test_misc.py::TestMiscellaneous::test_key_recursion_limit",
+    "tests/test_misc.py::TestMiscellaneous::test_inline_array_recursion_limit",
+    "tests/test_misc.py::TestMiscellaneous::test_inline_table_recursion_limit",
+    "tests/test_misc.py::TestMiscellaneous::test_load",
+    "tests/test_misc.py::TestMiscellaneous::test_incorrect_load"
+  ],
+  "full_suite_targets": [
+    "tests"
+  ],
+  "pythonpath": "src",
+  "bug_description": "tomli's parse_key() places no limit on the number of dotted parts in a TOML key, enabling quadratic parsing work on pathologically long dotted keys (e.g. 'a.' * N + 'a = 1'). Mirror MAX_INLINE_NESTING by defining MAX_KEY_PARTS = sys.getrecursionlimit() and raising RecursionError(f'TOML key has more than the allowed {MAX_KEY_PARTS} parts') when len(key) > MAX_KEY_PARTS.",
+  "baseline": {
+    "tests": [
+      "tests/test_misc.py::TestMiscellaneous::test_key_recursion_limit",
+      "tests/test_misc.py::TestMiscellaneous::test_inline_array_recursion_limit",
+      "tests/test_misc.py::TestMiscellaneous::test_inline_table_recursion_limit",
+      "tests/test_misc.py::TestMiscellaneous::test_load",
+      "tests/test_misc.py::TestMiscellaneous::test_incorrect_load"
+    ],
+    "exit_code": 1,
+    "timed_out": false,
+    "duration_s": 1.88,
+    "summary": {
+      "total": 5,
+      "passed": 4,
+      "failed": 1,
+      "errors": 0,
+      "skipped": 0
+    },
+    "failing_tests": [
+      "tests.test_misc.TestMiscellaneous::test_key_recursion_limit"
+    ],
+    "stdout_tail": "F....                                                                    [100%]\n=================================== FAILURES ===================================\n__________________ TestMiscellaneous.test_key_recursion_limit __________________\ntests/test_misc.py:144: in test_key_recursion_limit\n    with self.assertRaisesRegex(\nE   AssertionError: RecursionError not raised\n=========================== short test summary info ============================\nFAILED tests/test_misc.py::TestMiscellaneous::test_key_recursion_limit - Asse...\n1 failed, 4 passed in 0.13s\n\n",
+    "stderr_tail": "",
+    "isolation": {
+      "backend": "docker",
+      "image": "firebreak-sandbox:m15-multi",
+      "image_id": "sha256:f3425e2c4dfc7e013d6354bffdf0cd7cc955897bc8669ae58b4db461c3c155e9",
+      "network": "none",
+      "root_filesystem": "read-only",
+      "workspace_mount": "read-only",
+      "user": "65534:65534",
+      "capabilities": "ALL dropped",
+      "no_new_privileges": true,
+      "pids_limit": 64,
+      "memory_limit_mb": 512,
+      "cpu_limit": 1.0
+    }
+  },
+  "upstream_fix_check": {
+    "tests": [
+      "tests/test_misc.py::TestMiscellaneous::test_key_recursion_limit",
+      "tests/test_misc.py::TestMiscellaneous::test_inline_array_recursion_limit",
+      "tests/test_misc.py::TestMiscellaneous::test_inline_table_recursion_limit",
+      "tests/test_misc.py::TestMiscellaneous::test_load",
+      "tests/test_misc.py::TestMiscellaneous::test_incorrect_load"
+    ],
+    "exit_code": 0,
+    "timed_out": false,
+    "duration_s": 1.86,
+    "summary": {
+      "total": 5,
+      "passed": 5,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "failing_tests": [],
+    "stdout_tail": ".....                                                                    [100%]\n5 passed in 0.10s\n\n",
+    "stderr_tail": "",
+    "isolation": {
+      "backend": "docker",
+      "image": "firebreak-sandbox:m15-multi",
+      "image_id": "sha256:f3425e2c4dfc7e013d6354bffdf0cd7cc955897bc8669ae58b4db461c3c155e9",
+      "network": "none",
+      "root_filesystem": "read-only",
+      "workspace_mount": "read-only",
+      "user": "65534:65534",
+      "capabilities": "ALL dropped",
+      "no_new_privileges": true,
+      "pids_limit": 64,
+      "memory_limit_mb": 512,
+      "cpu_limit": 1.0
+    }
+  },
+  "baseline_fails_as_expected": true,
+  "upstream_fix_passes_as_expected": true
+}

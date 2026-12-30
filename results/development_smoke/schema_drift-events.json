@@ -1,0 +1,270 @@
+[
+ {
+  "incident_id": "INC-20261224-190739-f8a2",
+  "seq": 0,
+  "to": "DETECTED",
+  "ts": 1798139259.716,
+  "type": "state"
+ },
+ {
+  "incident_id": "INC-20261224-190739-f8a2",
+  "incident_start": 1798139258.8087385,
+  "seq": 1,
+  "slo": {
+   "breaches": [
+    "error_rate"
+   ],
+   "error_rate": 0.176,
+   "n": 34,
+   "p95_ms": 40.7,
+   "state": "BREACH",
+   "status_counts": {
+    "200": 28,
+    "504": 6
+   },
+   "window_s": 30.0
+  },
+  "ts": 1798139259.724,
+  "type": "detection"
+ },
+ {
+  "failing": 20,
+  "incident_id": "INC-20261224-190739-f8a2",
+  "regression": 28,
+  "seq": 2,
+  "ts": 1798139260.732,
+  "type": "traffic_captured",
+  "waited_s": 1.0
+ },
+ {
+  "frm": "DETECTED",
+  "incident_id": "INC-20261224-190739-f8a2",
+  "seq": 3,
+  "to": "DIAGNOSING",
+  "ts": 1798139260.742,
+  "type": "state"
+ },
+ {
+  "checkout_deploys_in_window": [],
+  "contract": {
+   "checkout_reads_keys": [
+    "qty"
+   ],
+   "dependency_returns_keys": [
+    "quantity",
+    "schema",
+    "sku"
+   ],
+   "missing_keys": [
+    "qty"
+   ]
+  },
+  "dependency_deploys_in_window": [],
+  "dependency_probe": {
+   "error": null,
+   "latency_ms": 54.8,
+   "ok": true
+  },
+  "error_clusters": [
+   {
+    "count": 19,
+    "error": "InventoryTimeout",
+    "function": "-",
+    "line": "-",
+    "release": "v1",
+    "sample": "<urlopen error [Errno 111] Connection refused>",
+    "share": 1.0
+   }
+  ],
+  "incident_id": "INC-20261224-190739-f8a2",
+  "latency": {
+   "checkout_timeout_s": 1.0,
+   "latency_objective_p95_ms": 300.0,
+   "note": "checkout waits up to its timeout for inventory; any timeout above 0.30 s cannot meet the latency objective while inventory is slower than that",
+   "probe_exceeds_timeout": false
+  },
+  "running": {
+   "checkout": {
+    "env": {
+     "INV_TIMEOUT": "1.0"
+    },
+    "release": "v1"
+   },
+   "inventory": {
+    "env": {},
+    "release": "v1"
+   }
+  },
+  "seq": 4,
+  "ts": 1798139261.697,
+  "type": "digest"
+ },
+ {
+  "answer": {
+   "hypotheses": [
+    {
+     "category": "dependency_latency",
+     "evidence": [
+      "error_clusters.error_clusters.0.error_clusters.0.error_clusters.0.error_clusters.0.error_clusters.0.error_clusters.0",
+      "running.inventory.release.inventory.release.v1.running.inventory.env.env.INV_TIMEOUT.running.inventory.env.env.1.0"
+     ],
+     "service": "inventory",
+     "summary": "The inventory service is too slow, causing timeouts in the checkout service."
+    },
+    {
+     "category": "dependency_contract_change",
+     "evidence": [
+      "contract.missing_keys.missing_keys.qty.contract.missing_keys"
+     ],
+     "service": "inventory",
+     "summary": "The inventory service may have changed its response format, causing the checkout service to fail."
+    },
+    {
+     "category": "bad_deploy",
+     "evidence": [
+      "checkout_deploys_in_window",
+      "running.checkout.release.checkout.release.v1.running.checkout.env.env.INV_TIMEOUT.running.checkout.env.env.1.0"
+     ],
+     "service": "checkout",
+     "summary": "The recent checkout release may have introduced a bug that caused it to timeout."
+    }
+   ],
+   "outcome": "AMBIGUOUS"
+  },
+  "incident_id": "INC-20261224-190739-f8a2",
+  "model": "qwen2.5:3b",
+  "out_tokens": 281,
+  "phase": "diagnose",
+  "seconds": 41.0,
+  "seq": 5,
+  "ts": 1798139302.691,
+  "type": "agent_call"
+ },
+ {
+  "agent": "llm:qwen2.5:3b",
+  "evidence_check": [
+   {
+    "category": "dependency_latency",
+    "rejected": "latency claimed, but the dependency probe answered within checkout's timeout"
+   },
+   {
+    "category": "bad_deploy",
+    "rejected": "bad_deploy claims a checkout release caused this, but no checkout deploy happened in the incident window"
+   }
+  ],
+  "hypotheses": [
+   {
+    "category": "dependency_latency",
+    "evidence": [
+     "error_clusters.error_clusters.0.error_clusters.0.error_clusters.0.error_clusters.0.error_clusters.0.error_clusters.0",
+     "running.inventory.release.inventory.release.v1.running.inventory.env.env.INV_TIMEOUT.running.inventory.env.env.1.0"
+    ],
+    "service": "inventory",
+    "summary": "The inventory service is too slow, causing timeouts in the checkout service."
+   },
+   {
+    "category": "dependency_contract_change",
+    "evidence": [
+     "contract.missing_keys.missing_keys.qty.contract.missing_keys"
+    ],
+    "service": "inventory",
+    "summary": "The inventory service may have changed its response format, causing the checkout service to fail."
+   },
+   {
+    "category": "bad_deploy",
+    "evidence": [
+     "checkout_deploys_in_window",
+     "running.checkout.release.checkout.release.v1.running.checkout.env.env.INV_TIMEOUT.running.checkout.env.env.1.0"
+    ],
+    "service": "checkout",
+    "summary": "The recent checkout release may have introduced a bug that caused it to timeout."
+   }
+  ],
+  "incident_id": "INC-20261224-190739-f8a2",
+  "ms": 40993,
+  "outcome": "AMBIGUOUS",
+  "round": 1,
+  "seq": 6,
+  "ts": 1798139302.697,
+  "type": "diagnosis"
+ },
+ {
+  "frm": "DIAGNOSING",
+  "incident_id": "INC-20261224-190739-f8a2",
+  "seq": 7,
+  "to": "REMEDIATING",
+  "ts": 1798139302.704,
+  "type": "state"
+ },
+ {
+  "answer": {
+   "fallback": "accept_pending",
+   "inv_timeout": "1.0",
+   "kind": "code_patch",
+   "rationale": "The dependency contract change indicates that the inventory service is returning additional keys ('schema', 'sku') that the checkout service is not expecting. This mismatch causes the checkout service to fail with a timeout error. Setting a",
+   "service": "checkout",
+   "to_release": "v1"
+  },
+  "incident_id": "INC-20261224-190739-f8a2",
+  "model": "qwen2.5:3b",
+  "out_tokens": 96,
+  "phase": "propose",
+  "seconds": 28.1,
+  "seq": 8,
+  "ts": 1798139330.785,
+  "type": "agent_call"
+ },
+ {
+  "action": {
+   "kind": "rollback",
+   "service": "inventory",
+   "to_release": "v1"
+  },
+  "action_hash": "2991435497dc",
+  "attempt": 1,
+  "incident_id": "INC-20261224-190739-f8a2",
+  "rationale": "rule for dependency_contract_change",
+  "resolved_edits": null,
+  "seq": 9,
+  "ts": 1798139330.791,
+  "type": "proposal"
+ },
+ {
+  "attempt": 1,
+  "checks": [
+   {
+    "detail": "inventory is owned by another team: escalate, do not change",
+    "id": "P1_ownership",
+    "status": "FAIL"
+   },
+   {
+    "detail": "shadow replay passed all invariants",
+    "id": "P5_shadow_proof",
+    "status": "PASS"
+   },
+   {
+    "detail": "0 promotions so far (max 2)",
+    "id": "P6_attempt_budget",
+    "status": "PASS"
+   }
+  ],
+  "decision": "REJECT",
+  "incident_id": "INC-20261224-190739-f8a2",
+  "policy_hash": "13649b45bc47",
+  "policy_version": "2026-12-23.1",
+  "seq": 10,
+  "stage": "pre-shadow",
+  "ts": 1798139330.798,
+  "type": "gate"
+ },
+ {
+  "attempts": 1,
+  "frm": "REMEDIATING",
+  "incident_id": "INC-20261224-190739-f8a2",
+  "reason": "agent has no further safe proposal",
+  "seq": 11,
+  "to": "ESCALATED",
+  "ts": 1798139351.487,
+  "type": "state"
+ }
+]

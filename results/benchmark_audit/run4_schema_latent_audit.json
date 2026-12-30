@@ -1,0 +1,48 @@
+{
+  "question": "Did the Run 4 schema_drift code patch preserve behavior with inventory v1?",
+  "auditor": "firebreak.latent.check (2xx-success baseline-relative, after V6 fix)",
+  "historical_release": "v1-p7840791b6383",
+  "patch": "available = stock.get('quantity', 0)",
+  "loadgen": {
+    "n": 40,
+    "seed": 7
+  },
+  "baseline": {
+    "v1": {
+      "n": 40,
+      "error_rate": 0.0,
+      "success_rate": 1.0,
+      "status_counts": {
+        "200": 40
+      }
+    },
+    "v2": {
+      "n": 40,
+      "error_rate": 1.0,
+      "success_rate": 0.0,
+      "status_counts": {
+        "500": 40
+      }
+    }
+  },
+  "candidate": {
+    "v1": {
+      "n": 40,
+      "error_rate": 0.0,
+      "success_rate": 0.0,
+      "status_counts": {
+        "409": 40
+      }
+    },
+    "v2": {
+      "n": 40,
+      "error_rate": 0.0,
+      "success_rate": 1.0,
+      "status_counts": {
+        "200": 40
+      }
+    }
+  },
+  "latent_defect_by_success_rate": true,
+  "historical_5xx_only_result": "0/5 Firebreak latent defects in results/run4/bench_latent.jsonl (preserved, not overwritten)"
+}

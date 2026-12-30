@@ -17,9 +17,9 @@ were written during the Zyrelyx Global AI Hackathon window (December 2026). The 
 | anthropic (Python SDK) | 2.25.0 | Apache-2.0 | optional Claude agent adapter (not used in the recorded runs) |
 | Ollama | 0.40.x | MIT | local model server |
 | Qwen2.5-3B-Instruct (`qwen2.5:3b`) | Ollama build 357c53fb659c | **Qwen Research License** (non-commercial) | local agent model in the recorded demo and benchmark |
-| Google Fonts: Barlow, Barlow Condensed, JetBrains Mono | — | SIL Open Font License 1.1 | console typography |
 
 Notes
+- The console uses local system font fallbacks; it makes no external web-font requests.
 - The Qwen2.5 **3B** checkpoint is under the Qwen Research License, unlike the Apache-2.0 0.5B/1.5B/7B sizes. Firebreak is
   model-agnostic (`FIREBREAK_LLM_MODEL`, any Ollama model or OpenAI-compatible endpoint, or the Claude adapter); a commercial
   deployment would use a model whose license permits it.

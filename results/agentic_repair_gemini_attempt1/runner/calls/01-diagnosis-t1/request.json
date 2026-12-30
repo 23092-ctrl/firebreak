@@ -1,0 +1,13 @@
+{
+  "call_id": "01-diagnosis-t1",
+  "role": "diagnosis",
+  "model": "google/gemini-3.6-flash",
+  "agent": "plan",
+  "started_at": "2026-12-29T20:05:34Z",
+  "workspace_readonly": true,
+  "prompt_sha256": "ffaa784fc9682f033e5985610e6f0b0fd856d4d2b9b6ec0965ed6847e42c92cf",
+  "quota_index": 1,
+  "quota_total": 8,
+  "timeout_s": 180.0,
+  "transport_attempt": 1
+}

@@ -1,0 +1,16 @@
+{
+  "completed_at": "2026-12-27T21:14:01Z",
+  "command_exit_code": 0,
+  "timed_out": false,
+  "timeout_s": 240.0,
+  "raw_stdout_sha256": "8ab0a838db5e8a8112512a1dba8854b360ff3e315bd7bae2fc1294a2f3f3271a",
+  "raw_model_response_sha256": "3c17e8f68cf51d6955da8357243309a55ab3d2e27257688b4570c2b62851a35d",
+  "raw_model_response_chars": 1408,
+  "extraction": {
+    "text": "{\n  \"edits\": [\n    {\n      \"file\": \"src/tomli/_parser.py\",\n      \"old\": \"# Choosing `sys.getrecursionlimit()` as maximum inline table/array nesting\\n# level, as it allows more nesting than pure Python, but still seems a far\\n# lower number than where mypyc binaries crash.\\nMAX_INLINE_NESTING: Final = sys.getrecursionlimit()\",\n      \"new\": \"# Choosing `sys.getrecursionlimit()` as maximum inline table/array nesting\\n# level, as it allows more nesting than pure Python, but still seems a far\\n# lower number than where mypyc binaries crash.\\nMAX_INLINE_NESTING: Final = sys.getrecursionlimit()\\nMAX_KEY_PARTS: Final = sys.getrecursionlimit()\"\n    },\n    {\n      \"file\": \"src/tomli/_parser.py\",\n      \"old\": \"        pos, key_part = parse_key_part(src, pos)\\n        key += (key_part,)\\n        pos = skip_chars(src, pos, TOML_WS)\",\n      \"new\": \"        pos, key_part = parse_key_part(src, pos)\\n        key += (key_part,)\\n        if len(key) > MAX_KEY_PARTS:\\n            raise RecursionError(\\n                f\\\"TOML key has more than the allowed {MAX_KEY_PARTS} parts\\\"\\n            )\\n        pos = skip_chars(src, pos, TOML_WS)\"\n    }\n  ],\n  \"rationale\": \"Define MAX_KEY_PARTS = sys.getrecursionlimit() alongside MAX_INLINE_NESTING and raise a RecursionError when a dotted key exceeds that limit, preventing quadratic parsing on pathologically long keys while mirroring the existing nesting guard.\"\n}",
+    "method": "last_text_message_group_in_opencode_json_events",
+    "final_message_id": "msg_2b959e2dc002ErD8W9aWxFRDJq",
+    "text_event_groups": 1,
+    "event_count": 3
+  }
+}

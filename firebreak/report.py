@@ -1,4 +1,4 @@
-"""Assemble docs/BENCHMARK.md from committed raw outputs only (method doc + each run's README, analysis and latent check)."""
+"""Assemble docs/BENCHMARK.md from raw result files only (method doc + each run's README, analysis and latent check)."""
 import json
 from pathlib import Path
 
@@ -7,8 +7,8 @@ ROOT = Path(__file__).resolve().parent.parent
 
 def main():
     out = [(ROOT / "docs" / "BENCHMARK_METHOD.md").read_text(), "\n# Results\n",
-           "Every table below is the verbatim output of `firebreak.analyze` on the committed raw files. Runs measured "
-           "different code versions and are never merged.\n"]
+           "Every table below is the verbatim output of `firebreak.analyze` on the raw result files in `results/`. "
+           "Runs measured different code versions and are never merged.\n"]
     for run in sorted((ROOT / "results").glob("run*")):
         if not (run / "bench_analysis.md").exists():
             continue

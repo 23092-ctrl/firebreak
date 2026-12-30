@@ -7,3 +7,7 @@ dependencies = ["fastapi", "uvicorn", "pydantic", "anthropic"]
 [tool.pytest.ini_options]
 markers = ["docker: needs a Docker daemon"]
 pythonpath = ["."]
+norecursedirs = ["results", "runtime", ".git", ".venv", ".pytest_cache"]
+
+[project.scripts]
+firebreak-patch-gate = "firebreak.patch_gate:main"

@@ -1,0 +1,108 @@
+{
+  "ok": true,
+  "artifact": "results/repo_guard_llm/repo-guard-llm-20261225-192157-0c5409.json",
+  "model": "qwen2.5:3b",
+  "summary": {
+    "attempts": 5,
+    "valid_model_patches": 5,
+    "tests_passed": 5,
+    "policy_passed": 5,
+    "awaiting_approval": 5,
+    "approved": 0,
+    "promoted": 0,
+    "failed_attempts": 0
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "state": "AWAITING_APPROVAL",
+      "decision": "AWAIT_APPROVAL",
+      "patch_hash": "071b496238b35998",
+      "stages": {
+        "model_generated_valid_patch": true,
+        "syntactically_acceptable": true,
+        "candidate_applied": true,
+        "tests_passed": true,
+        "policy_passed": true,
+        "awaiting_approval": true,
+        "approved": false,
+        "promoted": false
+      },
+      "fallback": false,
+      "latency_s": 22.304
+    },
+    {
+      "attempt": 2,
+      "state": "AWAITING_APPROVAL",
+      "decision": "AWAIT_APPROVAL",
+      "patch_hash": "071b496238b35998",
+      "stages": {
+        "model_generated_valid_patch": true,
+        "syntactically_acceptable": true,
+        "candidate_applied": true,
+        "tests_passed": true,
+        "policy_passed": true,
+        "awaiting_approval": true,
+        "approved": false,
+        "promoted": false
+      },
+      "fallback": false,
+      "latency_s": 8.262
+    },
+    {
+      "attempt": 3,
+      "state": "AWAITING_APPROVAL",
+      "decision": "AWAIT_APPROVAL",
+      "patch_hash": "071b496238b35998",
+      "stages": {
+        "model_generated_valid_patch": true,
+        "syntactically_acceptable": true,
+        "candidate_applied": true,
+        "tests_passed": true,
+        "policy_passed": true,
+        "awaiting_approval": true,
+        "approved": false,
+        "promoted": false
+      },
+      "fallback": false,
+      "latency_s": 8.251
+    },
+    {
+      "attempt": 4,
+      "state": "AWAITING_APPROVAL",
+      "decision": "AWAIT_APPROVAL",
+      "patch_hash": "071b496238b35998",
+      "stages": {
+        "model_generated_valid_patch": true,
+        "syntactically_acceptable": true,
+        "candidate_applied": true,
+        "tests_passed": true,
+        "policy_passed": true,
+        "awaiting_approval": true,
+        "approved": false,
+        "promoted": false
+      },
+      "fallback": false,
+      "latency_s": 8.221
+    },
+    {
+      "attempt": 5,
+      "state": "AWAITING_APPROVAL",
+      "decision": "AWAIT_APPROVAL",
+      "patch_hash": "071b496238b35998",
+      "stages": {
+        "model_generated_valid_patch": true,
+        "syntactically_acceptable": true,
+        "candidate_applied": true,
+        "tests_passed": true,
+        "policy_passed": true,
+        "awaiting_approval": true,
+        "approved": false,
+        "promoted": false
+      },
+      "fallback": false,
+      "latency_s": 8.298
+    }
+  ],
+  "source_repo_unchanged": true
+}

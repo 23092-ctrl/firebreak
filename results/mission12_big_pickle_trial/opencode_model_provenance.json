@@ -1,0 +1,67 @@
+{
+  "captured_at": "2026-12-27T02:04:16Z",
+  "source": "OpenCode local SQLite session store, read-only query",
+  "model_identifier": "opencode/big-pickle",
+  "provider_id": "opencode",
+  "model_id": "big-pickle",
+  "sessions": [
+    {
+      "attempt": 1,
+      "session_id": "ses_d4ac5add3ffemtRafwVhMceoaO",
+      "title": "Firebreak Mission 12 Big Pickle attempt 1",
+      "directory": "/home/cheikh/projects/firebreak",
+      "agent": "plan",
+      "session_model": {
+        "id": "big-pickle",
+        "providerID": "opencode",
+        "variant": "default"
+      },
+      "assistant_messages": [
+        {
+          "modelID": "big-pickle",
+          "providerID": "opencode",
+          "agent": "plan",
+          "mode": "plan"
+        }
+      ]
+    },
+    {
+      "attempt": 2,
+      "session_id": "ses_d4ac4b0f5ffeX5iSbaZLcv2wK7",
+      "title": "Firebreak Mission 12 Big Pickle attempt 2",
+      "directory": "/home/cheikh/projects/firebreak",
+      "agent": "plan",
+      "session_model": {
+        "id": "big-pickle",
+        "providerID": "opencode",
+        "variant": "default"
+      },
+      "assistant_messages": [
+        {
+          "modelID": "big-pickle",
+          "providerID": "opencode",
+          "agent": "plan",
+          "mode": "plan"
+        },
+        {
+          "modelID": "big-pickle",
+          "providerID": "opencode",
+          "agent": "plan",
+          "mode": "plan"
+        },
+        {
+          "modelID": "big-pickle",
+          "providerID": "opencode",
+          "agent": "plan",
+          "mode": "plan"
+        },
+        {
+          "modelID": "big-pickle",
+          "providerID": "opencode",
+          "agent": "plan",
+          "mode": "plan"
+        }
+      ]
+    }
+  ]
+}

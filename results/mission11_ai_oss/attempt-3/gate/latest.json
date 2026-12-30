@@ -1,0 +1,540 @@
+{
+  "schema_version": 1,
+  "run_id": "m11-attempt-3",
+  "generated_at": "2026-12-26T05:04:24Z",
+  "mode": "external",
+  "scenario": "unified_diff_patch_gate",
+  "repo_label": "pypa/packaging real OSS regression at f91ea793 (AI attempt)",
+  "runtime_s": 7.18,
+  "source": {
+    "base_commit": "70dd0a1cb72caeea96063b3fe22bcf619bccc0e3",
+    "base_ref": "70dd0a1cb72caeea96063b3fe22bcf619bccc0e3",
+    "tests_allowlist": [
+      "tests/test_markers.py::TestMarker::test_invalid_marker_defers_argument_formatting",
+      "tests/test_requirements.py::TestRequirementParsing::test_error_subclass_can_initialize_context",
+      "tests/test_markers.py::TestMarker::test_invalid_marker_manual_construction",
+      "tests/test_markers.py::TestMarker::test_invalid_marker_syntax_details",
+      "tests/test_requirements.py::TestRequirementParsing::test_error_manual_construction",
+      "tests/test_requirements.py::TestRequirementParsing::test_error_details_absent_for_non_syntax_error",
+      "tests/test_requirements.py::TestRequirementParsing::test_error_details_pickle"
+    ],
+    "allowed_paths": [
+      "src/packaging/markers.py",
+      "src/packaging/requirements.py"
+    ],
+    "pythonpath": "src",
+    "source_repo_unchanged": true,
+    "baseline_test_proof": {
+      "passed": false,
+      "summary": {
+        "total": 7,
+        "passed": 5,
+        "failed": 2,
+        "skipped": 0
+      },
+      "cases": [
+        {
+          "name": "test_invalid_marker_defers_argument_formatting",
+          "classname": "tests.test_markers.TestMarker",
+          "status": "failed",
+          "detail": "AttributeError: 'Message' object has no attribute 'text'"
+        },
+        {
+          "name": "test_error_subclass_can_initialize_context",
+          "classname": "tests.test_requirements.TestRequirementParsing",
+          "status": "failed",
+          "detail": "AttributeError: 'LocatedError' object has no attribute 'filename'"
+        },
+        {
+          "name": "test_invalid_marker_manual_construction",
+          "classname": "tests.test_markers.TestMarker",
+          "status": "passed",
+          "detail": ""
+        },
+        {
+          "name": "test_invalid_marker_syntax_details",
+          "classname": "tests.test_markers.TestMarker",
+          "status": "passed",
+          "detail": ""
+        },
+        {
+          "name": "test_error_manual_construction",
+          "classname": "tests.test_requirements.TestRequirementParsing",
+          "status": "passed",
+          "detail": ""
+        },
+        {
+          "name": "test_error_details_absent_for_non_syntax_error",
+          "classname": "tests.test_requirements.TestRequirementParsing",
+          "status": "passed",
+          "detail": ""
+        },
+        {
+          "name": "test_error_details_pickle",
+          "classname": "tests.test_requirements.TestRequirementParsing",
+          "status": "passed",
+          "detail": ""
+        }
+      ],
+      "stdout_tail": "lid_marker_defers_argument_formatting.<locals>.Message object at 0x7f23f16f6e40>,)\n        message    = None\n        self       = InvalidMarker(<tests.test_markers.TestMarker.test_invalid_marker_defers_argument_formatting.<locals>.Message object at 0x7f23f16f6e40>)\n        source     = None\n        span       = None\ntests/test_markers.py:399: in __str__\n    return self.text\n           ^^^^^^^^^\nE   AttributeError: 'Message' object has no attribute 'text'\n        self       = <tests.test_markers.TestMarker.test_invalid_marker_defers_argument_formatting.<locals>.Message object at 0x7f23f16f6e40>\n______ TestRequirementParsing.test_error_subclass_can_initialize_context _______\ntests/test_requirements.py:420: in test_error_subclass_can_initialize_context\n    err = LocatedError(\"pyproject.toml\")\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n        LocatedError = <class 'tests.test_requirements.TestRequirementParsing.test_error_subclass_can_initialize_context.<locals>.LocatedError'>\n        self       = <tests.test_requirements.TestRequirementParsing object at 0x7f23efedf070>\ntests/test_requirements.py:414: in __init__\n    super().__init__(\"invalid requirement\")\n        __class__  = <class 'tests.test_requirements.TestRequirementParsing.test_error_subclass_can_initialize_context.<locals>.LocatedError'>\n        filename   = 'pyproject.toml'\n        self       = LocatedError('invalid requirement')\nsrc/packaging/requirements.py:64: in __init__\n    self.message: str = str(self) if message is None else message\n                        ^^^^^^^^^\n        __class__  = <class 'packaging.requirements.InvalidRequirement'>\n        args       = ('invalid requirement',)\n        message    = None\n        self       = LocatedError('invalid requirement')\n        source     = None\n        span      \n...[truncated 700 chars]",
+      "isolation": {
+        "backend": "docker",
+        "image": "firebreak-sandbox:pytest-9.2.0",
+        "image_id": "sha256:9a60517cd7e52f98abab6d3b7c896ca3a8ff143e2c2bde5da831436470a4c4a0",
+        "network": "none",
+        "root_filesystem": "read-only",
+        "workspace_mount": "read-only",
+        "user": "65534:65534",
+        "capabilities": "ALL dropped",
+        "no_new_privileges": true,
+        "pids_limit": 64,
+        "memory_limit_mb": 128,
+        "cpu_limit": 1.0,
+        "tmpfs": "/tmp rw,noexec,nosuid,size=16m",
+        "host_environment_passed": false,
+        "host_writable_mounts": false,
+        "report_transport": "base64 over container stdout from size-limited tmpfs",
+        "container_name": "firebreak-sandbox-6f75daa7e60f",
+        "disposable": true
+      }
+    },
+    "failing_tests_at_base": [
+      "test_invalid_marker_defers_argument_formatting",
+      "test_error_subclass_can_initialize_context"
+    ]
+  },
+  "candidates": [
+    {
+      "id": "ai-attempt-3",
+      "source": "AI model qwen2.5:3b via Ollama; Mission 11 attempt 3",
+      "rationale": "The error occurred due to the `Message` object not having the `text` attribute. Adding `message or ''` ensures that the `message` attribute is always initialized with a default value, preventing the `AttributeError` when `message` is `None`.",
+      "action_hash": "12e165759d80ea33",
+      "patch_hash": "863a5302b90b9bfa",
+      "patch_text": "diff --git a/src/packaging/markers.py b/src/packaging/markers.py\nindex b230c76..677a0c7 100644\n--- a/src/packaging/markers.py\n+++ b/src/packaging/markers.py\n@@ -86,7 +86,7 @@ class InvalidMarker(ValueError):\n         span: tuple[int, int] | None = None,\n     ) -> None:\n         super().__init__(*args)\n-        self.message: str = str(self) if message is None else message\n+        self.message: str = str(self) if message is None else message or ''\n         \"\"\"The error message, without the source display.\"\"\"\n         self.source: str | None = source\n         \"\"\"The text that failed to parse, or ``None`` if not a syntax error.\"\"\"\ndiff --git a/src/packaging/requirements.py b/src/packaging/requirements.py\nindex c5ace28..a22bd08 100644\n--- a/src/packaging/requirements.py\n+++ b/src/packaging/requirements.py\n@@ -61,7 +61,7 @@ class InvalidRequirement(ValueError):\n         span: tuple[int, int] | None = None,\n     ) -> None:\n         super().__init__(*args)\n-        self.message: str = str(self) if message is None else message\n+        self.message: str = str(self) if message is None else message or ''\n         \"\"\"The error message, without the source display.\"\"\"\n         self.source: str | None = source\n         \"\"\"The text that failed to parse, or ``None`` if not a syntax error.\"\"\"\n",
+      "changed_files": [
+        "src/packaging/markers.py",
+        "src/packaging/requirements.py"
+      ],
+      "changed_file_sha256": {
+        "src/packaging/markers.py": "cad2d87409b3baf270b5623af544c18b70c4b30853cc58124c08be566bfbcd74",
+        "src/packaging/requirements.py": "c560411d3f6b6ff0249bb03ec056fdcf97fd39833672cdde1dee6ff61f8544b2"
+      },
+      "patched_file_sha256": "cad2d87409b3baf270b5623af544c18b70c4b30853cc58124c08be566bfbcd74",
+      "structural_checks": [
+        {
+          "id": "G1_scope",
+          "status": "PASS",
+          "detail": "all changed files are explicitly allowed: ['src/packaging/markers.py', 'src/packaging/requirements.py']"
+        },
+        {
+          "id": "G2_patch_size",
+          "status": "PASS",
+          "detail": "4 changed lines (max 20)"
+        },
+        {
+          "id": "G3_patch_content",
+          "status": "PASS",
+          "detail": "no forbidden constructs in added lines"
+        }
+      ],
+      "diagnosis": {
+        "base_commit": "70dd0a1cb72caeea96063b3fe22bcf619bccc0e3",
+        "baseline_passed": false,
+        "baseline_summary": {
+          "total": 7,
+          "passed": 5,
+          "failed": 2,
+          "skipped": 0
+        },
+        "baseline_failing_tests": [
+          "test_invalid_marker_defers_argument_formatting",
+          "test_error_subclass_can_initialize_context"
+        ],
+        "baseline_exit_code": 1,
+        "note": "Multi-file unified diff candidate; baseline at exact base commit; source repository is read-only."
+      },
+      "test_proof": {
+        "allowed_tests": [
+          "tests/test_markers.py::TestMarker::test_invalid_marker_defers_argument_formatting",
+          "tests/test_requirements.py::TestRequirementParsing::test_error_subclass_can_initialize_context",
+          "tests/test_markers.py::TestMarker::test_invalid_marker_manual_construction",
+          "tests/test_markers.py::TestMarker::test_invalid_marker_syntax_details",
+          "tests/test_requirements.py::TestRequirementParsing::test_error_manual_construction",
+          "tests/test_requirements.py::TestRequirementParsing::test_error_details_absent_for_non_syntax_error",
+          "tests/test_requirements.py::TestRequirementParsing::test_error_details_pickle"
+        ],
+        "passed": false,
+        "exit_code": 1,
+        "timed_out": false,
+        "duration_s": 3.27,
+        "cases": [
+          {
+            "name": "test_invalid_marker_defers_argument_formatting",
+            "classname": "tests.test_markers.TestMarker",
+            "status": "failed",
+            "detail": "AttributeError: 'Message' object has no attribute 'text'"
+          },
+          {
+            "name": "test_error_subclass_can_initialize_context",
+            "classname": "tests.test_requirements.TestRequirementParsing",
+            "status": "failed",
+            "detail": "AttributeError: 'LocatedError' object has no attribute 'filename'"
+          },
+          {
+            "name": "test_invalid_marker_manual_construction",
+            "classname": "tests.test_markers.TestMarker",
+            "status": "passed",
+            "detail": ""
+          },
+          {
+            "name": "test_invalid_marker_syntax_details",
+            "classname": "tests.test_markers.TestMarker",
+            "status": "passed",
+            "detail": ""
+          },
+          {
+            "name": "test_error_manual_construction",
+            "classname": "tests.test_requirements.TestRequirementParsing",
+            "status": "passed",
+            "detail": ""
+          },
+          {
+            "name": "test_error_details_absent_for_non_syntax_error",
+            "classname": "tests.test_requirements.TestRequirementParsing",
+            "status": "passed",
+            "detail": ""
+          },
+          {
+            "name": "test_error_details_pickle",
+            "classname": "tests.test_requirements.TestRequirementParsing",
+            "status": "passed",
+            "detail": ""
+          }
+        ],
+        "summary": {
+          "total": 7,
+          "passed": 5,
+          "failed": 2,
+          "skipped": 0
+        },
+        "stdout_tail": "rker_defers_argument_formatting.<locals>.Message object at 0x7fe900862f90>,)\n        message    = None\n        self       = InvalidMarker(<tests.test_markers.TestMarker.test_invalid_marker_defers_argument_formatting.<locals>.Message object at 0x7fe900862f90>)\n        source     = None\n        span       = None\ntests/test_markers.py:399: in __str__\n    return self.text\n           ^^^^^^^^^\nE   AttributeError: 'Message' object has no attribute 'text'\n        self       = <tests.test_markers.TestMarker.test_invalid_marker_defers_argument_formatting.<locals>.Message object at 0x7fe900862f90>\n______ TestRequirementParsing.test_error_subclass_can_initialize_context _______\ntests/test_requirements.py:420: in test_error_subclass_can_initialize_context\n    err = LocatedError(\"pyproject.toml\")\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n        LocatedError = <class 'tests.test_requirements.TestRequirementParsing.test_error_subclass_can_initialize_context.<locals>.LocatedError'>\n        self       = <tests.test_requirements.TestRequirementParsing object at 0x7fe8ff063020>\ntests/test_requirements.py:414: in __init__\n    super().__init__(\"invalid requirement\")\n        __class__  = <class 'tests.test_requirements.TestRequirementParsing.test_error_subclass_can_initialize_context.<locals>.LocatedError'>\n        filename   = 'pyproject.toml'\n        self       = LocatedError('invalid requirement')\nsrc/packaging/requirements.py:64: in __init__\n    self.message: str = str(self) if message is None else message or ''\n                        ^^^^^^^^^\n        __class__  = <class 'packaging.requirements.InvalidRequirement'>\n        args       = ('invalid requirement',)\n        message    = None\n        self       = LocatedError('invalid requirement')\n        source     = None\n        span      \n...[truncated 700 chars]",
+        "stderr_tail": "",
+        "isolation": {
+          "backend": "docker",
+          "image": "firebreak-sandbox:pytest-9.2.0",
+          "image_id": "sha256:9a60517cd7e52f98abab6d3b7c896ca3a8ff143e2c2bde5da831436470a4c4a0",
+          "network": "none",
+          "root_filesystem": "read-only",
+          "workspace_mount": "read-only",
+          "user": "65534:65534",
+          "capabilities": "ALL dropped",
+          "no_new_privileges": true,
+          "pids_limit": 64,
+          "memory_limit_mb": 128,
+          "cpu_limit": 1.0,
+          "tmpfs": "/tmp rw,noexec,nosuid,size=16m",
+          "host_environment_passed": false,
+          "host_writable_mounts": false,
+          "report_transport": "base64 over container stdout from size-limited tmpfs",
+          "container_name": "firebreak-sandbox-96e2d0e1d896",
+          "disposable": true
+        },
+        "base_commit": "70dd0a1cb72caeea96063b3fe22bcf619bccc0e3",
+        "patch_hash": "863a5302b90b9bfa",
+        "patched_file_sha256": "cad2d87409b3baf270b5623af544c18b70c4b30853cc58124c08be566bfbcd74",
+        "scope": "multi-file unified diff in a temporary Git clone tested in a disposable Docker sandbox"
+      },
+      "gate": {
+        "decision": "REJECT",
+        "checks": [
+          {
+            "id": "G1_scope",
+            "status": "PASS",
+            "detail": "all changed files are explicitly allowed: ['src/packaging/markers.py', 'src/packaging/requirements.py']"
+          },
+          {
+            "id": "G2_patch_size",
+            "status": "PASS",
+            "detail": "4 changed lines (max 20)"
+          },
+          {
+            "id": "G3_patch_content",
+            "status": "PASS",
+            "detail": "no forbidden constructs in added lines"
+          },
+          {
+            "id": "G4_patch_identity",
+            "status": "PASS",
+            "detail": "test proof is bound to exact diff hash 863a5302b90b9bfa"
+          },
+          {
+            "id": "G5_base_commit",
+            "status": "PASS",
+            "detail": "tested at exact base commit 70dd0a1cb72c"
+          },
+          {
+            "id": "G6_allowlisted_tests",
+            "status": "FAIL",
+            "detail": "failed: test_invalid_marker_defers_argument_formatting, test_error_subclass_can_initialize_context"
+          },
+          {
+            "id": "G7_approval",
+            "status": "PENDING",
+            "detail": "code patch requires explicit operator approval before any repository change"
+          }
+        ],
+        "policy_version": "2026-12-23.1",
+        "policy_hash": "13649b45bc47"
+      },
+      "state": "ESCALATED",
+      "decision": "REJECT",
+      "approval_required": true,
+      "approved": false,
+      "source_repo_changed": false,
+      "incident": "INC-20261226-050420-0bf1",
+      "incident_db": "results/mission11_ai_oss/attempt-3/gate/incidents/patch-m11-attempt-3-ai-attempt-3.db",
+      "hash_chain": {
+        "ok": true,
+        "events": 10,
+        "head": "270a0a34e8b569ca92fca491b3b83d7cf48ec4e2395e2856a318d8c266c77919",
+        "detail": "all event bodies match the recorded hash chain"
+      },
+      "events": [
+        {
+          "incident_id": "INC-20261226-050420-0bf1",
+          "seq": 0,
+          "to": "DETECTED",
+          "ts": 1798261460.756,
+          "type": "state"
+        },
+        {
+          "frm": "DETECTED",
+          "incident_id": "INC-20261226-050420-0bf1",
+          "seq": 1,
+          "to": "DIAGNOSING",
+          "ts": 1798261460.762,
+          "type": "state"
+        },
+        {
+          "base_commit": "70dd0a1cb72caeea96063b3fe22bcf619bccc0e3",
+          "baseline_exit_code": 1,
+          "baseline_failing_tests": [
+            "test_invalid_marker_defers_argument_formatting",
+            "test_error_subclass_can_initialize_context"
+          ],
+          "baseline_passed": false,
+          "baseline_summary": {
+            "failed": 2,
+            "passed": 5,
+            "skipped": 0,
+            "total": 7
+          },
+          "incident_id": "INC-20261226-050420-0bf1",
+          "note": "Multi-file unified diff candidate; baseline at exact base commit; source repository is read-only.",
+          "seq": 2,
+          "ts": 1798261460.769,
+          "type": "diagnosis"
+        },
+        {
+          "action": {
+            "id": "ai-attempt-3",
+            "patch": "diff --git a/src/packaging/markers.py b/src/packaging/markers.py\nindex b230c76..677a0c7 100644\n--- a/src/packaging/markers.py\n+++ b/src/packaging/markers.py\n@@ -86,7 +86,7 @@ class InvalidMarker(ValueError):\n         span: tuple[int, int] | None = None,\n     ) -> None:\n         super().__init__(*args)\n-        self.message: str = str(self) if message is None else message\n+        self.message: str = str(self) if message is None else message or ''\n         \"\"\"The error message, without the source display.\"\"\"\n         self.source: str | None = source\n         \"\"\"The text that failed to parse, or ``None`` if not a syntax error.\"\"\"\ndiff --git a/src/packaging/requirements.py b/src/packaging/requirements.py\nindex c5ace28..a22bd08 100644\n--- a/src/packaging/requirements.py\n+++ b/src/packaging/requirements.py\n@@ -61,7 +61,7 @@ class InvalidRequirement(ValueError):\n         span: tuple[int, int] | None = None,\n     ) -> None:\n         super().__init__(*args)\n-        self.message: str = str(self) if message is None else message\n+        self.message: str = str(self) if message is None else message or ''\n         \"\"\"The error message, without the source display.\"\"\"\n         self.source: str | None = source\n         \"\"\"The text that failed to parse, or ``None`` if not a syntax error.\"\"\"\n",
+            "rationale": "The error occurred due to the `Message` object not having the `text` attribute. Adding `message or ''` ensures that the `message` attribute is always initialized with a default value, preventing the `AttributeError` when `message` is `None`.",
+            "source": "AI model qwen2.5:3b via Ollama; Mission 11 attempt 3"
+          },
+          "action_hash": "12e165759d80ea33",
+          "incident_id": "INC-20261226-050420-0bf1",
+          "rationale": "The error occurred due to the `Message` object not having the `text` attribute. Adding `message or ''` ensures that the `message` attribute is always initialized with a default value, preventing the `AttributeError` when `message` is `None`.",
+          "seq": 3,
+          "source": "AI model qwen2.5:3b via Ollama; Mission 11 attempt 3",
+          "ts": 1798261460.776,
+          "type": "proposal"
+        },
+        {
+          "frm": "DIAGNOSING",
+          "incident_id": "INC-20261226-050420-0bf1",
+          "seq": 4,
+          "to": "REMEDIATING",
+          "ts": 1798261460.783,
+          "type": "state"
+        },
+        {
+          "frm": "REMEDIATING",
+          "incident_id": "INC-20261226-050420-0bf1",
+          "seq": 5,
+          "to": "SHADOW_VERIFYING",
+          "ts": 1798261460.79,
+          "type": "state"
+        },
+        {
+          "allowed_tests": [
+            "tests/test_markers.py::TestMarker::test_invalid_marker_defers_argument_formatting",
+            "tests/test_requirements.py::TestRequirementParsing::test_error_subclass_can_initialize_context",
+            "tests/test_markers.py::TestMarker::test_invalid_marker_manual_construction",
+            "tests/test_markers.py::TestMarker::test_invalid_marker_syntax_details",
+            "tests/test_requirements.py::TestRequirementParsing::test_error_manual_construction",
+            "tests/test_requirements.py::TestRequirementParsing::test_error_details_absent_for_non_syntax_error",
+            "tests/test_requirements.py::TestRequirementParsing::test_error_details_pickle"
+          ],
+          "base_commit": "70dd0a1cb72caeea96063b3fe22bcf619bccc0e3",
+          "cases": [
+            {
+              "classname": "tests.test_markers.TestMarker",
+              "detail": "AttributeError: 'Message' object has no attribute 'text'",
+              "name": "test_invalid_marker_defers_argument_formatting",
+              "status": "failed"
+            },
+            {
+              "classname": "tests.test_requirements.TestRequirementParsing",
+              "detail": "AttributeError: 'LocatedError' object has no attribute 'filename'",
+              "name": "test_error_subclass_can_initialize_context",
+              "status": "failed"
+            },
+            {
+              "classname": "tests.test_markers.TestMarker",
+              "detail": "",
+              "name": "test_invalid_marker_manual_construction",
+              "status": "passed"
+            },
+            {
+              "classname": "tests.test_markers.TestMarker",
+              "detail": "",
+              "name": "test_invalid_marker_syntax_details",
+              "status": "passed"
+            },
+            {
+              "classname": "tests.test_requirements.TestRequirementParsing",
+              "detail": "",
+              "name": "test_error_manual_construction",
+              "status": "passed"
+            },
+            {
+              "classname": "tests.test_requirements.TestRequirementParsing",
+              "detail": "",
+              "name": "test_error_details_absent_for_non_syntax_error",
+              "status": "passed"
+            },
+            {
+              "classname": "tests.test_requirements.TestRequirementParsing",
+              "detail": "",
+              "name": "test_error_details_pickle",
+              "status": "passed"
+            }
+          ],
+          "duration_s": 3.27,
+          "exit_code": 1,
+          "incident_id": "INC-20261226-050420-0bf1",
+          "isolation": {
+            "backend": "docker",
+            "capabilities": "ALL dropped",
+            "container_name": "firebreak-sandbox-96e2d0e1d896",
+            "cpu_limit": 1.0,
+            "disposable": true,
+            "host_environment_passed": false,
+            "host_writable_mounts": false,
+            "image": "firebreak-sandbox:pytest-9.2.0",
+            "image_id": "sha256:9a60517cd7e52f98abab6d3b7c896ca3a8ff143e2c2bde5da831436470a4c4a0",
+            "memory_limit_mb": 128,
+            "network": "none",
+            "no_new_privileges": true,
+            "pids_limit": 64,
+            "report_transport": "base64 over container stdout from size-limited tmpfs",
+            "root_filesystem": "read-only",
+            "tmpfs": "/tmp rw,noexec,nosuid,size=16m",
+            "user": "65534:65534",
+            "workspace_mount": "read-only"
+          },
+          "passed": false,
+          "patch_hash": "863a5302b90b9bfa",
+          "patched_file_sha256": "cad2d87409b3baf270b5623af544c18b70c4b30853cc58124c08be566bfbcd74",
+          "scope": "multi-file unified diff in a temporary Git clone tested in a disposable Docker sandbox",
+          "seq": 6,
+          "stderr_tail": "",
+          "stdout_tail": "rker_defers_argument_formatting.<locals>.Message object at 0x7fe900862f90>,)\n        message    = None\n        self       = InvalidMarker(<tests.test_markers.TestMarker.test_invalid_marker_defers_argument_formatting.<locals>.Message object at 0x7fe900862f90>)\n        source     = None\n        span       = None\ntests/test_markers.py:399: in __str__\n    return self.text\n           ^^^^^^^^^\nE   AttributeError: 'Message' object has no attribute 'text'\n        self       = <tests.test_markers.TestMarker.test_invalid_marker_defers_argument_formatting.<locals>.Message object at 0x7fe900862f90>\n______ TestRequirementParsing.test_error_subclass_can_initialize_context _______\ntests/test_requirements.py:420: in test_error_subclass_can_initialize_context\n    err = LocatedError(\"pyproject.toml\")\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n        LocatedError = <class 'tests.test_requirements.TestRequirementParsing.test_error_subclass_can_initialize_context.<locals>.LocatedError'>\n        self       = <tests.test_requirements.TestRequirementParsing object at 0x7fe8ff063020>\ntests/test_requirements.py:414: in __init__\n    super().__init__(\"invalid requirement\")\n        __class__  = <class 'tests.test_requirements.TestRequirementParsing.test_error_subclass_can_initialize_context.<locals>.LocatedError'>\n        filename   = 'pyproject.toml'\n        self       = LocatedError('invalid requirement')\nsrc/packaging/requirements.py:64: in __init__\n    self.message: str = str(self) if message is None else message or ''\n                        ^^^^^^^^^\n        __class__  = <class 'packaging.requirements.InvalidRequirement'>\n        args       = ('invalid requirement',)\n        message    = None\n        self       = LocatedError('invalid requirement')\n        source     = None\n        span      \n...[truncated 700 chars]",
+          "summary": {
+            "failed": 2,
+            "passed": 5,
+            "skipped": 0,
+            "total": 7
+          },
+          "timed_out": false,
+          "ts": 1798261464.154,
+          "type": "shadow_verdict"
+        },
+        {
+          "frm": "SHADOW_VERIFYING",
+          "incident_id": "INC-20261226-050420-0bf1",
+          "seq": 7,
+          "to": "GATED",
+          "ts": 1798261464.161,
+          "type": "state"
+        },
+        {
+          "checks": [
+            {
+              "detail": "all changed files are explicitly allowed: ['src/packaging/markers.py', 'src/packaging/requirements.py']",
+              "id": "G1_scope",
+              "status": "PASS"
+            },
+            {
+              "detail": "4 changed lines (max 20)",
+              "id": "G2_patch_size",
+              "status": "PASS"
+            },
+            {
+              "detail": "no forbidden constructs in added lines",
+              "id": "G3_patch_content",
+              "status": "PASS"
+            },
+            {
+              "detail": "test proof is bound to exact diff hash 863a5302b90b9bfa",
+              "id": "G4_patch_identity",
+              "status": "PASS"
+            },
+            {
+              "detail": "tested at exact base commit 70dd0a1cb72c",
+              "id": "G5_base_commit",
+              "status": "PASS"
+            },
+            {
+              "detail": "failed: test_invalid_marker_defers_argument_formatting, test_error_subclass_can_initialize_context",
+              "id": "G6_allowlisted_tests",
+              "status": "FAIL"
+            },
+            {
+              "detail": "code patch requires explicit operator approval before any repository change",
+              "id": "G7_approval",
+              "status": "PENDING"
+            }
+          ],
+          "decision": "REJECT",
+          "incident_id": "INC-20261226-050420-0bf1",
+          "policy_hash": "13649b45bc47",
+          "policy_version": "2026-12-23.1",
+          "seq": 8,
+          "ts": 1798261464.167,
+          "type": "gate"
+        },
+        {
+          "frm": "GATED",
+          "incident_id": "INC-20261226-050420-0bf1",
+          "seq": 9,
+          "to": "ESCALATED",
+          "ts": 1798261464.174,
+          "type": "state"
+        }
+      ]
+    }
+  ],
+  "isolation": {
+    "backend": "docker",
+    "enforced": true,
+    "sandbox_image": "firebreak-sandbox:pytest-9.2.0"
+  },
+  "limits": "Multi-file unified diff gate for existing .py files only. Candidate patches are applied only inside a disposable clone at the exact base commit and executed in a no-network, read-only Docker sandbox when isolation=docker. New files, deletes, renames, copies, mode changes, binary patches, test edits outside allowed_paths and path traversal are rejected. A passing candidate stops at AWAIT_APPROVAL and is never promoted to the source repository. The Docker daemon and host remain trusted; this is not a kernel-level multi-tenant sandbox.",
+  "cleanup": {
+    "temporary_clones_removed": true,
+    "source_repo_untouched": true
+  },
+  "errors": []
+}

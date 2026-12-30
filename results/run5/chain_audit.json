@@ -1,0 +1,7 @@
+{
+  "rows": 45,
+  "non_naive_dbs_checked": 30,
+  "events": 504,
+  "problems": [],
+  "note": "Read-only sqlite3 audit of results/run5/bench_incidents after Run 5; compare verify_chain, terminal state, and head against bench.jsonl."
+}

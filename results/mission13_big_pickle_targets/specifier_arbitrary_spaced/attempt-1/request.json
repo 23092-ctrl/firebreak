@@ -1,0 +1,100 @@
+{
+  "generated_at": "2026-12-27T02:31:40Z",
+  "attempt": 1,
+  "target": "specifier_arbitrary_spaced",
+  "model_requested": "opencode/big-pickle",
+  "command": [
+    "opencode",
+    "run",
+    "--pure",
+    "--agent",
+    "plan",
+    "--model",
+    "opencode/big-pickle",
+    "--format",
+    "json"
+  ],
+  "prompt_argument_sha256": "a520fd49252d39ae3c269e63dd3e707dcc99b3cf71d9fa2a7dd2ed2087e206fe",
+  "prompt_argument_chars": 9493,
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are a careful Python library repair model. Diagnose the reported real regression at a fixed commit and return a minimal repair as exact text edits. Modify only the allowed production source file(s). Never edit tests, weaken assertions, add network/subprocess/credential behavior, or make unrelated changes. Do not add comment-only, docstring-only, formatting-only, or no-op changes. Each `old` string must be copied byte-for-byte from the current allowed source file and occur exactly once; `new` is the exact replacement. Preserve public behavior and existing tests. Return only JSON matching the schema."
+    },
+    {
+      "role": "user",
+      "content": "Repository: https://github.com/pypa/packaging\nRegression parent commit: a00861f4cb12f5705a95e277862cdcd7387abfde\nRegression description: Parsing a Requirement whose specifier list combines an arbitrary-equality ('===') clause with another spaced specifier, such as 'foo===arbitrarystring,>= 1' or 'foo===arbitrarystring, >=1', raises an InvalidRequirement error or produces the wrong specifier. It must parse to the same specifier list as SpecifierSet, including parenthesized and marker forms, while preserving existing Requirement and SpecifierSet behavior.\n\nFailing regression tests (must pass after the repair):\n```python\n    @pytest.mark.parametrize(\n        \"specifier\",\n        [\n            \"===bar===\",\n            \"===arbitrarystring,>=1\",\n            \">=1,===arbitrarystring\",\n            \"===arbitrarystring,>= 1\",\n            \"===arbitrarystring, >=1\",\n            \"===arbitrarystring , != 1.0\",\n            \" (===arbitrarystring,>= 1)\",\n            \"===arbitrarystring,>= 1 ; python_version >= '3'\",\n        ],\n    )\n    def test_nonempty_arbitrary_version(self, specifier: str) -> None:\n        req = Requirement(f\"foo{specifier}\")\n        assert req.specifier == specifier.partition(\";\")[0].strip(\" ()\")\n```\n\nRelevant production source at the regression commit:\n`src/packaging/_parser.py` (allowed):\n```python\ndef _parse_specifier(tokenizer: Tokenizer) -> str | SpecifierSet:\n    \"\"\"\n    specifier = LEFT_PARENTHESIS WS? version_many WS? RIGHT_PARENTHESIS\n              | WS? version_many WS?\n    \"\"\"\n    if not tokenizer.check(\"LEFT_PARENTHESIS\"):\n        return _parse_padded_version_many(tokenizer)\n\n    with tokenizer.enclosing_tokens(\n        \"LEFT_PARENTHESIS\",\n        \"RIGHT_PARENTHESIS\",\n        around=\"version specifier\",\n    ):\n        return _parse_padded_version_many(tokenizer)\n\ndef _parse_version_many(tokenizer: Tokenizer) -> str | SpecifierSet:\n    \"\"\"\n    version_many = (SPECIFIER (WS? COMMA WS? SPECIFIER)*)?\n    \"\"\"\n    if tokenizer.position == len(tokenizer.source):\n        return \"\"\n    specifier_set = _try_parse_specifier_set(tokenizer)\n    if specifier_set is not None:\n        return specifier_set\n\n    parsed_specifiers = \"\"\n    while tokenizer.check(\"SPECIFIER\"):\n        span_start = tokenizer.position\n        specifier = tokenizer.read().text\n        parsed_specifiers += specifier\n        if tokenizer.check(\"VERSION_PREFIX_TRAIL\", peek=True):\n            message = \".* suffix can only be used with `==` or `!=` operators\"\n            if specifier.startswith(\"!=\") or (\n                specifier.startswith(\"==\") and not specifier.startswith(\"===\")\n            ):\n                message = (\n                    \".* suffix cannot be used with pre-release, post-release, \"\n                    \"dev or local versions\"\n                )\n            tokenizer.raise_syntax_error(\n                message,\n                span_start=span_start,\n                span_end=tokenizer.position + 1,\n            )\n        if tokenizer.check(\"VERSION_LOCAL_LABEL_TRAIL\", peek=True):\n            tokenizer.raise_syntax_error(\n                \"Local version label can only be used with `==` or `!=` operators\",\n                span_start=span_start,\n                span_end=tokenizer.position,\n            )\n        tokenizer.consume(\"WS\")\n        if not tokenizer.check(\"COMMA\"):\n            break\n        parsed_specifiers += tokenizer.read().text\n        tokenizer.consume(\"WS\")\n\n    return parsed_specifiers\n\ndef _try_parse_specifier_set(tokenizer: Tokenizer) -> SpecifierSet | None:\n    \"\"\"Parse the specifier list with :class:`SpecifierSet` in one pass.\n\n    Returns ``None`` without consuming input if the text is not a valid\n    ``version_many``; the token loop then parses it or reports the error.\n    \"\"\"\n    token = tokenizer.peek(\"SPECIFIER_LIST\")\n    # ``===`` versions can contain commas, which SpecifierSet splits on.\n    if token is None or not token.text or \"===\" in token.text:\n        return None\n\n    try:\n        specifiers = SpecifierSet(token.text)\n    except InvalidSpecifier:\n        return None\n\n    # SpecifierSet skips empty items, but the grammar only allows a trailing comma.\n    commas = token.text.count(\",\")\n    if len(specifiers) != commas + 1 and not (\n        specifiers\n        and len(specifiers) == commas\n        and token.text.rstrip(\" \\t\").endswith(\",\")\n    ):\n        return None\n\n    tokenizer.consume_token(token)\n    return specifiers\n```\n\nBaseline at this commit: {\"failed\": 4, \"passed\": 36, \"skipped\": 0, \"total\": 40}; failing nodes: [\"test_nonempty_arbitrary_version[===arbitrarystring,>= 1]\", \"test_nonempty_arbitrary_version[===arbitrarystring, >=1]\", \"test_nonempty_arbitrary_version[ (===arbitrarystring,>= 1)]\", \"test_nonempty_arbitrary_version[===arbitrarystring,>= 1 ; python_version >= '3']\"].\nBaseline output tail:\n```text\nr  = <packaging._tokenizer.Tokenizer object at 0x7f1017b38180>\n        url        = ''\nsrc/packaging/_parser.py:198: in _parse_requirement_marker\n    tokenizer.raise_syntax_error(\n        expected   = 'comma (within version specifier), semicolon (after version specifier)'\n        span_start = 3\n        tokenizer  = <packaging._tokenizer.Tokenizer object at 0x7f1017b38180>\nsrc/packaging/_tokenizer.py:209: in raise_syntax_error\n    raise ParserSyntaxError(\nE   packaging._tokenizer.ParserSyntaxError: Expected comma (within version specifier), semicolon (after version specifier) or end\nE       foo===arbitrarystring,>= 1 ; python_version >= '3'\nE          ~~~~~~~~~~~~~~~~~~~~~~^\n        message    = 'Expected comma (within version specifier), semicolon (after version specifier) or end'\n        self       = <packaging._tokenizer.Tokenizer object at 0x7f1017b38180>\n        span       = (3, 25)\n        span_end   = None\n        span_start = 3\n\nThe above exception was the direct cause of the following exception:\ntests/test_requirements.py:359: in test_nonempty_arbitrary_version\n    req = Requirement(f\"foo{specifier}\")\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n        self       = <tests.test_requirements.TestRequirementParsing object at 0x7f1016b899a0>\n        specifier  = \"===arbitrarystring,>= 1 ; python_version >= '3'\"\nsrc/packaging/requirements.py:117: in __init__\n    raise InvalidRequirement(str(e)) from e\nE   packaging.requirements.InvalidRequirement: Expected comma (within version specifier), semicolon (after version specifier) or end\nE       foo===arbitrarystring,>= 1 ; python_version >= '3'\nE          ~~~~~~~~~~~~~~~~~~~~~~^\n        requirement_string = \"foo===arbitrarystring,>= 1 ; python_version >= '3'\"\n        self       = <[AttributeError(\"'packaging.requirements.Req\n...[truncated 700 chars]\n```\n\nExisting tests that must keep passing (do not regress):\n```python\n    def test_empty_specifier(self) -> None:\n        # GIVEN\n        to_parse = \"name()\"\n\n        # WHEN\n        req = Requirement(to_parse)\n\n        # THEN\n        assert req.name == \"name\"\n        assert req.specifier == \"\"\n```\n\n```python\n    def test_error_when_specifier_set_rejects_parsed_specifier(self) -> None:\n        # GIVEN\n        to_parse = \"demo===x,y\"\n\n        # WHEN\n        with pytest.raises(InvalidRequirement, match=\"Invalid specifier: 'y'\"):\n            Requirement(to_parse)\n```\n\n```python\n@pytest.mark.parametrize(\n    \"text\",\n    [\n        \"\",\n        \"==1.0\",\n        \"!=1.0.*\",\n        \"~=1.2\",\n        \">1.0,<2\",\n        \">=1.0,<=2\",\n        \"==01!1.0+ABC\",\n        \">=\\n1.0\",\n        \">=1.0,>=1.0,\",\n        \"===opaque,>=1.0\",\n    ],\n)\n@pytest.mark.parametrize(\"prereleases\", [None, False, True])\ndef test_requirement_specifier_construction(\n    text: str, prereleases: bool | None\n) -> None:\n    actual = Requirement(f\"demo{text}\").specifier\n    expected = SpecifierSet(text)\n    assert type(actual) is SpecifierSet\n    assert str(actual) == str(expected)\n    assert repr(actual) == repr(expected)\n    assert hash(actual) == hash(expected)\n    assert pickle.loads(pickle.dumps(actual)) == expected\n    actual.prereleases = expected.prereleases = prereleases\n    versions = [\"1.0a1\", \"1.0\", \"1.1\", \"2.0\", \"2.1\"]\n    assert list(actual.filter(versions)) == list(expected.filter(versions))\n    assert [actual.contains(v) for v in versions] == [\n        expected.contains(v) for v in versions\n    ]\n```\n\nAllowed production files (only these may change):\n- src/packaging/_parser.py\n\nDo not edit tests, metadata, dependencies, or any file outside the allowed list. Do not add unrelated, comment-only, docstring-only, formatting-only, or no-op changes.\n\nTask: analyze the defect and generate the minimal exact repair. Return JSON with:\n- `edits`: one or more exact replacements, each with `file`, `old`, and `new`; `old` must be a byte-for-byte substring occurring exactly once in the current allowed source file.\n- `rationale`: concise explanation of the root cause and repair.\nDo not return a unified diff and do not wrap the JSON in markdown."
+    }
+  ],
+  "messages_sha256": "c8267806d0560b6e8fe100b45a2ebb3c812f34497e3386b23cb3052f07617489",
+  "target_context": {
+    "parent": "a00861f4cb12f5705a95e277862cdcd7387abfde",
+    "fix": "5a7d3386d2777180a381eb947f21293124ce8df5",
+    "oracle_commit": "323cd38d7ee6beb41b1478982b630c3b85517c82",
+    "allowed": [
+      "src/packaging/_parser.py"
+    ],
+    "bug_description": "Parsing a Requirement whose specifier list combines an arbitrary-equality ('===') clause with another spaced specifier, such as 'foo===arbitrarystring,>= 1' or 'foo===arbitrarystring, >=1', raises an InvalidRequirement error or produces the wrong specifier. It must parse to the same specifier list as SpecifierSet, including parenthesized and marker forms, while preserving existing Requirement and SpecifierSet behavior."
+  },
+  "baseline_summary": {
+    "total": 40,
+    "passed": 36,
+    "failed": 4,
+    "skipped": 0
+  },
+  "baseline_failing_tests": [
+    "test_nonempty_arbitrary_version[===arbitrarystring,>= 1]",
+    "test_nonempty_arbitrary_version[===arbitrarystring, >=1]",
+    "test_nonempty_arbitrary_version[ (===arbitrarystring,>= 1)]",
+    "test_nonempty_arbitrary_version[===arbitrarystring,>= 1 ; python_version >= '3']"
+  ],
+  "feedback_used": false,
+  "feedback_from": null,
+  "opencode_inventory": {
+    "command": "opencode models",
+    "exit_code": 0,
+    "available_models": [
+      "opencode/big-pickle",
+      "opencode/deepseek-v4.1-flash-free",
+      "opencode/flint-v1.1-free",
+      "opencode/hy4-flash-free",
+      "opencode/iceman-free",
+      "opencode/mimo-v2.6-flash-free",
+      "opencode/muse-ember-1.1-free",
+      "opencode/nemotron-3.5-lightning-free",
+      "opencode/nemotron-3.5-super-vl-free",
+      "google/deep-research-max-preview-04-2026",
+      "google/deep-research-preview-04-2026",
+      "google/gemini-2.5-flash-lite",
+      "google/gemini-2.5-flash-preview-tts",
+      "google/gemini-2.5-pro-preview-tts",
+      "google/gemini-3-flash-preview",
+      "google/gemini-3-pro-image",
+      "google/gemini-3.1-flash-lite",
+      "google/gemini-3.1-flash-lite-image",
+      "google/gemini-3.1-flash-live-preview",
+      "google/gemini-3.1-flash-tts-preview",
+      "google/gemini-3.1-pro-preview",
+      "google/gemini-3.1-pro-preview-customtools",
+      "google/gemini-3.5-flash-lite",
+      "google/gemini-3.5-live-translate-preview",
+      "google/gemini-3.6-flash",
+      "google/gemini-3.8-flash",
+      "google/gemini-4-carbon",
+      "google/gemini-4-hydrogen",
+      "google/gemini-4-neon",
+      "google/gemini-embedding-001",
+      "google/gemini-embedding-2",
+      "google/gemini-flash-latest",
+      "google/gemini-flash-lite-latest",
+      "google/gemini-helium",
+      "google/gemini-pro-latest",
+      "google/gemma-4-26b-a4b-it",
+      "google/gemma-4-31b-it",
+      "google/lyria-3-clip-preview",
+      "google/lyria-3-pro-preview"
+    ],
+    "big_pickle_available": true,
+    "version": "1.19.6"
+  }
+}

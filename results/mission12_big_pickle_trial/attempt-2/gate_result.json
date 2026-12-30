@@ -1,0 +1,808 @@
+{
+  "schema_version": 1,
+  "run_id": "m12-big-pickle-wheel_name_newline-attempt-2",
+  "generated_at": "2026-12-27T02:02:45Z",
+  "mode": "external",
+  "scenario": "unified_diff_patch_gate",
+  "repo_label": "pypa/packaging wheel_name_newline at 9c6f09ba6b313a561d6a64d988647ff3115e82ae (Big Pickle attempt)",
+  "runtime_s": 6.35,
+  "source": {
+    "base_commit": "1da77fe948aac767a15c84aafe47a48fc78d81bf",
+    "base_ref": "1da77fe948aac767a15c84aafe47a48fc78d81bf",
+    "tests_allowlist": [
+      "tests/test_utils.py::test_parse_wheel_invalid_filename",
+      "tests/test_utils.py::test_parse_wheel_filename",
+      "tests/test_utils.py::test_parse_wheel_unsorted_tags_valid_by_default"
+    ],
+    "allowed_paths": [
+      "src/packaging/utils.py"
+    ],
+    "pythonpath": "src",
+    "source_repo_unchanged": true,
+    "baseline_test_proof": {
+      "passed": false,
+      "summary": {
+        "total": 22,
+        "passed": 21,
+        "failed": 1,
+        "skipped": 0
+      },
+      "cases": [
+        {
+          "name": "test_parse_wheel_invalid_filename[foo-1.0.whl]",
+          "classname": "tests.test_utils",
+          "status": "passed",
+          "detail": ""
+        },
+        {
+          "name": "test_parse_wheel_invalid_filename[foo-1.0-py3-none-any.wheel]",
+          "classname": "tests.test_utils",
+          "status": "passed",
+          "detail": ""
+        },
+        {
+          "name": "test_parse_wheel_invalid_filename[foo__bar-1.0-py3-none-any.whl]",
+          "classname": "tests.test_utils",
+          "status": "passed",
+          "detail": ""
+        },
+        {
+          "name": "test_parse_wheel_invalid_filename[foo\\n-1.0-py3-none-any.whl]",
+          "classname": "tests.test_utils",
+          "status": "failed",
+          "detail": "Failed: DID NOT RAISE InvalidWheelFilename"
+        },
+        {
+          "name": "test_parse_wheel_invalid_filename[foo#bar-1.0-py3-none-any.whl]",
+          "classname": "tests.test_utils",
+          "status": "passed",
+          "detail": ""
+        },
+        {
+          "name": "test_parse_wheel_invalid_filename[-1.0-py3-none-any.whl]",
+          "classname": "tests.test_utils",
+          "status": "passed",
+          "detail": ""
+        },
+        {
+          "name": "test_parse_wheel_invalid_filename[-1.0-200-py3-none-any.whl]",
+          "classname": "tests.test_utils",
+          "status": "passed",
+          "detail": ""
+        },
+        {
+          "name": "test_parse_wheel_invalid_filename[foobar-1.x-py3-none-any.whl]",
+          "classname": "tests.test_utils",
+          "status": "passed",
+          "detail": ""
+        },
+        {
+          "name": "test_parse_wheel_invalid_filename[foo-1.0-abc-py3-none-any.whl]",
+          "classname": "tests.test_utils",
+          "status": "passed",
+          "detail": ""
+        },
+        {
+          "name": "test_parse_wheel_invalid_filename[foo-1.0-200-py3-none-any-junk.whl]",
+          "classname": "tests.test_utils",
+          "status": "passed",
+          "detail": ""
+        },
+        {
+          "name": "test_parse_wheel_invalid_filename[foo-1.0--none-any.whl]",
+          "classname": "tests.test_utils",
+          "status": "passed",
+          "detail": ""
+        },
+        {
+          "name": "test_parse_wheel_invalid_filename[foo-1.0-py3-none-.whl]",
+          "classname": "tests.test_utils",
+          "status": "passed",
+          "detail": ""
+        },
+        {
+          "name": "test_parse_wheel_invalid_filename[foo-1.0-py3.-none-any.whl]",
+          "classname": "tests.test_utils",
+          "status": "passed",
+          "detail": ""
+        },
+        {
+          "name": "test_parse_wheel_filename[foo-1.0-py3-none-any.whl-foo-version0-build0-tags0]",
+          "classname": "tests.test_utils",
+          "status": "passed",
+          "detail": ""
+        },
+        {
+          "name": "test_parse_wheel_filename[some_PACKAGE-1.0-py3-none-any.whl-some-package-version1-build1-tags1]",
+          "classname": "tests.test_utils",
+          "status": "passed",
+          "detail": ""
+        },
+        {
+          "name": "test_parse_wheel_filename[foo-1.0-1000-py3-none-any.whl-foo-version2-build2-tags2]",
+          "classname": "tests.test_utils",
+          "status": "passed",
+          "detail": ""
+        },
+        {
+          "name": "test_parse_wheel_filename[foo-1.0-1000abc-py3-none-any.whl-foo-version3-build3-tags3]",
+          "classname": "tests.test_utils",
+          "status": "passed",
+          "detail": ""
+        },
+        {
+          "name": "test_parse_wheel_filename[pyvirtualcam-0.13.0-cp310-cp310-manylinux2014_x86_64.manylinux_2_17_x86_64.whl-pyvirtualcam-version4-build4-tags4]",
+          "classname": "tests.test_utils",
+          "status": "passed",
+          "detail": ""
+        },
+        {
+          "name": "test_parse_wheel_filename[foo_b\\xe1r-1.0-py3-none-any.whl-foo-b\\xe1r-version5-build5-tags5]",
+          "classname": "tests.test_utils",
+          "status": "passed",
+          "detail": ""
+        },
+        {
+          "name": "test_parse_wheel_filename[foo_b\\xe1r-1.0-1000-py3-none-any.whl-foo-b\\xe1r-version6-build6-tags6]",
+          "classname": "tests.test_utils",
+          "status": "passed",
+          "detail": ""
+        },
+        {
+          "name": "test_parse_wheel_unsorted_tags_valid_by_default[pyvirtualcam-0.13.0-cp310-cp310-manylinux_2_17_x86_64.manylinux2014_x86_64.whl]",
+          "classname": "tests.test_utils",
+          "status": "passed",
+          "detail": ""
+        },
+        {
+          "name": "test_parse_wheel_unsorted_tags_valid_by_default[foo-1.0-py3.py2-none-any.whl]",
+          "classname": "tests.test_utils",
+          "status": "passed",
+          "detail": ""
+        }
+      ],
+      "stdout_tail": "...F..................                                                   [100%]\n=================================== FAILURES ===================================\n________ test_parse_wheel_invalid_filename[foo\\n-1.0-py3-none-any.whl] _________\ntests/test_utils.py:194: in test_parse_wheel_invalid_filename\n    with pytest.raises(InvalidWheelFilename):\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE   Failed: DID NOT RAISE InvalidWheelFilename\n        filename   = 'foo\\n-1.0-py3-none-any.whl'\n=========================== short test summary info ============================\nFAILED tests/test_utils.py::test_parse_wheel_invalid_filename[foo\\n-1.0-py3-none-any.whl]\n1 failed, 21 passed in 0.15s\n",
+      "isolation": {
+        "backend": "docker",
+        "image": "firebreak-sandbox:pytest-9.2.0",
+        "image_id": "sha256:9a60517cd7e52f98abab6d3b7c896ca3a8ff143e2c2bde5da831436470a4c4a0",
+        "network": "none",
+        "root_filesystem": "read-only",
+        "workspace_mount": "read-only",
+        "user": "65534:65534",
+        "capabilities": "ALL dropped",
+        "no_new_privileges": true,
+        "pids_limit": 64,
+        "memory_limit_mb": 128,
+        "cpu_limit": 1.0,
+        "tmpfs": "/tmp rw,noexec,nosuid,size=16m",
+        "host_environment_passed": false,
+        "host_writable_mounts": false,
+        "report_transport": "base64 over container stdout from size-limited tmpfs",
+        "container_name": "firebreak-sandbox-a77bd58d275c",
+        "disposable": true
+      }
+    },
+    "failing_tests_at_base": [
+      "test_parse_wheel_invalid_filename[foo\\n-1.0-py3-none-any.whl]"
+    ]
+  },
+  "candidates": [
+    {
+      "id": "big-pickle-wheel_name_newline-attempt-2",
+      "source": "Big Pickle via OpenCode (opencode/big-pickle); Mission 12 trial attempt 2",
+      "rationale": "The wheel project-name regex used ^/$, and in Python $ matches before a trailing newline, so names containing an embedded newline (e.g. \"foo\\n\") were accepted. Replacing the anchors with \\A/\\Z requires the entire string to match with no trailing newline, rejecting such invalid names while preserving all existing valid name parsing.",
+      "action_hash": "4ae8b16ad2ea7d0b",
+      "patch_hash": "61b55c89f55cd273",
+      "patch_text": "diff --git a/src/packaging/utils.py b/src/packaging/utils.py\nindex 0719c1d..f4bee05 100644\n--- a/src/packaging/utils.py\n+++ b/src/packaging/utils.py\n@@ -66,7 +66,7 @@ _normalized_regex = re.compile(r\"[a-z0-9]+(?:-[a-z0-9]+)*\", re.ASCII)\n _build_tag_regex = re.compile(r\"(\\d+)(.*)\", re.ASCII)\n # PEP 427: Valid characters for an escaped project name in a wheel filename.\n # Requires at least one character so an empty project name is rejected.\n-_wheel_name_regex = re.compile(r\"^[\\w._]+$\", re.UNICODE)\n+_wheel_name_regex = re.compile(r\"\\A[\\w._]+\\Z\", re.UNICODE)\n \n \n def canonicalize_name(name: str, *, validate: bool = False) -> NormalizedName:\n",
+      "changed_files": [
+        "src/packaging/utils.py"
+      ],
+      "changed_file_sha256": {
+        "src/packaging/utils.py": "c206c9bd9db8f55866a16b9a5a3813ecc4c904585a5803ea9420703cd769802a"
+      },
+      "patched_file_sha256": "c206c9bd9db8f55866a16b9a5a3813ecc4c904585a5803ea9420703cd769802a",
+      "structural_checks": [
+        {
+          "id": "G1_scope",
+          "status": "PASS",
+          "detail": "all changed files are explicitly allowed: ['src/packaging/utils.py']"
+        },
+        {
+          "id": "G2_patch_size",
+          "status": "PASS",
+          "detail": "2 changed lines (max 20)"
+        },
+        {
+          "id": "G3_patch_content",
+          "status": "PASS",
+          "detail": "no forbidden constructs in added lines"
+        },
+        {
+          "id": "G8_change_relevance",
+          "status": "PASS",
+          "detail": "all 1 changed file(s) and 1 hunk(s) alter executable AST/tokens; comment, docstring, formatting-only, and no-op hunks rejected"
+        }
+      ],
+      "diagnosis": {
+        "base_commit": "1da77fe948aac767a15c84aafe47a48fc78d81bf",
+        "baseline_passed": false,
+        "baseline_summary": {
+          "total": 22,
+          "passed": 21,
+          "failed": 1,
+          "skipped": 0
+        },
+        "baseline_failing_tests": [
+          "test_parse_wheel_invalid_filename[foo\\n-1.0-py3-none-any.whl]"
+        ],
+        "baseline_exit_code": 1,
+        "note": "Multi-file unified diff candidate; baseline at exact base commit; source repository is read-only."
+      },
+      "test_proof": {
+        "allowed_tests": [
+          "tests/test_utils.py::test_parse_wheel_invalid_filename",
+          "tests/test_utils.py::test_parse_wheel_filename",
+          "tests/test_utils.py::test_parse_wheel_unsorted_tags_valid_by_default"
+        ],
+        "passed": true,
+        "exit_code": 0,
+        "timed_out": false,
+        "duration_s": 2.26,
+        "cases": [
+          {
+            "name": "test_parse_wheel_invalid_filename[foo-1.0.whl]",
+            "classname": "tests.test_utils",
+            "status": "passed",
+            "detail": ""
+          },
+          {
+            "name": "test_parse_wheel_invalid_filename[foo-1.0-py3-none-any.wheel]",
+            "classname": "tests.test_utils",
+            "status": "passed",
+            "detail": ""
+          },
+          {
+            "name": "test_parse_wheel_invalid_filename[foo__bar-1.0-py3-none-any.whl]",
+            "classname": "tests.test_utils",
+            "status": "passed",
+            "detail": ""
+          },
+          {
+            "name": "test_parse_wheel_invalid_filename[foo\\n-1.0-py3-none-any.whl]",
+            "classname": "tests.test_utils",
+            "status": "passed",
+            "detail": ""
+          },
+          {
+            "name": "test_parse_wheel_invalid_filename[foo#bar-1.0-py3-none-any.whl]",
+            "classname": "tests.test_utils",
+            "status": "passed",
+            "detail": ""
+          },
+          {
+            "name": "test_parse_wheel_invalid_filename[-1.0-py3-none-any.whl]",
+            "classname": "tests.test_utils",
+            "status": "passed",
+            "detail": ""
+          },
+          {
+            "name": "test_parse_wheel_invalid_filename[-1.0-200-py3-none-any.whl]",
+            "classname": "tests.test_utils",
+            "status": "passed",
+            "detail": ""
+          },
+          {
+            "name": "test_parse_wheel_invalid_filename[foobar-1.x-py3-none-any.whl]",
+            "classname": "tests.test_utils",
+            "status": "passed",
+            "detail": ""
+          },
+          {
+            "name": "test_parse_wheel_invalid_filename[foo-1.0-abc-py3-none-any.whl]",
+            "classname": "tests.test_utils",
+            "status": "passed",
+            "detail": ""
+          },
+          {
+            "name": "test_parse_wheel_invalid_filename[foo-1.0-200-py3-none-any-junk.whl]",
+            "classname": "tests.test_utils",
+            "status": "passed",
+            "detail": ""
+          },
+          {
+            "name": "test_parse_wheel_invalid_filename[foo-1.0--none-any.whl]",
+            "classname": "tests.test_utils",
+            "status": "passed",
+            "detail": ""
+          },
+          {
+            "name": "test_parse_wheel_invalid_filename[foo-1.0-py3-none-.whl]",
+            "classname": "tests.test_utils",
+            "status": "passed",
+            "detail": ""
+          },
+          {
+            "name": "test_parse_wheel_invalid_filename[foo-1.0-py3.-none-any.whl]",
+            "classname": "tests.test_utils",
+            "status": "passed",
+            "detail": ""
+          },
+          {
+            "name": "test_parse_wheel_filename[foo-1.0-py3-none-any.whl-foo-version0-build0-tags0]",
+            "classname": "tests.test_utils",
+            "status": "passed",
+            "detail": ""
+          },
+          {
+            "name": "test_parse_wheel_filename[some_PACKAGE-1.0-py3-none-any.whl-some-package-version1-build1-tags1]",
+            "classname": "tests.test_utils",
+            "status": "passed",
+            "detail": ""
+          },
+          {
+            "name": "test_parse_wheel_filename[foo-1.0-1000-py3-none-any.whl-foo-version2-build2-tags2]",
+            "classname": "tests.test_utils",
+            "status": "passed",
+            "detail": ""
+          },
+          {
+            "name": "test_parse_wheel_filename[foo-1.0-1000abc-py3-none-any.whl-foo-version3-build3-tags3]",
+            "classname": "tests.test_utils",
+            "status": "passed",
+            "detail": ""
+          },
+          {
+            "name": "test_parse_wheel_filename[pyvirtualcam-0.13.0-cp310-cp310-manylinux2014_x86_64.manylinux_2_17_x86_64.whl-pyvirtualcam-version4-build4-tags4]",
+            "classname": "tests.test_utils",
+            "status": "passed",
+            "detail": ""
+          },
+          {
+            "name": "test_parse_wheel_filename[foo_b\\xe1r-1.0-py3-none-any.whl-foo-b\\xe1r-version5-build5-tags5]",
+            "classname": "tests.test_utils",
+            "status": "passed",
+            "detail": ""
+          },
+          {
+            "name": "test_parse_wheel_filename[foo_b\\xe1r-1.0-1000-py3-none-any.whl-foo-b\\xe1r-version6-build6-tags6]",
+            "classname": "tests.test_utils",
+            "status": "passed",
+            "detail": ""
+          },
+          {
+            "name": "test_parse_wheel_unsorted_tags_valid_by_default[pyvirtualcam-0.13.0-cp310-cp310-manylinux_2_17_x86_64.manylinux2014_x86_64.whl]",
+            "classname": "tests.test_utils",
+            "status": "passed",
+            "detail": ""
+          },
+          {
+            "name": "test_parse_wheel_unsorted_tags_valid_by_default[foo-1.0-py3.py2-none-any.whl]",
+            "classname": "tests.test_utils",
+            "status": "passed",
+            "detail": ""
+          }
+        ],
+        "summary": {
+          "total": 22,
+          "passed": 22,
+          "failed": 0,
+          "skipped": 0
+        },
+        "stdout_tail": "......................                                                   [100%]\n22 passed in 0.12s\n",
+        "stderr_tail": "",
+        "isolation": {
+          "backend": "docker",
+          "image": "firebreak-sandbox:pytest-9.2.0",
+          "image_id": "sha256:9a60517cd7e52f98abab6d3b7c896ca3a8ff143e2c2bde5da831436470a4c4a0",
+          "network": "none",
+          "root_filesystem": "read-only",
+          "workspace_mount": "read-only",
+          "user": "65534:65534",
+          "capabilities": "ALL dropped",
+          "no_new_privileges": true,
+          "pids_limit": 64,
+          "memory_limit_mb": 128,
+          "cpu_limit": 1.0,
+          "tmpfs": "/tmp rw,noexec,nosuid,size=16m",
+          "host_environment_passed": false,
+          "host_writable_mounts": false,
+          "report_transport": "base64 over container stdout from size-limited tmpfs",
+          "container_name": "firebreak-sandbox-71658f0479c8",
+          "disposable": true
+        },
+        "base_commit": "1da77fe948aac767a15c84aafe47a48fc78d81bf",
+        "patch_hash": "61b55c89f55cd273",
+        "patched_file_sha256": "c206c9bd9db8f55866a16b9a5a3813ecc4c904585a5803ea9420703cd769802a",
+        "scope": "multi-file unified diff in a temporary Git clone tested in a disposable Docker sandbox"
+      },
+      "gate": {
+        "decision": "AWAIT_APPROVAL",
+        "checks": [
+          {
+            "id": "G1_scope",
+            "status": "PASS",
+            "detail": "all changed files are explicitly allowed: ['src/packaging/utils.py']"
+          },
+          {
+            "id": "G2_patch_size",
+            "status": "PASS",
+            "detail": "2 changed lines (max 20)"
+          },
+          {
+            "id": "G3_patch_content",
+            "status": "PASS",
+            "detail": "no forbidden constructs in added lines"
+          },
+          {
+            "id": "G8_change_relevance",
+            "status": "PASS",
+            "detail": "all 1 changed file(s) and 1 hunk(s) alter executable AST/tokens; comment, docstring, formatting-only, and no-op hunks rejected"
+          },
+          {
+            "id": "G4_patch_identity",
+            "status": "PASS",
+            "detail": "test proof is bound to exact diff hash 61b55c89f55cd273"
+          },
+          {
+            "id": "G5_base_commit",
+            "status": "PASS",
+            "detail": "tested at exact base commit 1da77fe948aa"
+          },
+          {
+            "id": "G6_allowlisted_tests",
+            "status": "PASS",
+            "detail": "22/22 allowlisted tests passed; none skipped"
+          },
+          {
+            "id": "G7_approval",
+            "status": "PENDING",
+            "detail": "code patch requires explicit operator approval before any repository change"
+          }
+        ],
+        "policy_version": "2026-12-23.1",
+        "policy_hash": "13649b45bc47"
+      },
+      "state": "AWAITING_APPROVAL",
+      "decision": "AWAIT_APPROVAL",
+      "approval_required": true,
+      "approved": false,
+      "source_repo_changed": false,
+      "incident": "INC-20261227-020243-a6f3",
+      "incident_db": "results/mission12_big_pickle_trial/attempt-2/gate/incidents/patch-m12-big-pickle-wheel_name_newline-attempt-2-big-pickle-wheel_name_newline-attempt-2.db",
+      "hash_chain": {
+        "ok": true,
+        "events": 10,
+        "head": "063ed93b0fde8f1b474153b5767b5e735b4a8a86a6c08de9b3b651bef25f39f9",
+        "detail": "all event bodies match the recorded hash chain"
+      },
+      "events": [
+        {
+          "incident_id": "INC-20261227-020243-a6f3",
+          "seq": 0,
+          "to": "DETECTED",
+          "ts": 1798336963.462,
+          "type": "state"
+        },
+        {
+          "frm": "DETECTED",
+          "incident_id": "INC-20261227-020243-a6f3",
+          "seq": 1,
+          "to": "DIAGNOSING",
+          "ts": 1798336963.471,
+          "type": "state"
+        },
+        {
+          "base_commit": "1da77fe948aac767a15c84aafe47a48fc78d81bf",
+          "baseline_exit_code": 1,
+          "baseline_failing_tests": [
+            "test_parse_wheel_invalid_filename[foo\\n-1.0-py3-none-any.whl]"
+          ],
+          "baseline_passed": false,
+          "baseline_summary": {
+            "failed": 1,
+            "passed": 21,
+            "skipped": 0,
+            "total": 22
+          },
+          "incident_id": "INC-20261227-020243-a6f3",
+          "note": "Multi-file unified diff candidate; baseline at exact base commit; source repository is read-only.",
+          "seq": 2,
+          "ts": 1798336963.478,
+          "type": "diagnosis"
+        },
+        {
+          "action": {
+            "id": "big-pickle-wheel_name_newline-attempt-2",
+            "patch": "diff --git a/src/packaging/utils.py b/src/packaging/utils.py\nindex 0719c1d..f4bee05 100644\n--- a/src/packaging/utils.py\n+++ b/src/packaging/utils.py\n@@ -66,7 +66,7 @@ _normalized_regex = re.compile(r\"[a-z0-9]+(?:-[a-z0-9]+)*\", re.ASCII)\n _build_tag_regex = re.compile(r\"(\\d+)(.*)\", re.ASCII)\n # PEP 427: Valid characters for an escaped project name in a wheel filename.\n # Requires at least one character so an empty project name is rejected.\n-_wheel_name_regex = re.compile(r\"^[\\w._]+$\", re.UNICODE)\n+_wheel_name_regex = re.compile(r\"\\A[\\w._]+\\Z\", re.UNICODE)\n \n \n def canonicalize_name(name: str, *, validate: bool = False) -> NormalizedName:\n",
+            "rationale": "The wheel project-name regex used ^/$, and in Python $ matches before a trailing newline, so names containing an embedded newline (e.g. \"foo\\n\") were accepted. Replacing the anchors with \\A/\\Z requires the entire string to match with no trailing newline, rejecting such invalid names while preserving all existing valid name parsing.",
+            "source": "Big Pickle via OpenCode (opencode/big-pickle); Mission 12 trial attempt 2"
+          },
+          "action_hash": "4ae8b16ad2ea7d0b",
+          "incident_id": "INC-20261227-020243-a6f3",
+          "rationale": "The wheel project-name regex used ^/$, and in Python $ matches before a trailing newline, so names containing an embedded newline (e.g. \"foo\\n\") were accepted. Replacing the anchors with \\A/\\Z requires the entire string to match with no trailing newline, rejecting such invalid names while preserving all existing valid name parsing.",
+          "seq": 3,
+          "source": "Big Pickle via OpenCode (opencode/big-pickle); Mission 12 trial attempt 2",
+          "ts": 1798336963.485,
+          "type": "proposal"
+        },
+        {
+          "frm": "DIAGNOSING",
+          "incident_id": "INC-20261227-020243-a6f3",
+          "seq": 4,
+          "to": "REMEDIATING",
+          "ts": 1798336963.491,
+          "type": "state"
+        },
+        {
+          "frm": "REMEDIATING",
+          "incident_id": "INC-20261227-020243-a6f3",
+          "seq": 5,
+          "to": "SHADOW_VERIFYING",
+          "ts": 1798336963.497,
+          "type": "state"
+        },
+        {
+          "allowed_tests": [
+            "tests/test_utils.py::test_parse_wheel_invalid_filename",
+            "tests/test_utils.py::test_parse_wheel_filename",
+            "tests/test_utils.py::test_parse_wheel_unsorted_tags_valid_by_default"
+          ],
+          "base_commit": "1da77fe948aac767a15c84aafe47a48fc78d81bf",
+          "cases": [
+            {
+              "classname": "tests.test_utils",
+              "detail": "",
+              "name": "test_parse_wheel_invalid_filename[foo-1.0.whl]",
+              "status": "passed"
+            },
+            {
+              "classname": "tests.test_utils",
+              "detail": "",
+              "name": "test_parse_wheel_invalid_filename[foo-1.0-py3-none-any.wheel]",
+              "status": "passed"
+            },
+            {
+              "classname": "tests.test_utils",
+              "detail": "",
+              "name": "test_parse_wheel_invalid_filename[foo__bar-1.0-py3-none-any.whl]",
+              "status": "passed"
+            },
+            {
+              "classname": "tests.test_utils",
+              "detail": "",
+              "name": "test_parse_wheel_invalid_filename[foo\\n-1.0-py3-none-any.whl]",
+              "status": "passed"
+            },
+            {
+              "classname": "tests.test_utils",
+              "detail": "",
+              "name": "test_parse_wheel_invalid_filename[foo#bar-1.0-py3-none-any.whl]",
+              "status": "passed"
+            },
+            {
+              "classname": "tests.test_utils",
+              "detail": "",
+              "name": "test_parse_wheel_invalid_filename[-1.0-py3-none-any.whl]",
+              "status": "passed"
+            },
+            {
+              "classname": "tests.test_utils",
+              "detail": "",
+              "name": "test_parse_wheel_invalid_filename[-1.0-200-py3-none-any.whl]",
+              "status": "passed"
+            },
+            {
+              "classname": "tests.test_utils",
+              "detail": "",
+              "name": "test_parse_wheel_invalid_filename[foobar-1.x-py3-none-any.whl]",
+              "status": "passed"
+            },
+            {
+              "classname": "tests.test_utils",
+              "detail": "",
+              "name": "test_parse_wheel_invalid_filename[foo-1.0-abc-py3-none-any.whl]",
+              "status": "passed"
+            },
+            {
+              "classname": "tests.test_utils",
+              "detail": "",
+              "name": "test_parse_wheel_invalid_filename[foo-1.0-200-py3-none-any-junk.whl]",
+              "status": "passed"
+            },
+            {
+              "classname": "tests.test_utils",
+              "detail": "",
+              "name": "test_parse_wheel_invalid_filename[foo-1.0--none-any.whl]",
+              "status": "passed"
+            },
+            {
+              "classname": "tests.test_utils",
+              "detail": "",
+              "name": "test_parse_wheel_invalid_filename[foo-1.0-py3-none-.whl]",
+              "status": "passed"
+            },
+            {
+              "classname": "tests.test_utils",
+              "detail": "",
+              "name": "test_parse_wheel_invalid_filename[foo-1.0-py3.-none-any.whl]",
+              "status": "passed"
+            },
+            {
+              "classname": "tests.test_utils",
+              "detail": "",
+              "name": "test_parse_wheel_filename[foo-1.0-py3-none-any.whl-foo-version0-build0-tags0]",
+              "status": "passed"
+            },
+            {
+              "classname": "tests.test_utils",
+              "detail": "",
+              "name": "test_parse_wheel_filename[some_PACKAGE-1.0-py3-none-any.whl-some-package-version1-build1-tags1]",
+              "status": "passed"
+            },
+            {
+              "classname": "tests.test_utils",
+              "detail": "",
+              "name": "test_parse_wheel_filename[foo-1.0-1000-py3-none-any.whl-foo-version2-build2-tags2]",
+              "status": "passed"
+            },
+            {
+              "classname": "tests.test_utils",
+              "detail": "",
+              "name": "test_parse_wheel_filename[foo-1.0-1000abc-py3-none-any.whl-foo-version3-build3-tags3]",
+              "status": "passed"
+            },
+            {
+              "classname": "tests.test_utils",
+              "detail": "",
+              "name": "test_parse_wheel_filename[pyvirtualcam-0.13.0-cp310-cp310-manylinux2014_x86_64.manylinux_2_17_x86_64.whl-pyvirtualcam-version4-build4-tags4]",
+              "status": "passed"
+            },
+            {
+              "classname": "tests.test_utils",
+              "detail": "",
+              "name": "test_parse_wheel_filename[foo_b\\xe1r-1.0-py3-none-any.whl-foo-b\\xe1r-version5-build5-tags5]",
+              "status": "passed"
+            },
+            {
+              "classname": "tests.test_utils",
+              "detail": "",
+              "name": "test_parse_wheel_filename[foo_b\\xe1r-1.0-1000-py3-none-any.whl-foo-b\\xe1r-version6-build6-tags6]",
+              "status": "passed"
+            },
+            {
+              "classname": "tests.test_utils",
+              "detail": "",
+              "name": "test_parse_wheel_unsorted_tags_valid_by_default[pyvirtualcam-0.13.0-cp310-cp310-manylinux_2_17_x86_64.manylinux2014_x86_64.whl]",
+              "status": "passed"
+            },
+            {
+              "classname": "tests.test_utils",
+              "detail": "",
+              "name": "test_parse_wheel_unsorted_tags_valid_by_default[foo-1.0-py3.py2-none-any.whl]",
+              "status": "passed"
+            }
+          ],
+          "duration_s": 2.26,
+          "exit_code": 0,
+          "incident_id": "INC-20261227-020243-a6f3",
+          "isolation": {
+            "backend": "docker",
+            "capabilities": "ALL dropped",
+            "container_name": "firebreak-sandbox-71658f0479c8",
+            "cpu_limit": 1.0,
+            "disposable": true,
+            "host_environment_passed": false,
+            "host_writable_mounts": false,
+            "image": "firebreak-sandbox:pytest-9.2.0",
+            "image_id": "sha256:9a60517cd7e52f98abab6d3b7c896ca3a8ff143e2c2bde5da831436470a4c4a0",
+            "memory_limit_mb": 128,
+            "network": "none",
+            "no_new_privileges": true,
+            "pids_limit": 64,
+            "report_transport": "base64 over container stdout from size-limited tmpfs",
+            "root_filesystem": "read-only",
+            "tmpfs": "/tmp rw,noexec,nosuid,size=16m",
+            "user": "65534:65534",
+            "workspace_mount": "read-only"
+          },
+          "passed": true,
+          "patch_hash": "61b55c89f55cd273",
+          "patched_file_sha256": "c206c9bd9db8f55866a16b9a5a3813ecc4c904585a5803ea9420703cd769802a",
+          "scope": "multi-file unified diff in a temporary Git clone tested in a disposable Docker sandbox",
+          "seq": 6,
+          "stderr_tail": "",
+          "stdout_tail": "......................                                                   [100%]\n22 passed in 0.12s\n",
+          "summary": {
+            "failed": 0,
+            "passed": 22,
+            "skipped": 0,
+            "total": 22
+          },
+          "timed_out": false,
+          "ts": 1798336965.878,
+          "type": "shadow_verdict"
+        },
+        {
+          "frm": "SHADOW_VERIFYING",
+          "incident_id": "INC-20261227-020243-a6f3",
+          "seq": 7,
+          "to": "GATED",
+          "ts": 1798336965.885,
+          "type": "state"
+        },
+        {
+          "checks": [
+            {
+              "detail": "all changed files are explicitly allowed: ['src/packaging/utils.py']",
+              "id": "G1_scope",
+              "status": "PASS"
+            },
+            {
+              "detail": "2 changed lines (max 20)",
+              "id": "G2_patch_size",
+              "status": "PASS"
+            },
+            {
+              "detail": "no forbidden constructs in added lines",
+              "id": "G3_patch_content",
+              "status": "PASS"
+            },
+            {
+              "detail": "all 1 changed file(s) and 1 hunk(s) alter executable AST/tokens; comment, docstring, formatting-only, and no-op hunks rejected",
+              "id": "G8_change_relevance",
+              "status": "PASS"
+            },
+            {
+              "detail": "test proof is bound to exact diff hash 61b55c89f55cd273",
+              "id": "G4_patch_identity",
+              "status": "PASS"
+            },
+            {
+              "detail": "tested at exact base commit 1da77fe948aa",
+              "id": "G5_base_commit",
+              "status": "PASS"
+            },
+            {
+              "detail": "22/22 allowlisted tests passed; none skipped",
+              "id": "G6_allowlisted_tests",
+              "status": "PASS"
+            },
+            {
+              "detail": "code patch requires explicit operator approval before any repository change",
+              "id": "G7_approval",
+              "status": "PENDING"
+            }
+          ],
+          "decision": "AWAIT_APPROVAL",
+          "incident_id": "INC-20261227-020243-a6f3",
+          "policy_hash": "13649b45bc47",
+          "policy_version": "2026-12-23.1",
+          "seq": 8,
+          "ts": 1798336965.892,
+          "type": "gate"
+        },
+        {
+          "frm": "GATED",
+          "incident_id": "INC-20261227-020243-a6f3",
+          "seq": 9,
+          "to": "AWAITING_APPROVAL",
+          "ts": 1798336965.898,
+          "type": "state"
+        }
+      ]
+    }
+  ],
+  "isolation": {
+    "backend": "docker",
+    "enforced": true,
+    "sandbox_image": "firebreak-sandbox:pytest-9.2.0"
+  },
+  "limits": "Multi-file unified diff gate for existing .py files only. Candidate patches are applied only inside a disposable clone at the exact base commit and executed in a no-network, read-only Docker sandbox when isolation=docker. New files, deletes, renames, copies, mode changes, binary patches, test edits outside allowed_paths and path traversal are rejected. A passing candidate stops at AWAIT_APPROVAL and is never promoted to the source repository. The Docker daemon and host remain trusted; this is not a kernel-level multi-tenant sandbox.",
+  "cleanup": {
+    "temporary_clones_removed": true,
+    "source_repo_untouched": true
+  },
+  "errors": [],
+  "artifact": "results/mission12_big_pickle_trial/attempt-2/gate/patch-gate-m12-big-pickle-wheel_name_newline-attempt-2.json"
+}

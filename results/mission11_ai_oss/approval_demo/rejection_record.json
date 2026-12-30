@@ -1,0 +1,11 @@
+{
+  "approved": false,
+  "operator": "mission11-standin-operator",
+  "rejected_at": "2026-12-26T05:07:08Z",
+  "candidate_id": "upstream-complete",
+  "action_hash": "0ec84ca763a51c0c",
+  "patch_hash": "f21a994f61977e84",
+  "patch_sha256": "f21a994f61977e84e59ac79cc4664b891615ac8916b17c1de1f206650c21d82c",
+  "base_commit": "70dd0a1cb72caeea96063b3fe22bcf619bccc0e3",
+  "reason": "Mission 11 rejection-path demonstration; patch not promoted"
+}

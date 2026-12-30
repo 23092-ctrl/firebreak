@@ -1,0 +1,43 @@
+.F....                                                                [100%]
+=================================== FAILURES ===================================
+_________ ReplaceTests.test_empty_iterable_window_size (window_size=2) _________
+tests/test_more.py:4268: in test_empty_iterable_window_size
+    self.assertEqual(actual, [])
+E   AssertionError: Lists differ: [None] != []
+E   
+E   First list contains 1 additional elements.
+E   First extra element 0:
+E   None
+E   
+E   - [None]
+E   + []
+_________ ReplaceTests.test_empty_iterable_window_size (window_size=3) _________
+tests/test_more.py:4268: in test_empty_iterable_window_size
+    self.assertEqual(actual, [])
+E   AssertionError: Lists differ: [None] != []
+E   
+E   First list contains 1 additional elements.
+E   First extra element 0:
+E   None
+E   
+E   - [None]
+E   + []
+______________ ReplaceTests.test_empty_iterable_window_size_match ______________
+tests/test_more.py:4275: in test_empty_iterable_window_size_match
+    self.assertEqual(actual, [])
+E   AssertionError: Lists differ: [9] != []
+E   
+E   First list contains 1 additional elements.
+E   First extra element 0:
+E   9
+E   
+E   - [9]
+E   ?  -
+E   
+E   + []
+=========================== short test summary info ============================
+SUBFAILED(window_size=2) tests/test_more.py::ReplaceTests::test_empty_iterable_window_size
+SUBFAILED(window_size=3) tests/test_more.py::ReplaceTests::test_empty_iterable_window_size
+FAILED tests/test_more.py::ReplaceTests::test_empty_iterable_window_size_match
+3 failed, 5 passed, 1 subtests passed in 1.86s
+

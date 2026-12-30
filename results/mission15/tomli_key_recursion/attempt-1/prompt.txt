@@ -1,0 +1,95 @@
+You are a careful Python library repair model. Diagnose the reported real regression at a fixed commit and return a minimal repair as exact text edits. Modify only the allowed production source file(s). Never edit tests, weaken assertions, add network/subprocess/credential behavior, or make unrelated changes. CRITICAL: All required source code and failing test output are embedded verbatim below. Do NOT call any tools (no bash, read, write, edit, grep, or glob), and do NOT write files. Reply directly with ONLY valid JSON in your final text message.
+Each `old` string must be copied byte-for-byte from the source shown below and occur exactly once; `new` is the exact replacement. Return ONLY valid JSON with keys `edits` (list of {file, old, new}) and `rationale` (string). Do NOT wrap in markdown or emit a diff.
+
+Repository: https://github.com/hukkin/tomli (MIT)
+
+Parent commit: c20c49113890c226ffb27a67befe20d14fcf0c73
+
+Bug description: tomli's parse_key() places no limit on the number of dotted parts in a TOML key, enabling quadratic parsing work on pathologically long dotted keys (e.g. 'a.' * N + 'a = 1'). Mirror MAX_INLINE_NESTING by defining MAX_KEY_PARTS = sys.getrecursionlimit() and raising RecursionError(f'TOML key has more than the allowed {MAX_KEY_PARTS} parts') when len(key) > MAX_KEY_PARTS.
+
+Allowed production file(s): src/tomli/_parser.py
+
+Baseline failing test summary: {"total": 5, "passed": 4, "failed": 1, "errors": 0, "skipped": 0}
+
+Failing test nodes: ["tests.test_misc.TestMiscellaneous::test_key_recursion_limit"]
+
+Baseline pytest output tail:
+```text
+F....                                                                    [100%]
+=================================== FAILURES ===================================
+__________________ TestMiscellaneous.test_key_recursion_limit __________________
+tests/test_misc.py:144: in test_key_recursion_limit
+    with self.assertRaisesRegex(
+E   AssertionError: RecursionError not raised
+=========================== short test summary info ============================
+FAILED tests/test_misc.py::TestMiscellaneous::test_key_recursion_limit - Asse...
+1 failed, 4 passed in 0.13s
+
+
+```
+
+Relevant production source:
+`src/tomli/_parser.py` lines 25-45:
+```python
+
+# Inline tables/arrays are implemented using recursion. Pathologically
+# nested documents cause pure Python to raise RecursionError (which is OK),
+# but mypyc binary wheels will crash unrecoverably (not OK). According to
+# mypyc docs this will be fixed in the future:
+# https://mypyc.readthedocs.io/en/latest/differences_from_python.html#stack-overflows
+# Before mypyc's fix is in, recursion needs to be limited by this library.
+# Choosing `sys.getrecursionlimit()` as maximum inline table/array nesting
+# level, as it allows more nesting than pure Python, but still seems a far
+# lower number than where mypyc binaries crash.
+MAX_INLINE_NESTING: Final = sys.getrecursionlimit()
+
+ASCII_CTRL: Final = frozenset(chr(i) for i in range(32)) | frozenset(chr(127))
+
+# Neither of these sets include quotation mark or backslash. They are
+# currently handled as separate cases in the parser functions.
+ILLEGAL_BASIC_STR_CHARS: Final = ASCII_CTRL - frozenset("\t")
+ILLEGAL_MULTILINE_BASIC_STR_CHARS: Final = ASCII_CTRL - frozenset("\t\n")
+
+ILLEGAL_LITERAL_STR_CHARS: Final = ILLEGAL_BASIC_STR_CHARS
+ILLEGAL_MULTILINE_LITERAL_STR_CHARS: Final = ILLEGAL_MULTILINE_BASIC_STR_CHARS
+```
+
+`src/tomli/_parser.py` lines 465-500:
+```python
+    key: Key = (key_part,)
+    pos = skip_chars(src, pos, TOML_WS)
+    while True:
+        try:
+            char: str | None = src[pos]
+        except IndexError:
+            char = None
+        if char != ".":
+            return pos, key
+        pos += 1
+        pos = skip_chars(src, pos, TOML_WS)
+        pos, key_part = parse_key_part(src, pos)
+        key += (key_part,)
+        pos = skip_chars(src, pos, TOML_WS)
+
+
+def parse_key_part(src: str, pos: Pos) -> tuple[Pos, str]:
+    try:
+        char: str | None = src[pos]
+    except IndexError:
+        char = None
+    if char in BARE_KEY_CHARS:
+        start_pos = pos
+        pos = skip_chars(src, pos, BARE_KEY_CHARS)
+        return pos, src[start_pos:pos]
+    if char == "'":
+        return parse_literal_str(src, pos)
+    if char == '"':
+        return parse_one_line_basic_str(src, pos)
+    raise TOMLDecodeError("Invalid initial character for a key part", src, pos)
+
+
+def parse_one_line_basic_str(src: str, pos: Pos) -> tuple[Pos, str]:
+    pos += 1
+    return parse_basic_str(src, pos, multiline=False)
+
+```

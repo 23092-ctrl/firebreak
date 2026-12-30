@@ -10,7 +10,7 @@ from typing import Annotated, Literal, Union
 
 from pydantic import BaseModel, Field, TypeAdapter, model_validator
 
-from .runtime import GENERATED, Spec, release_dir
+from .runtime import GENERATED, RuntimeError_, Spec, release_dir
 
 CONFIG_KEYS = {"INV_TIMEOUT": (0.05, 5.0), "FALLBACK": ("off", "accept_pending")}
 
@@ -48,7 +48,7 @@ class CodePatch(BaseModel):
     kind: Literal["code_patch"]
     service: str
     base_release: str
-    file: str = "app.py"
+    file: Literal["app.py"] = "app.py"
     edits: list[Edit] = Field(default_factory=list, max_length=5)
     line_edits: list[LineEdit] = Field(default_factory=list, max_length=5)
 
@@ -89,6 +89,8 @@ def apply_edits(source: str, edits: list[Edit]) -> str:
 
 
 def resolve_line_edits(p: CodePatch) -> CodePatch:
+    if p.file != "app.py":
+        raise InvalidAction("only app.py may be patched")
     if not p.line_edits:
         if not p.edits:
             raise InvalidAction("code_patch needs edits or line_edits")
@@ -131,7 +133,10 @@ def candidate_specs(current: dict[str, Spec], a) -> dict[str, Spec]:
         raise InvalidAction(f"unknown service {a.service}")
     cur = current[a.service]; new = dict(current)
     if isinstance(a, Rollback):
-        release_dir(a.service, a.to_release)                     # must exist
+        try:
+            release_dir(a.service, a.to_release)                 # must exist
+        except RuntimeError_ as e:
+            raise InvalidAction(str(e))
         new[a.service] = Spec(a.service, a.to_release, dict(cur.env))
     elif isinstance(a, SetConfig):
         env = dict(cur.env)

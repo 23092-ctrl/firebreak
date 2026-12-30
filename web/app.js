@@ -133,7 +133,7 @@ async function tick() {
 }
 
 document.querySelectorAll("[data-fault]").forEach(b => b.onclick = () => { viewing = null; post(`/api/chaos/${b.dataset.fault}`).catch(e => { $("#health").textContent = "Could not inject: " + e.message; }); });
-$("#reset").onclick = () => post("/api/reset").then(tick);
+$("#reset").onclick = () => post("/api/reset").then(() => { viewing = null; tick(); });
 $("#respond").onclick = () => { viewing = null; post("/api/respond").catch(e => console.warn(e)); };
 $("#autopilot").onchange = e => post("/api/autopilot", {on: e.target.checked});
 $("#agent").onchange = e => post("/api/agent", {agent: e.target.value});

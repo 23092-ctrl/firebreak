@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "kind": "read-only capability probe; no OSS remediation was run",
+  "repository": {
+    "remote": "https://github.com/pypa/packaging.git",
+    "head": "51b50e70b51e377dd3f3de6eb32abffb73918c67",
+    "clean": true
+  },
+  "license_files": [
+    "LICENSE",
+    "LICENSE.APACHE",
+    "LICENSE.BSD"
+  ],
+  "python_files": 81,
+  "test_files": 35,
+  "candidate_schema": {
+    "accepts_multiple_files": false,
+    "rejection": "ValidationError: 3 validation errors for RepoCandidate\nfile\n  Field required [type=missing, input_value={'id': 'multi-file-probe'...'capability probe only'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing\nedits\n  Field required [type=missing, input_value={'id': 'multi-f",
+    "fields": [
+      "edits",
+      "file",
+      "id",
+      "rationale",
+      "source"
+    ]
+  },
+  "model_candidate_schema": {
+    "allowed_file_enum": [
+      "pricing.py"
+    ],
+    "max_edits": 1,
+    "multi_file_supported": false
+  },
+  "actual_multi_file_evaluation_performed": false,
+  "blocking_reason": "Current RepoCandidate binds one file and repo_llm allows only pricing.py; there is no multi-file candidate, generic OSS test discovery, or same-candidate naive arm.",
+  "probe_digest": "{\"head\":\"51b50e70b51e377dd3f3de6eb32abffb73918c67\",\"remote\":\"https://github.com/pypa/packaging.git\",\"schema_error\":\"ValidationError: 3 validation errors for RepoCandidate\\nfile\\n  Field required [type=missing, input_value={'id': 'multi-file-probe'...'capability probe only'}, input_type=dict]\\n    For further information visit https://errors.pydantic.dev/2.14/v/missing\\nedits\\n  Field required [type=missing, input_value={'id': 'multi-f\"}"
+}

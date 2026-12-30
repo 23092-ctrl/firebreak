@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Firebreak — Mission 15 multi-repository benchmark</title>
+<style>
+:root{--ash:#E8ECEF;--paper:#F6F8F9;--white:#fff;--ink:#1B2430;--ink2:#465466;--rule:#C4CDD5;--ok:#246A43;--okbg:#EAF4EE;--wait:#946012;--waitbg:#FBF4E6;--bad:#B72A25;--badbg:#FBECEB;--link:#234FA8;--mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--ash);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+a{color:var(--link)}.wrap{width:min(1200px,calc(100% - 2rem));margin:0 auto}
+.top{background:var(--paper);border-bottom:1.5px solid var(--ink)}.top-in{display:flex;gap:1rem;align-items:center;min-height:62px;flex-wrap:wrap}
+.brand{font-weight:800;text-transform:uppercase;text-decoration:none;color:var(--ink)}.badge{font-size:.68rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--ok);border:1.5px solid currentColor;border-radius:2rem;padding:.3rem .6rem}
+nav{margin-left:auto;display:flex;gap:.9rem;flex-wrap:wrap;font-size:.86rem;font-weight:600}nav a{color:var(--ink);text-decoration:none}
+.deck{background:var(--ink);color:var(--paper);padding:1.4rem 0}.deck h1{font-size:clamp(1.6rem,3.5vw,2.5rem);margin:0;text-transform:uppercase}.deck p{color:#D0D8E0;max-width:75ch;margin:.5rem 0 0}
+main{padding:1.5rem 0 3rem}.kpis{display:flex;gap:.6rem;flex-wrap:wrap;margin-bottom:1rem}.kpi{background:var(--white);border:1.5px solid var(--ink);border-radius:4px;padding:.65rem .8rem;min-width:130px}.kpi small{display:block;font-size:.64rem;text-transform:uppercase;letter-spacing:.08em;color:var(--ink2)}.kpi b{font-size:1.5rem;font-family:var(--mono)}
+.card{background:var(--paper);border:1.5px solid var(--ink);border-radius:4px;padding:1rem 1.15rem;margin-bottom:1rem}.card h2{margin:0 0 .5rem;font-size:1.25rem;text-transform:uppercase}
+table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:.78rem}th,td{border-bottom:1px solid var(--rule);padding:.5rem .55rem;text-align:left;vertical-align:top;overflow-wrap:anywhere}th{background:var(--ash);font-size:.66rem;text-transform:uppercase;letter-spacing:.07em;color:var(--ink2)}td.mono,span.mono{font-family:var(--mono);font-size:.70rem;word-break:break-all}.scroll{overflow-x:auto}
+.tag{display:inline-block;font:700 .64rem/1 var(--mono);border:1px solid currentColor;border-radius:2px;padding:.22rem .4rem;text-transform:uppercase}.ok{color:var(--ok);background:var(--okbg)}.wait{color:var(--wait);background:var(--waitbg)}.bad{color:var(--bad);background:var(--badbg)}
+pre{background:#121820;color:#DCE4EE;padding:.8rem 1rem;border-radius:4px;overflow-x:auto;font:12px/1.5 var(--mono);white-space:pre-wrap}.note{font-size:.85rem;color:var(--ink2)}ul{font-size:.86rem}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}@media(max-width:800px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap top-in">
+  <a class="brand" href="/">Firebreak</a><span class="badge">Read-only benchmark</span>
+  <nav aria-label="Primary">
+    <a href="/">Overview</a><a href="/playground" style="color:var(--bad)">Try to break it</a><a href="/workflow">7-screen workflow</a><a href="/mission15">Mission 15 multi-repo</a><a href="/ai-repair">AI repair</a><a href="/compare">Compare</a><a href="/repo-guard">Repo gate</a>
+  </nav>
+</div></header>
+<section class="deck"><div class="wrap">
+  <h1>Mission 15 — Multi-repository repair benchmark</h1>
+  <p>4 pinned real defects across 3 open-source repositories outside pypa/packaging. Every number below is rendered from preserved backend JSON under <span class="mono">results/mission15/</span>; no stored verdict is hard-coded in this page.</p>
+</div></section>
+<main><div class="wrap">
+  <div id="error" class="card" hidden></div>
+  <div class="kpis" id="kpis"></div>
+
+  <section class="card">
+    <h2>Claim verifier</h2>
+    <p class="note">The backend re-hashes every generated patch, attempt result, gate result, manifest, pids control artifact, and clean-room result before reporting the claim below.</p>
+    <div id="claim"></div>
+  </section>
+
+  <section class="card">
+    <h2>Pinned targets and preserved attempts</h2>
+    <div class="scroll"><table id="targets"><thead><tr>
+      <th style="width:24%">Target / repository</th><th style="width:14%">Bug class</th><th style="width:11%">Baseline → upstream</th><th style="width:11%">Latest attempt</th><th style="width:8%">Targeted</th><th style="width:12%">Decision</th><th style="width:11%">Full suite (effective)</th><th style="width:9%">Patch SHA-256</th>
+    </tr></thead><tbody id="target-rows"></tbody></table></div>
+  </section>
+
+  <div class="grid">
+    <section class="card">
+      <h2>Thread-limit control</h2>
+      <div id="pids"></div>
+    </section>
+    <section class="card">
+      <h2>Clean-room reproduction</h2>
+      <div id="cleanroom"></div>
+    </section>
+  </div>
+
+  <section class="card">
+    <h2>Selected patch diffs</h2>
+    <div id="diffs"></div>
+  </section>
+
+  <section class="card">
+    <h2>Disclosed limits</h2>
+    <ul id="limits"></ul>
+    <p class="note"><a href="/api/mission15">/api/mission15</a> · <a href="/api/verify?claim=mission15_multi_repo">/api/verify?claim=mission15_multi_repo</a> · <a href="/api/workflow">/api/workflow</a></p>
+  </section>
+</div></main>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "");
+function el(tag, cls, text){const e=document.createElement(tag); if(cls)e.className=cls; if(text!==undefined)e.textContent=esc(text); return e;}
+function kv(k,v,cls){const d=el("div",""); const a=el("span","",k+": "); const b=el("b",cls||"",v); d.append(a,b); return d;}
+async function main(){
+  let d;
+  try{const r=await fetch("/api/mission15"); if(!r.ok) throw new Error("HTTP "+r.status); d=await r.json();}
+  catch(e){const box=$("error"); box.hidden=false; box.textContent="Could not load Mission 15 evidence: "+e.message; return;}
+  const t=d.totals||{};
+  const kpis=[["Targets",t.targets],["Independent repos",t.independent_repos],["Attempts",t.attempts],["Patches generated",t.patches_generated],["AWAIT_APPROVAL",t.targets_awaiting_approval],["Approved",t.approved],["Source repos changed",t.source_repos_changed]];
+  for(const [k,v] of kpis){const c=el("div","kpi"); c.append(el("small","",k),el("b","",v)); $("kpis").append(c);}
+  const claim=d.claim||{};
+  $("claim").append(el("span","tag "+(claim.supported?"ok":"bad"),claim.outcome||"?")," ",el("strong","",claim.label||""),el("p","note",claim.assertion||""));
+  const m=claim.measured||{};
+  $("claim").append(el("pre","",JSON.stringify({all_patch_digests_verified:m.all_patch_digests_verified,all_gate_checks_pass_except_human_approval:m.all_gate_checks_pass_except_human_approval,all_oracles_verified:m.all_oracles_verified,all_full_suites_passed:m.all_full_suites_passed,pids_control_verified:m.pids_control_verified,cleanroom_verified:m.cleanroom_verified,full_suite_counts_effective:m.full_suite_counts_effective},null,2)));
+  const effective = (m.full_suite_counts_effective||{});
+  for(const target of (d.targets||[])){
+    const sel=(target.attempts||[]).find(a=>a.attempt===target.selected_attempt)||{}; const tr=el("tr");
+    const c1=el("td"); c1.append(el("strong","",target.id),el("div","mono",target.repo_name+" · "+target.license),el("div","note",target.reference)); tr.append(c1);
+    tr.append(el("td","",target.category));
+    const c3=el("td"); const b=target.baseline_summary||{}, u=target.upstream_fix_summary||{}; c3.append(el("span","tag wait",`${b.passed}/${b.total} base`)," ",el("span","tag ok",`${u.passed}/${u.total} fix`)); tr.append(c3);
+    tr.append(el("td","",`attempt ${sel.attempt??"—"} · ${sel.status??"—"}`));
+    const ts=sel.targeted_summary||{}; tr.append(el("td","",`${ts.passed??"—"}/${ts.total??"—"}`));
+    const c6=el("td"); c6.append(el("span","tag "+(sel.decision==="AWAIT_APPROVAL"?"wait":"bad"),sel.decision||"—"),el("div","note",sel.failure_class||"")); tr.append(c6);
+    const fs=sel.full_suite_summary||{}; const eff=effective[target.id]; tr.append(el("td","",eff!==undefined?`${eff} passed`:`${fs.passed??"—"}/${fs.total??"—"}`));
+    tr.append(el("td","mono",(sel.generated_patch_sha256||"—").slice(0,16)));
+    $("target-rows").append(tr);
+  }
+  const pc=d.pids_control||{};
+  $("pids").append(el("p","note","Unpatched parent TestConcurrentTee spawning 100 threads:"));
+  $("pids").append(el("pre","",JSON.stringify({pids_64:(pc.unpatched_parent||{}).pids_64?.exit_code,pids_256:(pc.unpatched_parent||{}).pids_256?.exit_code,patched_full_suite:pc.patched_full_suite},null,2)));
+  const cr=d.cleanroom||{}; $("cleanroom").append(el("pre","",JSON.stringify({all_ok:cr.all_ok,prepare_ok:cr.prepare_ok,duration_s:cr.duration_s,image_id:cr.image_id,replay:(cr.replay||[]).map(r=>({target:r.target,gate_ok:r.gate_ok,full_suite:r.full_suite,full_suite_ok:r.full_suite_ok}))},null,2)));
+  for(const target of (d.targets||[])){
+    const sel=(target.attempts||[]).find(a=>a.attempt===target.selected_attempt)||{}; if(!sel.patch_text) continue;
+    $("diffs").append(el("h3","",target.id+" · "+target.allowed_files.join(", ")),el("pre","",sel.patch_text));
+  }
+  for(const lim of (d.limits||[])) $("limits").append(el("li","",lim));
+}
+main();
+</script>
+</body>
+</html>

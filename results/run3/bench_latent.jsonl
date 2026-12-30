@@ -1,0 +1,13 @@
+{"arm": "naive", "scenario": "bad_deploy", "seed": 100, "release": "v2-pd22a9704df28", "error_rate_with_inventory": {"v1": 0.0, "v2": 1.0}, "baseline": {"v1": 0.0, "v2": 1.0}, "latent_defect": false}
+{"arm": "firebreak", "scenario": "schema_drift", "seed": 100, "release": "v1-p7840791b6383", "error_rate_with_inventory": {"v1": 0.0, "v2": 0.0}, "baseline": {"v1": 0.0, "v2": 1.0}, "latent_defect": false}
+{"arm": "naive", "scenario": "bad_deploy", "seed": 101, "release": "v2-pd22a9704df28", "error_rate_with_inventory": {"v1": 0.0, "v2": 1.0}, "baseline": {"v1": 0.0, "v2": 1.0}, "latent_defect": false}
+{"arm": "firebreak", "scenario": "schema_drift", "seed": 101, "release": "v1-p7840791b6383", "error_rate_with_inventory": {"v1": 0.0, "v2": 0.0}, "baseline": {"v1": 0.0, "v2": 1.0}, "latent_defect": false}
+{"arm": "naive", "scenario": "bad_deploy", "seed": 102, "release": "v2-pd22a9704df28", "error_rate_with_inventory": {"v1": 0.0, "v2": 1.0}, "baseline": {"v1": 0.0, "v2": 1.0}, "latent_defect": false}
+{"arm": "firebreak", "scenario": "schema_drift", "seed": 102, "release": "v1-p7840791b6383", "error_rate_with_inventory": {"v1": 0.0, "v2": 0.0}, "baseline": {"v1": 0.0, "v2": 1.0}, "latent_defect": false}
+{"arm": "naive", "scenario": "schema_drift", "seed": 102, "release": "v1-p7840791b6383", "error_rate_with_inventory": {"v1": 0.0, "v2": 0.0}, "baseline": {"v1": 0.0, "v2": 1.0}, "latent_defect": false}
+{"arm": "naive", "scenario": "bad_deploy", "seed": 103, "release": "v2-pd22a9704df28", "error_rate_with_inventory": {"v1": 0.0, "v2": 1.0}, "baseline": {"v1": 0.0, "v2": 1.0}, "latent_defect": false}
+{"arm": "firebreak", "scenario": "schema_drift", "seed": 103, "release": "v1-p7840791b6383", "error_rate_with_inventory": {"v1": 0.0, "v2": 0.0}, "baseline": {"v1": 0.0, "v2": 1.0}, "latent_defect": false}
+{"arm": "naive", "scenario": "schema_drift", "seed": 103, "release": "v1-p7840791b6383", "error_rate_with_inventory": {"v1": 0.0, "v2": 0.0}, "baseline": {"v1": 0.0, "v2": 1.0}, "latent_defect": false}
+{"arm": "naive", "scenario": "bad_deploy", "seed": 104, "release": "v2-pd22a9704df28", "error_rate_with_inventory": {"v1": 0.0, "v2": 1.0}, "baseline": {"v1": 0.0, "v2": 1.0}, "latent_defect": false}
+{"arm": "firebreak", "scenario": "schema_drift", "seed": 104, "release": "v1-p7840791b6383", "error_rate_with_inventory": {"v1": 0.0, "v2": 0.0}, "baseline": {"v1": 0.0, "v2": 1.0}, "latent_defect": false}
+{"arm": "naive", "scenario": "schema_drift", "seed": 104, "release": "v1-p7840791b6383", "error_rate_with_inventory": {"v1": 0.0, "v2": 0.0}, "baseline": {"v1": 0.0, "v2": 1.0}, "latent_defect": false}

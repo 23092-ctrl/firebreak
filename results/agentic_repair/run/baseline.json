@@ -1,0 +1,40 @@
+{
+  "tests": [
+    "tests/test_itsdangerous/test_timed.py::TestTimestampSigner::test_malformed_future_timestamp",
+    "tests/test_itsdangerous/test_timed.py::TestTimestampSigner::test_malformed_timestamp",
+    "tests/test_itsdangerous/test_timed.py::TestTimestampSigner::test_timestamp_missing",
+    "tests/test_itsdangerous/test_timed.py::TestTimestampSigner::test_sig_error_date_signed",
+    "tests/test_itsdangerous/test_timed.py::TestTimestampSigner::test_max_age",
+    "tests/test_itsdangerous/test_timed.py::TestTimestampSigner::test_return_timestamp",
+    "tests/test_itsdangerous/test_timed.py::TestTimestampSigner::test_future_age"
+  ],
+  "exit_code": 1,
+  "timed_out": false,
+  "duration_s": 5.48,
+  "summary": {
+    "total": 7,
+    "passed": 6,
+    "failed": 1,
+    "errors": 0,
+    "skipped": 0
+  },
+  "failing_tests": [
+    "tests.test_itsdangerous.test_timed.TestTimestampSigner::test_malformed_future_timestamp"
+  ],
+  "stdout_tail": "F......                                                                  [100%]\n=================================== FAILURES ===================================\n_____________ TestTimestampSigner.test_malformed_future_timestamp ______________\ntests/test_itsdangerous/test_timed.py:77: in test_malformed_future_timestamp\n    signer.unsign(signed)\nsrc/itsdangerous/timed.py:127: in unsign\n    ts_dt = self.timestamp_to_datetime(ts_int)\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/itsdangerous/timed.py:47: in timestamp_to_datetime\n    return datetime.fromtimestamp(ts, tz=timezone.utc)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n/usr/local/lib/python3.14/site-packages/freezegun/api.py:392: in fromtimestamp\n    result = real_datetime.fromtimestamp(t, tz)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE   ValueError: year must be in 1..9999, not 695863352\n=========================== short test summary info ============================\nFAILED tests/test_itsdangerous/test_timed.py::TestTimestampSigner::test_malformed_future_timestamp\n1 failed, 6 passed in 0.52s\n\n",
+  "stderr_tail": "",
+  "isolation": {
+    "backend": "docker",
+    "image": "firebreak-sandbox:m15-multi",
+    "image_id": "sha256:f3425e2c4dfc7e013d6354bffdf0cd7cc955897bc8669ae58b4db461c3c155e9",
+    "network": "none",
+    "root_filesystem": "read-only",
+    "workspace_mount": "read-only",
+    "user": "65534:65534",
+    "capabilities": "ALL dropped",
+    "no_new_privileges": true,
+    "pids_limit": 64,
+    "memory_limit_mb": 512,
+    "cpu_limit": 1.0
+  }
+}

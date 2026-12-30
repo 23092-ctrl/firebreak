@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "updated_at": "2026-12-29T20:15:27Z",
+  "model": "google/gemini-3.6-flash",
+  "quota": 8,
+  "calls_started": 4,
+  "events": 5,
+  "last_event": {
+    "ts": "2026-12-29T20:15:27Z",
+    "event": "model_call",
+    "call_id": "04-repair-t2",
+    "role": "repair",
+    "model": "google/gemini-3.6-flash",
+    "exit_code": 1,
+    "timed_out": false,
+    "elapsed_s": 89.99,
+    "workspace_readonly": true,
+    "workspace_unchanged": true,
+    "response_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "usage": {
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "reasoning_tokens": 0,
+      "cost": 0.0
+    },
+    "artifact": "calls/04-repair-t2"
+  }
+}

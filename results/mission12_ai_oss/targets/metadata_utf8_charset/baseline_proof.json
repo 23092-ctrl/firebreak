@@ -1,0 +1,181 @@
+{
+  "allowed_tests": [
+    "tests/test_metadata.py::TestMetadata::test_from_email_description_content_type_lowercase_charset",
+    "tests/test_metadata.py::TestMetadata::test_valid_description_content_type",
+    "tests/test_metadata.py::TestMetadata::test_invalid_description_content_type",
+    "tests/test_metadata.py::TestMetadata::test_invalid_description_content_type_without_defects",
+    "tests/test_metadata.py::TestMetadata::test_invalid_charset_error_message"
+  ],
+  "passed": false,
+  "exit_code": 1,
+  "timed_out": false,
+  "duration_s": 2.61,
+  "cases": [
+    {
+      "name": "test_from_email_description_content_type_lowercase_charset",
+      "classname": "tests.test_metadata.TestMetadata",
+      "status": "failed",
+      "detail": "InvalidMetadata(\"'description-content-type' can only specify the UTF-8 charset, not 'utf-8'\") [single exception in ExceptionGroup]"
+    },
+    {
+      "name": "test_valid_description_content_type[text/plain]",
+      "classname": "tests.test_metadata.TestMetadata",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "name": "test_valid_description_content_type[TEXT/PLAIN]",
+      "classname": "tests.test_metadata.TestMetadata",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "name": "test_valid_description_content_type[text/x-rst]",
+      "classname": "tests.test_metadata.TestMetadata",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "name": "test_valid_description_content_type[text/markdown]",
+      "classname": "tests.test_metadata.TestMetadata",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "name": "test_valid_description_content_type[text/plain; charset=UTF-8]",
+      "classname": "tests.test_metadata.TestMetadata",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "name": "test_valid_description_content_type[text/plain; charset=utf-8]",
+      "classname": "tests.test_metadata.TestMetadata",
+      "status": "failed",
+      "detail": "packaging.metadata.InvalidMetadata: 'description-content-type' can only specify the UTF-8 charset, not 'utf-8'"
+    },
+    {
+      "name": "test_valid_description_content_type[text/plain; charset=Utf-8]",
+      "classname": "tests.test_metadata.TestMetadata",
+      "status": "failed",
+      "detail": "packaging.metadata.InvalidMetadata: 'description-content-type' can only specify the UTF-8 charset, not 'Utf-8'"
+    },
+    {
+      "name": "test_valid_description_content_type[text/x-rst; charset=UTF-8]",
+      "classname": "tests.test_metadata.TestMetadata",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "name": "test_valid_description_content_type[text/markdown; charset=UTF-8; variant=GFM]",
+      "classname": "tests.test_metadata.TestMetadata",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "name": "test_valid_description_content_type[text/markdown; charset=UTF-8; variant=CommonMark]",
+      "classname": "tests.test_metadata.TestMetadata",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "name": "test_valid_description_content_type[text/markdown; variant=GFM]",
+      "classname": "tests.test_metadata.TestMetadata",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "name": "test_valid_description_content_type[text/markdown; variant=CommonMark]",
+      "classname": "tests.test_metadata.TestMetadata",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "name": "test_invalid_description_content_type[application/json]",
+      "classname": "tests.test_metadata.TestMetadata",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "name": "test_invalid_description_content_type[text/plain; charset=ascii]",
+      "classname": "tests.test_metadata.TestMetadata",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "name": "test_invalid_description_content_type[text/markdown; variant=gfm]",
+      "classname": "tests.test_metadata.TestMetadata",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "name": "test_invalid_description_content_type[text/markdown; variant=commonmark]",
+      "classname": "tests.test_metadata.TestMetadata",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "name": "test_invalid_description_content_type[text/plain; {b}]",
+      "classname": "tests.test_metadata.TestMetadata",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "name": "test_invalid_description_content_type[text/plain; a}b]",
+      "classname": "tests.test_metadata.TestMetadata",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "name": "test_invalid_description_content_type[text/plain; x*]",
+      "classname": "tests.test_metadata.TestMetadata",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "name": "test_invalid_description_content_type_without_defects",
+      "classname": "tests.test_metadata.TestMetadata",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "name": "test_invalid_charset_error_message",
+      "classname": "tests.test_metadata.TestMetadata",
+      "status": "passed",
+      "detail": ""
+    }
+  ],
+  "summary": {
+    "total": 22,
+    "passed": 19,
+    "failed": 3,
+    "skipped": 0
+  },
+  "stdout_tail": "object at 0x7f52f88a0e20>\n        parameters = mappingproxy({'charset': 'utf-8'})\n        self       = <packaging.metadata._Validator object at 0x7f52f86c2550>\n        value      = 'text/plain; charset=utf-8'\n_ TestMetadata.test_valid_description_content_type[text/plain; charset=Utf-8] __\ntests/test_metadata.py:602: in test_valid_description_content_type\n    assert meta.description_content_type == content_type\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n        content_type = 'text/plain; charset=Utf-8'\n        meta       = <packaging.metadata.Metadata object at 0x7f52f88a0c00>\n        self       = <tests.test_metadata.TestMetadata object at 0x7f52f887b2f0>\nsrc/packaging/metadata.py:587: in __get__\n    value = converter(value)\n            ^^^^^^^^^^^^^^^^\n        _owner     = <class 'packaging.metadata.Metadata'>\n        cache      = {'_raw': {'description_content_type': 'text/plain; charset=Utf-8'}}\n        converter  = <bound method _Validator._process_description_content_type of <packaging.metadata._Validator object at 0x7f52f86c2550>>\n        instance   = <packaging.metadata.Metadata object at 0x7f52f88a0c00>\n        self       = <packaging.metadata._Validator object at 0x7f52f86c2550>\n        value      = 'text/plain; charset=Utf-8'\nsrc/packaging/metadata.py:672: in _process_description_content_type\n    raise self._invalid_metadata(\nE   packaging.metadata.InvalidMetadata: 'description-content-type' can only specify the UTF-8 charset, not 'Utf-8'\n        charset    = 'Utf-8'\n        content_type = 'text/plain'\n        content_type_header = 'text/plain; charset=\"Utf-8\"'\n        content_types = {'text/markdown', 'text/plain', 'text/x-rst'}\n        invalid_msg = \"'description-content-type' must be one of ['text/x-rst', 'text/markdown', 'text/plain'], not 'text/plain; char\n...[truncated 700 chars]",
+  "stderr_tail": "",
+  "isolation": {
+    "backend": "docker",
+    "image": "firebreak-sandbox:pytest-9.2.0",
+    "image_id": "sha256:9a60517cd7e52f98abab6d3b7c896ca3a8ff143e2c2bde5da831436470a4c4a0",
+    "network": "none",
+    "root_filesystem": "read-only",
+    "workspace_mount": "read-only",
+    "user": "65534:65534",
+    "capabilities": "ALL dropped",
+    "no_new_privileges": true,
+    "pids_limit": 64,
+    "memory_limit_mb": 128,
+    "cpu_limit": 1.0,
+    "tmpfs": "/tmp rw,noexec,nosuid,size=16m",
+    "host_environment_passed": false,
+    "host_writable_mounts": false,
+    "report_transport": "base64 over container stdout from size-limited tmpfs",
+    "container_name": "firebreak-sandbox-a7e40911ea58",
+    "disposable": true
+  },
+  "base_commit": "56f60d6dc11aea4cec366a43d66350b74e62d930",
+  "failing_tests": [
+    "test_from_email_description_content_type_lowercase_charset",
+    "test_valid_description_content_type[text/plain; charset=utf-8]",
+    "test_valid_description_content_type[text/plain; charset=Utf-8]"
+  ]
+}

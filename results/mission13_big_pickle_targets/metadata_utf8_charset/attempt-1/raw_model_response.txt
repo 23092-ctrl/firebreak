@@ -1,0 +1,10 @@
+{
+  "edits": [
+    {
+      "file": "src/packaging/metadata.py",
+      "old": "        charset = parameters.get(\"charset\", \"UTF-8\")\n        if charset != \"UTF-8\":\n            raise self._invalid_metadata(\n                f\"{self.raw_name!r} can only specify the UTF-8 charset, not {charset!r}\"\n            )",
+      "new": "        charset = parameters.get(\"charset\", \"UTF-8\")\n        if charset.upper() != \"UTF-8\":\n            raise self._invalid_metadata(\n                f\"{self.raw_name!r} can only specify the UTF-8 charset, not {charset!r}\"\n            )"
+    }
+  ],
+  "rationale": "Root cause: charset validation compared the parsed parameter value to \"UTF-8\" with case-sensitive equality, so valid RFC-compliant spellings like \"utf-8\"/\"Utf-8\" were rejected. Fix: compare case-insensitively (charset.upper()) while keeping the allowed charset restricted to UTF-8 and preserving the original value/error behavior."
+}

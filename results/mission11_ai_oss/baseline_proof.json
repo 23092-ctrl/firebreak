@@ -1,0 +1,92 @@
+{
+  "allowed_tests": [
+    "tests/test_markers.py::TestMarker::test_invalid_marker_defers_argument_formatting",
+    "tests/test_requirements.py::TestRequirementParsing::test_error_subclass_can_initialize_context",
+    "tests/test_markers.py::TestMarker::test_invalid_marker_manual_construction",
+    "tests/test_markers.py::TestMarker::test_invalid_marker_syntax_details",
+    "tests/test_requirements.py::TestRequirementParsing::test_error_manual_construction",
+    "tests/test_requirements.py::TestRequirementParsing::test_error_details_absent_for_non_syntax_error",
+    "tests/test_requirements.py::TestRequirementParsing::test_error_details_pickle"
+  ],
+  "passed": false,
+  "exit_code": 1,
+  "timed_out": false,
+  "duration_s": 3.02,
+  "cases": [
+    {
+      "name": "test_invalid_marker_defers_argument_formatting",
+      "classname": "tests.test_markers.TestMarker",
+      "status": "failed",
+      "detail": "AttributeError: 'Message' object has no attribute 'text'"
+    },
+    {
+      "name": "test_error_subclass_can_initialize_context",
+      "classname": "tests.test_requirements.TestRequirementParsing",
+      "status": "failed",
+      "detail": "AttributeError: 'LocatedError' object has no attribute 'filename'"
+    },
+    {
+      "name": "test_invalid_marker_manual_construction",
+      "classname": "tests.test_markers.TestMarker",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "name": "test_invalid_marker_syntax_details",
+      "classname": "tests.test_markers.TestMarker",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "name": "test_error_manual_construction",
+      "classname": "tests.test_requirements.TestRequirementParsing",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "name": "test_error_details_absent_for_non_syntax_error",
+      "classname": "tests.test_requirements.TestRequirementParsing",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "name": "test_error_details_pickle",
+      "classname": "tests.test_requirements.TestRequirementParsing",
+      "status": "passed",
+      "detail": ""
+    }
+  ],
+  "summary": {
+    "total": 7,
+    "passed": 5,
+    "failed": 2,
+    "skipped": 0
+  },
+  "stdout_tail": "lid_marker_defers_argument_formatting.<locals>.Message object at 0x7f7eee142e40>,)\n        message    = None\n        self       = InvalidMarker(<tests.test_markers.TestMarker.test_invalid_marker_defers_argument_formatting.<locals>.Message object at 0x7f7eee142e40>)\n        source     = None\n        span       = None\ntests/test_markers.py:399: in __str__\n    return self.text\n           ^^^^^^^^^\nE   AttributeError: 'Message' object has no attribute 'text'\n        self       = <tests.test_markers.TestMarker.test_invalid_marker_defers_argument_formatting.<locals>.Message object at 0x7f7eee142e40>\n______ TestRequirementParsing.test_error_subclass_can_initialize_context _______\ntests/test_requirements.py:420: in test_error_subclass_can_initialize_context\n    err = LocatedError(\"pyproject.toml\")\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n        LocatedError = <class 'tests.test_requirements.TestRequirementParsing.test_error_subclass_can_initialize_context.<locals>.LocatedError'>\n        self       = <tests.test_requirements.TestRequirementParsing object at 0x7f7eec946fd0>\ntests/test_requirements.py:414: in __init__\n    super().__init__(\"invalid requirement\")\n        __class__  = <class 'tests.test_requirements.TestRequirementParsing.test_error_subclass_can_initialize_context.<locals>.LocatedError'>\n        filename   = 'pyproject.toml'\n        self       = LocatedError('invalid requirement')\nsrc/packaging/requirements.py:64: in __init__\n    self.message: str = str(self) if message is None else message\n                        ^^^^^^^^^\n        __class__  = <class 'packaging.requirements.InvalidRequirement'>\n        args       = ('invalid requirement',)\n        message    = None\n        self       = LocatedError('invalid requirement')\n        source     = None\n        span      \n...[truncated 700 chars]",
+  "stderr_tail": "",
+  "isolation": {
+    "backend": "docker",
+    "image": "firebreak-sandbox:pytest-9.2.0",
+    "image_id": "sha256:9a60517cd7e52f98abab6d3b7c896ca3a8ff143e2c2bde5da831436470a4c4a0",
+    "network": "none",
+    "root_filesystem": "read-only",
+    "workspace_mount": "read-only",
+    "user": "65534:65534",
+    "capabilities": "ALL dropped",
+    "no_new_privileges": true,
+    "pids_limit": 64,
+    "memory_limit_mb": 128,
+    "cpu_limit": 1.0,
+    "tmpfs": "/tmp rw,noexec,nosuid,size=16m",
+    "host_environment_passed": false,
+    "host_writable_mounts": false,
+    "report_transport": "base64 over container stdout from size-limited tmpfs",
+    "container_name": "firebreak-sandbox-a61d23443c1d",
+    "disposable": true
+  },
+  "base_commit": "70dd0a1cb72caeea96063b3fe22bcf619bccc0e3",
+  "failing_tests": [
+    "test_invalid_marker_defers_argument_formatting",
+    "test_error_subclass_can_initialize_context"
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "generated_at": "2026-12-27T21:03:07Z",
+  "target": "itsdangerous_year_overflow",
+  "attempt": 2,
+  "model_requested": "opencode/big-pickle",
+  "prompt_version": "m15-multi-repo-json-v2",
+  "prompt_sha256": "09d2779f5aaaa00012806ef90ee979dd68a52ede51d565ac9a07af53830cc0e6",
+  "oracle_commit": "b56ee639d0d67717477eb1b5e5a8a8c3d6f49969",
+  "parent_commit": "3b762645dab2250933311f8612989a4075100659",
+  "feedback_from": 1,
+  "timeout_s": 240.0,
+  "isolated_dir_flag": true
+}

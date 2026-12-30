@@ -1,0 +1,22 @@
+SERVER_READY 8.18 llm
+INCIDENT_STARTED bad_deploy 1 INC-20261225-004137-92ec
+INCIDENT_DONE bad_deploy 1 INC-20261225-004137-92ec RESOLVED approvals= 0 wall= 173.85 exec= 169.441 detect= 0.008 fallback= False
+INCIDENT_STARTED bad_deploy 2 INC-20261225-004441-b0ee
+INCIDENT_DONE bad_deploy 2 INC-20261225-004441-b0ee RESOLVED approvals= 0 wall= 89.64 exec= 84.007 detect= 0.007 fallback= False
+INCIDENT_STARTED bad_deploy 3 INC-20261225-004619-2443
+INCIDENT_DONE bad_deploy 3 INC-20261225-004619-2443 RESOLVED approvals= 0 wall= 84.31 exec= 79.462 detect= 0.008 fallback= False
+INCIDENT_STARTED slow_dependency 1 INC-20261225-004751-10e1
+INCIDENT_DONE slow_dependency 1 INC-20261225-004751-10e1 RESOLVED approvals= 0 wall= 114.47 exec= 113.163 detect= 0.007 fallback= False
+INCIDENT_STARTED slow_dependency 2 INC-20261225-004955-a89f
+REHEARSAL_FAILED RuntimeError: GET /api/state: 500 Internal Server Error
+CLEANUP_ERROR ModuleNotFoundError("No module named 'firebreak'")
+SERVER_STOPPED
+Traceback (most recent call last):
+  File "/tmp/opencode/final_agent_rehearsal.py", line 288, in <module>
+    main()
+  File "/tmp/opencode/final_agent_rehearsal.py", line 207, in main
+    st = get("/api/state")
+         ^^^^^^^^^^^^^^^^^
+  File "/tmp/opencode/final_agent_rehearsal.py", line 37, in get
+    raise RuntimeError(f"GET {path}: {status} {data}")
+RuntimeError: GET /api/state: 500 Internal Server Error

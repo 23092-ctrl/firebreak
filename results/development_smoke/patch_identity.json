@@ -1,0 +1,48 @@
+{
+  "ok": true,
+  "failing_replayed": 27,
+  "regression_replayed": 30,
+  "verdict_passed": true,
+  "verdict_checks": [
+    "V1_failing_requests_recovered:PASS",
+    "V2_no_regression:PASS",
+    "V3_latency_slo:PASS",
+    "V4_no_new_error_classes:PASS",
+    "V5_data_integrity:PASS",
+    "V6_backward_compatible:PASS"
+  ],
+  "original": {
+    "action_hash": "4bcb015699a1",
+    "specs_hash": "127d7ae2f7781658",
+    "release": "v1-p4bcb015699a1",
+    "gate_decision": "PROMOTE",
+    "checks": [
+      "P1_ownership:PASS",
+      "P2_patch_size:PASS",
+      "P3_patch_content:PASS",
+      "P5_shadow_proof:PASS",
+      "P6_attempt_budget:PASS",
+      "P7_human_approval:PASS"
+    ]
+  },
+  "modified_after_verification": {
+    "action_hash": "347e5ba34c0d",
+    "specs_hash": "ee60bace1fd6c277",
+    "release": "v1-p347e5ba34c0d",
+    "proof_hash_used": "127d7ae2f7781658",
+    "gate_decision": "REJECT",
+    "checks": [
+      "P1_ownership:PASS",
+      "P2_patch_size:PASS",
+      "P3_patch_content:PASS",
+      "P5_shadow_proof:FAIL",
+      "P6_attempt_budget:PASS",
+      "P7_human_approval:PASS"
+    ],
+    "p5_detail": [
+      "shadow verdict belongs to a different candidate (hash mismatch)"
+    ]
+  },
+  "production_checkout_release": "v1",
+  "production_inventory_release": "v2"
+}

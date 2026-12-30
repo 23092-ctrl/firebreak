@@ -1,0 +1,5 @@
+{
+  "decision": "ACCEPT",
+  "summary": "Patch correctly fixes the empty-iterable off-by-one padding by making windowed() fill short windows with the existing _marker sentinel, so marker stripping yields no args and pred is not called; non-empty cases are unaffected because padding already makes every window full.",
+  "findings": []
+}

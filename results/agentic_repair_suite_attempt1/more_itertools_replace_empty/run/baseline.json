@@ -1,0 +1,40 @@
+{
+  "tests": [
+    "tests/test_more.py::ReplaceTests::test_empty_iterable_window_size",
+    "tests/test_more.py::ReplaceTests::test_empty_iterable_window_size_match",
+    "tests/test_more.py::ReplaceTests::test_window_size_large",
+    "tests/test_more.py::ReplaceTests::test_window_size_zero",
+    "tests/test_more.py::ReplaceTests::test_window_size_count",
+    "tests/test_more.py::ReplaceTests::test_iterable_substitutes"
+  ],
+  "exit_code": 1,
+  "timed_out": false,
+  "duration_s": 5.63,
+  "summary": {
+    "total": 6,
+    "passed": 4,
+    "failed": 2,
+    "errors": 0,
+    "skipped": 0
+  },
+  "failing_tests": [
+    "tests.test_more.ReplaceTests::test_empty_iterable_window_size",
+    "tests.test_more.ReplaceTests::test_empty_iterable_window_size_match"
+  ],
+  "stdout_tail": ".F....                                                                [100%]\n=================================== FAILURES ===================================\n_________ ReplaceTests.test_empty_iterable_window_size (window_size=2) _________\ntests/test_more.py:4268: in test_empty_iterable_window_size\n    self.assertEqual(actual, [])\nE   AssertionError: Lists differ: [None] != []\nE   \nE   First list contains 1 additional elements.\nE   First extra element 0:\nE   None\nE   \nE   - [None]\nE   + []\n_________ ReplaceTests.test_empty_iterable_window_size (window_size=3) _________\ntests/test_more.py:4268: in test_empty_iterable_window_size\n    self.assertEqual(actual, [])\nE   AssertionError: Lists differ: [None] != []\nE   \nE   First list contains 1 additional elements.\nE   First extra element 0:\nE   None\nE   \nE   - [None]\nE   + []\n______________ ReplaceTests.test_empty_iterable_window_size_match ______________\ntests/test_more.py:4275: in test_empty_iterable_window_size_match\n    self.assertEqual(actual, [])\nE   AssertionError: Lists differ: [9] != []\nE   \nE   First list contains 1 additional elements.\nE   First extra element 0:\nE   9\nE   \nE   - [9]\nE   ?  -\nE   \nE   + []\n=========================== short test summary info ============================\nSUBFAILED(window_size=2) tests/test_more.py::ReplaceTests::test_empty_iterable_window_size\nSUBFAILED(window_size=3) tests/test_more.py::ReplaceTests::test_empty_iterable_window_size\nFAILED tests/test_more.py::ReplaceTests::test_empty_iterable_window_size_match\n3 failed, 5 passed, 1 subtests passed in 1.91s\n\n",
+  "stderr_tail": "",
+  "isolation": {
+    "backend": "docker",
+    "image": "firebreak-sandbox:m15-multi",
+    "image_id": "sha256:f3425e2c4dfc7e013d6354bffdf0cd7cc955897bc8669ae58b4db461c3c155e9",
+    "network": "none",
+    "root_filesystem": "read-only",
+    "workspace_mount": "read-only",
+    "user": "65534:65534",
+    "capabilities": "ALL dropped",
+    "no_new_privileges": true,
+    "pids_limit": 64,
+    "memory_limit_mb": 512,
+    "cpu_limit": 1.0
+  }
+}

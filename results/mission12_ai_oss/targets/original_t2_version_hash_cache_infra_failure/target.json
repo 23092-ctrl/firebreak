@@ -1,0 +1,166 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-12-26T12:15:09Z",
+  "target": {
+    "label": "Hashing a _TrimmedRelease raises AttributeError",
+    "parent": "9d4927b661d44a5a74d31890c9a777838fe31760",
+    "fix": "a33b2941bf334823ab48b059611158d37da5846e",
+    "fix_pr": "https://github.com/pypa/packaging/pull/1242",
+    "upstream_version_describe": "26.2-97-g9d4927b",
+    "allowed": [
+      "src/packaging/version.py"
+    ],
+    "test_files": [
+      "tests/test_version.py"
+    ],
+    "regression_tests": [
+      "tests/test_version.py::test_trimmed_release_hash_from_unhashed_version",
+      "tests/test_version.py::test_trimmed_release_hash_from_prehashed_version"
+    ],
+    "existing_tests": [
+      "tests/test_version.py::TestVersion::test_version_hash",
+      "tests/test_version.py::TestVersion::test_version_hash_with_warm_key_cache",
+      "tests/test_version.py::TestVersion::test_base_version_hash"
+    ],
+    "bug_description": "_TrimmedRelease is an internal Version subclass constructed from an existing Version. Hashing a _TrimmedRelease should return the same hash as the source Version whether the source was never hashed or was already hashed. At this commit hash(_TrimmedRelease(Version('1.0'))) raises AttributeError because copy construction does not leave the new instance fully usable for hashing. Fix the class so hashing works in both cases without breaking Version behavior.",
+    "id": "version_hash_cache",
+    "test_nodes": [
+      "tests/test_version.py::test_trimmed_release_hash_from_unhashed_version",
+      "tests/test_version.py::test_trimmed_release_hash_from_prehashed_version",
+      "tests/test_version.py::TestVersion::test_version_hash",
+      "tests/test_version.py::TestVersion::test_version_hash_with_warm_key_cache",
+      "tests/test_version.py::TestVersion::test_base_version_hash"
+    ]
+  },
+  "repository": "https://github.com/pypa/packaging",
+  "license": "BSD-2-Clause AND Apache-2.0",
+  "upstream_parent_commit": "9d4927b661d44a5a74d31890c9a777838fe31760",
+  "upstream_fix_commit": "a33b2941bf334823ab48b059611158d37da5846e",
+  "upstream_fix_pr": "https://github.com/pypa/packaging/pull/1242",
+  "upstream_parent_describe": "26.2-97-g9d4927b",
+  "upstream_fix_subject": "fix(version): set _hash_cache when copying a Version in _TrimmedRelease (#1242)",
+  "oracle_commit": "04855efcc4a87e9e8eeb3cf97e58965fb646b103",
+  "oracle_description": "Pinned parent commit plus only the complete upstream test file(s) from the fix commit; production source is unpatched parent source.",
+  "oracle_overlay_patch_sha256": "0050813216231744ae6cc17e4ec90abcf73567e7b87dca6dd515b6812b45f80b",
+  "oracle_overlay_patch": "diff --git a/tests/test_version.py b/tests/test_version.py\nindex 06ad917..e4381f9 100644\n--- a/tests/test_version.py\n+++ b/tests/test_version.py\n@@ -18,6 +18,7 @@ from packaging.version import (\n     InvalidVersion,\n     Version,\n     _BaseVersion,\n+    _TrimmedRelease,\n     _VersionReplace,\n     parse,\n )\n@@ -1429,3 +1430,20 @@ def test_structures_shim_repr() -> None:\n     # Cover the __repr__ methods on the backward-compatibility shim classes.\n     assert repr(Infinity) == \"Infinity\"\n     assert repr(NegativeInfinity) == \"-Infinity\"\n+\n+\n+def test_trimmed_release_hash_from_unhashed_version() -> None:\n+    # Regression test for GH-1239: hashing a _TrimmedRelease built from a fresh\n+    # Version must not raise AttributeError from the uncopied _hash_cache slot.\n+    v = Version(\"1.0\")\n+    tr = _TrimmedRelease(v)\n+    assert hash(tr) == hash(v)\n+\n+\n+def test_trimmed_release_hash_from_prehashed_version() -> None:\n+    # Hashing a _TrimmedRelease built from a Version whose hash has already\n+    # been computed and cached must also work correctly.\n+    v = Version(\"1.0\")\n+    _ = hash(v)  # Populate the hash cache on the source Version.\n+    tr = _TrimmedRelease(v)\n+    assert hash(tr) == hash(v)\n",
+  "baseline_script_runtime_s": 0.0,
+  "target_source_unchanged_before": {
+    "head": "04855efcc4a87e9e8eeb3cf97e58965fb646b103",
+    "status": ""
+  },
+  "target_source_unchanged_after": {
+    "head": "04855efcc4a87e9e8eeb3cf97e58965fb646b103",
+    "status": ""
+  },
+  "target_source_unchanged": true,
+  "baseline": {
+    "allowed_tests": [
+      "tests/test_version.py::test_trimmed_release_hash_from_unhashed_version",
+      "tests/test_version.py::test_trimmed_release_hash_from_prehashed_version",
+      "tests/test_version.py::TestVersion::test_version_hash",
+      "tests/test_version.py::TestVersion::test_version_hash_with_warm_key_cache",
+      "tests/test_version.py::TestVersion::test_base_version_hash"
+    ],
+    "passed": false,
+    "exit_code": 4,
+    "timed_out": false,
+    "duration_s": 2.26,
+    "cases": [
+      {
+        "name": "tests.test_version",
+        "classname": "",
+        "status": "failed",
+        "detail": "collection failure"
+      }
+    ],
+    "summary": {
+      "total": 1,
+      "passed": 0,
+      "failed": 1,
+      "skipped": 0
+    },
+    "stdout_tail": "\n==================================== ERRORS ====================================\n____________________ ERROR collecting tests/test_version.py ____________________\nImportError while importing test module '/workspace/tests/test_version.py'.\nHint: make sure your test modules/packages have valid Python names.\nTraceback:\n/usr/local/lib/python3.14/importlib/__init__.py:88: in import_module\n    return _bootstrap._gcd_import(name[level:], package, level)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\ntests/test_version.py:13: in <module>\n    import pretend\nE   ModuleNotFoundError: No module named 'pretend'\n=========================== short test summary info ============================\nERROR tests/test_version.py\n1 error in 0.39s\n",
+    "stderr_tail": "ERROR: found no collectors for /workspace/tests/test_version.py::test_trimmed_release_hash_from_unhashed_version\n\nERROR: found no collectors for /workspace/tests/test_version.py::test_trimmed_release_hash_from_prehashed_version\n\nERROR: found no collectors for /workspace/tests/test_version.py::TestVersion::test_version_hash\n\nERROR: found no collectors for /workspace/tests/test_version.py::TestVersion::test_version_hash_with_warm_key_cache\n\nERROR: found no collectors for /workspace/tests/test_version.py::TestVersion::test_base_version_hash\n\n",
+    "isolation": {
+      "backend": "docker",
+      "image": "firebreak-sandbox:pytest-9.2.0",
+      "image_id": "sha256:9a60517cd7e52f98abab6d3b7c896ca3a8ff143e2c2bde5da831436470a4c4a0",
+      "network": "none",
+      "root_filesystem": "read-only",
+      "workspace_mount": "read-only",
+      "user": "65534:65534",
+      "capabilities": "ALL dropped",
+      "no_new_privileges": true,
+      "pids_limit": 64,
+      "memory_limit_mb": 128,
+      "cpu_limit": 1.0,
+      "tmpfs": "/tmp rw,noexec,nosuid,size=16m",
+      "host_environment_passed": false,
+      "host_writable_mounts": false,
+      "report_transport": "base64 over container stdout from size-limited tmpfs",
+      "container_name": "firebreak-sandbox-87c5f758ab73",
+      "disposable": true
+    },
+    "base_commit": "04855efcc4a87e9e8eeb3cf97e58965fb646b103",
+    "failing_tests": [
+      "tests.test_version"
+    ]
+  },
+  "baseline_fails_selected_regression_tests": false,
+  "upstream_fix_proof": {
+    "allowed_tests": [
+      "tests/test_version.py::test_trimmed_release_hash_from_unhashed_version",
+      "tests/test_version.py::test_trimmed_release_hash_from_prehashed_version",
+      "tests/test_version.py::TestVersion::test_version_hash",
+      "tests/test_version.py::TestVersion::test_version_hash_with_warm_key_cache",
+      "tests/test_version.py::TestVersion::test_base_version_hash"
+    ],
+    "passed": false,
+    "exit_code": 4,
+    "timed_out": false,
+    "duration_s": 2.22,
+    "cases": [
+      {
+        "name": "tests.test_version",
+        "classname": "",
+        "status": "failed",
+        "detail": "collection failure"
+      }
+    ],
+    "summary": {
+      "total": 1,
+      "passed": 0,
+      "failed": 1,
+      "skipped": 0
+    },
+    "stdout_tail": "\n==================================== ERRORS ====================================\n____________________ ERROR collecting tests/test_version.py ____________________\nImportError while importing test module '/workspace/tests/test_version.py'.\nHint: make sure your test modules/packages have valid Python names.\nTraceback:\n/usr/local/lib/python3.14/importlib/__init__.py:88: in import_module\n    return _bootstrap._gcd_import(name[level:], package, level)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\ntests/test_version.py:13: in <module>\n    import pretend\nE   ModuleNotFoundError: No module named 'pretend'\n=========================== short test summary info ============================\nERROR tests/test_version.py\n1 error in 0.37s\n",
+    "stderr_tail": "ERROR: found no collectors for /workspace/tests/test_version.py::test_trimmed_release_hash_from_unhashed_version\n\nERROR: found no collectors for /workspace/tests/test_version.py::test_trimmed_release_hash_from_prehashed_version\n\nERROR: found no collectors for /workspace/tests/test_version.py::TestVersion::test_version_hash\n\nERROR: found no collectors for /workspace/tests/test_version.py::TestVersion::test_version_hash_with_warm_key_cache\n\nERROR: found no collectors for /workspace/tests/test_version.py::TestVersion::test_base_version_hash\n\n",
+    "isolation": {
+      "backend": "docker",
+      "image": "firebreak-sandbox:pytest-9.2.0",
+      "image_id": "sha256:9a60517cd7e52f98abab6d3b7c896ca3a8ff143e2c2bde5da831436470a4c4a0",
+      "network": "none",
+      "root_filesystem": "read-only",
+      "workspace_mount": "read-only",
+      "user": "65534:65534",
+      "capabilities": "ALL dropped",
+      "no_new_privileges": true,
+      "pids_limit": 64,
+      "memory_limit_mb": 128,
+      "cpu_limit": 1.0,
+      "tmpfs": "/tmp rw,noexec,nosuid,size=16m",
+      "host_environment_passed": false,
+      "host_writable_mounts": false,
+      "report_transport": "base64 over container stdout from size-limited tmpfs",
+      "container_name": "firebreak-sandbox-cf7da81206b3",
+      "disposable": true
+    },
+    "commit": "a33b2941bf334823ab48b059611158d37da5846e",
+    "failing_tests": [
+      "tests.test_version"
+    ]
+  },
+  "upstream_fix_passes_selected_tests": false,
+  "upstream_fix_source_unchanged": true,
+  "candidate_origin_policy": "AI model output is generated in immutable attempt directories; upstream fix is never provided to the model and no manual correction is allowed."
+}

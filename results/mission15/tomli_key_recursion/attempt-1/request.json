@@ -1,0 +1,13 @@
+{
+  "generated_at": "2026-12-27T21:13:20Z",
+  "target": "tomli_key_recursion",
+  "attempt": 1,
+  "model_requested": "opencode/big-pickle",
+  "prompt_version": "m15-multi-repo-json-v2",
+  "prompt_sha256": "0d8b7f48d2de8083e1d19cbddc9ca4b36b2f733b26565ce40ee35fbaa7ce106a",
+  "oracle_commit": "278545e0106832f23c4be0f76ae8b04be62862b2",
+  "parent_commit": "c20c49113890c226ffb27a67befe20d14fcf0c73",
+  "feedback_from": null,
+  "timeout_s": 240.0,
+  "isolated_dir_flag": true
+}

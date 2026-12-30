@@ -1,0 +1,284 @@
+{
+  "allowed_tests": [
+    "tests/test_requirements.py::TestRequirementParsing::test_nonempty_arbitrary_version",
+    "tests/test_requirements.py::TestRequirementParsing::test_empty_specifier",
+    "tests/test_requirements.py::TestRequirementParsing::test_error_when_specifier_set_rejects_parsed_specifier",
+    "tests/test_requirements.py::test_requirement_specifier_construction"
+  ],
+  "passed": true,
+  "exit_code": 0,
+  "timed_out": false,
+  "duration_s": 2.46,
+  "cases": [
+    {
+      "name": "test_nonempty_arbitrary_version[===bar===]",
+      "classname": "tests.test_requirements.TestRequirementParsing",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "name": "test_nonempty_arbitrary_version[===arbitrarystring,>=1]",
+      "classname": "tests.test_requirements.TestRequirementParsing",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "name": "test_nonempty_arbitrary_version[>=1,===arbitrarystring]",
+      "classname": "tests.test_requirements.TestRequirementParsing",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "name": "test_nonempty_arbitrary_version[===arbitrarystring,>= 1]",
+      "classname": "tests.test_requirements.TestRequirementParsing",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "name": "test_nonempty_arbitrary_version[===arbitrarystring, >=1]",
+      "classname": "tests.test_requirements.TestRequirementParsing",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "name": "test_nonempty_arbitrary_version[===arbitrarystring , != 1.0]",
+      "classname": "tests.test_requirements.TestRequirementParsing",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "name": "test_nonempty_arbitrary_version[ (===arbitrarystring,>= 1)]",
+      "classname": "tests.test_requirements.TestRequirementParsing",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "name": "test_nonempty_arbitrary_version[===arbitrarystring,>= 1 ; python_version >= '3']",
+      "classname": "tests.test_requirements.TestRequirementParsing",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "name": "test_empty_specifier",
+      "classname": "tests.test_requirements.TestRequirementParsing",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "name": "test_error_when_specifier_set_rejects_parsed_specifier",
+      "classname": "tests.test_requirements.TestRequirementParsing",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "name": "test_requirement_specifier_construction[None-]",
+      "classname": "tests.test_requirements",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "name": "test_requirement_specifier_construction[None-==1.0]",
+      "classname": "tests.test_requirements",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "name": "test_requirement_specifier_construction[None-!=1.0.*]",
+      "classname": "tests.test_requirements",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "name": "test_requirement_specifier_construction[None-~=1.2]",
+      "classname": "tests.test_requirements",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "name": "test_requirement_specifier_construction[None->1.0,<2]",
+      "classname": "tests.test_requirements",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "name": "test_requirement_specifier_construction[None->=1.0,<=2]",
+      "classname": "tests.test_requirements",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "name": "test_requirement_specifier_construction[None-==01!1.0+ABC]",
+      "classname": "tests.test_requirements",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "name": "test_requirement_specifier_construction[None->=\\n1.0]",
+      "classname": "tests.test_requirements",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "name": "test_requirement_specifier_construction[None->=1.0,>=1.0,]",
+      "classname": "tests.test_requirements",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "name": "test_requirement_specifier_construction[None-===opaque,>=1.0]",
+      "classname": "tests.test_requirements",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "name": "test_requirement_specifier_construction[False-]",
+      "classname": "tests.test_requirements",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "name": "test_requirement_specifier_construction[False-==1.0]",
+      "classname": "tests.test_requirements",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "name": "test_requirement_specifier_construction[False-!=1.0.*]",
+      "classname": "tests.test_requirements",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "name": "test_requirement_specifier_construction[False-~=1.2]",
+      "classname": "tests.test_requirements",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "name": "test_requirement_specifier_construction[False->1.0,<2]",
+      "classname": "tests.test_requirements",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "name": "test_requirement_specifier_construction[False->=1.0,<=2]",
+      "classname": "tests.test_requirements",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "name": "test_requirement_specifier_construction[False-==01!1.0+ABC]",
+      "classname": "tests.test_requirements",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "name": "test_requirement_specifier_construction[False->=\\n1.0]",
+      "classname": "tests.test_requirements",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "name": "test_requirement_specifier_construction[False->=1.0,>=1.0,]",
+      "classname": "tests.test_requirements",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "name": "test_requirement_specifier_construction[False-===opaque,>=1.0]",
+      "classname": "tests.test_requirements",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "name": "test_requirement_specifier_construction[True-]",
+      "classname": "tests.test_requirements",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "name": "test_requirement_specifier_construction[True-==1.0]",
+      "classname": "tests.test_requirements",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "name": "test_requirement_specifier_construction[True-!=1.0.*]",
+      "classname": "tests.test_requirements",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "name": "test_requirement_specifier_construction[True-~=1.2]",
+      "classname": "tests.test_requirements",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "name": "test_requirement_specifier_construction[True->1.0,<2]",
+      "classname": "tests.test_requirements",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "name": "test_requirement_specifier_construction[True->=1.0,<=2]",
+      "classname": "tests.test_requirements",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "name": "test_requirement_specifier_construction[True-==01!1.0+ABC]",
+      "classname": "tests.test_requirements",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "name": "test_requirement_specifier_construction[True->=\\n1.0]",
+      "classname": "tests.test_requirements",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "name": "test_requirement_specifier_construction[True->=1.0,>=1.0,]",
+      "classname": "tests.test_requirements",
+      "status": "passed",
+      "detail": ""
+    },
+    {
+      "name": "test_requirement_specifier_construction[True-===opaque,>=1.0]",
+      "classname": "tests.test_requirements",
+      "status": "passed",
+      "detail": ""
+    }
+  ],
+  "summary": {
+    "total": 40,
+    "passed": 40,
+    "failed": 0,
+    "skipped": 0
+  },
+  "stdout_tail": "........................................                                 [100%]\n40 passed in 0.68s\n",
+  "stderr_tail": "",
+  "isolation": {
+    "backend": "docker",
+    "image": "firebreak-sandbox:pytest-9.2.0",
+    "image_id": "sha256:9a60517cd7e52f98abab6d3b7c896ca3a8ff143e2c2bde5da831436470a4c4a0",
+    "network": "none",
+    "root_filesystem": "read-only",
+    "workspace_mount": "read-only",
+    "user": "65534:65534",
+    "capabilities": "ALL dropped",
+    "no_new_privileges": true,
+    "pids_limit": 64,
+    "memory_limit_mb": 128,
+    "cpu_limit": 1.0,
+    "tmpfs": "/tmp rw,noexec,nosuid,size=16m",
+    "host_environment_passed": false,
+    "host_writable_mounts": false,
+    "report_transport": "base64 over container stdout from size-limited tmpfs",
+    "container_name": "firebreak-sandbox-9fc7ffc39334",
+    "disposable": true
+  },
+  "commit": "5a7d3386d2777180a381eb947f21293124ce8df5",
+  "failing_tests": []
+}

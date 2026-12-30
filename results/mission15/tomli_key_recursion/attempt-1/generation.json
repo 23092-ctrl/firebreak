@@ -1,0 +1,14 @@
+{
+  "generated_at": "2026-12-27T21:14:01Z",
+  "requested_model": "opencode/big-pickle",
+  "prompt_version": "m15-multi-repo-json-v2",
+  "raw_response_sha256": "3c17e8f68cf51d6955da8357243309a55ab3d2e27257688b4570c2b62851a35d",
+  "generated_patch_sha256": "a9016ddbb3a30ecb1432eecc4a805c95d040046310fdf05d9551b74d1d3126b2",
+  "changed_files": [
+    "src/tomli/_parser.py"
+  ],
+  "changed_file_sha256": {
+    "src/tomli/_parser.py": "edc76d6dc5d776482d80d3eb566303636674bc0d70a0b1165fcf09a4827927ab"
+  },
+  "manual_rewrite": false
+}

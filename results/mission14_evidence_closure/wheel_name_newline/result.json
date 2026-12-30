@@ -1,0 +1,43 @@
+{
+  "target_id": "wheel_name_newline",
+  "attempt": "attempt-2",
+  "repository": "https://github.com/pypa/packaging",
+  "parent_commit": "9c6f09ba6b313a561d6a64d988647ff3115e82ae",
+  "fix_commit": "8af75907bf1140071a6a706874fcf1d73cc39c71",
+  "oracle_commit": "1da77fe948aac767a15c84aafe47a48fc78d81bf",
+  "recorded_oracle_commit": "1da77fe948aac767a15c84aafe47a48fc78d81bf",
+  "oracle_matches_recorded": true,
+  "patch_sha256": "61b55c89f55cd273f6ac53164530092e09a5ad38b9d0a74ee292cdfbf72d0ab4",
+  "previous_decision": "AWAIT_APPROVAL",
+  "previous_approved": false,
+  "approved": false,
+  "source_repo_changed": false,
+  "exit_code": 0,
+  "timed_out": false,
+  "duration_s": 159.12,
+  "packaging_file": "/workspace/src/packaging/__init__.py",
+  "candidate_code_imported": true,
+  "summary": {
+    "total": 62334,
+    "passed": 62334,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "failures": []
+  },
+  "isolation": {
+    "backend": "docker",
+    "image": "firebreak-sandbox:pypa-full",
+    "image_id": "sha256:58a2e306216caa6d77f27f108aa70dcdfe070252b127af1cacabffecd316b4fe",
+    "network": "none",
+    "root_filesystem": "read-only",
+    "workspace_mount": "read-only",
+    "user": "65534:65534",
+    "capabilities": "ALL dropped",
+    "no_new_privileges": true,
+    "pids_limit": 64,
+    "memory_limit_mb": 1024,
+    "cpu_limit": 1.0,
+    "tmpfs": "/tmp rw,noexec,nosuid,size=128m"
+  }
+}

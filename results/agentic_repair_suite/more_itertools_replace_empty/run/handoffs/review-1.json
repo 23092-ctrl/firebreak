@@ -1,0 +1,5 @@
+{
+  "decision": "ACCEPT",
+  "summary": "The one-line fix correctly makes windowed() pad short windows with the existing _marker sentinel (not None), so the empty-iterable/window_size>1 case produces only marker-filled windows that replace() already strips, yielding no items and making zero pred() calls. For any non-empty iterable, chain(iterable, repeat(_marker, window_size-1)) always supplies >=window_size items, so windowed() never takes its partial/fillvalue branch (and with step=1 padding is empty); behavior is unchanged. Change is scoped to the allowed function/file and matches the reported defect and passing targeted tests.",
+  "findings": []
+}

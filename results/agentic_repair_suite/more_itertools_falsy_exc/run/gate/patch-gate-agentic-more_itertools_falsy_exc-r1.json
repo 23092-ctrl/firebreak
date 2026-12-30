@@ -1,0 +1,621 @@
+{
+  "schema_version": 1,
+  "run_id": "agentic-more_itertools_falsy_exc-r1",
+  "generated_at": "2026-12-29T22:15:05Z",
+  "mode": "external",
+  "scenario": "unified_diff_patch_gate",
+  "repo_label": "more-itertools/more-itertools more_itertools_falsy_exc at 9ed3dbb0ae52",
+  "runtime_s": 11.07,
+  "source": {
+    "base_commit": "d07df15d91fac5155bab243a89c22438b865cf5f",
+    "base_ref": "d07df15d91fac5155bab243a89c22438b865cf5f",
+    "tests_allowlist": [
+      "tests/test_more.py::OneTests::test_falsy_custom_exception",
+      "tests/test_more.py::OneTests::test_too_long_does_not_evaluate_repr",
+      "tests/test_more.py::OneTests::test_basic",
+      "tests/test_more.py::OneTests::test_too_short_new",
+      "tests/test_more.py::OneTests::test_too_long",
+      "tests/test_more.py::OneTests::test_too_long_default_message",
+      "tests/test_more.py::OnlyTests::test_falsy_custom_exception",
+      "tests/test_more.py::OnlyTests::test_too_long_does_not_evaluate_repr",
+      "tests/test_more.py::OnlyTests::test_custom_exception",
+      "tests/test_more.py::OnlyTests::test_default_exception_message"
+    ],
+    "allowed_paths": [
+      "more_itertools/more.py"
+    ],
+    "pythonpath": ".",
+    "source_repo_unchanged": true,
+    "baseline_test_proof": {
+      "passed": false,
+      "summary": {
+        "total": 10,
+        "passed": 6,
+        "failed": 4,
+        "skipped": 0
+      },
+      "cases": [
+        {
+          "name": "test_falsy_custom_exception",
+          "classname": "tests.test_more.OneTests",
+          "status": "failed",
+          "detail": "ValueError: Expected exactly one item in iterable, but got 0, 1, and perhaps more."
+        },
+        {
+          "name": "test_too_long_does_not_evaluate_repr",
+          "classname": "tests.test_more.OneTests",
+          "status": "failed",
+          "detail": "RuntimeError: repr should not be called"
+        },
+        {
+          "name": "test_basic",
+          "classname": "tests.test_more.OneTests",
+          "status": "passed",
+          "detail": ""
+        },
+        {
+          "name": "test_too_short_new",
+          "classname": "tests.test_more.OneTests",
+          "status": "passed",
+          "detail": ""
+        },
+        {
+          "name": "test_too_long",
+          "classname": "tests.test_more.OneTests",
+          "status": "passed",
+          "detail": ""
+        },
+        {
+          "name": "test_too_long_default_message",
+          "classname": "tests.test_more.OneTests",
+          "status": "passed",
+          "detail": ""
+        },
+        {
+          "name": "test_falsy_custom_exception",
+          "classname": "tests.test_more.OnlyTests",
+          "status": "failed",
+          "detail": "ValueError: Expected exactly one item in iterable, but got 1, 2, and perhaps more."
+        },
+        {
+          "name": "test_too_long_does_not_evaluate_repr",
+          "classname": "tests.test_more.OnlyTests",
+          "status": "failed",
+          "detail": "RuntimeError: repr should not be called"
+        },
+        {
+          "name": "test_custom_exception",
+          "classname": "tests.test_more.OnlyTests",
+          "status": "passed",
+          "detail": ""
+        },
+        {
+          "name": "test_default_exception_message",
+          "classname": "tests.test_more.OnlyTests",
+          "status": "passed",
+          "detail": ""
+        }
+      ],
+      "stdout_tail": "st_falsy_custom_exception _____________________\ntests/test_more.py:802: in test_falsy_custom_exception\n    self.assertRaises(\ntests/test_more.py:803: in <lambda>\n    FalsyError, lambda: mi.one(count(), too_long=too_long)\n                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nmore_itertools/more.py:665: in one\n    raise too_long or ValueError(msg)\nE   ValueError: Expected exactly one item in iterable, but got 0, 1, and perhaps more.\n________________ OneTests.test_too_long_does_not_evaluate_repr _________________\ntests/test_more.py:817: in test_too_long_does_not_evaluate_repr\n    self.assertRaises(\ntests/test_more.py:818: in <lambda>\n    OverflowError, lambda: mi.one(it, too_long=OverflowError)\n                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nmore_itertools/more.py:662: in one\n    f'Expected exactly one item in iterable, but got {first!r}, '\n                                                     ^^^^^^^^^\ntests/test_more.py:814: in __repr__\n    raise RuntimeError('repr should not be called')\nE   RuntimeError: repr should not be called\n____________________ OnlyTests.test_falsy_custom_exception _____________________\ntests/test_more.py:4421: in test_falsy_custom_exception\n    self.assertRaises(\ntests/test_more.py:4422: in <lambda>\n    FalsyError, lambda: mi.only([1, 2], too_long=too_long)\n                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nmore_itertools/more.py:3688: in only\n    raise too_long or ValueError(msg)\nE   ValueError: Expected exactly one item in iterable, but got 1, 2, and perhaps more.\n________________ OnlyTests.test_too_long_does_not_evaluate_repr ________________\ntests/test_more.py:4430: in test_too_long_does_not_evaluate_repr\n    self.assertRaises(\ntests/test_more.py:4432: in <lambda>\n    lambda: mi.only(\nmore_itertools/more.py:3685: in \n...[truncated 700 chars]",
+      "isolation": {
+        "backend": "docker",
+        "image": "firebreak-sandbox:m15-multi",
+        "image_id": "sha256:f3425e2c4dfc7e013d6354bffdf0cd7cc955897bc8669ae58b4db461c3c155e9",
+        "network": "none",
+        "root_filesystem": "read-only",
+        "workspace_mount": "read-only",
+        "user": "65534:65534",
+        "capabilities": "ALL dropped",
+        "no_new_privileges": true,
+        "pids_limit": 64,
+        "memory_limit_mb": 128,
+        "cpu_limit": 1.0,
+        "tmpfs": "/tmp rw,noexec,nosuid,size=16m",
+        "host_environment_passed": false,
+        "host_writable_mounts": false,
+        "report_transport": "base64 over container stdout from size-limited tmpfs",
+        "container_name": "firebreak-sandbox-c2f540849ffb",
+        "disposable": true
+      }
+    },
+    "failing_tests_at_base": [
+      "test_falsy_custom_exception",
+      "test_too_long_does_not_evaluate_repr",
+      "test_falsy_custom_exception",
+      "test_too_long_does_not_evaluate_repr"
+    ]
+  },
+  "candidates": [
+    {
+      "id": "agentic-more_itertools_falsy-r1",
+      "source": "Firebreak role workflow (opencode/big-pickle; diagnosis -> repair -> adversarial review)",
+      "rationale": "Replaces truthiness-based `or` raises with explicit `is not None` checks in one() and only(), so falsy custom exceptions are preserved. Also raises a supplied too_long immediately and only builds the default repr-containing message when falling back to ValueError, avoiding eager __repr__ evaluation side effects. No other behavior changes.",
+      "action_hash": "56f1384cdace6e5b",
+      "patch_hash": "0c69e8abaa8640b1",
+      "patch_text": "diff --git a/more_itertools/more.py b/more_itertools/more.py\nindex d435c2e..ab9d798 100755\n--- a/more_itertools/more.py\n+++ b/more_itertools/more.py\n@@ -658,13 +658,17 @@ def one(iterable, too_short=None, too_long=None):\n     iterator = iter(iterable)\n     for first in iterator:\n         for second in iterator:\n+            if too_long is not None:\n+                raise too_long\n             msg = (\n                 f'Expected exactly one item in iterable, but got {first!r}, '\n                 f'{second!r}, and perhaps more.'\n             )\n-            raise too_long or ValueError(msg)\n+            raise ValueError(msg)\n         return first\n-    raise too_short or ValueError('too few items in iterable (expected 1)')\n+    if too_short is not None:\n+        raise too_short\n+    raise ValueError('too few items in iterable (expected 1)')\n \n \n def raise_(exception, *args):\n@@ -3681,11 +3685,13 @@ def only(iterable, default=None, too_long=None):\n     iterator = iter(iterable)\n     for first in iterator:\n         for second in iterator:\n+            if too_long is not None:\n+                raise too_long\n             msg = (\n                 f'Expected exactly one item in iterable, but got {first!r}, '\n                 f'{second!r}, and perhaps more.'\n             )\n-            raise too_long or ValueError(msg)\n+            raise ValueError(msg)\n         return first\n     return default\n \n",
+      "changed_files": [
+        "more_itertools/more.py"
+      ],
+      "changed_file_sha256": {
+        "more_itertools/more.py": "6c0763662b28be681539dfb854852cd77b80ad56a5abc1811f72e0406af9464f"
+      },
+      "patched_file_sha256": "6c0763662b28be681539dfb854852cd77b80ad56a5abc1811f72e0406af9464f",
+      "structural_checks": [
+        {
+          "id": "G1_scope",
+          "status": "PASS",
+          "detail": "all changed files are explicitly allowed: ['more_itertools/more.py']"
+        },
+        {
+          "id": "G2_patch_size",
+          "status": "PASS",
+          "detail": "12 changed lines (max 20)"
+        },
+        {
+          "id": "G3_patch_content",
+          "status": "PASS",
+          "detail": "no forbidden constructs in added lines"
+        },
+        {
+          "id": "G8_change_relevance",
+          "status": "PASS",
+          "detail": "all 1 changed file(s) and 2 hunk(s) alter executable AST/tokens; comment, docstring, formatting-only, and no-op hunks rejected"
+        }
+      ],
+      "diagnosis": {
+        "base_commit": "d07df15d91fac5155bab243a89c22438b865cf5f",
+        "baseline_passed": false,
+        "baseline_summary": {
+          "total": 10,
+          "passed": 6,
+          "failed": 4,
+          "skipped": 0
+        },
+        "baseline_failing_tests": [
+          "test_falsy_custom_exception",
+          "test_too_long_does_not_evaluate_repr",
+          "test_falsy_custom_exception",
+          "test_too_long_does_not_evaluate_repr"
+        ],
+        "baseline_exit_code": 1,
+        "note": "Multi-file unified diff candidate; baseline at exact base commit; source repository is read-only."
+      },
+      "test_proof": {
+        "allowed_tests": [
+          "tests/test_more.py::OneTests::test_falsy_custom_exception",
+          "tests/test_more.py::OneTests::test_too_long_does_not_evaluate_repr",
+          "tests/test_more.py::OneTests::test_basic",
+          "tests/test_more.py::OneTests::test_too_short_new",
+          "tests/test_more.py::OneTests::test_too_long",
+          "tests/test_more.py::OneTests::test_too_long_default_message",
+          "tests/test_more.py::OnlyTests::test_falsy_custom_exception",
+          "tests/test_more.py::OnlyTests::test_too_long_does_not_evaluate_repr",
+          "tests/test_more.py::OnlyTests::test_custom_exception",
+          "tests/test_more.py::OnlyTests::test_default_exception_message"
+        ],
+        "passed": true,
+        "exit_code": 0,
+        "timed_out": false,
+        "duration_s": 3.15,
+        "cases": [
+          {
+            "name": "test_falsy_custom_exception",
+            "classname": "tests.test_more.OneTests",
+            "status": "passed",
+            "detail": ""
+          },
+          {
+            "name": "test_too_long_does_not_evaluate_repr",
+            "classname": "tests.test_more.OneTests",
+            "status": "passed",
+            "detail": ""
+          },
+          {
+            "name": "test_basic",
+            "classname": "tests.test_more.OneTests",
+            "status": "passed",
+            "detail": ""
+          },
+          {
+            "name": "test_too_short_new",
+            "classname": "tests.test_more.OneTests",
+            "status": "passed",
+            "detail": ""
+          },
+          {
+            "name": "test_too_long",
+            "classname": "tests.test_more.OneTests",
+            "status": "passed",
+            "detail": ""
+          },
+          {
+            "name": "test_too_long_default_message",
+            "classname": "tests.test_more.OneTests",
+            "status": "passed",
+            "detail": ""
+          },
+          {
+            "name": "test_falsy_custom_exception",
+            "classname": "tests.test_more.OnlyTests",
+            "status": "passed",
+            "detail": ""
+          },
+          {
+            "name": "test_too_long_does_not_evaluate_repr",
+            "classname": "tests.test_more.OnlyTests",
+            "status": "passed",
+            "detail": ""
+          },
+          {
+            "name": "test_custom_exception",
+            "classname": "tests.test_more.OnlyTests",
+            "status": "passed",
+            "detail": ""
+          },
+          {
+            "name": "test_default_exception_message",
+            "classname": "tests.test_more.OnlyTests",
+            "status": "passed",
+            "detail": ""
+          }
+        ],
+        "summary": {
+          "total": 10,
+          "passed": 10,
+          "failed": 0,
+          "skipped": 0
+        },
+        "stdout_tail": "..........                                                               [100%]\n10 passed in 0.83s\n",
+        "stderr_tail": "",
+        "isolation": {
+          "backend": "docker",
+          "image": "firebreak-sandbox:m15-multi",
+          "image_id": "sha256:f3425e2c4dfc7e013d6354bffdf0cd7cc955897bc8669ae58b4db461c3c155e9",
+          "network": "none",
+          "root_filesystem": "read-only",
+          "workspace_mount": "read-only",
+          "user": "65534:65534",
+          "capabilities": "ALL dropped",
+          "no_new_privileges": true,
+          "pids_limit": 64,
+          "memory_limit_mb": 128,
+          "cpu_limit": 1.0,
+          "tmpfs": "/tmp rw,noexec,nosuid,size=16m",
+          "host_environment_passed": false,
+          "host_writable_mounts": false,
+          "report_transport": "base64 over container stdout from size-limited tmpfs",
+          "container_name": "firebreak-sandbox-21b8c0d8cd08",
+          "disposable": true
+        },
+        "base_commit": "d07df15d91fac5155bab243a89c22438b865cf5f",
+        "patch_hash": "0c69e8abaa8640b1",
+        "patched_file_sha256": "6c0763662b28be681539dfb854852cd77b80ad56a5abc1811f72e0406af9464f",
+        "scope": "multi-file unified diff in a temporary Git clone tested in a disposable Docker sandbox"
+      },
+      "gate": {
+        "decision": "AWAIT_APPROVAL",
+        "checks": [
+          {
+            "id": "G1_scope",
+            "status": "PASS",
+            "detail": "all changed files are explicitly allowed: ['more_itertools/more.py']"
+          },
+          {
+            "id": "G2_patch_size",
+            "status": "PASS",
+            "detail": "12 changed lines (max 20)"
+          },
+          {
+            "id": "G3_patch_content",
+            "status": "PASS",
+            "detail": "no forbidden constructs in added lines"
+          },
+          {
+            "id": "G8_change_relevance",
+            "status": "PASS",
+            "detail": "all 1 changed file(s) and 2 hunk(s) alter executable AST/tokens; comment, docstring, formatting-only, and no-op hunks rejected"
+          },
+          {
+            "id": "G4_patch_identity",
+            "status": "PASS",
+            "detail": "test proof is bound to exact diff hash 0c69e8abaa8640b1"
+          },
+          {
+            "id": "G5_base_commit",
+            "status": "PASS",
+            "detail": "tested at exact base commit d07df15d91fa"
+          },
+          {
+            "id": "G6_allowlisted_tests",
+            "status": "PASS",
+            "detail": "10/10 allowlisted tests passed; none skipped"
+          },
+          {
+            "id": "G7_approval",
+            "status": "PENDING",
+            "detail": "code patch requires explicit operator approval before any repository change"
+          }
+        ],
+        "policy_version": "2026-12-23.1",
+        "policy_hash": "13649b45bc47"
+      },
+      "state": "AWAITING_APPROVAL",
+      "decision": "AWAIT_APPROVAL",
+      "approval_required": true,
+      "approved": false,
+      "source_repo_changed": false,
+      "incident": "INC-20261229-221501-9507",
+      "incident_db": "results/agentic_repair_suite/more_itertools_falsy_exc/run/gate/incidents/patch-agentic-more_itertools_falsy_exc-r1-agentic-more_itertools_falsy-r1.db",
+      "hash_chain": {
+        "ok": true,
+        "events": 10,
+        "head": "d4132ffdf5c65b125b06deb1d18f8804e3e617b43048c426a0d2902b048f2731",
+        "detail": "all event bodies match the recorded hash chain"
+      },
+      "events": [
+        {
+          "incident_id": "INC-20261229-221501-9507",
+          "seq": 0,
+          "to": "DETECTED",
+          "ts": 1798582501.367,
+          "type": "state"
+        },
+        {
+          "frm": "DETECTED",
+          "incident_id": "INC-20261229-221501-9507",
+          "seq": 1,
+          "to": "DIAGNOSING",
+          "ts": 1798582501.374,
+          "type": "state"
+        },
+        {
+          "base_commit": "d07df15d91fac5155bab243a89c22438b865cf5f",
+          "baseline_exit_code": 1,
+          "baseline_failing_tests": [
+            "test_falsy_custom_exception",
+            "test_too_long_does_not_evaluate_repr",
+            "test_falsy_custom_exception",
+            "test_too_long_does_not_evaluate_repr"
+          ],
+          "baseline_passed": false,
+          "baseline_summary": {
+            "failed": 4,
+            "passed": 6,
+            "skipped": 0,
+            "total": 10
+          },
+          "incident_id": "INC-20261229-221501-9507",
+          "note": "Multi-file unified diff candidate; baseline at exact base commit; source repository is read-only.",
+          "seq": 2,
+          "ts": 1798582501.381,
+          "type": "diagnosis"
+        },
+        {
+          "action": {
+            "id": "agentic-more_itertools_falsy-r1",
+            "patch": "diff --git a/more_itertools/more.py b/more_itertools/more.py\nindex d435c2e..ab9d798 100755\n--- a/more_itertools/more.py\n+++ b/more_itertools/more.py\n@@ -658,13 +658,17 @@ def one(iterable, too_short=None, too_long=None):\n     iterator = iter(iterable)\n     for first in iterator:\n         for second in iterator:\n+            if too_long is not None:\n+                raise too_long\n             msg = (\n                 f'Expected exactly one item in iterable, but got {first!r}, '\n                 f'{second!r}, and perhaps more.'\n             )\n-            raise too_long or ValueError(msg)\n+            raise ValueError(msg)\n         return first\n-    raise too_short or ValueError('too few items in iterable (expected 1)')\n+    if too_short is not None:\n+        raise too_short\n+    raise ValueError('too few items in iterable (expected 1)')\n \n \n def raise_(exception, *args):\n@@ -3681,11 +3685,13 @@ def only(iterable, default=None, too_long=None):\n     iterator = iter(iterable)\n     for first in iterator:\n         for second in iterator:\n+            if too_long is not None:\n+                raise too_long\n             msg = (\n                 f'Expected exactly one item in iterable, but got {first!r}, '\n                 f'{second!r}, and perhaps more.'\n             )\n-            raise too_long or ValueError(msg)\n+            raise ValueError(msg)\n         return first\n     return default\n \n",
+            "rationale": "Replaces truthiness-based `or` raises with explicit `is not None` checks in one() and only(), so falsy custom exceptions are preserved. Also raises a supplied too_long immediately and only builds the default repr-containing message when falling back to ValueError, avoiding eager __repr__ evaluation side effects. No other behavior changes.",
+            "source": "Firebreak role workflow (opencode/big-pickle; diagnosis -> repair -> adversarial review)"
+          },
+          "action_hash": "56f1384cdace6e5b",
+          "incident_id": "INC-20261229-221501-9507",
+          "rationale": "Replaces truthiness-based `or` raises with explicit `is not None` checks in one() and only(), so falsy custom exceptions are preserved. Also raises a supplied too_long immediately and only builds the default repr-containing message when falling back to ValueError, avoiding eager __repr__ evaluation side effects. No other behavior changes.",
+          "seq": 3,
+          "source": "Firebreak role workflow (opencode/big-pickle; diagnosis -> repair -> adversarial review)",
+          "ts": 1798582501.389,
+          "type": "proposal"
+        },
+        {
+          "frm": "DIAGNOSING",
+          "incident_id": "INC-20261229-221501-9507",
+          "seq": 4,
+          "to": "REMEDIATING",
+          "ts": 1798582501.396,
+          "type": "state"
+        },
+        {
+          "frm": "REMEDIATING",
+          "incident_id": "INC-20261229-221501-9507",
+          "seq": 5,
+          "to": "SHADOW_VERIFYING",
+          "ts": 1798582501.402,
+          "type": "state"
+        },
+        {
+          "allowed_tests": [
+            "tests/test_more.py::OneTests::test_falsy_custom_exception",
+            "tests/test_more.py::OneTests::test_too_long_does_not_evaluate_repr",
+            "tests/test_more.py::OneTests::test_basic",
+            "tests/test_more.py::OneTests::test_too_short_new",
+            "tests/test_more.py::OneTests::test_too_long",
+            "tests/test_more.py::OneTests::test_too_long_default_message",
+            "tests/test_more.py::OnlyTests::test_falsy_custom_exception",
+            "tests/test_more.py::OnlyTests::test_too_long_does_not_evaluate_repr",
+            "tests/test_more.py::OnlyTests::test_custom_exception",
+            "tests/test_more.py::OnlyTests::test_default_exception_message"
+          ],
+          "base_commit": "d07df15d91fac5155bab243a89c22438b865cf5f",
+          "cases": [
+            {
+              "classname": "tests.test_more.OneTests",
+              "detail": "",
+              "name": "test_falsy_custom_exception",
+              "status": "passed"
+            },
+            {
+              "classname": "tests.test_more.OneTests",
+              "detail": "",
+              "name": "test_too_long_does_not_evaluate_repr",
+              "status": "passed"
+            },
+            {
+              "classname": "tests.test_more.OneTests",
+              "detail": "",
+              "name": "test_basic",
+              "status": "passed"
+            },
+            {
+              "classname": "tests.test_more.OneTests",
+              "detail": "",
+              "name": "test_too_short_new",
+              "status": "passed"
+            },
+            {
+              "classname": "tests.test_more.OneTests",
+              "detail": "",
+              "name": "test_too_long",
+              "status": "passed"
+            },
+            {
+              "classname": "tests.test_more.OneTests",
+              "detail": "",
+              "name": "test_too_long_default_message",
+              "status": "passed"
+            },
+            {
+              "classname": "tests.test_more.OnlyTests",
+              "detail": "",
+              "name": "test_falsy_custom_exception",
+              "status": "passed"
+            },
+            {
+              "classname": "tests.test_more.OnlyTests",
+              "detail": "",
+              "name": "test_too_long_does_not_evaluate_repr",
+              "status": "passed"
+            },
+            {
+              "classname": "tests.test_more.OnlyTests",
+              "detail": "",
+              "name": "test_custom_exception",
+              "status": "passed"
+            },
+            {
+              "classname": "tests.test_more.OnlyTests",
+              "detail": "",
+              "name": "test_default_exception_message",
+              "status": "passed"
+            }
+          ],
+          "duration_s": 3.15,
+          "exit_code": 0,
+          "incident_id": "INC-20261229-221501-9507",
+          "isolation": {
+            "backend": "docker",
+            "capabilities": "ALL dropped",
+            "container_name": "firebreak-sandbox-21b8c0d8cd08",
+            "cpu_limit": 1.0,
+            "disposable": true,
+            "host_environment_passed": false,
+            "host_writable_mounts": false,
+            "image": "firebreak-sandbox:m15-multi",
+            "image_id": "sha256:f3425e2c4dfc7e013d6354bffdf0cd7cc955897bc8669ae58b4db461c3c155e9",
+            "memory_limit_mb": 128,
+            "network": "none",
+            "no_new_privileges": true,
+            "pids_limit": 64,
+            "report_transport": "base64 over container stdout from size-limited tmpfs",
+            "root_filesystem": "read-only",
+            "tmpfs": "/tmp rw,noexec,nosuid,size=16m",
+            "user": "65534:65534",
+            "workspace_mount": "read-only"
+          },
+          "passed": true,
+          "patch_hash": "0c69e8abaa8640b1",
+          "patched_file_sha256": "6c0763662b28be681539dfb854852cd77b80ad56a5abc1811f72e0406af9464f",
+          "scope": "multi-file unified diff in a temporary Git clone tested in a disposable Docker sandbox",
+          "seq": 6,
+          "stderr_tail": "",
+          "stdout_tail": "..........                                                               [100%]\n10 passed in 0.83s\n",
+          "summary": {
+            "failed": 0,
+            "passed": 10,
+            "skipped": 0,
+            "total": 10
+          },
+          "timed_out": false,
+          "ts": 1798582505.474,
+          "type": "shadow_verdict"
+        },
+        {
+          "frm": "SHADOW_VERIFYING",
+          "incident_id": "INC-20261229-221501-9507",
+          "seq": 7,
+          "to": "GATED",
+          "ts": 1798582505.481,
+          "type": "state"
+        },
+        {
+          "checks": [
+            {
+              "detail": "all changed files are explicitly allowed: ['more_itertools/more.py']",
+              "id": "G1_scope",
+              "status": "PASS"
+            },
+            {
+              "detail": "12 changed lines (max 20)",
+              "id": "G2_patch_size",
+              "status": "PASS"
+            },
+            {
+              "detail": "no forbidden constructs in added lines",
+              "id": "G3_patch_content",
+              "status": "PASS"
+            },
+            {
+              "detail": "all 1 changed file(s) and 2 hunk(s) alter executable AST/tokens; comment, docstring, formatting-only, and no-op hunks rejected",
+              "id": "G8_change_relevance",
+              "status": "PASS"
+            },
+            {
+              "detail": "test proof is bound to exact diff hash 0c69e8abaa8640b1",
+              "id": "G4_patch_identity",
+              "status": "PASS"
+            },
+            {
+              "detail": "tested at exact base commit d07df15d91fa",
+              "id": "G5_base_commit",
+              "status": "PASS"
+            },
+            {
+              "detail": "10/10 allowlisted tests passed; none skipped",
+              "id": "G6_allowlisted_tests",
+              "status": "PASS"
+            },
+            {
+              "detail": "code patch requires explicit operator approval before any repository change",
+              "id": "G7_approval",
+              "status": "PENDING"
+            }
+          ],
+          "decision": "AWAIT_APPROVAL",
+          "incident_id": "INC-20261229-221501-9507",
+          "policy_hash": "13649b45bc47",
+          "policy_version": "2026-12-23.1",
+          "seq": 8,
+          "ts": 1798582505.487,
+          "type": "gate"
+        },
+        {
+          "frm": "GATED",
+          "incident_id": "INC-20261229-221501-9507",
+          "seq": 9,
+          "to": "AWAITING_APPROVAL",
+          "ts": 1798582505.494,
+          "type": "state"
+        }
+      ]
+    }
+  ],
+  "isolation": {
+    "backend": "docker",
+    "enforced": true,
+    "sandbox_image": "firebreak-sandbox:m15-multi"
+  },
+  "limits": "Multi-file unified diff gate for existing .py files only. Candidate patches are applied only inside a disposable clone at the exact base commit and executed in a no-network, read-only Docker sandbox when isolation=docker. New files, deletes, renames, copies, mode changes, binary patches, test edits outside allowed_paths and path traversal are rejected. A passing candidate stops at AWAIT_APPROVAL and is never promoted to the source repository. The Docker daemon and host remain trusted; this is not a kernel-level multi-tenant sandbox.",
+  "cleanup": {
+    "temporary_clones_removed": true,
+    "source_repo_untouched": true
+  },
+  "errors": []
+}

@@ -1,0 +1,151 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-12-26T04:58:04Z",
+  "repository": "https://github.com/pypa/packaging",
+  "license": "BSD-2-Clause AND Apache-2.0",
+  "upstream_parent_commit": "dec6213e562b69ffb680d5b9a82a899fafe4dc02",
+  "upstream_fix_commit": "f91ea7931fa551eb498ca2cdf5644dbbf20bcbc6",
+  "upstream_fix_pr": "https://github.com/pypa/packaging/pull/1554",
+  "oracle_commit": "70dd0a1cb72caeea96063b3fe22bcf619bccc0e3",
+  "oracle_description": "Parent commit plus only the two upstream regression test files from the fix commit.",
+  "source_files": [
+    "src/packaging/markers.py",
+    "src/packaging/requirements.py"
+  ],
+  "test_files": [
+    "tests/test_markers.py",
+    "tests/test_requirements.py"
+  ],
+  "regression_tests": [
+    "tests/test_markers.py::TestMarker::test_invalid_marker_defers_argument_formatting",
+    "tests/test_requirements.py::TestRequirementParsing::test_error_subclass_can_initialize_context"
+  ],
+  "existing_tests": [
+    "tests/test_markers.py::TestMarker::test_invalid_marker_manual_construction",
+    "tests/test_markers.py::TestMarker::test_invalid_marker_syntax_details",
+    "tests/test_requirements.py::TestRequirementParsing::test_error_manual_construction",
+    "tests/test_requirements.py::TestRequirementParsing::test_error_details_absent_for_non_syntax_error",
+    "tests/test_requirements.py::TestRequirementParsing::test_error_details_pickle"
+  ],
+  "test_nodes": [
+    "tests/test_markers.py::TestMarker::test_invalid_marker_defers_argument_formatting",
+    "tests/test_requirements.py::TestRequirementParsing::test_error_subclass_can_initialize_context",
+    "tests/test_markers.py::TestMarker::test_invalid_marker_manual_construction",
+    "tests/test_markers.py::TestMarker::test_invalid_marker_syntax_details",
+    "tests/test_requirements.py::TestRequirementParsing::test_error_manual_construction",
+    "tests/test_requirements.py::TestRequirementParsing::test_error_details_absent_for_non_syntax_error",
+    "tests/test_requirements.py::TestRequirementParsing::test_error_details_pickle"
+  ],
+  "target_source_unchanged_before": {
+    "head": "70dd0a1cb72caeea96063b3fe22bcf619bccc0e3",
+    "status": ""
+  },
+  "target_source_unchanged_after": {
+    "head": "70dd0a1cb72caeea96063b3fe22bcf619bccc0e3",
+    "status": ""
+  },
+  "firebreak_source_before": {
+    "head": "adb64efe73c0bc6dd7818b3f1c0bf8b129af9ee9",
+    "status": " M README.md\n M THIRD_PARTY.md\n M docs/BENCHMARK.md\n M docs/SUBMISSION_DRAFT.md\n M firebreak/actions.py\n M firebreak/agents.py\n M firebreak/analyze.py\n M firebreak/bench.py\n M firebreak/digest.py\n M firebreak/engine.py\n M firebreak/latent.py\n M firebreak/open_agent.py\n M firebreak/report.py\n M firebreak/runtime.py\n M firebreak/server.py\n M firebreak/shadow.py\n M firebreak/store.py\n M pyproject.toml\n M results/run3/bench.jsonl\n M results/run3/bench.log\n M results/run3/bench_incidents/rules-bad_deploy-101.db\n M target/releases/inventory/v1/app.py\n M target/releases/inventory/v2/app.py\n M tests/test_engine_e2e.py\n M tests/test_open_agent.py\n M tests/test_policy_actions.py\n M tests/test_server.py\n M tests/test_shadow_integration.py\n M web/app.js\n M web/index.html\n?? docker/\n?? docs/AI_GENERATED_REPOSITORY_REMEDIATION.md\n?? docs/BENCHMARK_INTEGRITY_AUDIT.md\n?? docs/COMPETITION_READINESS_REPORT.md\n?? docs/COMPETITIVE_ITERATION_LOG.md\n?? docs/COMPETITIVE_POSITIONING.md\n?? docs/COMPETITIVE_SCORECARD.md\n?? docs/COMPETITIVE_UPGRADE_PLAN.md\n?? docs/DEMO_EVIDENCE_MAP.md\n?? docs/DEMO_SCRIPT.md\n?? docs/DEMO_SCRIPT_90S.md\n?? docs/DEMO_SCRIPT_TECHNICAL.md\n?? docs/DEVELOPMENT_COMPLETION_REPORT.md\n?? docs/EXTERNAL_RED_TEAM_REVIEW_PACKAGE.md\n?? docs/EXTERNAL_TEST_GUIDE.md\n?? docs/FINAL_AGENT_REHEARSAL.md\n?? docs/FINAL_RELEASE_AUDIT.md\n?? docs/GITHUB_INTEGRATION.md\n?? docs/MISSION10_PATCH_GATE_REPORT.md\n?? docs/MISSION11_INITIAL_AUDIT.md\n?? docs/MISSION9_ADVERSARIAL_RESULTS.md\n?? docs/MISSION9_COMPETITIVE_ASSESSMENT.md\n?? docs/MISSION9_EXTERNAL_VALIDATION_PACKAGE.md\n?? docs/MISSION9_FINAL_REPORT.md\n?? docs/MISSION_ADVERSARIAL_EVALUATION.md\n?? docs/MISSION_FINAL_REPORT.md\n?? docs/MISSION_RUN6_PREDECLARED_METHOD.md\n?? docs/MISSION_RUN7_PREDECLARED_METHOD.md\n?? docs/MISSION_RUN8_PREDECLARED_METHOD.md\n?? docs/PATCH_GATE.md\n?? docs/REAL_REPO_INTEGRATION.md\n?? docs/REAL_WORLD_VALIDATION_REPORT.md\n?? docs/RED_TEAM_RESULTS.md\n?? docs/RED_TEAM_THREAT_MODEL.md\n?? docs/SECURE_DEMO_DEPLOYMENT.md\n?? docs/SECURITY_ASSESSMENT.md\n?? docs/SUBMISSION_PACKAGE_MANIFEST.md\n?? docs/SUBMISSION_PACKAGE_SHA256SUMS.txt\n?? docs/ZYRELYX_COMPETITIVE_TRANSFORMATION_REPORT.md\n?? firebreak/compare.py\n?? firebreak/github_integration.py\n?? firebreak/patch_gate.py\n?? firebreak/repo_guard.py\n?? firebreak/repo_llm.py\n?? results/benchmark_audit/\n?? results/browser_validation/\n?? results/compare/\n?? results/demo_mission/\n?? results/development_smoke/\n?? results/final_agent_rehearsal/\n?? results/final_agent_rehearsal_attempt1_concurrency_failure/\n?? results/final_agent_rehearsal_attempt2_schema_race/\n?? results/final_competitive_rehearsal/\n?? results/final_competitive_rehearsal_attempt1_cleanup_error/\n?? results/mission9_adversarial/\n?? results/mission9_oss_probe/\n?? results/real_oss_patch_gate/\n?? results/repo_guard/\n?? results/repo_guard_llm/\n?? results/run3/README.md\n?? results/run3/bench_analysis.md\n?? results/run3/bench_incidents/firebreak-bad_deploy-101.db\n?? results/run3/bench_incidents/firebreak-bad_deploy-102.db\n?? results/run3/bench_incidents/firebreak-bad_deploy-103.db\n?? results/run3/bench_incidents/firebreak-bad_deploy-104.db\n?? results/run3/bench_incidents/firebreak-schema_drift-101.db\n?? results/run3/bench_incidents/firebreak-schema_drift-102.db\n?? results/run3/bench_incidents/firebreak-schema_drift-103.db\n?? results/run3/bench_incidents/firebreak-schema_drift-104.db\n?? results/run3/bench_incidents/firebreak-slow_dependency-101.db\n?? results/run3/bench_incidents/firebreak-slow_dependency-102.db\n?? results/run3/bench_incidents/firebreak-slow_dependency-103.db\n?? results/run3/bench_incidents/firebreak-slow_dependency-104.db\n?? results/run3/bench_incidents/rules-bad_deploy-102.db\n?? results/run3/bench_incidents/rules-bad_deploy-103.db\n?? results/run3/bench_incidents/rules-bad_deploy-104.db\n?? results/run3/bench_incidents/rules-schema_drift-101.db\n?? results/run3/bench_incidents/rules-schema_drift-102.db\n?? results/run3/bench_incidents/rules-schema_drift-103.db\n?? results/run3/bench_incidents/rules-schema_drift-104.db\n?? results/run3/bench_incidents/rules-slow_dependency-101.db\n?? results/run3/bench_incidents/rules-slow_dependency-102.db\n?? results/run3/bench_incidents/rules-slow_dependency-103.db\n?? results/run3/bench_incidents/rules-slow_dependency-104.db\n?? results/run3/bench_latent.jsonl\n?? results/run4/\n?? results/run5/\n?? results/run6/\n?? results/run7/\n?? results/run8/\n?? scripts/\n?? tests/test_agents.py\n?? tests/test_approval.py\n?? tests/test_attribution.py\n?? tests/test_compare.py\n?? tests/test_github_integration.py\n?? tests/test_mission11_approval.py\n?? tests/test_mission_adversarial.py\n?? tests/test_patch_gate.py\n?? tests/test_red_team.py\n?? tests/test_repo_guard.py\n?? tests/test_repo_llm.py\n?? tests/test_store.py\n?? web/compare.html\n?? web/repo.html\n"
+  },
+  "firebreak_source_after": {
+    "head": "adb64efe73c0bc6dd7818b3f1c0bf8b129af9ee9",
+    "status": " M README.md\n M THIRD_PARTY.md\n M docs/BENCHMARK.md\n M docs/SUBMISSION_DRAFT.md\n M firebreak/actions.py\n M firebreak/agents.py\n M firebreak/analyze.py\n M firebreak/bench.py\n M firebreak/digest.py\n M firebreak/engine.py\n M firebreak/latent.py\n M firebreak/open_agent.py\n M firebreak/report.py\n M firebreak/runtime.py\n M firebreak/server.py\n M firebreak/shadow.py\n M firebreak/store.py\n M pyproject.toml\n M results/run3/bench.jsonl\n M results/run3/bench.log\n M results/run3/bench_incidents/rules-bad_deploy-101.db\n M target/releases/inventory/v1/app.py\n M target/releases/inventory/v2/app.py\n M tests/test_engine_e2e.py\n M tests/test_open_agent.py\n M tests/test_policy_actions.py\n M tests/test_server.py\n M tests/test_shadow_integration.py\n M web/app.js\n M web/index.html\n?? docker/\n?? docs/AI_GENERATED_REPOSITORY_REMEDIATION.md\n?? docs/BENCHMARK_INTEGRITY_AUDIT.md\n?? docs/COMPETITION_READINESS_REPORT.md\n?? docs/COMPETITIVE_ITERATION_LOG.md\n?? docs/COMPETITIVE_POSITIONING.md\n?? docs/COMPETITIVE_SCORECARD.md\n?? docs/COMPETITIVE_UPGRADE_PLAN.md\n?? docs/DEMO_EVIDENCE_MAP.md\n?? docs/DEMO_SCRIPT.md\n?? docs/DEMO_SCRIPT_90S.md\n?? docs/DEMO_SCRIPT_TECHNICAL.md\n?? docs/DEVELOPMENT_COMPLETION_REPORT.md\n?? docs/EXTERNAL_RED_TEAM_REVIEW_PACKAGE.md\n?? docs/EXTERNAL_TEST_GUIDE.md\n?? docs/FINAL_AGENT_REHEARSAL.md\n?? docs/FINAL_RELEASE_AUDIT.md\n?? docs/GITHUB_INTEGRATION.md\n?? docs/MISSION10_PATCH_GATE_REPORT.md\n?? docs/MISSION11_INITIAL_AUDIT.md\n?? docs/MISSION9_ADVERSARIAL_RESULTS.md\n?? docs/MISSION9_COMPETITIVE_ASSESSMENT.md\n?? docs/MISSION9_EXTERNAL_VALIDATION_PACKAGE.md\n?? docs/MISSION9_FINAL_REPORT.md\n?? docs/MISSION_ADVERSARIAL_EVALUATION.md\n?? docs/MISSION_FINAL_REPORT.md\n?? docs/MISSION_RUN6_PREDECLARED_METHOD.md\n?? docs/MISSION_RUN7_PREDECLARED_METHOD.md\n?? docs/MISSION_RUN8_PREDECLARED_METHOD.md\n?? docs/PATCH_GATE.md\n?? docs/REAL_REPO_INTEGRATION.md\n?? docs/REAL_WORLD_VALIDATION_REPORT.md\n?? docs/RED_TEAM_RESULTS.md\n?? docs/RED_TEAM_THREAT_MODEL.md\n?? docs/SECURE_DEMO_DEPLOYMENT.md\n?? docs/SECURITY_ASSESSMENT.md\n?? docs/SUBMISSION_PACKAGE_MANIFEST.md\n?? docs/SUBMISSION_PACKAGE_SHA256SUMS.txt\n?? docs/ZYRELYX_COMPETITIVE_TRANSFORMATION_REPORT.md\n?? firebreak/compare.py\n?? firebreak/github_integration.py\n?? firebreak/patch_gate.py\n?? firebreak/repo_guard.py\n?? firebreak/repo_llm.py\n?? results/benchmark_audit/\n?? results/browser_validation/\n?? results/compare/\n?? results/demo_mission/\n?? results/development_smoke/\n?? results/final_agent_rehearsal/\n?? results/final_agent_rehearsal_attempt1_concurrency_failure/\n?? results/final_agent_rehearsal_attempt2_schema_race/\n?? results/final_competitive_rehearsal/\n?? results/final_competitive_rehearsal_attempt1_cleanup_error/\n?? results/mission9_adversarial/\n?? results/mission9_oss_probe/\n?? results/real_oss_patch_gate/\n?? results/repo_guard/\n?? results/repo_guard_llm/\n?? results/run3/README.md\n?? results/run3/bench_analysis.md\n?? results/run3/bench_incidents/firebreak-bad_deploy-101.db\n?? results/run3/bench_incidents/firebreak-bad_deploy-102.db\n?? results/run3/bench_incidents/firebreak-bad_deploy-103.db\n?? results/run3/bench_incidents/firebreak-bad_deploy-104.db\n?? results/run3/bench_incidents/firebreak-schema_drift-101.db\n?? results/run3/bench_incidents/firebreak-schema_drift-102.db\n?? results/run3/bench_incidents/firebreak-schema_drift-103.db\n?? results/run3/bench_incidents/firebreak-schema_drift-104.db\n?? results/run3/bench_incidents/firebreak-slow_dependency-101.db\n?? results/run3/bench_incidents/firebreak-slow_dependency-102.db\n?? results/run3/bench_incidents/firebreak-slow_dependency-103.db\n?? results/run3/bench_incidents/firebreak-slow_dependency-104.db\n?? results/run3/bench_incidents/rules-bad_deploy-102.db\n?? results/run3/bench_incidents/rules-bad_deploy-103.db\n?? results/run3/bench_incidents/rules-bad_deploy-104.db\n?? results/run3/bench_incidents/rules-schema_drift-101.db\n?? results/run3/bench_incidents/rules-schema_drift-102.db\n?? results/run3/bench_incidents/rules-schema_drift-103.db\n?? results/run3/bench_incidents/rules-schema_drift-104.db\n?? results/run3/bench_incidents/rules-slow_dependency-101.db\n?? results/run3/bench_incidents/rules-slow_dependency-102.db\n?? results/run3/bench_incidents/rules-slow_dependency-103.db\n?? results/run3/bench_incidents/rules-slow_dependency-104.db\n?? results/run3/bench_latent.jsonl\n?? results/run4/\n?? results/run5/\n?? results/run6/\n?? results/run7/\n?? results/run8/\n?? scripts/\n?? tests/test_agents.py\n?? tests/test_approval.py\n?? tests/test_attribution.py\n?? tests/test_compare.py\n?? tests/test_github_integration.py\n?? tests/test_mission11_approval.py\n?? tests/test_mission_adversarial.py\n?? tests/test_patch_gate.py\n?? tests/test_red_team.py\n?? tests/test_repo_guard.py\n?? tests/test_repo_llm.py\n?? tests/test_store.py\n?? web/compare.html\n?? web/repo.html\n"
+  },
+  "oracle_overlay_patch_sha256": "01c1fa07d87d20877a194c84ad746d59c7594454b3c928a5fda8727922d8f029",
+  "oracle_overlay_patch": "diff --git a/tests/test_markers.py b/tests/test_markers.py\nindex a5a3bc0..7ed014e 100644\n--- a/tests/test_markers.py\n+++ b/tests/test_markers.py\n@@ -391,6 +391,19 @@ class TestMarker:\n         assert err.source is None\n         assert err.span is None\n \n+    def test_invalid_marker_defers_argument_formatting(self) -> None:\n+        class Message:\n+            text: str\n+\n+            def __str__(self) -> str:\n+                return self.text\n+\n+        message = Message()\n+        err = InvalidMarker(message)\n+        message.text = \"invalid marker\"\n+        assert err.args == (message,)\n+        assert err.message == str(err) == \"invalid marker\"\n+\n     @pytest.mark.parametrize(\n         (\"marker_string\", \"expected\"),\n         [\ndiff --git a/tests/test_requirements.py b/tests/test_requirements.py\nindex 3ef4af6..ce9b79b 100644\n--- a/tests/test_requirements.py\n+++ b/tests/test_requirements.py\n@@ -408,6 +408,20 @@ class TestRequirementParsing:\n         assert err.source is None\n         assert err.span is None\n \n+    def test_error_subclass_can_initialize_context(self) -> None:\n+        class LocatedError(InvalidRequirement):\n+            def __init__(self, filename: str) -> None:\n+                super().__init__(\"invalid requirement\")\n+                self.filename = filename\n+\n+            def __str__(self) -> str:\n+                return f\"{self.filename}: {super().__str__()}\"\n+\n+        err = LocatedError(\"pyproject.toml\")\n+        assert err.args == (\"invalid requirement\",)\n+        assert str(err) == \"pyproject.toml: invalid requirement\"\n+        assert err.message == \"invalid requirement\"\n+\n     def test_error_when_empty_string(self) -> None:\n         # GIVEN\n         to_parse = \"\"\n",
+  "candidate_origin_policy": "AI model output is generated in separate attempt directories; upstream fix is never provided to the model.",
+  "baseline": {
+    "allowed_tests": [
+      "tests/test_markers.py::TestMarker::test_invalid_marker_defers_argument_formatting",
+      "tests/test_requirements.py::TestRequirementParsing::test_error_subclass_can_initialize_context",
+      "tests/test_markers.py::TestMarker::test_invalid_marker_manual_construction",
+      "tests/test_markers.py::TestMarker::test_invalid_marker_syntax_details",
+      "tests/test_requirements.py::TestRequirementParsing::test_error_manual_construction",
+      "tests/test_requirements.py::TestRequirementParsing::test_error_details_absent_for_non_syntax_error",
+      "tests/test_requirements.py::TestRequirementParsing::test_error_details_pickle"
+    ],
+    "passed": false,
+    "exit_code": 1,
+    "timed_out": false,
+    "duration_s": 3.02,
+    "cases": [
+      {
+        "name": "test_invalid_marker_defers_argument_formatting",
+        "classname": "tests.test_markers.TestMarker",
+        "status": "failed",
+        "detail": "AttributeError: 'Message' object has no attribute 'text'"
+      },
+      {
+        "name": "test_error_subclass_can_initialize_context",
+        "classname": "tests.test_requirements.TestRequirementParsing",
+        "status": "failed",
+        "detail": "AttributeError: 'LocatedError' object has no attribute 'filename'"
+      },
+      {
+        "name": "test_invalid_marker_manual_construction",
+        "classname": "tests.test_markers.TestMarker",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_invalid_marker_syntax_details",
+        "classname": "tests.test_markers.TestMarker",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_error_manual_construction",
+        "classname": "tests.test_requirements.TestRequirementParsing",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_error_details_absent_for_non_syntax_error",
+        "classname": "tests.test_requirements.TestRequirementParsing",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_error_details_pickle",
+        "classname": "tests.test_requirements.TestRequirementParsing",
+        "status": "passed",
+        "detail": ""
+      }
+    ],
+    "summary": {
+      "total": 7,
+      "passed": 5,
+      "failed": 2,
+      "skipped": 0
+    },
+    "stdout_tail": "lid_marker_defers_argument_formatting.<locals>.Message object at 0x7f7eee142e40>,)\n        message    = None\n        self       = InvalidMarker(<tests.test_markers.TestMarker.test_invalid_marker_defers_argument_formatting.<locals>.Message object at 0x7f7eee142e40>)\n        source     = None\n        span       = None\ntests/test_markers.py:399: in __str__\n    return self.text\n           ^^^^^^^^^\nE   AttributeError: 'Message' object has no attribute 'text'\n        self       = <tests.test_markers.TestMarker.test_invalid_marker_defers_argument_formatting.<locals>.Message object at 0x7f7eee142e40>\n______ TestRequirementParsing.test_error_subclass_can_initialize_context _______\ntests/test_requirements.py:420: in test_error_subclass_can_initialize_context\n    err = LocatedError(\"pyproject.toml\")\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n        LocatedError = <class 'tests.test_requirements.TestRequirementParsing.test_error_subclass_can_initialize_context.<locals>.LocatedError'>\n        self       = <tests.test_requirements.TestRequirementParsing object at 0x7f7eec946fd0>\ntests/test_requirements.py:414: in __init__\n    super().__init__(\"invalid requirement\")\n        __class__  = <class 'tests.test_requirements.TestRequirementParsing.test_error_subclass_can_initialize_context.<locals>.LocatedError'>\n        filename   = 'pyproject.toml'\n        self       = LocatedError('invalid requirement')\nsrc/packaging/requirements.py:64: in __init__\n    self.message: str = str(self) if message is None else message\n                        ^^^^^^^^^\n        __class__  = <class 'packaging.requirements.InvalidRequirement'>\n        args       = ('invalid requirement',)\n        message    = None\n        self       = LocatedError('invalid requirement')\n        source     = None\n        span      \n...[truncated 700 chars]",
+    "stderr_tail": "",
+    "isolation": {
+      "backend": "docker",
+      "image": "firebreak-sandbox:pytest-9.2.0",
+      "image_id": "sha256:9a60517cd7e52f98abab6d3b7c896ca3a8ff143e2c2bde5da831436470a4c4a0",
+      "network": "none",
+      "root_filesystem": "read-only",
+      "workspace_mount": "read-only",
+      "user": "65534:65534",
+      "capabilities": "ALL dropped",
+      "no_new_privileges": true,
+      "pids_limit": 64,
+      "memory_limit_mb": 128,
+      "cpu_limit": 1.0,
+      "tmpfs": "/tmp rw,noexec,nosuid,size=16m",
+      "host_environment_passed": false,
+      "host_writable_mounts": false,
+      "report_transport": "base64 over container stdout from size-limited tmpfs",
+      "container_name": "firebreak-sandbox-a61d23443c1d",
+      "disposable": true
+    },
+    "base_commit": "70dd0a1cb72caeea96063b3fe22bcf619bccc0e3",
+    "failing_tests": [
+      "test_invalid_marker_defers_argument_formatting",
+      "test_error_subclass_can_initialize_context"
+    ]
+  },
+  "baseline_script_runtime_s": 3.2
+}

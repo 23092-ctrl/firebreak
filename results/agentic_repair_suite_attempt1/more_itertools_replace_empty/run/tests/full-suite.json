@@ -1,0 +1,34 @@
+{
+  "tests": [
+    "tests"
+  ],
+  "exit_code": 1,
+  "timed_out": false,
+  "duration_s": 42.1,
+  "summary": {
+    "total": 767,
+    "passed": 766,
+    "failed": 1,
+    "errors": 0,
+    "skipped": 0
+  },
+  "failing_tests": [
+    "tests.test_more.TestConcurrentTee::test_concurrent_consumers"
+  ],
+  "stdout_tail": "................................................................... [  8%]\n........................................................... [ 16%]\n............................................................................................................. [ 30%]\n.................................................................................................................. [ 45%]\n.................................. [ 49%]\n................................................................................................ [ 62%]\n....................... [ 65%]\n......................................................... [ 72%]\n...............................................F........................ [ 82%]\n............................................ [ 88%]\n............................................................................................ [100%]\n=================================== FAILURES ===================================\n_________________ TestConcurrentTee.test_concurrent_consumers __________________\ntests/test_more.py:7135: in test_concurrent_consumers\n    worker.start()\n/usr/local/lib/python3.14/threading.py:1005: in start\n    _start_joinable_thread(self._bootstrap, handle=self._os_thread_handle,\nE   RuntimeError: can't start new thread\n=========================== short test summary info ============================\nFAILED tests/test_more.py::TestConcurrentTee::test_concurrent_consumers - Run...\n1 failed, 766 passed, 21197 subtests passed in 38.37s\n\n",
+  "stderr_tail": "",
+  "isolation": {
+    "backend": "docker",
+    "image": "firebreak-sandbox:m15-multi",
+    "image_id": "sha256:f3425e2c4dfc7e013d6354bffdf0cd7cc955897bc8669ae58b4db461c3c155e9",
+    "network": "none",
+    "root_filesystem": "read-only",
+    "workspace_mount": "read-only",
+    "user": "65534:65534",
+    "capabilities": "ALL dropped",
+    "no_new_privileges": true,
+    "pids_limit": 64,
+    "memory_limit_mb": 512,
+    "cpu_limit": 1.0
+  }
+}

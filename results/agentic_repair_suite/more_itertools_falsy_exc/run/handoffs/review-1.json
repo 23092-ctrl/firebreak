@@ -1,0 +1,5 @@
+{
+  "decision": "ACCEPT",
+  "summary": "Patch correctly fixes both reported defects in one() and only() with minimal, in-scope changes: uses explicit `is not None` checks so falsy custom exceptions are preserved, and defers default message/repr construction until the ValueError path. Targeted allowlisted tests pass (10/10) and no concrete high-severity regression or scope issue is evident.",
+  "findings": []
+}

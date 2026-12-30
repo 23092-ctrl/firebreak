@@ -31,7 +31,8 @@ def build(ctx: AG.Context) -> dict:
     timeout = float(running["checkout"].env.get("INV_TIMEOUT", "1.0"))
     return dict(
         error_clusters=[dict(error=c["error"], share=round(c["count"] / total, 2) if total else 0, count=c["count"], line=c["line"],
-                             function=c["function"], release=c["release"], sample=c["sample"][:80]) for c in clusters[:4]],
+                             file=c.get("file", "-"), function=c["function"], release=c["release"], sample=c["sample"][:80])
+                        for c in clusters[:4]],
         checkout_deploys_in_window=[dict(release=h["release"], previous=(h["previous"] or {}).get("release")) for h in window if h["service"] == "checkout"],
         dependency_deploys_in_window=[dict(service=h["service"], release=h["release"], previous=(h["previous"] or {}).get("release"), actor=h["actor"])
                                       for h in window if h["service"] != "checkout"],

@@ -1,0 +1,38 @@
+{
+  "tests": [
+    "tests/test_itsdangerous/test_timed.py::TestTimestampSigner::test_malformed_future_timestamp",
+    "tests/test_itsdangerous/test_timed.py::TestTimestampSigner::test_malformed_timestamp",
+    "tests/test_itsdangerous/test_timed.py::TestTimestampSigner::test_timestamp_missing",
+    "tests/test_itsdangerous/test_timed.py::TestTimestampSigner::test_sig_error_date_signed",
+    "tests/test_itsdangerous/test_timed.py::TestTimestampSigner::test_max_age",
+    "tests/test_itsdangerous/test_timed.py::TestTimestampSigner::test_return_timestamp",
+    "tests/test_itsdangerous/test_timed.py::TestTimestampSigner::test_future_age"
+  ],
+  "exit_code": 0,
+  "timed_out": false,
+  "duration_s": 4.42,
+  "summary": {
+    "total": 7,
+    "passed": 7,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "failing_tests": [],
+  "stdout_tail": ".......                                                                  [100%]\n7 passed in 0.46s\n\n",
+  "stderr_tail": "",
+  "isolation": {
+    "backend": "docker",
+    "image": "firebreak-sandbox:m15-multi",
+    "image_id": "sha256:f3425e2c4dfc7e013d6354bffdf0cd7cc955897bc8669ae58b4db461c3c155e9",
+    "network": "none",
+    "root_filesystem": "read-only",
+    "workspace_mount": "read-only",
+    "user": "65534:65534",
+    "capabilities": "ALL dropped",
+    "no_new_privileges": true,
+    "pids_limit": 64,
+    "memory_limit_mb": 512,
+    "cpu_limit": 1.0
+  }
+}

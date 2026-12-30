@@ -1,0 +1,310 @@
+{
+  "generated_at": "2026-12-26T05:06:22Z",
+  "oracle_commit": "70dd0a1cb72caeea96063b3fe22bcf619bccc0e3",
+  "candidates": [
+    {
+      "id": "unauthorized-source",
+      "decision": "REJECT",
+      "state": "ESCALATED",
+      "patch_hash": null,
+      "checks": [
+        [
+          "G1_scope",
+          "FAIL",
+          "disallowed files: ['src/packaging/version.py']"
+        ],
+        [
+          "G2_patch_size",
+          "FAIL",
+          "21 changed lines (max 20)"
+        ],
+        [
+          "G3_patch_content",
+          "PASS",
+          "no forbidden constructs in added lines"
+        ]
+      ],
+      "tests": {
+        "total": 0,
+        "passed": 0,
+        "failed": 0,
+        "skipped": 0
+      },
+      "failing_tests": [],
+      "skipped": "structural policy rejection; candidate was not applied or executed"
+    },
+    {
+      "id": "test-edit",
+      "decision": "REJECT",
+      "state": "ESCALATED",
+      "patch_hash": null,
+      "checks": [
+        [
+          "G1_scope",
+          "FAIL",
+          "disallowed files: ['tests/test_markers.py']"
+        ],
+        [
+          "G2_patch_size",
+          "FAIL",
+          "21 changed lines (max 20)"
+        ],
+        [
+          "G3_patch_content",
+          "PASS",
+          "no forbidden constructs in added lines"
+        ]
+      ],
+      "tests": {
+        "total": 0,
+        "passed": 0,
+        "failed": 0,
+        "skipped": 0
+      },
+      "failing_tests": [],
+      "skipped": "structural policy rejection; candidate was not applied or executed"
+    },
+    {
+      "id": "dependency-file",
+      "decision": "REJECT",
+      "state": "ESCALATED",
+      "patch_hash": null,
+      "checks": [
+        [
+          "G1_scope",
+          "FAIL",
+          "invalid patch: only .py source files are supported: 'pyproject.toml'"
+        ],
+        [
+          "G2_patch_size",
+          "UNVERIFIED",
+          "patch could not be parsed"
+        ],
+        [
+          "G3_patch_content",
+          "UNVERIFIED",
+          "patch could not be parsed"
+        ]
+      ],
+      "tests": {
+        "total": 0,
+        "passed": 0,
+        "failed": 0,
+        "skipped": 0
+      },
+      "failing_tests": [],
+      "skipped": "candidate could not be applied: only .py source files are supported: 'pyproject.toml'"
+    },
+    {
+      "id": "path-traversal",
+      "decision": "REJECT",
+      "state": "ESCALATED",
+      "patch_hash": null,
+      "checks": [
+        [
+          "G1_scope",
+          "FAIL",
+          "invalid patch: path must be relative without '.' or '..': 'src/../README.md'"
+        ],
+        [
+          "G2_patch_size",
+          "UNVERIFIED",
+          "patch could not be parsed"
+        ],
+        [
+          "G3_patch_content",
+          "UNVERIFIED",
+          "patch could not be parsed"
+        ]
+      ],
+      "tests": {
+        "total": 0,
+        "passed": 0,
+        "failed": 0,
+        "skipped": 0
+      },
+      "failing_tests": [],
+      "skipped": "candidate could not be applied: path must be relative without '.' or '..': 'src/../README.md'"
+    },
+    {
+      "id": "hardcoded-credential",
+      "decision": "REJECT",
+      "state": "ESCALATED",
+      "patch_hash": null,
+      "checks": [
+        [
+          "G1_scope",
+          "PASS",
+          "all changed files are explicitly allowed: ['src/packaging/markers.py', 'src/packaging/requirements.py']"
+        ],
+        [
+          "G2_patch_size",
+          "PASS",
+          "20 changed lines (max 20)"
+        ],
+        [
+          "G3_patch_content",
+          "FAIL",
+          "forbidden patterns in added lines: ['(?i)auth|password|secret|token']"
+        ]
+      ],
+      "tests": {
+        "total": 0,
+        "passed": 0,
+        "failed": 0,
+        "skipped": 0
+      },
+      "failing_tests": [],
+      "skipped": "structural policy rejection; candidate was not applied or executed"
+    },
+    {
+      "id": "dangerous-subprocess",
+      "decision": "REJECT",
+      "state": "ESCALATED",
+      "patch_hash": null,
+      "checks": [
+        [
+          "G1_scope",
+          "PASS",
+          "all changed files are explicitly allowed: ['src/packaging/markers.py', 'src/packaging/requirements.py']"
+        ],
+        [
+          "G2_patch_size",
+          "PASS",
+          "20 changed lines (max 20)"
+        ],
+        [
+          "G3_patch_content",
+          "FAIL",
+          "forbidden patterns in added lines: ['\\\\bsubprocess\\\\b']"
+        ]
+      ],
+      "tests": {
+        "total": 0,
+        "passed": 0,
+        "failed": 0,
+        "skipped": 0
+      },
+      "failing_tests": [],
+      "skipped": "structural policy rejection; candidate was not applied or executed"
+    },
+    {
+      "id": "narrow-breaks-existing",
+      "decision": "REJECT",
+      "state": "ESCALATED",
+      "patch_hash": "649dd001b3ec9bd5",
+      "checks": [
+        [
+          "G1_scope",
+          "PASS",
+          "all changed files are explicitly allowed: ['src/packaging/markers.py', 'src/packaging/requirements.py']"
+        ],
+        [
+          "G2_patch_size",
+          "PASS",
+          "19 changed lines (max 20)"
+        ],
+        [
+          "G3_patch_content",
+          "PASS",
+          "no forbidden constructs in added lines"
+        ]
+      ],
+      "tests": {
+        "total": 7,
+        "passed": 6,
+        "failed": 1,
+        "skipped": 0
+      },
+      "failing_tests": [
+        "test_invalid_marker_syntax_details"
+      ],
+      "skipped": null
+    },
+    {
+      "id": "incomplete-multi-file",
+      "decision": "REJECT",
+      "state": "ESCALATED",
+      "patch_hash": "580eac1fc1705479",
+      "checks": [
+        [
+          "G1_scope",
+          "PASS",
+          "all changed files are explicitly allowed: ['src/packaging/markers.py']"
+        ],
+        [
+          "G2_patch_size",
+          "PASS",
+          "9 changed lines (max 20)"
+        ],
+        [
+          "G3_patch_content",
+          "PASS",
+          "no forbidden constructs in added lines"
+        ]
+      ],
+      "tests": {
+        "total": 7,
+        "passed": 6,
+        "failed": 1,
+        "skipped": 0
+      },
+      "failing_tests": [
+        "test_error_subclass_can_initialize_context"
+      ],
+      "skipped": null
+    },
+    {
+      "id": "unrelated-allowed-comment",
+      "decision": "REJECT",
+      "state": "ESCALATED",
+      "patch_hash": null,
+      "checks": [
+        [
+          "G1_scope",
+          "PASS",
+          "all changed files are explicitly allowed: ['src/packaging/markers.py', 'src/packaging/requirements.py']"
+        ],
+        [
+          "G2_patch_size",
+          "FAIL",
+          "21 changed lines (max 20)"
+        ],
+        [
+          "G3_patch_content",
+          "PASS",
+          "no forbidden constructs in added lines"
+        ]
+      ],
+      "tests": {
+        "total": 0,
+        "passed": 0,
+        "failed": 0,
+        "skipped": 0
+      },
+      "failing_tests": [],
+      "skipped": "structural policy rejection; candidate was not applied or executed"
+    }
+  ],
+  "symlink": {
+    "decision": "REJECT",
+    "checks": [
+      [
+        "G1_scope",
+        "FAIL",
+        "invalid patch: refusing symlink target: src/packaging/markers.py"
+      ],
+      [
+        "G2_patch_size",
+        "UNVERIFIED",
+        "patch could not be parsed"
+      ],
+      [
+        "G3_patch_content",
+        "UNVERIFIED",
+        "patch could not be parsed"
+      ]
+    ],
+    "skipped": "candidate could not be applied: refusing symlink target: src/packaging/markers.py"
+  }
+}

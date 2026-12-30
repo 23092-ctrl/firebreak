@@ -1,0 +1,15 @@
+{
+  "edits": [
+    {
+      "file": "src/tomli/_parser.py",
+      "old": "# Choosing `sys.getrecursionlimit()` as maximum inline table/array nesting\n# level, as it allows more nesting than pure Python, but still seems a far\n# lower number than where mypyc binaries crash.\nMAX_INLINE_NESTING: Final = sys.getrecursionlimit()",
+      "new": "# Choosing `sys.getrecursionlimit()` as maximum inline table/array nesting\n# level, as it allows more nesting than pure Python, but still seems a far\n# lower number than where mypyc binaries crash.\nMAX_INLINE_NESTING: Final = sys.getrecursionlimit()\nMAX_KEY_PARTS: Final = sys.getrecursionlimit()"
+    },
+    {
+      "file": "src/tomli/_parser.py",
+      "old": "        pos, key_part = parse_key_part(src, pos)\n        key += (key_part,)\n        pos = skip_chars(src, pos, TOML_WS)",
+      "new": "        pos, key_part = parse_key_part(src, pos)\n        key += (key_part,)\n        if len(key) > MAX_KEY_PARTS:\n            raise RecursionError(\n                f\"TOML key has more than the allowed {MAX_KEY_PARTS} parts\"\n            )\n        pos = skip_chars(src, pos, TOML_WS)"
+    }
+  ],
+  "rationale": "Define MAX_KEY_PARTS = sys.getrecursionlimit() alongside MAX_INLINE_NESTING and raise a RecursionError when a dotted key exceeds that limit, preventing quadratic parsing on pathologically long keys while mirroring the existing nesting guard."
+}

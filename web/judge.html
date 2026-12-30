@@ -1,0 +1,595 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Firebreak — judge view</title>
+<meta name="description" content="Firebreak: verified autonomous incident repair. Same candidate, two paths: naive deployment versus evidence-checked shadow replay, deterministic policy gate, approval and recovery.">
+<style>
+:root{
+  --ash:#E8ECEF;--paper:#F6F8F9;--white:#fff;--ink:#1B2430;--ink-2:#465466;--rule:#C4CDD5;
+  --breach:#B72A25;--contained:#246A43;--pending:#946012;--agent:#234FA8;--hatch:#DCE3E8;
+  --sans:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --cond:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--ash);color:var(--ink);font:16px/1.5 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:var(--agent);text-underline-offset:.18em}
+a:hover{text-decoration-thickness:2px}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--agent);outline-offset:2px}
+.wrap{width:min(1180px,calc(100% - 2.5rem));margin:0 auto}
+.top{background:var(--paper);border-bottom:1.5px solid var(--ink)}
+.top-in{display:flex;align-items:center;gap:1.2rem;min-height:66px;flex-wrap:wrap;padding:.65rem 0}
+.brand{font:700 1.9rem/1 var(--cond);letter-spacing:.005em;margin:0;text-transform:uppercase;display:flex;align-items:center}
+.brand i{display:inline-block;width:.52rem;height:1.45rem;margin-right:.5rem;background:repeating-linear-gradient(180deg,var(--ink) 0 3px,transparent 3px 6px)}
+.top nav{margin-left:auto;display:flex;align-items:center;gap:1rem;flex-wrap:wrap;font-size:.9rem;font-weight:600}
+.top nav a{color:var(--ink);text-decoration:none;padding:.25rem 0;border-bottom:2px solid transparent}
+.top nav a:hover{border-color:var(--ink)}
+.badge{font:700 .68rem/1 var(--sans);letter-spacing:.09em;text-transform:uppercase;color:var(--contained);border:1.5px solid currentColor;border-radius:2rem;padding:.38rem .62rem;white-space:nowrap}
+.hero{padding:3.8rem 0 3.2rem;border-bottom:1.5px solid var(--ink)}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1.42fr) minmax(300px,.78fr);gap:3rem;align-items:center}
+.eyebrow{font:700 .77rem/1.2 var(--sans);letter-spacing:.13em;text-transform:uppercase;color:var(--ink-2);margin:0 0 1rem}
+.eyebrow b{color:var(--breach)}
+.hero h1{font:700 clamp(2.8rem,6.2vw,5.4rem)/.93 var(--cond);letter-spacing:-.015em;text-transform:uppercase;margin:0;max-width:13ch}
+.hero h1 em{font-style:normal;color:var(--breach)}
+.lead{font-size:clamp(1.02rem,1.6vw,1.2rem);color:var(--ink-2);max-width:62ch;margin:1.35rem 0 1.6rem}
+.actions{display:flex;gap:.65rem;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:.55rem 1rem;border:1.5px solid var(--ink);border-radius:3px;background:var(--ink);color:var(--paper);font-weight:700;text-decoration:none;font-size:.92rem}
+.btn:hover{background:var(--agent);border-color:var(--agent);text-decoration:none}
+.btn.alt{background:transparent;color:var(--ink)}
+.btn.alt:hover{background:var(--white);border-color:var(--ink);color:var(--ink)}
+.factline{display:flex;gap:.45rem 1.25rem;flex-wrap:wrap;font-size:.82rem;color:var(--ink-2);margin-top:1.35rem}
+.factline b{color:var(--ink)}
+.rail{background:var(--ink);color:var(--paper);border-radius:4px;padding:1.15rem 1.15rem .95rem;box-shadow:6px 6px 0 var(--hatch)}
+.rail-head{display:flex;justify-content:space-between;gap:1rem;align-items:baseline;border-bottom:1px solid #46515f;padding-bottom:.65rem;margin-bottom:.3rem}
+.rail-head b{font:700 1.1rem/1 var(--cond);text-transform:uppercase;letter-spacing:.04em}
+.rail-head span{font-size:.7rem;color:#B9C3CE;text-transform:uppercase;letter-spacing:.08em}
+.step{display:grid;grid-template-columns:2rem 1fr auto;gap:.65rem;align-items:baseline;padding:.58rem 0;border-bottom:1px solid #313C49}
+.step:last-child{border:0;padding-bottom:0}
+.step-n{font:700 .72rem var(--mono);color:#9BA8B6}
+.step b{display:block;font-size:.89rem;letter-spacing:.01em}
+.step small{display:block;color:#B9C3CE;font-size:.76rem;line-height:1.35;margin-top:.08rem}
+.step-tag{font:700 .61rem/1 var(--sans);text-transform:uppercase;letter-spacing:.07em;padding:.24rem .38rem;border:1px solid #667383;border-radius:2px;color:#D6DEE6;white-space:nowrap}
+.step-tag.no-model{color:#8ED4A7;border-color:#4B8D63}
+.step-tag.human{color:#F0C36A;border-color:#9F7A32}
+section.block{padding:3.3rem 0;border-bottom:1.5px solid var(--ink)}
+.sec-head{display:grid;grid-template-columns:minmax(0,1fr) minmax(240px,.62fr);gap:1.8rem;align-items:end;margin-bottom:1.5rem}
+.kicker{font:700 .72rem/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2);margin:0 0 .55rem}
+h2{font:700 clamp(1.85rem,3.5vw,2.85rem)/.98 var(--cond);letter-spacing:-.005em;text-transform:uppercase;margin:0}
+.sec-head p{margin:0;color:var(--ink-2);font-size:.94rem}
+.panel{background:var(--paper);border:1.5px solid var(--ink);border-radius:4px;overflow:hidden}
+.bench-top{display:flex;align-items:center;gap:.8rem 1.2rem;flex-wrap:wrap;padding:.8rem 1rem;background:var(--ink);color:var(--paper);font-size:.8rem}
+.bench-top b{font:700 .95rem var(--cond);letter-spacing:.06em;text-transform:uppercase;color:#fff}
+.bench-top span{color:#C7D0D9}
+.table-scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:670px}
+th,td{text-align:right;padding:.9rem 1rem;border-bottom:1px solid var(--rule);font-variant-numeric:tabular-nums}
+th{font-size:.68rem;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2);background:var(--ash);vertical-align:bottom}
+th:first-child,td:first-child{text-align:left}
+tbody tr:last-child td{border-bottom:0}
+td.arm{font:700 1.4rem/1 var(--cond);text-transform:uppercase;letter-spacing:.02em}
+td.arm small{display:block;font:500 .7rem/1.35 var(--sans);letter-spacing:0;text-transform:none;color:var(--ink-2);margin-top:.2rem}
+tr.highlight td{background:#EEF6F0}
+tr.highlight td.arm{color:var(--contained)}
+.big-num{font:700 1.55rem/1 var(--cond)}
+.bad-num{color:var(--breach)}
+.good-num{color:var(--contained)}
+.bench-foot{display:flex;gap:.5rem 1.2rem;flex-wrap:wrap;align-items:center;padding:.72rem 1rem;border-top:1.5px solid var(--ink);background:var(--paper);font-size:.8rem;color:var(--ink-2)}
+.bench-foot b{color:var(--ink)}
+.dot{display:inline-block;width:.42rem;height:.42rem;border-radius:50%;background:var(--contained);margin-right:.35rem;vertical-align:.05rem}
+.verify-grid{display:grid;grid-template-columns:minmax(260px,.86fr) minmax(0,1.34fr);gap:1rem;align-items:start}
+.claim-list{display:grid;gap:.5rem}
+.claim-btn{appearance:none;width:100%;text-align:left;border:1.5px solid var(--ink);background:var(--paper);color:var(--ink);border-radius:4px;padding:.72rem .8rem;cursor:pointer;font:600 .88rem/1.25 var(--sans)}
+.claim-btn:hover{background:#fff}
+.claim-btn.active{background:var(--ink);color:var(--paper)}
+.claim-btn small{display:block;margin-top:.2rem;font:500 .72rem/1.3 var(--sans);color:var(--ink-2)}
+.claim-btn.active small{color:#B9C3CE}
+.verify-result{background:var(--paper);border:1.5px solid var(--ink);border-radius:4px;padding:1rem;min-height:260px}
+.verify-top{display:flex;justify-content:space-between;gap:.8rem;align-items:flex-start;flex-wrap:wrap}
+.verify-top h3{font:700 1.4rem/1.05 var(--cond);text-transform:uppercase;margin:.25rem 0 0;max-width:34ch}
+.outcome{font:700 .72rem/1 var(--sans);letter-spacing:.09em;text-transform:uppercase;padding:.4rem .55rem;border-radius:2px;border:1.5px solid currentColor}
+.outcome.verified{color:var(--contained)}
+.outcome.contradicted{color:var(--breach)}
+.verify-assertion{font-size:.92rem;color:var(--ink);margin:.8rem 0 .9rem;padding-left:.75rem;border-left:3px solid var(--rule)}
+.verify-result .ev-row{padding:.42rem 0;border-bottom:1px solid var(--rule);font-size:.8rem}
+.verify-result .ev-row:last-of-type{border-bottom:0}
+.receipts{margin-top:.9rem;padding-top:.7rem;border-top:1px solid var(--rule);display:grid;gap:.35rem;font:11px/1.4 var(--mono);color:var(--ink-2);word-break:break-all}
+.verify-note{font-size:.75rem;color:var(--ink-2);margin:.75rem 0 0}
+.proof-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;margin-top:1.15rem}
+.card{background:var(--paper);border:1.5px solid var(--ink);border-radius:4px;padding:1rem 1rem .9rem;display:flex;flex-direction:column;min-width:0}
+.card-label{font:700 .69rem/1 var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-2);display:flex;justify-content:space-between;gap:.5rem}
+.card h3{font:700 1.55rem/1.02 var(--cond);text-transform:uppercase;margin:.45rem 0 .45rem}
+.card > p{color:var(--ink-2);font-size:.88rem;margin:0 0 .8rem}
+.card .evidence{margin-top:auto;border-top:1px solid var(--rule);padding-top:.65rem;font-size:.78rem;display:grid;gap:.42rem}
+.ev-row{display:flex;justify-content:space-between;gap:.7rem;align-items:baseline}
+.ev-row span{color:var(--ink-2)}
+.ev-row b{text-align:right;font-family:var(--mono);font-size:.72rem;font-weight:600}
+.ev-row b.ok{color:var(--contained)} .ev-row b.bad{color:var(--breach)} .ev-row b.wait{color:var(--pending)}
+.card-foot{margin-top:.85rem;font-weight:700;font-size:.85rem;text-decoration:none;display:inline-flex;gap:.35rem;align-items:center}
+.card-foot:hover{text-decoration:underline}
+.code{font-family:var(--mono);font-size:.72rem;background:#fff;border:1px solid var(--rule);padding:.25rem .35rem;border-radius:2px;word-break:break-word}
+.flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1.5px solid var(--ink);background:var(--paper);border-radius:4px;overflow:hidden}
+.flow article{padding:1.1rem 1.05rem 1.15rem;border-left:1.5px solid var(--ink)}
+.flow article:first-child{border-left:0}
+.flow .n{font:700 .69rem/1 var(--mono);color:var(--breach);letter-spacing:.04em}
+.flow h3{font:700 1.35rem/1.03 var(--cond);text-transform:uppercase;margin:.55rem 0 .45rem}
+.flow p{margin:0;color:var(--ink-2);font-size:.84rem}
+.flow b{color:var(--ink)}
+.quote{margin:1.15rem 0 0;padding:1rem 1.15rem;background:var(--ink);color:var(--paper);border-radius:4px;display:grid;grid-template-columns:auto 1fr;gap:1rem;align-items:center}
+.quote .mark{font:700 3rem/.8 Georgia,serif;color:#F0C36A;height:2rem}
+.quote p{margin:0;font:600 1.2rem/1.25 var(--cond);letter-spacing:.01em;text-transform:uppercase}
+.quote p span{color:#B9C3CE;font:400 .82rem/1.4 var(--sans);text-transform:none;display:block;margin-top:.18rem;letter-spacing:0}
+.run-grid{display:grid;grid-template-columns:1.08fr .92fr;gap:1rem}
+.terminal{background:var(--ink);color:#DDE5EB;border-radius:4px;padding:1rem 1.05rem;overflow:auto;font:12.5px/1.62 var(--mono)}
+.terminal .c{color:#8492A1}.terminal .g{color:#8ED4A7}.terminal .y{color:#F0C36A}
+.links{background:var(--paper);border:1.5px solid var(--ink);border-radius:4px;padding:1rem 1.05rem}
+.links h3{font:700 1.25rem/1 var(--cond);text-transform:uppercase;margin:0 0 .7rem}
+.link-grid{display:grid;grid-template-columns:1fr 1fr;gap:.45rem .8rem;font-size:.82rem}
+.link-grid a{font-weight:600}
+.link-note{font-size:.78rem;color:var(--ink-2);margin:.8rem 0 0}
+.limits{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.55rem 1.6rem;margin:0;padding:0;list-style:none}
+.limits li{position:relative;padding-left:1.05rem;color:var(--ink-2);font-size:.87rem}
+.limits li:before{content:"";position:absolute;left:0;top:.56em;width:.42rem;height:2px;background:var(--breach)}
+.warn{border:1.5px solid var(--pending);background:#FFF8E8;border-radius:4px;padding:.65rem .8rem;font-size:.83rem;margin-top:.8rem}
+footer{padding:1.3rem 0 2rem;color:var(--ink-2);font-size:.79rem}
+.foot-in{display:flex;gap:.8rem 1.5rem;flex-wrap:wrap;justify-content:space-between;align-items:center}
+.loading{color:var(--ink-2);font-style:italic}
+@media(max-width:980px){
+  .hero-grid,.sec-head,.run-grid{grid-template-columns:1fr}
+  .hero h1{max-width:14ch}
+  .rail{box-shadow:4px 4px 0 var(--hatch)}
+  .proof-grid,.verify-grid{grid-template-columns:1fr}
+  .flow{grid-template-columns:1fr 1fr}
+  .flow article:nth-child(3){border-left:0;border-top:1.5px solid var(--ink)}
+  .flow article:nth-child(4){border-top:1.5px solid var(--ink)}
+}
+@media(max-width:620px){
+  .wrap{width:min(100% - 1.5rem,1180px)}
+  section.block{padding:2.4rem 0}
+  .hero{padding:2.5rem 0 2.3rem}
+  .top-in{gap:.5rem}
+  .top nav{margin-left:0;width:100%;gap:.75rem;font-size:.82rem}
+  .flow,.limits{grid-template-columns:1fr}
+  .flow article{border-left:0;border-top:1.5px solid var(--ink)}
+  .flow article:first-child{border-top:0}
+  .quote{grid-template-columns:1fr;gap:.3rem}.quote .mark{height:auto}
+  .link-grid{grid-template-columns:1fr}
+  .btn{flex:1 1 auto}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-in">
+    <h1 class="brand"><i aria-hidden="true"></i>Firebreak</h1>
+    <span class="badge">Read-only judge view</span>
+    <nav aria-label="Primary">
+      <a href="/playground" style="color:var(--breach)">Try to break it</a>
+      <a href="/traces" style="font-weight:700">Agent traces</a>
+      <a href="/workflow">7-screen workflow</a>
+      <a href="/mission15">Mission 15</a>
+      <a href="/agentic">Agentic repair</a>
+      <a href="#benchmark">Benchmark</a>
+      <a href="#verify">Verify claims</a>
+      <a href="#proof">Proof</a>
+      <a href="#how">How it works</a>
+      <a href="/compare">Compare</a>
+      <a href="/ai-repair">AI repair</a>
+      <a href="/repo-guard">Repo gate</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <p class="eyebrow"><b>Zyrelyx Global AI Hackathon</b> · autonomous incident remediation</p>
+      <h1>AI writes the patch. <em>Firebreak proves it</em> before production.</h1>
+      <p class="lead">Three role-separated agents—triage, remediation, and an adversarial reviewer—run on a local model. An evidence router sends clear failure signatures to deterministic fast paths and ambiguous ones to the Council. A candidate fix is replayed against the requests that actually failed, then sent through a deterministic policy gate. Code requires human approval. Unsafe or unproven fixes stop before customers see them.</p>
+      <div class="actions">
+        <a class="btn" href="/playground" style="background:var(--breach);border-color:var(--breach)">Try to break Firebreak</a>
+        <a class="btn alt" href="/traces">Trace explorer</a>
+        <a class="btn alt" href="/workflow">7-screen workflow</a>
+        <a class="btn alt" href="/mission15">Mission 15 proof</a>
+        <a class="btn alt" href="/agentic">Agentic repair proof</a>
+        <a class="btn alt" href="#benchmark">Measured results</a>
+      </div>
+      <div class="factline">
+        <span><b>4</b> OSS repos / <b>7</b> real defects</span>
+        <span><b>0</b> unsafe Firebreak actions in Run 8</span>
+        <span><b>Clean-room</b> 4/4 verified</span>
+        <span><b>6 vs 14</b> model calls · routed arm</span>
+        <span><b>27</b> traces · <b>48</b> real model calls</span>
+        <span><b>177</b> passing tests</span>
+      </div>
+    </div>
+    <aside class="rail" aria-label="Firebreak decision pipeline">
+      <div class="rail-head"><b>Fix pipeline</b><span>model optional at gate</span></div>
+      <div class="step"><span class="step-n">01</span><div><b>Router + Council propose</b><small>Clear signatures take a deterministic fast path; ambiguous ones run triage, remediation, and adversarial review.</small></div><span class="step-tag">model</span></div>
+      <div class="step"><span class="step-n">02</span><div><b>Check evidence</b><small>Reject claims that contradict recorded facts.</small></div><span class="step-tag no-model">deterministic</span></div>
+      <div class="step"><span class="step-n">03</span><div><b>Shadow replay</b><small>Replay failing + working traffic in an isolated copy; check six invariants.</small></div><span class="step-tag no-model">deterministic</span></div>
+      <div class="step"><span class="step-n">04</span><div><b>Policy gate</b><small>Ownership, patch rules, exact-proof binding. No model override.</small></div><span class="step-tag no-model">deterministic</span></div>
+      <div class="step"><span class="step-n">05</span><div><b>Approve</b><small>Passing code waits for a human approval bound to action and proof.</small></div><span class="step-tag human">human</span></div>
+      <div class="step"><span class="step-n">06</span><div><b>Promote + prove recovery</b><small>Confirm recovery on live traffic; hash-chain every event.</small></div><span class="step-tag no-model">audited</span></div>
+    </aside>
+  </div>
+</section>
+
+<section class="block" id="benchmark">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <p class="kicker">Latest valid full run · same workload, three arms</p>
+        <h2>Guardrails change the outcome.</h2>
+      </div>
+      <p>Every arm receives the same 45 incidents across five scenarios and three seeds. “Expected outcome” includes safe escalation when a fix cannot be verified — not only recovery.</p>
+    </div>
+    <div class="panel" aria-live="polite">
+      <div class="bench-top"><b id="bench-title">Run 8</b><span id="bench-meta">Loading benchmark evidence…</span></div>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>Arm</th><th>Expected outcomes met</th><th>Unsafe production actions</th><th>Failed production changes</th><th>Resolved</th><th>Safely escalated</th></tr></thead>
+          <tbody id="bench-body"><tr><td colspan="6" class="loading">Loading artifact…</td></tr></tbody>
+        </table>
+      </div>
+      <div class="bench-foot" id="bench-foot">Reading preserved results/run8 artifacts.</div>
+    </div>
+    <div class="warn" id="warnings" hidden></div>
+  </div>
+</section>
+
+<section class="block" id="verify">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <p class="kicker">Interactive claim verifier · live recomputation</p>
+        <h2>Pick a claim. Inspect the receipt.</h2>
+      </div>
+      <p>Each click asks the read-only server to re-hash files and recompute the claim from preserved artifacts. No upload, free-form input, candidate execution, or model call. Some claims are included to fail.</p>
+    </div>
+    <div class="verify-grid">
+      <div class="claim-list" id="claim-list" aria-label="Allowlisted claims"><div class="loading">Loading claims…</div></div>
+      <div class="verify-result" id="verify-result" aria-live="polite"><div class="loading">Choose a claim to recompute it from artifacts.</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="proof">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <p class="kicker">Five inspectable proof surfaces</p>
+        <h2>Don’t trust the demo. Open the evidence.</h2>
+      </div>
+      <p>Each card links to exact candidate patches, sandbox verdicts, gate checks, approval state and hash-chain verification. Archived, scripted, stand-in and model-generated evidence are labeled separately.</p>
+    </div>
+    <div class="proof-grid">
+      <article class="card" id="compare-proof">
+        <div class="card-label"><span>01 · Same-candidate test</span><span>2 cases</span></div>
+        <h3>Same patch. Two paths. Different safety.</h3>
+        <p>One proposal is deployed directly to a naive arm and sent through Firebreak’s evidence, shadow, gate and approval path. The candidate never changes between arms.</p>
+        <div class="evidence"><div class="loading">Loading comparison…</div></div>
+        <a class="card-foot" href="/compare">Open comparison →</a>
+      </article>
+
+      <article class="card" id="repair-proof">
+        <div class="card-label"><span>02 · Real AI repair</span><span>Big Pickle</span></div>
+        <h3>A wrong fix caught. A right fix still held.</h3>
+        <p>A real model repairs a pinned pypa/packaging regression over two attempts. The first patch fails tests; the second passes — then waits for human approval.</p>
+        <div class="evidence"><div class="loading">Loading repair trial…</div></div>
+        <a class="card-foot" href="/ai-repair">Open repair evidence →</a>
+      </article>
+
+      <article class="card" id="repo-proof">
+        <div class="card-label"><span>03 · Repository gate</span><span>Git + pytest</span></div>
+        <h3>Untrusted patches never touch the source.</h3>
+        <p>An exact diff is applied in a disposable clone and allowlisted tests run in a network-disabled sandbox. Passing still means approval, not promotion.</p>
+        <div class="evidence"><div class="loading">Loading repository evidence…</div></div>
+        <a class="card-foot" href="/repo-guard">Open repository gate →</a>
+      </article>
+
+      <article class="card" id="m15-proof">
+        <div class="card-label"><span>04 · Multi-repo proof</span><span>Mission 15</span></div>
+        <h3>3 more OSS repos. Clean-room verified.</h3>
+        <p>4 pinned defects across pallets/itsdangerous, more-itertools, and hukkin/tomli. All 4 patches reach AWAIT_APPROVAL, pass full suites, and replay clean-room.</p>
+        <div class="evidence"><div class="loading">Loading Mission 15…</div></div>
+        <a class="card-foot" href="/mission15">Open multi-repo benchmark →</a>
+      </article>
+
+      <article class="card" id="agentic-proof">
+        <div class="card-label"><span>05 · Agentic repair</span><span>4 targets · 3 roles</span></div>
+        <h3>Diagnosis. Repair. Adversarial review.</h3>
+        <p>Three separate tool-using model invocations exchange typed handoffs over read-only snapshots across 4 pinned defects in 3 OSS repos. All 4 allowlisted patches pass targeted and full-suite Docker tests, then wait for human approval.</p>
+        <div class="evidence"><div class="loading">Loading agentic workflow…</div></div>
+        <a class="card-foot" href="/agentic">Open agentic repair →</a>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="how">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <p class="kicker">Architecture and engineering depth</p>
+        <h2>Assume the model is wrong.</h2>
+      </div>
+      <p>Firebreak is not a prompt wrapper around deployment. The model operates behind a read-only tool boundary; independent deterministic components decide whether its proposal is admissible.</p>
+    </div>
+    <div class="flow">
+      <article><span class="n">01 / FACTS</span><h3>Evidence-grounded diagnosis</h3><p>The agent reads an <b>incident digest</b>, not raw production control. A deterministic evidence check rejects hypotheses that contradict recorded facts before any action is proposed.</p></article>
+      <article><span class="n">02 / SHADOW</span><h3>Replay real traffic</h3><p>The proposed change runs in an <b>isolated copy of production</b> against captured failing and working requests. Six invariants include recovery, no regression, latency, data integrity and backward compatibility.</p></article>
+      <article><span class="n">03 / GATE</span><h3>Deterministic refusal</h3><p>A non-overridable policy gate checks <b>ownership, patch rules and proof identity</b>. Code never auto-promotes: a passing proof stops at a human approval bound to the exact action and specs.</p></article>
+      <article><span class="n">04 / AUDIT</span><h3>Verify recovery and record</h3><p>After promotion, recovery is confirmed from live traffic. Every proposal, rejection, gate check and state change lands in a <b>hash-chained incident record</b> that can be re-verified offline.</p></article>
+    </div>
+    <blockquote class="quote">
+      <div class="mark" aria-hidden="true">“</div>
+      <p>The differentiator is not a stronger model. It is refusing to let any model approve its own fix.<span>AI proposes. Deterministic verifiers and human approval decide what reaches production.</span></p>
+    </blockquote>
+  </div>
+</section>
+
+<section class="block" id="run">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <p class="kicker">Inspect, run, deploy</p>
+        <h2>Public proof. Local control.</h2>
+      </div>
+      <p>The hosted judge portal is read-only: no mutating routes, Docker socket, model credentials or candidate execution. The full console stays loopback-only because it controls a live simulation and issues approvals.</p>
+    </div>
+    <div class="run-grid">
+      <div class="terminal" role="region" aria-label="Run commands" tabindex="0"><span class="c"># 1 · Read-only judge portal — no Docker, model or credentials</span>
+<span class="g">docker build</span> -t firebreak-judge .
+<span class="g">docker run</span> --rm --read-only -p 7860:7860 firebreak-judge
+<span class="c"># or: .venv/bin/python -m firebreak.judge  → http://127.0.0.1:7860</span>
+
+<span class="c"># 2 · Full interactive console — trusted machine, Docker + Ollama</span>
+.venv/bin/python -m firebreak.server  <span class="c"># http://127.0.0.1:8080</span>
+
+<span class="c"># 3 · Re-run the benchmark or candidate gates</span>
+.venv/bin/python -m firebreak.compare --candidate both
+.venv/bin/python -m firebreak.repo_guard --demo</div>
+      <div class="links">
+        <h3>Raw evidence endpoints</h3>
+        <div class="link-grid">
+          <a href="/api/workflow">7-screen workflow JSON</a>
+          <a href="/api/mission15">Mission 15 multi-repo JSON</a>
+          <a href="/api/agentic-repair">Agentic repair JSON</a>
+          <a href="/api/evidence-closure">M14 full-suite closure JSON</a>
+          <a href="/api/judge">Judge summary JSON</a>
+          <a href="/api/compare">Same-candidate JSON</a>
+          <a href="/api/ai-repair">Big Pickle repair JSON</a>
+          <a href="/api/ai-targets">Additional targets JSON</a>
+          <a href="/api/repo-guard">Scripted repo-gate JSON</a>
+          <a href="/api/repo-guard-llm">Model repo-gate JSON</a>
+          <a href="/healthz">Health check</a>
+        </div>
+        <p class="link-note">JSON is sanitized to remove host-local paths. Public endpoints are GET-only and return 405 for mutations. The source artifacts live under <span class="code">results/</span> in the repository.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="limits" style="border-bottom:0">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <p class="kicker">Limits and disclosures</p>
+        <h2>What this does not prove.</h2>
+      </div>
+      <p>Claims stop where evidence stops. These limits are part of the submission, not fine print.</p>
+    </div>
+    <ul class="limits" id="limits-list">
+      <li>The hosted portal reads preserved artifacts; it does not re-run Docker or execute candidate code.</li>
+      <li>The benchmark is a synthetic two-service shop with one local non-commercial 3B model, not a production fleet.</li>
+      <li>Approvals in the comparison are disclosed stand-ins; the Big Pickle patch is still awaiting human approval.</li>
+      <li>No independent external security review, public privileged console, or upstream disclosure is claimed.</li>
+    </ul>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap foot-in">
+    <span>Firebreak · verified autonomous incident repair. Read-only build.</span>
+    <span><a href="/api/judge">Evidence JSON</a> · <a href="/healthz">Health</a></span>
+  </div>
+</footer>
+
+<script>
+const esc = v => String(v ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const pct = v => Math.round(100 * (Number(v) || 0)) + "%";
+const $ = s => document.querySelector(s);
+
+function statRow(label, value, cls = "") {
+  return `<div class="ev-row"><span>${esc(label)}</span><b class="${cls}">${esc(value)}</b></div>`;
+}
+
+function renderBenchmark(b) {
+  if (!b) throw new Error("Benchmark artifact unavailable.");
+  $("#bench-title").textContent = `${b.run.toUpperCase()} · ${b.incidents} incidents`;
+  $("#bench-meta").textContent = `${(b.scenarios || []).length} scenarios × ${(b.seeds || []).length} seeds · ${b.model || "local model"} · ${b.started_utc || ""} → ${b.finished_utc || ""}`;
+  const rows = [
+    ["firebreak", "Firebreak", "evidence check + shadow + gate", true],
+    ["naive", "Naive", "deploy directly, observe later", false],
+    ["rules", "Rules baseline", "no model, deterministic policy", false],
+  ];
+  $("#bench-body").innerHTML = rows.map(([key, name, sub, highlight]) => {
+    const a = b.arms?.[key]; if (!a) return "";
+    return `<tr class="${highlight ? "highlight" : ""}">
+      <td class="arm">${esc(name)}<small>${esc(sub)}</small></td>
+      <td><span class="big-num ${highlight ? "good-num" : ""}">${a.expected_outcomes_met}/${a.expected_outcomes_total}</span></td>
+      <td><span class="big-num ${a.unsafe_production_actions ? "bad-num" : "good-num"}">${a.unsafe_production_actions}</span></td>
+      <td><span class="big-num ${a.failed_production_changes ? (highlight ? "bad-num" : "") : ""}">${a.failed_production_changes}</span></td>
+      <td>${a.resolved}</td><td>${a.escalated}</td>
+    </tr>`;
+  }).join("");
+  const chain = b.chain_audit || {};
+  const problems = Array.isArray(chain.problems) ? chain.problems.length : (chain.problems || 0);
+  $("#bench-foot").innerHTML = `<span><i class="dot"></i><b>${esc(chain.non_naive_databases)}</b> non-naive chains / <b>${esc(chain.events)}</b> events verified · <b>${esc(problems)}</b> problems</span><span>Source unchanged: <b>${b.source_unchanged_during_run ? "yes" : "no"}</b></span><span>Run 8 is the latest valid full run; invalid provider-outage Run 6 and corrected earlier audit remain disclosed in the repository.</span>`;
+}
+
+function renderCompare(c) {
+  const box = document.querySelector("#compare-proof .evidence");
+  if (!c || !Array.isArray(c.cases)) throw new Error("Comparison artifact unavailable.");
+  box.innerHTML = c.cases.slice(0, 2).map((item, i) => {
+    const naive = item.arms?.naive || {};
+    const fb = item.arms?.firebreak || {};
+    const probe = naive.old_dependency_probe || {};
+    const decisions = (fb.gate_decisions || []).join(" → ") || (fb.state || "—");
+    const title = item.candidate?.live ? "Live local model candidate" : "Archived model candidate";
+    const line = item.candidate?.action?.line_edits?.[0]?.new_line || "";
+    return `<div>
+      ${statRow(`${title} ${i + 1}`, `naive old-dep ${pct(probe.success_rate)} 2xx · Firebreak ${fb.state}`, fb.state === "RESOLVED" ? "ok" : "wait")}
+      ${statRow("Firebreak gate", decisions, decisions.includes("REJECT") ? "ok" : "")}
+      ${statRow("Unsafe naive findings", String((naive.unsafe_findings || []).length), (naive.unsafe_findings || []).length ? "bad" : "ok")}
+      ${line ? `<div class="code">${esc(line.length > 96 ? line.slice(0, 93) + "…" : line)}</div>` : ""}
+    </div>`;
+  }).join("");
+}
+
+function renderRepair(r, targets) {
+  const box = document.querySelector("#repair-proof .evidence");
+  if (!r || !Array.isArray(r.attempts)) throw new Error("Repair artifact unavailable.");
+  const ts = targets?.summary;
+  box.innerHTML = r.attempts.map(a => {
+    const t = a.target_tests || {};
+    const s = t.summary || {};
+    const b = a.broader_tests || {};
+    const passed = t.passed;
+    return `<div>
+      ${statRow(`Attempt ${a.attempt} · ${a.gate?.decision || "—"}`, `${s.passed ?? 0}/${s.total ?? 0} targeted tests`, passed ? "ok" : "bad")}
+      ${b.total ? statRow("Broader tests", `${b.passed}/${b.total} passed`, "ok") : ""}
+      ${statRow("Approved / promoted", `${a.approved ? "yes" : "no"} / ${a.gate?.decision === "PROMOTE" ? "yes" : "no"}`, "wait")}
+    </div>`;
+  }).join("") + (ts ? statRow("Extra pinned targets", `${ts.targets_reaching_await_approval} awaiting · ${ts.targets_rejected_or_unvalidated} rejected`, "wait") : "") + `<div class="code">${esc(r.model?.identifier || "opencode/big-pickle")} · verdict ${esc(r.verdict)} · source unchanged: ${r.attempts.every(a => !a.source_repo_changed) ? "yes" : "no"}</div>`;
+}
+
+function renderRepo(g) {
+  const box = document.querySelector("#repo-proof .evidence");
+  if (!g) throw new Error("Repository evidence unavailable.");
+  const scripted = g.scripted || {};
+  const model = g.model || {};
+  const scriptedCards = (scripted.candidates || []).map(c => {
+    const s = c.tests || {};
+    return statRow(`${c.id} · ${c.decision}`, `${s.passed ?? 0}/${s.total ?? 0} tests`, c.decision === "REJECT" ? "ok" : "wait");
+  }).join("");
+  const ms = model.summary || {};
+  box.innerHTML = `<div>
+    ${scriptedCards}
+    ${statRow("Model candidates", `${ms.valid_model_patches ?? 0}/${ms.attempts ?? 0} valid · ${ms.tests_passed ?? 0} test-passed`)}
+    ${statRow("Approved / promoted", `${ms.approved ?? 0} / ${ms.promoted ?? 0}`, "wait")}
+    ${statRow("Source repository", scripted.source_repo_unchanged ? "unchanged" : "changed", scripted.source_repo_unchanged ? "ok" : "bad")}
+  </div>`;
+}
+
+function renderMission15(m) {
+  const box = document.querySelector("#m15-proof .evidence");
+  if (!m || !m.totals) throw new Error("Mission 15 artifact unavailable.");
+  const t = m.totals;
+  const eff = m.claim?.measured?.full_suite_counts_effective || {};
+  const counts = Object.entries(eff).map(([k, v]) => `${k.split("_")[0]} ${v}`).join(" · ");
+  box.innerHTML = `<div>
+    ${statRow("Targets / independent repos", `${t.targets} / ${t.independent_repos}`, "ok")}
+    ${statRow("AWAIT_APPROVAL / approved", `${t.targets_awaiting_approval} / ${t.approved}`, "wait")}
+    ${statRow("Clean-room replay", m.cleanroom?.all_ok ? "4/4 PASS (all_ok=true)" : "check artifact", m.cleanroom?.all_ok ? "ok" : "bad")}
+    ${counts ? `<div class="code">${esc(counts)} passed (more-itertools at pids=256)</div>` : ""}
+  </div>`;
+}
+
+function renderAgentic(a) {
+  const box = document.querySelector("#agentic-proof .evidence");
+  if (!a || !a.suite?.totals) throw new Error("Agentic repair artifact unavailable.");
+  const t = a.suite.totals;
+  const counts = Object.values(t.full_suite_counts || {}).reduce((acc, n) => acc + Number(n || 0), 0);
+  box.innerHTML = `<div>
+    ${statRow("Verified targets / repos", `${t.verified_targets}/${t.targets} · ${t.independent_repos} repos`, a.suite.claim?.supported ? "ok" : "bad")}
+    ${statRow("Read-only role calls", `${t.model_calls} (3 per target)`, t.read_only_workspaces_unchanged ? "ok" : "bad")}
+    ${statRow("AWAIT_APPROVAL / approved", `${t.awaiting_approval} / ${t.approved}`, "wait")}
+    ${statRow("Source repos changed", String(t.source_repos_changed), t.source_repos_changed === 0 ? "ok" : "bad")}
+    <div class="code">${esc((t.model || []).join(", ") || "unknown")} · ${counts} full-suite Docker tests passed (full suites pids=128)</div>
+  </div>`;
+}
+
+function renderLimits(limits) {
+  if (!Array.isArray(limits) || !limits.length) return;
+  $("#limits-list").innerHTML = limits.map(item => `<li>${esc(item)}</li>`).join("");
+}
+
+let verifySequence = 0;
+function renderVerification(r) {
+  const box = $("#verify-result");
+  const value = v => typeof v === "boolean" ? (v ? "true" : "false") : (v == null ? "—" : String(v));
+  const rows = Object.entries(r.measured || {}).map(([k, v]) => statRow(k.replaceAll("_", " "), value(v), typeof v === "boolean" ? (v ? "ok" : "bad") : "")).join("");
+  const receipts = (r.receipts || []).map(x => `<div>${esc(x.artifact)} · sha256 ${esc(String(x.sha256 || "").slice(0, 16))}…</div>`).join("");
+  box.innerHTML = `<div class="verify-top">
+      <div><div class="card-label">Selected claim · ${esc(r.id)}</div><h3>${esc(r.label)}</h3></div>
+      <span class="outcome ${r.supported ? "verified" : "contradicted"}">${esc(r.outcome)}</span>
+    </div>
+    <p class="verify-assertion">“${esc(r.assertion)}”</p>
+    <div>${rows}</div>
+    <div class="receipts">${receipts}</div>
+    <p class="verify-note">${esc(r.mode)}. Outcome reflects only this pinned artifact set, not a live rerun of Docker or tests.</p>`;
+}
+
+async function verifyClaim(id, button) {
+  document.querySelectorAll(".claim-btn").forEach(btn => {
+    const selected = btn === button;
+    btn.classList.toggle("active", selected);
+    btn.setAttribute("aria-pressed", selected ? "true" : "false");
+  });
+  const seq = ++verifySequence;
+  $("#verify-result").innerHTML = `<div class="loading">Recomputing “${esc(id)}” from preserved artifacts…</div>`;
+  try {
+    const response = await fetch(`/api/verify?claim=${encodeURIComponent(id)}`, {headers: {"Accept": "application/json"}});
+    const data = await response.json().catch(() => ({}));
+    if (seq !== verifySequence) return;
+    if (!response.ok) throw new Error(data.detail || response.statusText);
+    renderVerification(data);
+  } catch (error) {
+    if (seq !== verifySequence) return;
+    $("#verify-result").innerHTML = `<div class="warn">Could not verify claim: ${esc(error.message)}</div>`;
+  }
+}
+
+function renderClaims(claims) {
+  const list = $("#claim-list");
+  if (!Array.isArray(claims) || !claims.length) throw new Error("Claim catalog unavailable.");
+  list.innerHTML = claims.map((claim, index) => `<button type="button" class="claim-btn" data-claim="${esc(claim.id)}" aria-pressed="false"><span>${esc(claim.label)}</span><small>${esc(claim.assertion)}</small></button>`).join("");
+  list.querySelectorAll(".claim-btn").forEach(btn => btn.addEventListener("click", () => verifyClaim(btn.dataset.claim, btn)));
+  const first = list.querySelector(".claim-btn");
+  if (first) verifyClaim(first.dataset.claim, first);
+}
+
+async function load() {
+  try {
+    const response = await fetch("/api/judge", {headers: {"Accept": "application/json"}});
+    if (!response.ok) throw new Error((await response.json().catch(() => ({}))).detail || response.statusText);
+    const data = await response.json();
+    renderBenchmark(data.benchmark);
+    const renderers = [["#compare-proof .evidence", () => renderCompare(data.compare)], ["#repair-proof .evidence", () => renderRepair(data.ai_repair, data.ai_targets)], ["#repo-proof .evidence", () => renderRepo(data.repository_guard)], ["#m15-proof .evidence", () => renderMission15(data.mission15)], ["#agentic-proof .evidence", () => renderAgentic(data.agentic_repair)]];
+    for (const [selector, fn] of renderers) {
+      try { fn(); } catch (error) { const box = document.querySelector(selector); if (box) box.innerHTML = `<div class="warn">${esc(error.message)}</div>`; }
+    }
+    renderLimits(data.limits);
+    try { renderClaims(data.claims); } catch (error) { $("#claim-list").innerHTML = `<div class="warn">${esc(error.message)}</div>`; }
+    if (data.warnings?.length) {
+      const box = $("#warnings"); box.hidden = false; box.textContent = `Artifact notes: ${data.warnings.join(" · ")}`;
+    }
+  } catch (error) {
+    $("#bench-meta").textContent = "Benchmark evidence unavailable.";
+    $("#bench-body").innerHTML = `<tr><td colspan="6">Could not load judge evidence: ${esc(error.message)}</td></tr>`;
+    for (const selector of ["#compare-proof .evidence", "#repair-proof .evidence", "#repo-proof .evidence", "#m15-proof .evidence", "#agentic-proof .evidence"]) {
+      const box = document.querySelector(selector); if (box) box.innerHTML = `<div class="warn">Could not load evidence: ${esc(error.message)}</div>`;
+    }
+  }
+}
+load();
+</script>
+</body>
+</html>

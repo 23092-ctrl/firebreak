@@ -1,0 +1,21 @@
+SERVER_READY 7.11 llm
+INCIDENT_STARTED bad_deploy INC-20261224-185451-c573
+INCIDENT_DONE bad_deploy INC-20261224-185451-c573 RESOLVED approved= False 85.4
+INCIDENT_STARTED slow_dependency INC-20261224-185623-b7eb
+INCIDENT_DONE slow_dependency INC-20261224-185623-b7eb RESOLVED approved= False 87.0
+INCIDENT_STARTED schema_drift INC-20261224-185757-8f89
+APPROVED INC-20261224-185757-8f89 9a9861c81524
+INCIDENT_DONE schema_drift INC-20261224-185757-8f89 RESOLVED approved= True 110.3
+REJECTED INC-20261224-185955-e88d 1
+REJECTED INC-20261224-185955-e88d 2
+REJECTED INC-20261224-185955-e88d 3
+REJECTION_DONE INC-20261224-185955-e88d ESCALATED rejects= 3
+SMOKE_FAILED AssertionError: ({'inventory': {'service': 'inventory', 'release': 'v2', 'env': {}}, 'checkout': {'service': 'checkout', 'release': 'v1', 'env': {'INV_TIMEOUT': '1.0'}}}, {'inventory': {'service': 'inventory', 'release': 'v1', 'env': {}}, 'checkout': {'service': 'checkout', 'release': 'v1', 'env': {'INV_TIMEOUT': '1.0'}}})
+SERVER_STOPPED
+Traceback (most recent call last):
+  File "/tmp/opencode/firebreak_actual_smoke.py", line 243, in <module>
+    main()
+  File "/tmp/opencode/firebreak_actual_smoke.py", line 200, in main
+    assert rs["final_specs"] == before, (rs["final_specs"], before)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ({'inventory': {'service': 'inventory', 'release': 'v2', 'env': {}}, 'checkout': {'service': 'checkout', 'release': 'v1', 'env': {'INV_TIMEOUT': '1.0'}}}, {'inventory': {'service': 'inventory', 'release': 'v1', 'env': {}}, 'checkout': {'service': 'checkout', 'release': 'v1', 'env': {'INV_TIMEOUT': '1.0'}}})

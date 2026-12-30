@@ -1,0 +1,37 @@
+{
+  "call_id": "03-review-t1",
+  "role": "review",
+  "model": "opencode/big-pickle",
+  "agent": "plan",
+  "started_at": "2026-12-29T22:17:34Z",
+  "workspace_readonly": true,
+  "prompt_sha256": "ad2b7a7bb3fe123c4fb8ce4ab45911209b02d423a0d6bfe6ad812e4f1e320c24",
+  "quota_index": 3,
+  "quota_total": 8,
+  "timeout_s": 300.0,
+  "transport_attempt": 1,
+  "completed_at": "2026-12-29T22:18:19Z",
+  "exit_code": 0,
+  "timed_out": false,
+  "elapsed_s": 43.93,
+  "workspace_unchanged": true,
+  "workspace_before_sha256": "26aae9dad109a0283a3eae39f2db6e6783b8981b82cc337e2bec665c870ee61f",
+  "workspace_after_sha256": "26aae9dad109a0283a3eae39f2db6e6783b8981b82cc337e2bec665c870ee61f",
+  "raw_stdout_sha256": "9527dbec161bd40bee71a36c2e4318f3ae1713a67be6e93a377a90f6308f63c4",
+  "raw_response_sha256": "9aae598732d73e195f6a89ed816a5508680327511e356d1f84ecd779f6491c0f",
+  "raw_response_chars": 485,
+  "extraction": {
+    "text": "{\"decision\":\"ACCEPT\",\"summary\":\"Patch matches the diagnosis and established MAX_INLINE_NESTING pattern: MAX_KEY_PARTS = sys.getrecursionlimit() with a RecursionError guard in parse_key()'s dotted-key loop, bounded to the allowlisted file. Satisfies test_key_recursion_limit boundaries (recursionlimit-2 parts succeed, recursionlimit+2 raises the expected message), covers all three parse_key() callers, and introduces no test weakening, scope violation, or unsafe code.\",\"findings\":[]}",
+    "method": "last_text_message_group_in_opencode_json_events",
+    "final_message_id": "msg_2c3e1e9f5002xi4rjREGsjIR66",
+    "text_event_groups": 2,
+    "event_count": 20
+  },
+  "usage": {
+    "input_tokens": 55491,
+    "output_tokens": 549,
+    "reasoning_tokens": 1073,
+    "cost": 0.0
+  },
+  "provider_errors": []
+}

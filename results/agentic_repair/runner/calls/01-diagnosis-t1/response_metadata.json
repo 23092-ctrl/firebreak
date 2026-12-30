@@ -1,0 +1,37 @@
+{
+  "call_id": "01-diagnosis-t1",
+  "role": "diagnosis",
+  "model": "opencode/big-pickle",
+  "agent": "plan",
+  "started_at": "2026-12-29T20:54:52Z",
+  "workspace_readonly": true,
+  "prompt_sha256": "4b167971fe2a47c1dc93d2bc73dd0ecc7e79064807f6efe617b2bc1f60351fbd",
+  "quota_index": 1,
+  "quota_total": 8,
+  "timeout_s": 300.0,
+  "transport_attempt": 1,
+  "completed_at": "2026-12-29T20:56:09Z",
+  "exit_code": 0,
+  "timed_out": false,
+  "elapsed_s": 77.77,
+  "workspace_unchanged": true,
+  "workspace_before_sha256": "3b98b7dda2ffc567af641dd6c97e9c40b904caf4ff776ea30f40c81868d72f29",
+  "workspace_after_sha256": "3b98b7dda2ffc567af641dd6c97e9c40b904caf4ff776ea30f40c81868d72f29",
+  "raw_stdout_sha256": "4d910bc206157069cde33156bbe932bb46702e9ce98f0199bfc11da2be474590",
+  "raw_response_sha256": "5854619bb555e577ab6bf7213488996683b8082b182f13a230d00d1eafec774a",
+  "raw_response_chars": 1803,
+  "extraction": {
+    "text": "{\"outcome\":\"ROOT_CAUSE_IDENTIFIED\",\"root_cause\":\"In TimestampSigner.unsign() (src/itsdangerous/timed.py), after splitting value/timestamp it decodes ts_int and, when signature verification already failed (sig_error is set), it unconditionally does ts_dt = self.timestamp_to_datetime(ts_int) before raising BadTimeSignature. timestamp_to_datetime() uses datetime.fromtimestamp(ts, tz=timezone.utc), which raises ValueError for out-of-range years (e.g. decoded future timestamp 2959135810045 -> year 695863352). This uncaught ValueError escapes instead of being converted into BadTimeSignature('Malformed timestamp', payload=value) with date_signed=None as the malformed-timestamp case expects. The same conversion is also used unguarded in max_age/return_timestamp paths, but the failing case is the bad-signature+unrepresentable-timestamp path.\",\"suspect_files\":[\"src/itsdangerous/timed.py\"],\"evidence\":[\"src/itsdangerous/timed.py: unsign() catches BadSignature, decodes ts_int via bytes_to_int(base64_decode(ts_bytes)); on sig_error it does `if ts_int is not None: ts_dt = self.timestamp_to_datetime(ts_int)` then raises BadTimeSignature(str(sig_error), payload=value, date_signed=ts_dt) with no handling for datetime conversion errors.\",\"src/itsdangerous/timed.py: timestamp_to_datetime() returns `datetime.fromtimestamp(ts, tz=timezone.utc)` (no range/error handling).\",\"tests/test_itsdangerous/test_timed.py::test_malformed_future_timestamp signs/unsigns b'value.TgPVoaGhoQ.AGBfQ6G6cr07byTRt0zAdPljHOY' and expects BadTimeSignature with message containing 'Malformed' and date_signed is None.\",\"Baseline failure: unsign() -> timestamp_to_datetime() raises `ValueError: year must be in 1..9999, not 695863352` (from datetime.fromtimestamp), so BadTimeSignature is never raised.\"],\"confidence\":\"high\"}",
+    "method": "last_text_message_group_in_opencode_json_events",
+    "final_message_id": "msg_2c396603d0025OYI1jbEuafFmn",
+    "text_event_groups": 1,
+    "event_count": 13
+  },
+  "usage": {
+    "input_tokens": 43916,
+    "output_tokens": 594,
+    "reasoning_tokens": 2540,
+    "cost": 0.0
+  },
+  "provider_errors": []
+}

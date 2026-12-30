@@ -1,0 +1,71 @@
+{
+  "started_utc": "2026-12-25T20:09:47Z",
+  "finished_utc": "2026-12-25T20:30:32Z",
+  "python": "3.12.16",
+  "platform": "Linux-7.3.7-arch1-1-x86_64-with-glibc2.44",
+  "cpu_count": 8,
+  "model": "qwen2.5:3b",
+  "arms": [
+    "rules",
+    "firebreak",
+    "naive"
+  ],
+  "scenarios": [
+    "bad_deploy",
+    "schema_drift",
+    "slow_dependency",
+    "malformed_dependency",
+    "healthy_control"
+  ],
+  "seeds": [
+    100,
+    101,
+    102
+  ],
+  "results_file": "results/run6/bench.jsonl",
+  "results_sha256": "00612dc50092cdb894d4ec65b5fe743cd41bd28793d44fd21a6849892a110103",
+  "source_unchanged_during_run": true,
+  "source_sha256": "02b15c68d09e488c406328828ad94ee05098e0dbd6b0cc262d34a7f75218fe96",
+  "source_after_sha256": "02b15c68d09e488c406328828ad94ee05098e0dbd6b0cc262d34a7f75218fe96",
+  "source_files": {
+    "firebreak/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "firebreak/actions.py": "10422378c36f422dc4c680533662d64a913131c77eca6966c2877ca724b985b9",
+    "firebreak/agents.py": "7cd479ae3c54a4f605a1a0529a9059baa0f5b49a4565fe46795da8f2c20322ac",
+    "firebreak/analyze.py": "b8fda21ec485e81ab121e3b5e28a24bac7a207c03d4dfa020d3008a07ef44e18",
+    "firebreak/bench.py": "39fd90e1db212bc950cb6a01c94f9a013dd62a7a5417e8c2b5273a0485db0d1e",
+    "firebreak/compare.py": "7dca5c6f1a30c699a7b783be4275dbb863718398ef3eab0507b207d7564eba6c",
+    "firebreak/digest.py": "ce468304889e90234a727a3a912b078e3de84b83e32c27b7995f368c4c58cd84",
+    "firebreak/engine.py": "29989b21f37bc620445cf67b4ff99e359d81de86f2360586e7cd56cfe52e3259",
+    "firebreak/latent.py": "d0d8779eddc6764c9f327d873987ab6ed35ff75b8c7414a7973167be944173b6",
+    "firebreak/llm_agent.py": "51e626458f13276eccae713de28e837bbad3cf84bd314071d4cc7fcdf845c52b",
+    "firebreak/loadgen.py": "6ea557b19f2d5eb94ff21b7fb70639b84334a62608efdf62cc5965626264aa5f",
+    "firebreak/open_agent.py": "724fc310ae021121999b0e337a8a2c7e8829f5957daa20f177cd73c4ab0998ee",
+    "firebreak/policy.py": "a7a915ca419656b0280444c890fd58e934ad78bf11616ba9796e71908be71609",
+    "firebreak/repo_guard.py": "4db674f3df85412eac9a5bf36366cb6a88b72cb9d252203ce31a3caecdc3b95b",
+    "firebreak/repo_llm.py": "0768402a7432233ab226a76588aa59825e19c4b9bcdb7b5ba7de2266e3ec82dc",
+    "firebreak/report.py": "0de4339b363c7941d7ea58dee9b0ee9a4f5c8a4234e0e9b0d445625b26522161",
+    "firebreak/runtime.py": "302dc6cfd1e9ac2767ce3921f3f1b412b24c89ca1b1cdced3bf6c283c2019f7a",
+    "firebreak/server.py": "21a671d76d6809fce3c364c51c1173afece8b89c7c24de60d0578c95477b5354",
+    "firebreak/shadow.py": "5949cd1adc50c712149626795a64707cdf5b72528e917a96167486b6debb7f38",
+    "firebreak/store.py": "dd3d3fd1e80366a4c2286ade8651b3543afe8e453d0fa4e8dade90da2abe6593",
+    "firebreak/telemetry.py": "e42e7cf0f04cd788799c67aa60f0b8c61537e2e3682757ad3de598dd83f4b88c",
+    "firebreak/traffic.py": "a48bb13233baa015dc4a11b63dde13793297517cbebd0cafe27b31fc44525e05",
+    "target/releases/checkout/v1/app.py": "06b3c1905517a2f29cfbe7346a2baaa78041116bc8379a0831f2f956447c12e3",
+    "target/releases/checkout/v2/app.py": "984189bc8316ac582b9674d3ddcf03065a2f3790b7a788cb2333875b541ec131",
+    "target/releases/inventory/v1/app.py": "a0ef5ff23dac71f98adf11472bdb496d850af6b62ecd4104eaa5d73a9425be98",
+    "target/releases/inventory/v2/app.py": "82e0ac55fcdd3c885c275d15e22a9d98917b32a4685d77f91fa5d4931efede9f"
+  },
+  "argv": [
+    "/home/cheikh/projects/firebreak/firebreak/bench.py",
+    "--arms",
+    "rules,firebreak,naive",
+    "--scenarios",
+    "bad_deploy,schema_drift,slow_dependency,malformed_dependency,healthy_control",
+    "--seeds",
+    "3",
+    "--seed0",
+    "100",
+    "--out",
+    "results/run6/bench.jsonl"
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "edits": [
+    {
+      "file": "src/packaging/utils.py",
+      "old": "_wheel_name_regex = re.compile(r\"^[\\w._]+$\", re.UNICODE)",
+      "new": "_wheel_name_regex = re.compile(r\"^[\\w._]+\\\\Z\", re.UNICODE)"
+    }
+  ],
+  "rationale": "Python's `$` in regex matches before a trailing newline, so `^[\\w._]+$` incorrectly accepted names containing a trailing newline (e.g. `foo\\n`). Replacing `$` with `\\Z` anchors the match to the true end of the string, rejecting embedded/trailing newlines while preserving all existing valid wheel name behavior."
+}

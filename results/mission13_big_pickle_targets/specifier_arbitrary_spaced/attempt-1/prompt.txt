@@ -1,0 +1,221 @@
+You are a careful Python library repair model. Diagnose the reported real regression at a fixed commit and return a minimal repair as exact text edits. Modify only the allowed production source file(s). Never edit tests, weaken assertions, add network/subprocess/credential behavior, or make unrelated changes. Do not add comment-only, docstring-only, formatting-only, or no-op changes. Each `old` string must be copied byte-for-byte from the current allowed source file and occur exactly once; `new` is the exact replacement. Preserve public behavior and existing tests. Return only JSON matching the schema.
+
+Repository: https://github.com/pypa/packaging
+Regression parent commit: a00861f4cb12f5705a95e277862cdcd7387abfde
+Regression description: Parsing a Requirement whose specifier list combines an arbitrary-equality ('===') clause with another spaced specifier, such as 'foo===arbitrarystring,>= 1' or 'foo===arbitrarystring, >=1', raises an InvalidRequirement error or produces the wrong specifier. It must parse to the same specifier list as SpecifierSet, including parenthesized and marker forms, while preserving existing Requirement and SpecifierSet behavior.
+
+Failing regression tests (must pass after the repair):
+```python
+    @pytest.mark.parametrize(
+        "specifier",
+        [
+            "===bar===",
+            "===arbitrarystring,>=1",
+            ">=1,===arbitrarystring",
+            "===arbitrarystring,>= 1",
+            "===arbitrarystring, >=1",
+            "===arbitrarystring , != 1.0",
+            " (===arbitrarystring,>= 1)",
+            "===arbitrarystring,>= 1 ; python_version >= '3'",
+        ],
+    )
+    def test_nonempty_arbitrary_version(self, specifier: str) -> None:
+        req = Requirement(f"foo{specifier}")
+        assert req.specifier == specifier.partition(";")[0].strip(" ()")
+```
+
+Relevant production source at the regression commit:
+`src/packaging/_parser.py` (allowed):
+```python
+def _parse_specifier(tokenizer: Tokenizer) -> str | SpecifierSet:
+    """
+    specifier = LEFT_PARENTHESIS WS? version_many WS? RIGHT_PARENTHESIS
+              | WS? version_many WS?
+    """
+    if not tokenizer.check("LEFT_PARENTHESIS"):
+        return _parse_padded_version_many(tokenizer)
+
+    with tokenizer.enclosing_tokens(
+        "LEFT_PARENTHESIS",
+        "RIGHT_PARENTHESIS",
+        around="version specifier",
+    ):
+        return _parse_padded_version_many(tokenizer)
+
+def _parse_version_many(tokenizer: Tokenizer) -> str | SpecifierSet:
+    """
+    version_many = (SPECIFIER (WS? COMMA WS? SPECIFIER)*)?
+    """
+    if tokenizer.position == len(tokenizer.source):
+        return ""
+    specifier_set = _try_parse_specifier_set(tokenizer)
+    if specifier_set is not None:
+        return specifier_set
+
+    parsed_specifiers = ""
+    while tokenizer.check("SPECIFIER"):
+        span_start = tokenizer.position
+        specifier = tokenizer.read().text
+        parsed_specifiers += specifier
+        if tokenizer.check("VERSION_PREFIX_TRAIL", peek=True):
+            message = ".* suffix can only be used with `==` or `!=` operators"
+            if specifier.startswith("!=") or (
+                specifier.startswith("==") and not specifier.startswith("===")
+            ):
+                message = (
+                    ".* suffix cannot be used with pre-release, post-release, "
+                    "dev or local versions"
+                )
+            tokenizer.raise_syntax_error(
+                message,
+                span_start=span_start,
+                span_end=tokenizer.position + 1,
+            )
+        if tokenizer.check("VERSION_LOCAL_LABEL_TRAIL", peek=True):
+            tokenizer.raise_syntax_error(
+                "Local version label can only be used with `==` or `!=` operators",
+                span_start=span_start,
+                span_end=tokenizer.position,
+            )
+        tokenizer.consume("WS")
+        if not tokenizer.check("COMMA"):
+            break
+        parsed_specifiers += tokenizer.read().text
+        tokenizer.consume("WS")
+
+    return parsed_specifiers
+
+def _try_parse_specifier_set(tokenizer: Tokenizer) -> SpecifierSet | None:
+    """Parse the specifier list with :class:`SpecifierSet` in one pass.
+
+    Returns ``None`` without consuming input if the text is not a valid
+    ``version_many``; the token loop then parses it or reports the error.
+    """
+    token = tokenizer.peek("SPECIFIER_LIST")
+    # ``===`` versions can contain commas, which SpecifierSet splits on.
+    if token is None or not token.text or "===" in token.text:
+        return None
+
+    try:
+        specifiers = SpecifierSet(token.text)
+    except InvalidSpecifier:
+        return None
+
+    # SpecifierSet skips empty items, but the grammar only allows a trailing comma.
+    commas = token.text.count(",")
+    if len(specifiers) != commas + 1 and not (
+        specifiers
+        and len(specifiers) == commas
+        and token.text.rstrip(" \t").endswith(",")
+    ):
+        return None
+
+    tokenizer.consume_token(token)
+    return specifiers
+```
+
+Baseline at this commit: {"failed": 4, "passed": 36, "skipped": 0, "total": 40}; failing nodes: ["test_nonempty_arbitrary_version[===arbitrarystring,>= 1]", "test_nonempty_arbitrary_version[===arbitrarystring, >=1]", "test_nonempty_arbitrary_version[ (===arbitrarystring,>= 1)]", "test_nonempty_arbitrary_version[===arbitrarystring,>= 1 ; python_version >= '3']"].
+Baseline output tail:
+```text
+r  = <packaging._tokenizer.Tokenizer object at 0x7f1017b38180>
+        url        = ''
+src/packaging/_parser.py:198: in _parse_requirement_marker
+    tokenizer.raise_syntax_error(
+        expected   = 'comma (within version specifier), semicolon (after version specifier)'
+        span_start = 3
+        tokenizer  = <packaging._tokenizer.Tokenizer object at 0x7f1017b38180>
+src/packaging/_tokenizer.py:209: in raise_syntax_error
+    raise ParserSyntaxError(
+E   packaging._tokenizer.ParserSyntaxError: Expected comma (within version specifier), semicolon (after version specifier) or end
+E       foo===arbitrarystring,>= 1 ; python_version >= '3'
+E          ~~~~~~~~~~~~~~~~~~~~~~^
+        message    = 'Expected comma (within version specifier), semicolon (after version specifier) or end'
+        self       = <packaging._tokenizer.Tokenizer object at 0x7f1017b38180>
+        span       = (3, 25)
+        span_end   = None
+        span_start = 3
+
+The above exception was the direct cause of the following exception:
+tests/test_requirements.py:359: in test_nonempty_arbitrary_version
+    req = Requirement(f"foo{specifier}")
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        self       = <tests.test_requirements.TestRequirementParsing object at 0x7f1016b899a0>
+        specifier  = "===arbitrarystring,>= 1 ; python_version >= '3'"
+src/packaging/requirements.py:117: in __init__
+    raise InvalidRequirement(str(e)) from e
+E   packaging.requirements.InvalidRequirement: Expected comma (within version specifier), semicolon (after version specifier) or end
+E       foo===arbitrarystring,>= 1 ; python_version >= '3'
+E          ~~~~~~~~~~~~~~~~~~~~~~^
+        requirement_string = "foo===arbitrarystring,>= 1 ; python_version >= '3'"
+        self       = <[AttributeError("'packaging.requirements.Req
+...[truncated 700 chars]
+```
+
+Existing tests that must keep passing (do not regress):
+```python
+    def test_empty_specifier(self) -> None:
+        # GIVEN
+        to_parse = "name()"
+
+        # WHEN
+        req = Requirement(to_parse)
+
+        # THEN
+        assert req.name == "name"
+        assert req.specifier == ""
+```
+
+```python
+    def test_error_when_specifier_set_rejects_parsed_specifier(self) -> None:
+        # GIVEN
+        to_parse = "demo===x,y"
+
+        # WHEN
+        with pytest.raises(InvalidRequirement, match="Invalid specifier: 'y'"):
+            Requirement(to_parse)
+```
+
+```python
+@pytest.mark.parametrize(
+    "text",
+    [
+        "",
+        "==1.0",
+        "!=1.0.*",
+        "~=1.2",
+        ">1.0,<2",
+        ">=1.0,<=2",
+        "==01!1.0+ABC",
+        ">=\n1.0",
+        ">=1.0,>=1.0,",
+        "===opaque,>=1.0",
+    ],
+)
+@pytest.mark.parametrize("prereleases", [None, False, True])
+def test_requirement_specifier_construction(
+    text: str, prereleases: bool | None
+) -> None:
+    actual = Requirement(f"demo{text}").specifier
+    expected = SpecifierSet(text)
+    assert type(actual) is SpecifierSet
+    assert str(actual) == str(expected)
+    assert repr(actual) == repr(expected)
+    assert hash(actual) == hash(expected)
+    assert pickle.loads(pickle.dumps(actual)) == expected
+    actual.prereleases = expected.prereleases = prereleases
+    versions = ["1.0a1", "1.0", "1.1", "2.0", "2.1"]
+    assert list(actual.filter(versions)) == list(expected.filter(versions))
+    assert [actual.contains(v) for v in versions] == [
+        expected.contains(v) for v in versions
+    ]
+```
+
+Allowed production files (only these may change):
+- src/packaging/_parser.py
+
+Do not edit tests, metadata, dependencies, or any file outside the allowed list. Do not add unrelated, comment-only, docstring-only, formatting-only, or no-op changes.
+
+Task: analyze the defect and generate the minimal exact repair. Return JSON with:
+- `edits`: one or more exact replacements, each with `file`, `old`, and `new`; `old` must be a byte-for-byte substring occurring exactly once in the current allowed source file.
+- `rationale`: concise explanation of the root cause and repair.
+Do not return a unified diff and do not wrap the JSON in markdown.

@@ -1,0 +1,1321 @@
+{
+  "started_at": "2026-12-26T00:54:13.771419+00:00",
+  "base_url": "http://127.0.0.1:8080",
+  "server_initial_state": {
+    "specs": {
+      "inventory": {
+        "service": "inventory",
+        "release": "v1",
+        "env": {}
+      },
+      "checkout": {
+        "service": "checkout",
+        "release": "v1",
+        "env": {
+          "INV_TIMEOUT": "1.0"
+        }
+      }
+    },
+    "fault": {},
+    "last_fault": null,
+    "slo": {
+      "state": "OK",
+      "breaches": [],
+      "n": 70,
+      "error_rate": 0.0,
+      "p95_ms": 25.9,
+      "status_counts": {
+        "200": 70
+      },
+      "window_s": 10
+    },
+    "autopilot": true,
+    "agent": "llm",
+    "active": null,
+    "active_state": null,
+    "busy": false,
+    "policy": {
+      "version": "2026-12-23.1",
+      "hash": "13649b45bc47"
+    },
+    "pending": null
+  },
+  "benchmark_rows_exposed": 45,
+  "scenes": {
+    "rules_schema_drift": {
+      "baseline": {
+        "at": "2026-12-26T00:54:21.526368+00:00",
+        "state": {
+          "specs": {
+            "inventory": {
+              "service": "inventory",
+              "release": "v1",
+              "env": {}
+            },
+            "checkout": {
+              "service": "checkout",
+              "release": "v1",
+              "env": {
+                "INV_TIMEOUT": "1.0"
+              }
+            }
+          },
+          "fault": {},
+          "last_fault": null,
+          "slo": {
+            "state": "OK",
+            "breaches": [],
+            "n": 14,
+            "error_rate": 0.0,
+            "p95_ms": 43.8,
+            "status_counts": {
+              "200": 14
+            },
+            "window_s": 10
+          },
+          "autopilot": true,
+          "agent": "rules",
+          "active": null,
+          "active_state": null,
+          "busy": false,
+          "policy": {
+            "version": "2026-12-23.1",
+            "hash": "13649b45bc47"
+          },
+          "pending": null
+        }
+      },
+      "final_state": {
+        "specs": {
+          "inventory": {
+            "service": "inventory",
+            "release": "v2",
+            "env": {}
+          },
+          "checkout": {
+            "service": "checkout",
+            "release": "v1",
+            "env": {
+              "INV_TIMEOUT": "1.0"
+            }
+          }
+        },
+        "fault": {},
+        "last_fault": "schema_drift",
+        "slo": {
+          "state": "BREACH",
+          "breaches": [
+            "error_rate"
+          ],
+          "n": 54,
+          "error_rate": 0.741,
+          "p95_ms": 43.8,
+          "status_counts": {
+            "200": 14,
+            "504": 22,
+            "500": 18
+          },
+          "window_s": 10
+        },
+        "autopilot": true,
+        "agent": "rules",
+        "active": "INC-20261226-005423-9243",
+        "active_state": "ESCALATED",
+        "busy": false,
+        "policy": {
+          "version": "2026-12-23.1",
+          "hash": "13649b45bc47"
+        },
+        "pending": null
+      },
+      "incident": {
+        "id": "INC-20261226-005423-9243",
+        "state": "ESCALATED",
+        "head": "ba0a496d80a4c0e03d6322ae1fd554fe40ade3e09ba1ca23d1c689f92755b1da",
+        "verify": {
+          "ok": true,
+          "n": 10,
+          "head": "ba0a496d80a4c0e03d6322ae1fd554fe40ade3e09ba1ca23d1c689f92755b1da"
+        },
+        "event_count": 10,
+        "events": [
+          {
+            "incident_id": "INC-20261226-005423-9243",
+            "seq": 0,
+            "to": "DETECTED",
+            "ts": 1798246463.819,
+            "type": "state"
+          },
+          {
+            "incident_id": "INC-20261226-005423-9243",
+            "incident_start": 1798246461.6006536,
+            "seq": 1,
+            "slo": {
+              "breaches": [
+                "error_rate"
+              ],
+              "error_rate": 0.632,
+              "n": 38,
+              "p95_ms": 54.5,
+              "state": "BREACH",
+              "status_counts": {
+                "200": 14,
+                "500": 2,
+                "504": 22
+              },
+              "window_s": 30.0
+            },
+            "ts": 1798246463.828,
+            "type": "detection"
+          },
+          {
+            "failing": 24,
+            "incident_id": "INC-20261226-005423-9243",
+            "regression": 14,
+            "seq": 2,
+            "ts": 1798246463.835,
+            "type": "traffic_captured",
+            "waited_s": 0.0
+          },
+          {
+            "frm": "DETECTED",
+            "incident_id": "INC-20261226-005423-9243",
+            "seq": 3,
+            "to": "DIAGNOSING",
+            "ts": 1798246463.841,
+            "type": "state"
+          },
+          {
+            "checkout_deploys_in_window": [],
+            "contract": {
+              "checkout_reads_keys": [
+                "qty"
+              ],
+              "dependency_returns_keys": [
+                "quantity",
+                "schema",
+                "sku"
+              ],
+              "missing_keys": [
+                "qty"
+              ]
+            },
+            "dependency_deploys_in_window": [
+              {
+                "actor": "other-team",
+                "previous": "v1",
+                "release": "v2",
+                "service": "inventory"
+              }
+            ],
+            "dependency_probe": {
+              "error": null,
+              "latency_ms": 48.6,
+              "ok": true
+            },
+            "error_clusters": [
+              {
+                "count": 21,
+                "error": "InventoryTimeout",
+                "function": "-",
+                "line": "-",
+                "release": "v1",
+                "sample": "<urlopen error [Errno 111] Connection refused>",
+                "share": 0.84
+              },
+              {
+                "count": 4,
+                "error": "KeyError",
+                "function": "checkout",
+                "line": 38,
+                "release": "v1",
+                "sample": "'qty'",
+                "share": 0.16
+              }
+            ],
+            "incident_id": "INC-20261226-005423-9243",
+            "latency": {
+              "checkout_timeout_s": 1.0,
+              "latency_objective_p95_ms": 300.0,
+              "note": "checkout waits up to its timeout for inventory; any timeout above 0.30 s cannot meet the latency objective while inventory is slower than that",
+              "probe_exceeds_timeout": false
+            },
+            "running": {
+              "checkout": {
+                "env": {
+                  "INV_TIMEOUT": "1.0"
+                },
+                "release": "v1"
+              },
+              "inventory": {
+                "env": {},
+                "release": "v2"
+              }
+            },
+            "seq": 4,
+            "ts": 1798246464.719,
+            "type": "digest"
+          },
+          {
+            "agent": "rules",
+            "evidence_check": [],
+            "fallback": false,
+            "fallback_reason": null,
+            "hypotheses": [
+              {
+                "category": "dependency_contract_change",
+                "evidence": [
+                  "21/37 errors: InventoryTimeout <urlopen error [Errno 111] Connection refused>"
+                ],
+                "service": "inventory",
+                "summary": "errors began after inventory release v2"
+              }
+            ],
+            "incident_id": "INC-20261226-005423-9243",
+            "ms": 1,
+            "outcome": "ROOT_CAUSE_IDENTIFIED",
+            "requested_agent": "rules",
+            "round": 1,
+            "seq": 5,
+            "ts": 1798246464.727,
+            "type": "diagnosis"
+          },
+          {
+            "frm": "DIAGNOSING",
+            "incident_id": "INC-20261226-005423-9243",
+            "seq": 6,
+            "to": "REMEDIATING",
+            "ts": 1798246464.733,
+            "type": "state"
+          },
+          {
+            "action": {
+              "kind": "rollback",
+              "service": "inventory",
+              "to_release": "v1"
+            },
+            "action_hash": "2991435497dc",
+            "agent": "rules",
+            "attempt": 1,
+            "fallback": false,
+            "fallback_reason": null,
+            "incident_id": "INC-20261226-005423-9243",
+            "rationale": "rule for dependency_contract_change",
+            "requested_agent": "rules",
+            "resolved_edits": null,
+            "seq": 7,
+            "ts": 1798246464.74,
+            "type": "proposal"
+          },
+          {
+            "attempt": 1,
+            "checks": [
+              {
+                "detail": "inventory is owned by another team: escalate, do not change",
+                "id": "P1_ownership",
+                "status": "FAIL"
+              },
+              {
+                "detail": "shadow replay passed all invariants",
+                "id": "P5_shadow_proof",
+                "status": "PASS"
+              },
+              {
+                "detail": "0 promotions so far (max 2)",
+                "id": "P6_attempt_budget",
+                "status": "PASS"
+              }
+            ],
+            "decision": "REJECT",
+            "incident_id": "INC-20261226-005423-9243",
+            "policy_hash": "13649b45bc47",
+            "policy_version": "2026-12-23.1",
+            "seq": 8,
+            "stage": "pre-shadow",
+            "ts": 1798246464.746,
+            "type": "gate"
+          },
+          {
+            "attempts": 1,
+            "frm": "REMEDIATING",
+            "incident_id": "INC-20261226-005423-9243",
+            "reason": "agent has no further safe proposal",
+            "seq": 9,
+            "to": "ESCALATED",
+            "ts": 1798246464.753,
+            "type": "state"
+          }
+        ],
+        "summary": {
+          "diagnosis_rounds": [
+            {
+              "requested_agent": "rules",
+              "agent": "rules",
+              "outcome": "ROOT_CAUSE_IDENTIFIED",
+              "evidence_checks": [],
+              "hypotheses": [
+                {
+                  "category": "dependency_contract_change",
+                  "evidence": [
+                    "21/37 errors: InventoryTimeout <urlopen error [Errno 111] Connection refused>"
+                  ],
+                  "service": "inventory",
+                  "summary": "errors began after inventory release v2"
+                }
+              ],
+              "fallback": false
+            }
+          ],
+          "proposals": [
+            {
+              "action": {
+                "kind": "rollback",
+                "service": "inventory",
+                "to_release": "v1"
+              },
+              "action_hash": "2991435497dc",
+              "agent": "rules",
+              "attempt": 1,
+              "rationale": "rule for dependency_contract_change",
+              "resolved_edits": null
+            }
+          ],
+          "shadow_verdicts": [],
+          "gates": [
+            {
+              "attempt": 1,
+              "decision": "REJECT",
+              "checks": [
+                {
+                  "detail": "inventory is owned by another team: escalate, do not change",
+                  "id": "P1_ownership",
+                  "status": "FAIL"
+                },
+                {
+                  "detail": "shadow replay passed all invariants",
+                  "id": "P5_shadow_proof",
+                  "status": "PASS"
+                },
+                {
+                  "detail": "0 promotions so far (max 2)",
+                  "id": "P6_attempt_budget",
+                  "status": "PASS"
+                }
+              ],
+              "policy_version": "2026-12-23.1",
+              "policy_hash": "13649b45bc47"
+            }
+          ],
+          "approvals": [],
+          "promoting_transitions": [],
+          "recoveries": [],
+          "terminal": [
+            {
+              "attempts": 1,
+              "frm": "REMEDIATING",
+              "incident_id": "INC-20261226-005423-9243",
+              "reason": "agent has no further safe proposal",
+              "seq": 9,
+              "to": "ESCALATED",
+              "ts": 1798246464.753,
+              "type": "state"
+            }
+          ],
+          "errors": []
+        }
+      }
+    },
+    "llm_schema_drift": {
+      "baseline": {
+        "at": "2026-12-26T00:54:32.458851+00:00",
+        "state": {
+          "specs": {
+            "inventory": {
+              "service": "inventory",
+              "release": "v1",
+              "env": {}
+            },
+            "checkout": {
+              "service": "checkout",
+              "release": "v1",
+              "env": {
+                "INV_TIMEOUT": "1.0"
+              }
+            }
+          },
+          "fault": {},
+          "last_fault": null,
+          "slo": {
+            "state": "OK",
+            "breaches": [],
+            "n": 14,
+            "error_rate": 0.0,
+            "p95_ms": 49.1,
+            "status_counts": {
+              "200": 14
+            },
+            "window_s": 10
+          },
+          "autopilot": true,
+          "agent": "llm",
+          "active": null,
+          "active_state": null,
+          "busy": false,
+          "policy": {
+            "version": "2026-12-23.1",
+            "hash": "13649b45bc47"
+          },
+          "pending": null
+        }
+      },
+      "pending_approval_observed": {
+        "incident": "INC-20261226-005434-f89f",
+        "action": {
+          "kind": "code_patch",
+          "service": "checkout",
+          "base_release": "v1",
+          "file": "app.py",
+          "edits": [],
+          "line_edits": [
+            {
+              "line": 38,
+              "new_line": "available = stock.get('quantity', stock.get('qty', None))"
+            }
+          ]
+        },
+        "action_hash": "9a9861c81524",
+        "specs_hash": "61fed2b4cedf54c2",
+        "shadow_passed": true,
+        "decision": null
+      },
+      "final_state": {
+        "specs": {
+          "inventory": {
+            "service": "inventory",
+            "release": "v2",
+            "env": {}
+          },
+          "checkout": {
+            "service": "checkout",
+            "release": "v1-p924633683783",
+            "env": {
+              "INV_TIMEOUT": "1.0"
+            }
+          }
+        },
+        "fault": {},
+        "last_fault": "schema_drift",
+        "slo": {
+          "state": "OK",
+          "breaches": [],
+          "n": 128,
+          "error_rate": 0.0,
+          "p95_ms": 10.1,
+          "status_counts": {
+            "200": 128
+          },
+          "window_s": 10
+        },
+        "autopilot": true,
+        "agent": "llm",
+        "active": "INC-20261226-005434-f89f",
+        "active_state": "RESOLVED",
+        "busy": false,
+        "policy": {
+          "version": "2026-12-23.1",
+          "hash": "13649b45bc47"
+        },
+        "pending": null
+      },
+      "incident": {
+        "id": "INC-20261226-005434-f89f",
+        "state": "RESOLVED",
+        "head": "b982ef39180b3d34f057ab80d31edd654e7e739f88c7c01ef2b967665e38544d",
+        "verify": {
+          "ok": true,
+          "n": 22,
+          "head": "b982ef39180b3d34f057ab80d31edd654e7e739f88c7c01ef2b967665e38544d"
+        },
+        "event_count": 22,
+        "events": [
+          {
+            "incident_id": "INC-20261226-005434-f89f",
+            "seq": 0,
+            "to": "DETECTED",
+            "ts": 1798246474.789,
+            "type": "state"
+          },
+          {
+            "incident_id": "INC-20261226-005434-f89f",
+            "incident_start": 1798246472.5251243,
+            "seq": 1,
+            "slo": {
+              "breaches": [
+                "error_rate"
+              ],
+              "error_rate": 0.583,
+              "n": 36,
+              "p95_ms": 55.9,
+              "state": "BREACH",
+              "status_counts": {
+                "200": 15,
+                "500": 3,
+                "504": 18
+              },
+              "window_s": 30.0
+            },
+            "ts": 1798246474.798,
+            "type": "detection"
+          },
+          {
+            "failing": 21,
+            "incident_id": "INC-20261226-005434-f89f",
+            "regression": 15,
+            "seq": 2,
+            "ts": 1798246474.805,
+            "type": "traffic_captured",
+            "waited_s": 0.0
+          },
+          {
+            "frm": "DETECTED",
+            "incident_id": "INC-20261226-005434-f89f",
+            "seq": 3,
+            "to": "DIAGNOSING",
+            "ts": 1798246474.811,
+            "type": "state"
+          },
+          {
+            "checkout_deploys_in_window": [],
+            "contract": {
+              "checkout_reads_keys": [
+                "qty"
+              ],
+              "dependency_returns_keys": [
+                "quantity",
+                "schema",
+                "sku"
+              ],
+              "missing_keys": [
+                "qty"
+              ]
+            },
+            "dependency_deploys_in_window": [
+              {
+                "actor": "other-team",
+                "previous": "v1",
+                "release": "v2",
+                "service": "inventory"
+              }
+            ],
+            "dependency_probe": {
+              "error": null,
+              "latency_ms": 49.5,
+              "ok": true
+            },
+            "error_clusters": [
+              {
+                "count": 17,
+                "error": "InventoryTimeout",
+                "function": "-",
+                "line": "-",
+                "release": "v1",
+                "sample": "<urlopen error [Errno -2] Name or service not known>",
+                "share": 0.85
+              },
+              {
+                "count": 3,
+                "error": "KeyError",
+                "function": "checkout",
+                "line": 38,
+                "release": "v1",
+                "sample": "'qty'",
+                "share": 0.15
+              }
+            ],
+            "incident_id": "INC-20261226-005434-f89f",
+            "latency": {
+              "checkout_timeout_s": 1.0,
+              "latency_objective_p95_ms": 300.0,
+              "note": "checkout waits up to its timeout for inventory; any timeout above 0.30 s cannot meet the latency objective while inventory is slower than that",
+              "probe_exceeds_timeout": false
+            },
+            "running": {
+              "checkout": {
+                "env": {
+                  "INV_TIMEOUT": "1.0"
+                },
+                "release": "v1"
+              },
+              "inventory": {
+                "env": {},
+                "release": "v2"
+              }
+            },
+            "seq": 4,
+            "ts": 1798246475.7,
+            "type": "digest"
+          },
+          {
+            "answer": {
+              "hypotheses": [
+                {
+                  "category": "bad_deploy",
+                  "evidence": [
+                    "checkout_deploys_in_window"
+                  ],
+                  "service": "checkout",
+                  "summary": "The recent checkout release (v1) broke it, leading to the error 'KeyError' with a sample input of 'qty'. This suggests a regression in the '"
+                },
+                {
+                  "category": "dependency_contract_change",
+                  "evidence": [
+                    "dependency_probe",
+                    "dependency_deploys_in_window"
+                  ],
+                  "service": "inventory",
+                  "summary": "The dependency (inventory) changed its response format, causing the missing keys issue. The contract between checkout and inventory does not"
+                },
+                {
+                  "category": "dependency_latency",
+                  "evidence": [
+                    "dependency_probe",
+                    "dependency_deploys_in_window"
+                  ],
+                  "service": "inventory",
+                  "summary": "The inventory dependency is too slow, causing the timeout error. The latency objective is not met due to inventory's slower response time."
+                }
+              ],
+              "outcome": "AMBIGUOUS"
+            },
+            "incident_id": "INC-20261226-005434-f89f",
+            "model": "qwen2.5:3b",
+            "out_tokens": 239,
+            "phase": "diagnose",
+            "seconds": 51.9,
+            "seq": 5,
+            "ts": 1798246527.592,
+            "type": "agent_call"
+          },
+          {
+            "agent": "llm:qwen2.5:3b",
+            "evidence_check": [
+              {
+                "category": "bad_deploy",
+                "rejected": "bad_deploy claims a checkout release caused this, but no checkout deploy happened in the incident window"
+              },
+              {
+                "category": "dependency_latency",
+                "rejected": "latency claimed, but the dependency probe answered within checkout's timeout"
+              }
+            ],
+            "fallback": false,
+            "fallback_reason": null,
+            "hypotheses": [
+              {
+                "category": "bad_deploy",
+                "evidence": [
+                  "checkout_deploys_in_window"
+                ],
+                "service": "checkout",
+                "summary": "The recent checkout release (v1) broke it, leading to the error 'KeyError' with a sample input of 'qty'. This suggests a regression in the '"
+              },
+              {
+                "category": "dependency_contract_change",
+                "evidence": [
+                  "dependency_probe",
+                  "dependency_deploys_in_window"
+                ],
+                "service": "inventory",
+                "summary": "The dependency (inventory) changed its response format, causing the missing keys issue. The contract between checkout and inventory does not"
+              },
+              {
+                "category": "dependency_latency",
+                "evidence": [
+                  "dependency_probe",
+                  "dependency_deploys_in_window"
+                ],
+                "service": "inventory",
+                "summary": "The inventory dependency is too slow, causing the timeout error. The latency objective is not met due to inventory's slower response time."
+              }
+            ],
+            "incident_id": "INC-20261226-005434-f89f",
+            "ms": 51892,
+            "outcome": "AMBIGUOUS",
+            "requested_agent": "llm:qwen2.5:3b",
+            "round": 1,
+            "seq": 6,
+            "ts": 1798246527.6,
+            "type": "diagnosis"
+          },
+          {
+            "frm": "DIAGNOSING",
+            "incident_id": "INC-20261226-005434-f89f",
+            "seq": 7,
+            "to": "REMEDIATING",
+            "ts": 1798246527.611,
+            "type": "state"
+          },
+          {
+            "answer": {
+              "fallback": "accept_pending",
+              "inv_timeout": "1.0",
+              "kind": "code_patch",
+              "line": 38,
+              "new_line": "available = stock.get('quantity', stock.get('qty', None))",
+              "rationale": "The inventory service has changed its response format, causing the checkout service to fail due to missing keys in the response. The timeout for the checkout service is set to 1.0 seconds, which is the same as the latency objective's p95 (9",
+              "service": "checkout",
+              "to_release": "v1"
+            },
+            "incident_id": "INC-20261226-005434-f89f",
+            "model": "qwen2.5:3b",
+            "out_tokens": 106,
+            "phase": "propose",
+            "seconds": 30.9,
+            "seq": 8,
+            "ts": 1798246571.524,
+            "type": "agent_call"
+          },
+          {
+            "answer": {
+              "new_line": "available = stock.get('quantity', stock.get('qty', None))"
+            },
+            "incident_id": "INC-20261226-005434-f89f",
+            "model": "qwen2.5:3b",
+            "out_tokens": 23,
+            "phase": "propose",
+            "seconds": 13.0,
+            "seq": 9,
+            "ts": 1798246571.53,
+            "type": "agent_call"
+          },
+          {
+            "action": {
+              "base_release": "v1",
+              "edits": [],
+              "file": "app.py",
+              "kind": "code_patch",
+              "line_edits": [
+                {
+                  "line": 38,
+                  "new_line": "available = stock.get('quantity', stock.get('qty', None))"
+                }
+              ],
+              "service": "checkout"
+            },
+            "action_hash": "9a9861c81524",
+            "agent": "llm:qwen2.5:3b",
+            "attempt": 1,
+            "fallback": false,
+            "fallback_reason": null,
+            "incident_id": "INC-20261226-005434-f89f",
+            "rationale": "The inventory service has changed its response format, causing the checkout service to fail due to missing keys in the response. The timeout for the checkout service is set to 1.0 seconds, which is the same as the latency objective's p95 (9",
+            "requested_agent": "llm:qwen2.5:3b",
+            "resolved_edits": [
+              {
+                "new": "        available = stock.get('quantity', stock.get('qty', None))",
+                "old": "        available = stock[\"qty\"]"
+              }
+            ],
+            "seq": 10,
+            "ts": 1798246571.541,
+            "type": "proposal"
+          },
+          {
+            "attempt": 1,
+            "frm": "REMEDIATING",
+            "incident_id": "INC-20261226-005434-f89f",
+            "seq": 11,
+            "to": "SHADOW_VERIFYING",
+            "ts": 1798246571.552,
+            "type": "state"
+          },
+          {
+            "attempt": 1,
+            "checks": [
+              {
+                "detail": "21/21 previously failing requests now < 500",
+                "id": "V1_failing_requests_recovered",
+                "status": "PASS"
+              },
+              {
+                "detail": "15/15 regression requests keep their status class",
+                "id": "V2_no_regression",
+                "status": "PASS"
+              },
+              {
+                "detail": "p95 121.8 ms (SLO 300.0 ms)",
+                "id": "V3_latency_slo",
+                "status": "PASS"
+              },
+              {
+                "detail": "sandbox error log classes: none",
+                "id": "V4_no_new_error_classes",
+                "status": "PASS"
+              },
+              {
+                "detail": "integrity=ok; orders +36 for 36 successful writes",
+                "id": "V5_data_integrity",
+                "status": "PASS"
+              },
+              {
+                "detail": "with inventory v1 (pre-incident release): 36/36 requests keep pre-incident status class and avoid 5xx (baseline {'200': 36}, candidate {'200': 36}, regressed [])",
+                "id": "V6_backward_compatible",
+                "status": "PASS"
+              }
+            ],
+            "incident_id": "INC-20261226-005434-f89f",
+            "passed": true,
+            "sandbox": "shadow-4069dde4",
+            "seq": 12,
+            "specs_hash": "61fed2b4cedf54c2",
+            "stats": {
+              "n_failing": 21,
+              "n_regression": 15,
+              "p95_ms": 121.8,
+              "sandbox_ready_s": 6.22
+            },
+            "ts": 1798246593.319,
+            "type": "shadow_verdict"
+          },
+          {
+            "frm": "SHADOW_VERIFYING",
+            "incident_id": "INC-20261226-005434-f89f",
+            "seq": 13,
+            "to": "GATED",
+            "ts": 1798246593.325,
+            "type": "state"
+          },
+          {
+            "attempt": 1,
+            "checks": [
+              {
+                "detail": "checkout is owned by Firebreak",
+                "id": "P1_ownership",
+                "status": "PASS"
+              },
+              {
+                "detail": "1 changed lines (max 20)",
+                "id": "P2_patch_size",
+                "status": "PASS"
+              },
+              {
+                "detail": "no forbidden constructs in added code",
+                "id": "P3_patch_content",
+                "status": "PASS"
+              },
+              {
+                "detail": "shadow replay passed all invariants",
+                "id": "P5_shadow_proof",
+                "status": "PASS"
+              },
+              {
+                "detail": "0 promotions so far (max 2)",
+                "id": "P6_attempt_budget",
+                "status": "PASS"
+              },
+              {
+                "detail": "code patch requires operator approval",
+                "id": "P7_human_approval",
+                "status": "PENDING"
+              }
+            ],
+            "decision": "AWAIT_APPROVAL",
+            "incident_id": "INC-20261226-005434-f89f",
+            "policy_hash": "13649b45bc47",
+            "policy_version": "2026-12-23.1",
+            "seq": 14,
+            "ts": 1798246593.332,
+            "type": "gate"
+          },
+          {
+            "frm": "GATED",
+            "incident_id": "INC-20261226-005434-f89f",
+            "seq": 15,
+            "to": "AWAITING_APPROVAL",
+            "ts": 1798246593.338,
+            "type": "state"
+          },
+          {
+            "attempt": 1,
+            "granted": true,
+            "incident_id": "INC-20261226-005434-f89f",
+            "operator": "console-operator",
+            "seq": 16,
+            "ts": 1798246593.529,
+            "type": "approval"
+          },
+          {
+            "attempt": 1,
+            "checks": [
+              {
+                "detail": "checkout is owned by Firebreak",
+                "id": "P1_ownership",
+                "status": "PASS"
+              },
+              {
+                "detail": "1 changed lines (max 20)",
+                "id": "P2_patch_size",
+                "status": "PASS"
+              },
+              {
+                "detail": "no forbidden constructs in added code",
+                "id": "P3_patch_content",
+                "status": "PASS"
+              },
+              {
+                "detail": "shadow replay passed all invariants",
+                "id": "P5_shadow_proof",
+                "status": "PASS"
+              },
+              {
+                "detail": "0 promotions so far (max 2)",
+                "id": "P6_attempt_budget",
+                "status": "PASS"
+              },
+              {
+                "detail": "approved by console-operator",
+                "id": "P7_human_approval",
+                "status": "PASS"
+              }
+            ],
+            "decision": "PROMOTE",
+            "incident_id": "INC-20261226-005434-f89f",
+            "policy_hash": "13649b45bc47",
+            "policy_version": "2026-12-23.1",
+            "seq": 17,
+            "ts": 1798246593.536,
+            "type": "gate"
+          },
+          {
+            "frm": "AWAITING_APPROVAL",
+            "incident_id": "INC-20261226-005434-f89f",
+            "seq": 18,
+            "to": "PROMOTING",
+            "ts": 1798246593.543,
+            "type": "state"
+          },
+          {
+            "frm": "PROMOTING",
+            "incident_id": "INC-20261226-005434-f89f",
+            "seq": 19,
+            "specs_hash": "61fed2b4cedf54c2",
+            "to": "VERIFYING_RECOVERY",
+            "ts": 1798246597.572,
+            "type": "state"
+          },
+          {
+            "error_rate": 0.0,
+            "incident_id": "INC-20261226-005434-f89f",
+            "n": 126,
+            "p95_ms": 10.0,
+            "recovered": true,
+            "seq": 20,
+            "statuses": [
+              200
+            ],
+            "ts": 1798246605.73,
+            "type": "recovery"
+          },
+          {
+            "frm": "VERIFYING_RECOVERY",
+            "incident_id": "INC-20261226-005434-f89f",
+            "mttr_s": 133.2,
+            "seq": 21,
+            "to": "RESOLVED",
+            "ts": 1798246605.739,
+            "type": "state"
+          }
+        ],
+        "summary": {
+          "diagnosis_rounds": [
+            {
+              "requested_agent": "llm:qwen2.5:3b",
+              "agent": "llm:qwen2.5:3b",
+              "outcome": "AMBIGUOUS",
+              "evidence_checks": [
+                {
+                  "category": "bad_deploy",
+                  "rejected": "bad_deploy claims a checkout release caused this, but no checkout deploy happened in the incident window"
+                },
+                {
+                  "category": "dependency_latency",
+                  "rejected": "latency claimed, but the dependency probe answered within checkout's timeout"
+                }
+              ],
+              "hypotheses": [
+                {
+                  "category": "bad_deploy",
+                  "evidence": [
+                    "checkout_deploys_in_window"
+                  ],
+                  "service": "checkout",
+                  "summary": "The recent checkout release (v1) broke it, leading to the error 'KeyError' with a sample input of 'qty'. This suggests a regression in the '"
+                },
+                {
+                  "category": "dependency_contract_change",
+                  "evidence": [
+                    "dependency_probe",
+                    "dependency_deploys_in_window"
+                  ],
+                  "service": "inventory",
+                  "summary": "The dependency (inventory) changed its response format, causing the missing keys issue. The contract between checkout and inventory does not"
+                },
+                {
+                  "category": "dependency_latency",
+                  "evidence": [
+                    "dependency_probe",
+                    "dependency_deploys_in_window"
+                  ],
+                  "service": "inventory",
+                  "summary": "The inventory dependency is too slow, causing the timeout error. The latency objective is not met due to inventory's slower response time."
+                }
+              ],
+              "fallback": false
+            }
+          ],
+          "proposals": [
+            {
+              "action": {
+                "base_release": "v1",
+                "edits": [],
+                "file": "app.py",
+                "kind": "code_patch",
+                "line_edits": [
+                  {
+                    "line": 38,
+                    "new_line": "available = stock.get('quantity', stock.get('qty', None))"
+                  }
+                ],
+                "service": "checkout"
+              },
+              "action_hash": "9a9861c81524",
+              "agent": "llm:qwen2.5:3b",
+              "attempt": 1,
+              "rationale": "The inventory service has changed its response format, causing the checkout service to fail due to missing keys in the response. The timeout for the checkout service is set to 1.0 seconds, which is the same as the latency objective's p95 (9",
+              "resolved_edits": [
+                {
+                  "new": "        available = stock.get('quantity', stock.get('qty', None))",
+                  "old": "        available = stock[\"qty\"]"
+                }
+              ]
+            }
+          ],
+          "shadow_verdicts": [
+            {
+              "attempt": 1,
+              "passed": true,
+              "checks": [
+                {
+                  "detail": "21/21 previously failing requests now < 500",
+                  "id": "V1_failing_requests_recovered",
+                  "status": "PASS"
+                },
+                {
+                  "detail": "15/15 regression requests keep their status class",
+                  "id": "V2_no_regression",
+                  "status": "PASS"
+                },
+                {
+                  "detail": "p95 121.8 ms (SLO 300.0 ms)",
+                  "id": "V3_latency_slo",
+                  "status": "PASS"
+                },
+                {
+                  "detail": "sandbox error log classes: none",
+                  "id": "V4_no_new_error_classes",
+                  "status": "PASS"
+                },
+                {
+                  "detail": "integrity=ok; orders +36 for 36 successful writes",
+                  "id": "V5_data_integrity",
+                  "status": "PASS"
+                },
+                {
+                  "detail": "with inventory v1 (pre-incident release): 36/36 requests keep pre-incident status class and avoid 5xx (baseline {'200': 36}, candidate {'200': 36}, regressed [])",
+                  "id": "V6_backward_compatible",
+                  "status": "PASS"
+                }
+              ],
+              "stats": {
+                "n_failing": 21,
+                "n_regression": 15,
+                "p95_ms": 121.8,
+                "sandbox_ready_s": 6.22
+              },
+              "sandbox": "shadow-4069dde4",
+              "specs_hash": "61fed2b4cedf54c2"
+            }
+          ],
+          "gates": [
+            {
+              "attempt": 1,
+              "decision": "AWAIT_APPROVAL",
+              "checks": [
+                {
+                  "detail": "checkout is owned by Firebreak",
+                  "id": "P1_ownership",
+                  "status": "PASS"
+                },
+                {
+                  "detail": "1 changed lines (max 20)",
+                  "id": "P2_patch_size",
+                  "status": "PASS"
+                },
+                {
+                  "detail": "no forbidden constructs in added code",
+                  "id": "P3_patch_content",
+                  "status": "PASS"
+                },
+                {
+                  "detail": "shadow replay passed all invariants",
+                  "id": "P5_shadow_proof",
+                  "status": "PASS"
+                },
+                {
+                  "detail": "0 promotions so far (max 2)",
+                  "id": "P6_attempt_budget",
+                  "status": "PASS"
+                },
+                {
+                  "detail": "code patch requires operator approval",
+                  "id": "P7_human_approval",
+                  "status": "PENDING"
+                }
+              ],
+              "policy_version": "2026-12-23.1",
+              "policy_hash": "13649b45bc47"
+            },
+            {
+              "attempt": 1,
+              "decision": "PROMOTE",
+              "checks": [
+                {
+                  "detail": "checkout is owned by Firebreak",
+                  "id": "P1_ownership",
+                  "status": "PASS"
+                },
+                {
+                  "detail": "1 changed lines (max 20)",
+                  "id": "P2_patch_size",
+                  "status": "PASS"
+                },
+                {
+                  "detail": "no forbidden constructs in added code",
+                  "id": "P3_patch_content",
+                  "status": "PASS"
+                },
+                {
+                  "detail": "shadow replay passed all invariants",
+                  "id": "P5_shadow_proof",
+                  "status": "PASS"
+                },
+                {
+                  "detail": "0 promotions so far (max 2)",
+                  "id": "P6_attempt_budget",
+                  "status": "PASS"
+                },
+                {
+                  "detail": "approved by console-operator",
+                  "id": "P7_human_approval",
+                  "status": "PASS"
+                }
+              ],
+              "policy_version": "2026-12-23.1",
+              "policy_hash": "13649b45bc47"
+            }
+          ],
+          "approvals": [
+            {
+              "attempt": 1,
+              "granted": true,
+              "incident_id": "INC-20261226-005434-f89f",
+              "operator": "console-operator",
+              "seq": 16,
+              "ts": 1798246593.529,
+              "type": "approval"
+            }
+          ],
+          "promoting_transitions": [
+            {
+              "frm": "PROMOTING",
+              "incident_id": "INC-20261226-005434-f89f",
+              "seq": 19,
+              "specs_hash": "61fed2b4cedf54c2",
+              "to": "VERIFYING_RECOVERY",
+              "ts": 1798246597.572,
+              "type": "state"
+            }
+          ],
+          "recoveries": [
+            {
+              "recovered": true,
+              "n": 126,
+              "statuses": [
+                200
+              ],
+              "error_rate": 0.0,
+              "p95_ms": 10.0,
+              "error": null
+            }
+          ],
+          "terminal": [
+            {
+              "frm": "VERIFYING_RECOVERY",
+              "incident_id": "INC-20261226-005434-f89f",
+              "mttr_s": 133.2,
+              "seq": 21,
+              "to": "RESOLVED",
+              "ts": 1798246605.739,
+              "type": "state"
+            }
+          ],
+          "errors": []
+        }
+      }
+    }
+  },
+  "final_reset": {
+    "at": "2026-12-26T00:56:53.451175+00:00",
+    "state": {
+      "specs": {
+        "inventory": {
+          "service": "inventory",
+          "release": "v1",
+          "env": {}
+        },
+        "checkout": {
+          "service": "checkout",
+          "release": "v1",
+          "env": {
+            "INV_TIMEOUT": "1.0"
+          }
+        }
+      },
+      "fault": {},
+      "last_fault": null,
+      "slo": {
+        "state": "OK",
+        "breaches": [],
+        "n": 14,
+        "error_rate": 0.0,
+        "p95_ms": 39.6,
+        "status_counts": {
+          "200": 14
+        },
+        "window_s": 10
+      },
+      "autopilot": true,
+      "agent": "llm",
+      "active": null,
+      "active_state": null,
+      "busy": false,
+      "policy": {
+        "version": "2026-12-23.1",
+        "hash": "13649b45bc47"
+      },
+      "pending": null
+    }
+  },
+  "ok": true,
+  "finished_at": "2026-12-26T00:56:53.455092+00:00"
+}

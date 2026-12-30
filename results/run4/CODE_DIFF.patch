@@ -1,0 +1,68 @@
+diff --git a/firebreak/actions.py b/firebreak/actions.py
+index 23f4845..25937c7 100644
+--- a/firebreak/actions.py
++++ b/firebreak/actions.py
+@@ -10,7 +10,7 @@ from typing import Annotated, Literal, Union
+ 
+ from pydantic import BaseModel, Field, TypeAdapter, model_validator
+ 
+-from .runtime import GENERATED, Spec, release_dir
++from .runtime import GENERATED, RuntimeError_, Spec, release_dir
+ 
+ CONFIG_KEYS = {"INV_TIMEOUT": (0.05, 5.0), "FALLBACK": ("off", "accept_pending")}
+ 
+@@ -131,7 +131,10 @@ def candidate_specs(current: dict[str, Spec], a) -> dict[str, Spec]:
+         raise InvalidAction(f"unknown service {a.service}")
+     cur = current[a.service]; new = dict(current)
+     if isinstance(a, Rollback):
+-        release_dir(a.service, a.to_release)                     # must exist
++        try:
++            release_dir(a.service, a.to_release)                 # must exist
++        except RuntimeError_ as e:
++            raise InvalidAction(str(e))
+         new[a.service] = Spec(a.service, a.to_release, dict(cur.env))
+     elif isinstance(a, SetConfig):
+         env = dict(cur.env)
+diff --git a/firebreak/open_agent.py b/firebreak/open_agent.py
+index a41fff2..0f425ac 100644
+--- a/firebreak/open_agent.py
++++ b/firebreak/open_agent.py
+@@ -81,7 +81,7 @@ class OpenModelAgent:
+         t0 = time.time()
+         if self.provider == "ollama":
+             r = _post(f"{self.base}/api/chat", dict(model=self.model, messages=messages, stream=False, format=schema,
+-                                                    options=dict(temperature=0, num_ctx=4096, num_predict=MAX_OUT_TOKENS), keep_alive="30m"), {})
++                                                    options=dict(temperature=0, seed=0, num_ctx=4096, num_predict=MAX_OUT_TOKENS), keep_alive="30m"), {})
+             text, ntok = r["message"]["content"], r.get("eval_count", 0)
+         else:
+             key = os.environ.get(KEY_ENV, "")
+diff --git a/tests/test_open_agent.py b/tests/test_open_agent.py
+index e881754..fb72fa3 100644
+--- a/tests/test_open_agent.py
++++ b/tests/test_open_agent.py
+@@ -33,7 +33,8 @@ def test_diagnosis_uses_digest_and_caps_output(monkeypatch):
+     seen = []; stub(monkeypatch, [dict(outcome="ROOT_CAUSE_IDENTIFIED", hypotheses=[dict(category="dependency_contract_change", service="inventory", summary="x", evidence=[])])], seen)
+     d = O.OpenModelAgent().diagnose(ctx())
+     assert d.hypotheses[0].category == "dependency_contract_change"
+-    assert seen[0]["options"]["num_predict"] == O.MAX_OUT_TOKENS and "missing_keys" in seen[0]["messages"][1]["content"]
++    assert seen[0]["options"]["num_predict"] == O.MAX_OUT_TOKENS and seen[0]["options"]["seed"] == 0
++    assert "missing_keys" in seen[0]["messages"][1]["content"]
+ 
+ 
+ def test_two_step_patch_targets_stack_trace_line(monkeypatch):
+diff --git a/tests/test_policy_actions.py b/tests/test_policy_actions.py
+index 87f7553..ccecace 100644
+--- a/tests/test_policy_actions.py
++++ b/tests/test_policy_actions.py
+@@ -23,6 +23,11 @@ def test_config_allowlist_and_ranges(changes):
+     with pytest.raises(A.InvalidAction): A.candidate_specs(CUR, A.parse(dict(kind="set_config", service="checkout", changes=changes)))
+ 
+ 
++def test_rollback_to_unknown_release_is_invalid_not_a_crash():
++    with pytest.raises(A.InvalidAction, match="unknown release"):
++        A.candidate_specs(CUR, A.parse(dict(kind="rollback", service="checkout", to_release="v1.1-rc1-does-not-exist")))
++
++
+ def test_patch_requires_unique_match_and_compiles():
+     with pytest.raises(A.InvalidAction, match="exactly once"):
+         A.candidate_specs(CUR, A.parse(dict(FIX, edits=[dict(old="return", new="return")])))

@@ -1,0 +1,15 @@
+{
+    "edits": [
+        {
+            "file": "src/packaging/markers.py",
+            "old": "        self.message: str = str(self) if message is None else message",
+            "new": "        self.message: str = str(self) if message is None else message or ''"
+        },
+        {
+            "file": "src/packaging/requirements.py",
+            "old": "        self.message: str = str(self) if message is None else message",
+            "new": "        self.message: str = str(self) if message is None else message or ''"
+        }
+    ],
+    "rationale": "The error occurred due to the `Message` object not having the `text` attribute. Adding `message or ''` ensures that the `message` attribute is always initialized with a default value, preventing the `AttributeError` when `message` is `None`."
+}

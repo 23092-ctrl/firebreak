@@ -1,0 +1,69 @@
+{
+  "recorded_at_utc": "2026-12-25T00:54:51Z",
+  "git_head": "adb64efe73c0bc6dd7818b3f1c0bf8b129af9ee9",
+  "branch": "main",
+  "worktree_diff_sha256": "d0ca5d56d3adeff29d40ca51933ef9919654807146e3f3b6e11c5adef568d0c7",
+  "agent": "llm",
+  "implementation": "firebreak/open_agent.py::OpenModelAgent",
+  "provider": "ollama",
+  "model": "qwen2.5:3b",
+  "ollama_version": "ollama version is 0.40.21",
+  "ollama_model_record": {
+    "name": "qwen2.5:3b",
+    "model": "qwen2.5:3b",
+    "modified_at": "2026-07-15T02:15:56.462256486Z",
+    "size": 1929912432,
+    "digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+    "details": {
+      "parent_model": "",
+      "format": "gguf",
+      "family": "qwen2",
+      "families": [
+        "qwen2"
+      ],
+      "parameter_size": "3.1B",
+      "quantization_level": "Q4_K_M",
+      "context_length": 32768,
+      "embedding_length": 2048,
+      "runner": "ggml"
+    },
+    "capabilities": [
+      "completion",
+      "tools"
+    ]
+  },
+  "ollama_url": "http://127.0.0.1:11434",
+  "generation": {
+    "stream": false,
+    "format": "JSON schema per call",
+    "temperature": 0,
+    "seed": 0,
+    "num_ctx": 4096,
+    "num_predict": 700,
+    "keep_alive": "30m"
+  },
+  "http_timeout_seconds": 150,
+  "retry_policy": {
+    "provider_http_retries": 0,
+    "diagnosis_evidence_rounds": 2,
+    "diagnosis_fallback": "deterministic RuleAgent after provider failure or rejected evidence rounds",
+    "proposal_attempts_max": 3,
+    "proposal_fallback": "deterministic RuleAgent after provider failure/malformed output",
+    "approval_wait_seconds": 600
+  },
+  "tool_configuration": {
+    "ollama_path": "no external tool loop; model sees deterministic incident digest, facts, source snippet, attempt history",
+    "optional_claude_adapter": "firebreak/llm_agent.py (not used in rehearsal)"
+  },
+  "prompt_version": "post-Run4-schema-drift-backcompat-v1",
+  "prompt_hash_sha256": "1167268bcee07a27e004d28b1619ef287b91908fc8574745eacbaebe8c53ee10",
+  "open_agent_source_sha256": "e18136e96d48bf5b5c81b1a38d4b482a15f941dfc3360ae6deacf471c0d822ef",
+  "store_source_sha256": "dd3d3fd1e80366a4c2286ade8651b3543afe8e453d0fa4e8dade90da2abe6593",
+  "policy_version": "2026-12-23.1",
+  "policy_hash": "13649b45bc47",
+  "python": "3.12.16",
+  "platform": "Linux-7.3.7-arch1-1-x86_64-with-glibc2.44",
+  "docker_server_version": "29.10.1",
+  "runtime_image": "python:3.14-slim",
+  "runtime_image_id": "sha256:0514bc76712d64f8bb48adcb95b1ab0d88c69fee95d62fe4c18ee948bee9b1e1"
+}

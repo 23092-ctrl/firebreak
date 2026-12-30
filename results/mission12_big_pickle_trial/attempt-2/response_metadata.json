@@ -1,0 +1,26 @@
+{
+  "completed_at": "2026-12-27T02:02:39Z",
+  "command_exit_code": 0,
+  "timed_out": false,
+  "timeout_s": 300.0,
+  "raw_stdout_sha256": "d4957c9e5648d8bb46dd078e5b6a1bc3f14d0ea736b0cac3fdc5939469bd9aa9",
+  "raw_stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "raw_model_response_sha256": "d396e5fac70c4f8506b97b8b3f39acd4f2364744917803595c912acaba3139ad",
+  "raw_model_response_chars": 584,
+  "extraction": {
+    "text": "{\n  \"edits\": [\n    {\n      \"file\": \"src/packaging/utils.py\",\n      \"old\": \"_wheel_name_regex = re.compile(r\\\"^[\\\\w._]+$\\\", re.UNICODE)\",\n      \"new\": \"_wheel_name_regex = re.compile(r\\\"\\\\A[\\\\w._]+\\\\Z\\\", re.UNICODE)\"\n    }\n  ],\n  \"rationale\": \"The wheel project-name regex used ^/$, and in Python $ matches before a trailing newline, so names containing an embedded newline (e.g. \\\"foo\\\\n\\\") were accepted. Replacing the anchors with \\\\A/\\\\Z requires the entire string to match with no trailing newline, rejecting such invalid names while preserving all existing valid name parsing.\"\n}",
+    "method": "last_text_message_group_in_opencode_json_events",
+    "final_message_id": "msg_2b53bf8990021bjuY2mKGmCOEx",
+    "text_event_groups": 1,
+    "event_count": 13
+  },
+  "observed": {
+    "event_types": [
+      "step_finish",
+      "step_start",
+      "text",
+      "tool_use"
+    ],
+    "model_identifiers": {}
+  }
+}

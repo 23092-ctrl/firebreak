@@ -1,0 +1,50 @@
+FF....FF..                                                               [100%]
+=================================== FAILURES ===================================
+_____________________ OneTests.test_falsy_custom_exception _____________________
+tests/test_more.py:802: in test_falsy_custom_exception
+    self.assertRaises(
+tests/test_more.py:803: in <lambda>
+    FalsyError, lambda: mi.one(count(), too_long=too_long)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+more_itertools/more.py:665: in one
+    raise too_long or ValueError(msg)
+E   ValueError: Expected exactly one item in iterable, but got 0, 1, and perhaps more.
+________________ OneTests.test_too_long_does_not_evaluate_repr _________________
+tests/test_more.py:817: in test_too_long_does_not_evaluate_repr
+    self.assertRaises(
+tests/test_more.py:818: in <lambda>
+    OverflowError, lambda: mi.one(it, too_long=OverflowError)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+more_itertools/more.py:662: in one
+    f'Expected exactly one item in iterable, but got {first!r}, '
+                                                     ^^^^^^^^^
+tests/test_more.py:814: in __repr__
+    raise RuntimeError('repr should not be called')
+E   RuntimeError: repr should not be called
+____________________ OnlyTests.test_falsy_custom_exception _____________________
+tests/test_more.py:4421: in test_falsy_custom_exception
+    self.assertRaises(
+tests/test_more.py:4422: in <lambda>
+    FalsyError, lambda: mi.only([1, 2], too_long=too_long)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+more_itertools/more.py:3688: in only
+    raise too_long or ValueError(msg)
+E   ValueError: Expected exactly one item in iterable, but got 1, 2, and perhaps more.
+________________ OnlyTests.test_too_long_does_not_evaluate_repr ________________
+tests/test_more.py:4430: in test_too_long_does_not_evaluate_repr
+    self.assertRaises(
+tests/test_more.py:4432: in <lambda>
+    lambda: mi.only(
+more_itertools/more.py:3685: in only
+    f'Expected exactly one item in iterable, but got {first!r}, '
+                                                     ^^^^^^^^^
+tests/test_more.py:4428: in __repr__
+    raise RuntimeError('repr should not be called')
+E   RuntimeError: repr should not be called
+=========================== short test summary info ============================
+FAILED tests/test_more.py::OneTests::test_falsy_custom_exception - ValueError...
+FAILED tests/test_more.py::OneTests::test_too_long_does_not_evaluate_repr - R...
+FAILED tests/test_more.py::OnlyTests::test_falsy_custom_exception - ValueErro...
+FAILED tests/test_more.py::OnlyTests::test_too_long_does_not_evaluate_repr - ...
+4 failed, 6 passed in 2.61s
+

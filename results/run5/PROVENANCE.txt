@@ -1,0 +1,1 @@
+HEAD adb64efe73c0bc6dd7818b3f1c0bf8b129af9ee9 plus uncommitted working tree; Run 5 executed 18:12:39-19:15:39 local, 2026-12-25. See CODE_DIFF.patch and bench_analysis.md. Server console middleware was edited at 18:12:53 during the run; bench.py does not import firebreak.server, and benchmark-imported modules were unchanged during the run.

@@ -1,0 +1,13 @@
+{
+  "call_id": "02-repair-t1",
+  "role": "repair",
+  "model": "opencode/big-pickle",
+  "agent": "plan",
+  "started_at": "2026-12-29T22:16:49Z",
+  "workspace_readonly": true,
+  "prompt_sha256": "b0360adab0dee5eaf3202404053165767afa55fa05c20b50bf62f122b40fe346",
+  "quota_index": 2,
+  "quota_total": 8,
+  "timeout_s": 300.0,
+  "transport_attempt": 1
+}

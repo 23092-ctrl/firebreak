@@ -1,0 +1,170 @@
+You are a careful Python library repair model. Diagnose the reported real regression at a fixed commit and return a minimal repair as exact text edits. Modify only the allowed production source file(s). Never edit tests, weaken assertions, add network/subprocess/credential behavior, or make unrelated changes. CRITICAL: All required source code and failing test output are embedded verbatim below. Do NOT call any tools (no bash, read, write, edit, grep, or glob), and do NOT write files. Reply directly with ONLY valid JSON in your final text message.
+Each `old` string must be copied byte-for-byte from the source shown below and occur exactly once; `new` is the exact replacement. Return ONLY valid JSON with keys `edits` (list of {file, old, new}) and `rationale` (string). Do NOT wrap in markdown or emit a diff.
+
+Repository: https://github.com/more-itertools/more-itertools (MIT)
+
+Parent commit: 9ed3dbb0ae527230cd156d91d0af305478558fba
+
+Bug description: one(iterable, too_short=None, too_long=None) and only(iterable, default=None, too_long=None) use `raise too_long or ValueError(msg)` (and `too_short or ValueError(...)`). Two bugs occur: (1) a custom exception whose __bool__ returns False is silently replaced with ValueError; (2) the default error message (calling repr() on items) is eagerly evaluated even when a custom too_long exception was supplied, so a faulty __repr__ shadows the requested exception. Use explicit `is not None` checks and only construct the default message when raising ValueError.
+
+Allowed production file(s): more_itertools/more.py
+
+Baseline failing test summary: {"total": 10, "passed": 6, "failed": 4, "errors": 0, "skipped": 0}
+
+Failing test nodes: ["tests.test_more.OneTests::test_falsy_custom_exception", "tests.test_more.OneTests::test_too_long_does_not_evaluate_repr", "tests.test_more.OnlyTests::test_falsy_custom_exception", "tests.test_more.OnlyTests::test_too_long_does_not_evaluate_repr"]
+
+Baseline pytest output tail:
+```text
+                     ^^^^^^^^^
+tests/test_more.py:814: in __repr__
+    raise RuntimeError('repr should not be called')
+E   RuntimeError: repr should not be called
+____________________ OnlyTests.test_falsy_custom_exception _____________________
+tests/test_more.py:4421: in test_falsy_custom_exception
+    self.assertRaises(
+tests/test_more.py:4422: in <lambda>
+    FalsyError, lambda: mi.only([1, 2], too_long=too_long)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+more_itertools/more.py:3688: in only
+    raise too_long or ValueError(msg)
+E   ValueError: Expected exactly one item in iterable, but got 1, 2, and perhaps more.
+________________ OnlyTests.test_too_long_does_not_evaluate_repr ________________
+tests/test_more.py:4430: in test_too_long_does_not_evaluate_repr
+    self.assertRaises(
+tests/test_more.py:4432: in <lambda>
+    lambda: mi.only(
+more_itertools/more.py:3685: in only
+    f'Expected exactly one item in iterable, but got {first!r}, '
+                                                     ^^^^^^^^^
+tests/test_more.py:4428: in __repr__
+    raise RuntimeError('repr should not be called')
+E   RuntimeError: repr should not be called
+=========================== short test summary info ============================
+FAILED tests/test_more.py::OneTests::test_falsy_custom_exception - ValueError...
+FAILED tests/test_more.py::OneTests::test_too_long_does_not_evaluate_repr - R...
+FAILED tests/test_more.py::OnlyTests::test_falsy_custom_exception - ValueErro...
+FAILED tests/test_more.py::OnlyTests::test_too_long_does_not_evaluate_repr - ...
+4 failed, 6 passed in 2.61s
+
+
+```
+
+Relevant production source:
+`more_itertools/more.py` lines 612-680:
+```python
+
+
+def one(iterable, too_short=None, too_long=None):
+    """Return the first item from *iterable*, which is expected to contain only
+    that item. Raise an exception if *iterable* is empty or has more than one
+    item.
+
+    :func:`one` is useful for ensuring that an iterable contains only one item.
+    For example, it can be used to retrieve the result of a database query
+    that is expected to return a single row.
+
+    If *iterable* is empty, ``ValueError`` will be raised. You may specify a
+    different exception with the *too_short* keyword:
+
+        >>> it = []
+        >>> one(it)  # doctest: +IGNORE_EXCEPTION_DETAIL
+        Traceback (most recent call last):
+        ...
+        ValueError: too few items in iterable (expected 1)'
+        >>> too_short = IndexError('too few items')
+        >>> one(it, too_short=too_short)  # doctest: +IGNORE_EXCEPTION_DETAIL
+        Traceback (most recent call last):
+        ...
+        IndexError: too few items
+
+    Similarly, if *iterable* contains more than one item, ``ValueError`` will
+    be raised. You may specify a different exception with the *too_long*
+    keyword:
+
+        >>> it = ['too', 'many']
+        >>> one(it)  # doctest: +IGNORE_EXCEPTION_DETAIL
+        Traceback (most recent call last):
+        ...
+        ValueError: Expected exactly one item in iterable, but got 'too',
+        'many', and perhaps more.
+        >>> too_long = RuntimeError
+        >>> one(it, too_long=too_long)  # doctest: +IGNORE_EXCEPTION_DETAIL
+        Traceback (most recent call last):
+        ...
+        RuntimeError
+
+    Note that :func:`one` attempts to advance *iterable* twice to ensure there
+    is only one item. See :func:`spy` or :func:`peekable` to check iterable
+    contents less destructively.
+
+    """
+    iterator = iter(iterable)
+    for first in iterator:
+        for second in iterator:
+            msg = (
+                f'Expected exactly one item in iterable, but got {first!r}, '
+                f'{second!r}, and perhaps more.'
+            )
+            raise too_long or ValueError(msg)
+        return first
+    raise too_short or ValueError('too few items in iterable (expected 1)')
+
+
+def raise_(exception, *args):
+    raise exception(*args)
+
+
+def strictly_n(iterable, n, too_short=None, too_long=None):
+    """Validate that *iterable* has exactly *n* items and return them if
+    it does. If it has fewer than *n* items, call function *too_short*
+    with the actual number of items. If it has more than *n* items, call function
+    *too_long* with the number ``n + 1``.
+
+        >>> iterable = ['a', 'b', 'c', 'd']
+```
+
+`more_itertools/more.py` lines 3654-3695:
+```python
+
+
+def only(iterable, default=None, too_long=None):
+    """If *iterable* has only one item, return it.
+    If it has zero items, return *default*.
+    If it has more than one item, raise the exception given by *too_long*,
+    which is ``ValueError`` by default.
+
+    >>> only([], default='missing')
+    'missing'
+    >>> only([1])
+    1
+    >>> only([1, 2])  # doctest: +IGNORE_EXCEPTION_DETAIL
+    Traceback (most recent call last):
+    ...
+    ValueError: Expected exactly one item in iterable, but got 1, 2,
+     and perhaps more.'
+    >>> only([1, 2], too_long=TypeError)  # doctest: +IGNORE_EXCEPTION_DETAIL
+    Traceback (most recent call last):
+    ...
+    TypeError
+
+    Note that :func:`only` attempts to advance *iterable* twice to ensure there
+    is only one item.  See :func:`spy` or :func:`peekable` to check
+    iterable contents less destructively.
+
+    """
+    iterator = iter(iterable)
+    for first in iterator:
+        for second in iterator:
+            msg = (
+                f'Expected exactly one item in iterable, but got {first!r}, '
+                f'{second!r}, and perhaps more.'
+            )
+            raise too_long or ValueError(msg)
+        return first
+    return default
+
+
+def ichunked(iterable, n):
+    """Break *iterable* into sub-iterables with *n* elements each.
+    :func:`ichunked` is like :func:`chunked`, but it yields iterables
+```

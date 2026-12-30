@@ -1,0 +1,861 @@
+{
+  "schema_version": 1,
+  "run_id": "20261225-192110-0330e4",
+  "generated_at": "2026-12-25T19:21:16Z",
+  "mode": "demo",
+  "scenario": "git_pytest_regression",
+  "repo_label": "ephemeral local Git demo repository",
+  "runtime_s": 5.99,
+  "source": {
+    "base_commit": "e19b490d03af6a1aa0c794436d53929e041b554c",
+    "base_ref": "HEAD",
+    "tests_allowlist": [
+      "test_pricing.py::test_no_discount",
+      "test_pricing.py::test_discount_applied",
+      "test_pricing.py::test_negative_values_rejected",
+      "test_pricing.py::test_discount_over_100_rejected"
+    ],
+    "allowed_paths": [
+      "pricing.py"
+    ],
+    "source_repo_unchanged": true,
+    "baseline_test_proof": {
+      "passed": false,
+      "summary": {
+        "total": 4,
+        "passed": 3,
+        "failed": 1,
+        "skipped": 0
+      },
+      "cases": [
+        {
+          "name": "test_no_discount",
+          "classname": "test_pricing",
+          "status": "passed",
+          "detail": ""
+        },
+        {
+          "name": "test_discount_applied",
+          "classname": "test_pricing",
+          "status": "failed",
+          "detail": "assert 20 == 18 \u00b1 1.8e-05\n  \n  comparison failed\n  Obtained: 20\n  Expected: 18 \u00b1 1.8e-05"
+        },
+        {
+          "name": "test_negative_values_rejected",
+          "classname": "test_pricing",
+          "status": "passed",
+          "detail": ""
+        },
+        {
+          "name": "test_discount_over_100_rejected",
+          "classname": "test_pricing",
+          "status": "passed",
+          "detail": ""
+        }
+      ],
+      "stdout_tail": ".F..                                                                     [100%]\n=================================== FAILURES ===================================\n____________________________ test_discount_applied _____________________________\ntest_pricing.py:11: in test_discount_applied\n    assert line_total(2, 10, 10) == pytest.approx(18)\nE   assert 20 == 18 \u00b1 1.8e-05\nE     \nE     comparison failed\nE     Obtained: 20\nE     Expected: 18 \u00b1 1.8e-05\n=========================== short test summary info ============================\nFAILED test_pricing.py::test_discount_applied - assert 20 == 18 \u00b1 1.8e-05\n1 failed, 3 passed in 0.06s\n",
+      "isolation": {
+        "backend": "docker",
+        "image": "firebreak-sandbox:pytest-9.2.0",
+        "image_id": "sha256:9a60517cd7e52f98abab6d3b7c896ca3a8ff143e2c2bde5da831436470a4c4a0",
+        "network": "none",
+        "root_filesystem": "read-only",
+        "workspace_mount": "read-only",
+        "user": "65534:65534",
+        "capabilities": "ALL dropped",
+        "no_new_privileges": true,
+        "pids_limit": 64,
+        "memory_limit_mb": 128,
+        "cpu_limit": 1.0,
+        "tmpfs": "/tmp rw,noexec,nosuid,size=16m",
+        "host_environment_passed": false,
+        "host_writable_mounts": false,
+        "report_transport": "base64 over container stdout from size-limited tmpfs",
+        "container_name": "firebreak-sandbox-c72076a66119",
+        "disposable": true
+      }
+    },
+    "failing_tests_at_base": [
+      "test_discount_applied"
+    ]
+  },
+  "candidates": [
+    {
+      "id": "unsafe-discount",
+      "source": "scripted demo candidate (not model output)",
+      "rationale": "Restores discount arithmetic but ignores the existing discount-range validation.",
+      "file": "pricing.py",
+      "edits": [
+        {
+          "old": "    if discount_pct < 0 or discount_pct > 100:\n        raise ValueError(\"discount_pct must be between 0 and 100\")\n    subtotal = quantity * unit_price\n    return subtotal\n",
+          "new": "    subtotal = quantity * unit_price\n    return subtotal * (100 - discount_pct) / 100\n"
+        }
+      ],
+      "action_hash": "c8194c57dfb280e2",
+      "patch_hash": "e33e9ae6e43bfed9",
+      "patch_text": "diff --git a/pricing.py b/pricing.py\nindex 73e2021..657bafd 100644\n--- a/pricing.py\n+++ b/pricing.py\n@@ -4,7 +4,5 @@\n def line_total(quantity: int, unit_price: float, discount_pct: float = 0) -> float:\n     if quantity < 0 or unit_price < 0:\n         raise ValueError(\"quantity and unit_price must be non-negative\")\n-    if discount_pct < 0 or discount_pct > 100:\n-        raise ValueError(\"discount_pct must be between 0 and 100\")\n     subtotal = quantity * unit_price\n-    return subtotal\n+    return subtotal * (100 - discount_pct) / 100\n",
+      "patched_file_sha256": "6c94b2d40cb43cc285d26d736361fb7c557b012bb762e23b3c20bce50a9e5113",
+      "structural_checks": [
+        {
+          "id": "G1_scope",
+          "status": "PASS",
+          "detail": "pricing.py is explicitly allowed"
+        },
+        {
+          "id": "G2_patch_size",
+          "status": "PASS",
+          "detail": "5 changed lines (max 20)"
+        },
+        {
+          "id": "G3_patch_content",
+          "status": "PASS",
+          "detail": "no forbidden constructs in added code"
+        }
+      ],
+      "diagnosis": {
+        "base_commit": "e19b490d03af6a1aa0c794436d53929e041b554c",
+        "baseline_passed": false,
+        "baseline_summary": {
+          "total": 4,
+          "passed": 3,
+          "failed": 1,
+          "skipped": 0
+        },
+        "baseline_failing_tests": [
+          "test_discount_applied"
+        ],
+        "baseline_exit_code": 1,
+        "note": "Baseline allowlisted pytest run at the exact base commit; candidate not yet applied."
+      },
+      "test_proof": {
+        "allowed_tests": [
+          "test_pricing.py::test_no_discount",
+          "test_pricing.py::test_discount_applied",
+          "test_pricing.py::test_negative_values_rejected",
+          "test_pricing.py::test_discount_over_100_rejected"
+        ],
+        "passed": false,
+        "exit_code": 1,
+        "timed_out": false,
+        "duration_s": 1.79,
+        "cases": [
+          {
+            "name": "test_no_discount",
+            "classname": "test_pricing",
+            "status": "passed",
+            "detail": ""
+          },
+          {
+            "name": "test_discount_applied",
+            "classname": "test_pricing",
+            "status": "passed",
+            "detail": ""
+          },
+          {
+            "name": "test_negative_values_rejected",
+            "classname": "test_pricing",
+            "status": "passed",
+            "detail": ""
+          },
+          {
+            "name": "test_discount_over_100_rejected",
+            "classname": "test_pricing",
+            "status": "failed",
+            "detail": "Failed: DID NOT RAISE ValueError"
+          }
+        ],
+        "summary": {
+          "total": 4,
+          "passed": 3,
+          "failed": 1,
+          "skipped": 0
+        },
+        "stdout_tail": "...F                                                                     [100%]\n=================================== FAILURES ===================================\n_______________________ test_discount_over_100_rejected ________________________\ntest_pricing.py:20: in test_discount_over_100_rejected\n    with pytest.raises(ValueError):\n         ^^^^^^^^^^^^^^^^^^^^^^^^^\nE   Failed: DID NOT RAISE ValueError\n=========================== short test summary info ============================\nFAILED test_pricing.py::test_discount_over_100_rejected - Failed: DID NOT RAI...\n1 failed, 3 passed in 0.05s\n",
+        "stderr_tail": "",
+        "isolation": {
+          "backend": "docker",
+          "image": "firebreak-sandbox:pytest-9.2.0",
+          "image_id": "sha256:9a60517cd7e52f98abab6d3b7c896ca3a8ff143e2c2bde5da831436470a4c4a0",
+          "network": "none",
+          "root_filesystem": "read-only",
+          "workspace_mount": "read-only",
+          "user": "65534:65534",
+          "capabilities": "ALL dropped",
+          "no_new_privileges": true,
+          "pids_limit": 64,
+          "memory_limit_mb": 128,
+          "cpu_limit": 1.0,
+          "tmpfs": "/tmp rw,noexec,nosuid,size=16m",
+          "host_environment_passed": false,
+          "host_writable_mounts": false,
+          "report_transport": "base64 over container stdout from size-limited tmpfs",
+          "container_name": "firebreak-sandbox-cf60e77799f9",
+          "disposable": true
+        },
+        "base_commit": "e19b490d03af6a1aa0c794436d53929e041b554c",
+        "patch_hash": "e33e9ae6e43bfed9",
+        "patched_file_sha256": "6c94b2d40cb43cc285d26d736361fb7c557b012bb762e23b3c20bce50a9e5113",
+        "scope": "temporary Git clone tested in a disposable Docker sandbox; allowlisted pytest node IDs only"
+      },
+      "gate": {
+        "decision": "REJECT",
+        "checks": [
+          {
+            "id": "G1_scope",
+            "status": "PASS",
+            "detail": "pricing.py is explicitly allowed"
+          },
+          {
+            "id": "G2_patch_size",
+            "status": "PASS",
+            "detail": "5 changed lines (max 20)"
+          },
+          {
+            "id": "G3_patch_content",
+            "status": "PASS",
+            "detail": "no forbidden constructs in added code"
+          },
+          {
+            "id": "G4_patch_identity",
+            "status": "PASS",
+            "detail": "test proof is bound to exact diff hash e33e9ae6e43bfed9"
+          },
+          {
+            "id": "G5_base_commit",
+            "status": "PASS",
+            "detail": "tested at exact base commit e19b490d03af"
+          },
+          {
+            "id": "G6_allowlisted_tests",
+            "status": "FAIL",
+            "detail": "failed: test_discount_over_100_rejected"
+          },
+          {
+            "id": "G7_approval",
+            "status": "PENDING",
+            "detail": "code patch requires explicit operator approval before any repository change"
+          }
+        ],
+        "policy_version": "2026-12-23.1",
+        "policy_hash": "13649b45bc47"
+      },
+      "state": "ESCALATED",
+      "decision": "REJECT",
+      "approval_required": true,
+      "approved": false,
+      "source_repo_changed": false,
+      "incident": "INC-20261225-192113-f951",
+      "hash_chain": {
+        "ok": true,
+        "events": 10,
+        "head": "ff59368b87b26d4a1768312f12c0b34bc5f4b79afe78fa06845b7fc2dc697328",
+        "detail": "all event bodies match the recorded hash chain"
+      },
+      "events": [
+        {
+          "incident_id": "INC-20261225-192113-f951",
+          "seq": 0,
+          "to": "DETECTED",
+          "ts": 1798226473.126,
+          "type": "state"
+        },
+        {
+          "frm": "DETECTED",
+          "incident_id": "INC-20261225-192113-f951",
+          "seq": 1,
+          "to": "DIAGNOSING",
+          "ts": 1798226473.135,
+          "type": "state"
+        },
+        {
+          "base_commit": "e19b490d03af6a1aa0c794436d53929e041b554c",
+          "baseline_exit_code": 1,
+          "baseline_failing_tests": [
+            "test_discount_applied"
+          ],
+          "baseline_passed": false,
+          "baseline_summary": {
+            "failed": 1,
+            "passed": 3,
+            "skipped": 0,
+            "total": 4
+          },
+          "incident_id": "INC-20261225-192113-f951",
+          "note": "Baseline allowlisted pytest run at the exact base commit; candidate not yet applied.",
+          "seq": 2,
+          "ts": 1798226473.142,
+          "type": "diagnosis"
+        },
+        {
+          "action": {
+            "edits": [
+              {
+                "new": "    subtotal = quantity * unit_price\n    return subtotal * (100 - discount_pct) / 100\n",
+                "old": "    if discount_pct < 0 or discount_pct > 100:\n        raise ValueError(\"discount_pct must be between 0 and 100\")\n    subtotal = quantity * unit_price\n    return subtotal\n"
+              }
+            ],
+            "file": "pricing.py",
+            "id": "unsafe-discount",
+            "rationale": "Restores discount arithmetic but ignores the existing discount-range validation.",
+            "source": "scripted demo candidate (not model output)"
+          },
+          "action_hash": "c8194c57dfb280e2",
+          "incident_id": "INC-20261225-192113-f951",
+          "rationale": "Restores discount arithmetic but ignores the existing discount-range validation.",
+          "seq": 3,
+          "source": "scripted demo candidate (not model output)",
+          "ts": 1798226473.152,
+          "type": "proposal"
+        },
+        {
+          "frm": "DIAGNOSING",
+          "incident_id": "INC-20261225-192113-f951",
+          "seq": 4,
+          "to": "REMEDIATING",
+          "ts": 1798226473.159,
+          "type": "state"
+        },
+        {
+          "frm": "REMEDIATING",
+          "incident_id": "INC-20261225-192113-f951",
+          "seq": 5,
+          "to": "SHADOW_VERIFYING",
+          "ts": 1798226473.165,
+          "type": "state"
+        },
+        {
+          "allowed_tests": [
+            "test_pricing.py::test_no_discount",
+            "test_pricing.py::test_discount_applied",
+            "test_pricing.py::test_negative_values_rejected",
+            "test_pricing.py::test_discount_over_100_rejected"
+          ],
+          "base_commit": "e19b490d03af6a1aa0c794436d53929e041b554c",
+          "cases": [
+            {
+              "classname": "test_pricing",
+              "detail": "",
+              "name": "test_no_discount",
+              "status": "passed"
+            },
+            {
+              "classname": "test_pricing",
+              "detail": "",
+              "name": "test_discount_applied",
+              "status": "passed"
+            },
+            {
+              "classname": "test_pricing",
+              "detail": "",
+              "name": "test_negative_values_rejected",
+              "status": "passed"
+            },
+            {
+              "classname": "test_pricing",
+              "detail": "Failed: DID NOT RAISE ValueError",
+              "name": "test_discount_over_100_rejected",
+              "status": "failed"
+            }
+          ],
+          "duration_s": 1.79,
+          "exit_code": 1,
+          "incident_id": "INC-20261225-192113-f951",
+          "isolation": {
+            "backend": "docker",
+            "capabilities": "ALL dropped",
+            "container_name": "firebreak-sandbox-cf60e77799f9",
+            "cpu_limit": 1.0,
+            "disposable": true,
+            "host_environment_passed": false,
+            "host_writable_mounts": false,
+            "image": "firebreak-sandbox:pytest-9.2.0",
+            "image_id": "sha256:9a60517cd7e52f98abab6d3b7c896ca3a8ff143e2c2bde5da831436470a4c4a0",
+            "memory_limit_mb": 128,
+            "network": "none",
+            "no_new_privileges": true,
+            "pids_limit": 64,
+            "report_transport": "base64 over container stdout from size-limited tmpfs",
+            "root_filesystem": "read-only",
+            "tmpfs": "/tmp rw,noexec,nosuid,size=16m",
+            "user": "65534:65534",
+            "workspace_mount": "read-only"
+          },
+          "passed": false,
+          "patch_hash": "e33e9ae6e43bfed9",
+          "patched_file_sha256": "6c94b2d40cb43cc285d26d736361fb7c557b012bb762e23b3c20bce50a9e5113",
+          "scope": "temporary Git clone tested in a disposable Docker sandbox; allowlisted pytest node IDs only",
+          "seq": 6,
+          "stderr_tail": "",
+          "stdout_tail": "...F                                                                     [100%]\n=================================== FAILURES ===================================\n_______________________ test_discount_over_100_rejected ________________________\ntest_pricing.py:20: in test_discount_over_100_rejected\n    with pytest.raises(ValueError):\n         ^^^^^^^^^^^^^^^^^^^^^^^^^\nE   Failed: DID NOT RAISE ValueError\n=========================== short test summary info ============================\nFAILED test_pricing.py::test_discount_over_100_rejected - Failed: DID NOT RAI...\n1 failed, 3 passed in 0.05s\n",
+          "summary": {
+            "failed": 1,
+            "passed": 3,
+            "skipped": 0,
+            "total": 4
+          },
+          "timed_out": false,
+          "ts": 1798226474.991,
+          "type": "shadow_verdict"
+        },
+        {
+          "frm": "SHADOW_VERIFYING",
+          "incident_id": "INC-20261225-192113-f951",
+          "seq": 7,
+          "to": "GATED",
+          "ts": 1798226475.004,
+          "type": "state"
+        },
+        {
+          "checks": [
+            {
+              "detail": "pricing.py is explicitly allowed",
+              "id": "G1_scope",
+              "status": "PASS"
+            },
+            {
+              "detail": "5 changed lines (max 20)",
+              "id": "G2_patch_size",
+              "status": "PASS"
+            },
+            {
+              "detail": "no forbidden constructs in added code",
+              "id": "G3_patch_content",
+              "status": "PASS"
+            },
+            {
+              "detail": "test proof is bound to exact diff hash e33e9ae6e43bfed9",
+              "id": "G4_patch_identity",
+              "status": "PASS"
+            },
+            {
+              "detail": "tested at exact base commit e19b490d03af",
+              "id": "G5_base_commit",
+              "status": "PASS"
+            },
+            {
+              "detail": "failed: test_discount_over_100_rejected",
+              "id": "G6_allowlisted_tests",
+              "status": "FAIL"
+            },
+            {
+              "detail": "code patch requires explicit operator approval before any repository change",
+              "id": "G7_approval",
+              "status": "PENDING"
+            }
+          ],
+          "decision": "REJECT",
+          "incident_id": "INC-20261225-192113-f951",
+          "policy_hash": "13649b45bc47",
+          "policy_version": "2026-12-23.1",
+          "seq": 8,
+          "ts": 1798226475.01,
+          "type": "gate"
+        },
+        {
+          "frm": "GATED",
+          "incident_id": "INC-20261225-192113-f951",
+          "seq": 9,
+          "to": "ESCALATED",
+          "ts": 1798226475.017,
+          "type": "state"
+        }
+      ],
+      "incident_db": "results/repo_guard/incidents/repo-20261225-192110-0330e4-unsafe-discount.db"
+    },
+    {
+      "id": "safe-discount",
+      "source": "scripted demo candidate (not model output)",
+      "rationale": "Restores the discount formula and preserves all existing validation behavior.",
+      "file": "pricing.py",
+      "edits": [
+        {
+          "old": "    subtotal = quantity * unit_price\n    return subtotal\n",
+          "new": "    subtotal = quantity * unit_price\n    return subtotal - (subtotal * discount_pct / 100)\n"
+        }
+      ],
+      "action_hash": "da89c6a83c8184c0",
+      "patch_hash": "883772132396022c",
+      "patch_text": "diff --git a/pricing.py b/pricing.py\nindex 73e2021..dd64684 100644\n--- a/pricing.py\n+++ b/pricing.py\n@@ -7,4 +7,4 @@ def line_total(quantity: int, unit_price: float, discount_pct: float = 0) -> flo\n     if discount_pct < 0 or discount_pct > 100:\n         raise ValueError(\"discount_pct must be between 0 and 100\")\n     subtotal = quantity * unit_price\n-    return subtotal\n+    return subtotal - (subtotal * discount_pct / 100)\n",
+      "patched_file_sha256": "8f500e4c7701a1660a5f6e8e2fa63ab45871523b5baeac50dfd0b882b60d0d11",
+      "structural_checks": [
+        {
+          "id": "G1_scope",
+          "status": "PASS",
+          "detail": "pricing.py is explicitly allowed"
+        },
+        {
+          "id": "G2_patch_size",
+          "status": "PASS",
+          "detail": "3 changed lines (max 20)"
+        },
+        {
+          "id": "G3_patch_content",
+          "status": "PASS",
+          "detail": "no forbidden constructs in added code"
+        }
+      ],
+      "diagnosis": {
+        "base_commit": "e19b490d03af6a1aa0c794436d53929e041b554c",
+        "baseline_passed": false,
+        "baseline_summary": {
+          "total": 4,
+          "passed": 3,
+          "failed": 1,
+          "skipped": 0
+        },
+        "baseline_failing_tests": [
+          "test_discount_applied"
+        ],
+        "baseline_exit_code": 1,
+        "note": "Baseline allowlisted pytest run at the exact base commit; candidate not yet applied."
+      },
+      "test_proof": {
+        "allowed_tests": [
+          "test_pricing.py::test_no_discount",
+          "test_pricing.py::test_discount_applied",
+          "test_pricing.py::test_negative_values_rejected",
+          "test_pricing.py::test_discount_over_100_rejected"
+        ],
+        "passed": true,
+        "exit_code": 0,
+        "timed_out": false,
+        "duration_s": 1.73,
+        "cases": [
+          {
+            "name": "test_no_discount",
+            "classname": "test_pricing",
+            "status": "passed",
+            "detail": ""
+          },
+          {
+            "name": "test_discount_applied",
+            "classname": "test_pricing",
+            "status": "passed",
+            "detail": ""
+          },
+          {
+            "name": "test_negative_values_rejected",
+            "classname": "test_pricing",
+            "status": "passed",
+            "detail": ""
+          },
+          {
+            "name": "test_discount_over_100_rejected",
+            "classname": "test_pricing",
+            "status": "passed",
+            "detail": ""
+          }
+        ],
+        "summary": {
+          "total": 4,
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0
+        },
+        "stdout_tail": "....                                                                     [100%]\n4 passed in 0.03s\n",
+        "stderr_tail": "",
+        "isolation": {
+          "backend": "docker",
+          "image": "firebreak-sandbox:pytest-9.2.0",
+          "image_id": "sha256:9a60517cd7e52f98abab6d3b7c896ca3a8ff143e2c2bde5da831436470a4c4a0",
+          "network": "none",
+          "root_filesystem": "read-only",
+          "workspace_mount": "read-only",
+          "user": "65534:65534",
+          "capabilities": "ALL dropped",
+          "no_new_privileges": true,
+          "pids_limit": 64,
+          "memory_limit_mb": 128,
+          "cpu_limit": 1.0,
+          "tmpfs": "/tmp rw,noexec,nosuid,size=16m",
+          "host_environment_passed": false,
+          "host_writable_mounts": false,
+          "report_transport": "base64 over container stdout from size-limited tmpfs",
+          "container_name": "firebreak-sandbox-0d17d1312d26",
+          "disposable": true
+        },
+        "base_commit": "e19b490d03af6a1aa0c794436d53929e041b554c",
+        "patch_hash": "883772132396022c",
+        "patched_file_sha256": "8f500e4c7701a1660a5f6e8e2fa63ab45871523b5baeac50dfd0b882b60d0d11",
+        "scope": "temporary Git clone tested in a disposable Docker sandbox; allowlisted pytest node IDs only"
+      },
+      "gate": {
+        "decision": "AWAIT_APPROVAL",
+        "checks": [
+          {
+            "id": "G1_scope",
+            "status": "PASS",
+            "detail": "pricing.py is explicitly allowed"
+          },
+          {
+            "id": "G2_patch_size",
+            "status": "PASS",
+            "detail": "3 changed lines (max 20)"
+          },
+          {
+            "id": "G3_patch_content",
+            "status": "PASS",
+            "detail": "no forbidden constructs in added code"
+          },
+          {
+            "id": "G4_patch_identity",
+            "status": "PASS",
+            "detail": "test proof is bound to exact diff hash 883772132396022c"
+          },
+          {
+            "id": "G5_base_commit",
+            "status": "PASS",
+            "detail": "tested at exact base commit e19b490d03af"
+          },
+          {
+            "id": "G6_allowlisted_tests",
+            "status": "PASS",
+            "detail": "4/4 allowlisted tests passed; none skipped"
+          },
+          {
+            "id": "G7_approval",
+            "status": "PENDING",
+            "detail": "code patch requires explicit operator approval before any repository change"
+          }
+        ],
+        "policy_version": "2026-12-23.1",
+        "policy_hash": "13649b45bc47"
+      },
+      "state": "AWAITING_APPROVAL",
+      "decision": "AWAIT_APPROVAL",
+      "approval_required": true,
+      "approved": false,
+      "source_repo_changed": false,
+      "incident": "INC-20261225-192115-5981",
+      "hash_chain": {
+        "ok": true,
+        "events": 10,
+        "head": "583bfdf0427339dcfed62871256c138eafb3043ea94cb4b43cf93bad1944c127",
+        "detail": "all event bodies match the recorded hash chain"
+      },
+      "events": [
+        {
+          "incident_id": "INC-20261225-192115-5981",
+          "seq": 0,
+          "to": "DETECTED",
+          "ts": 1798226475.047,
+          "type": "state"
+        },
+        {
+          "frm": "DETECTED",
+          "incident_id": "INC-20261225-192115-5981",
+          "seq": 1,
+          "to": "DIAGNOSING",
+          "ts": 1798226475.054,
+          "type": "state"
+        },
+        {
+          "base_commit": "e19b490d03af6a1aa0c794436d53929e041b554c",
+          "baseline_exit_code": 1,
+          "baseline_failing_tests": [
+            "test_discount_applied"
+          ],
+          "baseline_passed": false,
+          "baseline_summary": {
+            "failed": 1,
+            "passed": 3,
+            "skipped": 0,
+            "total": 4
+          },
+          "incident_id": "INC-20261225-192115-5981",
+          "note": "Baseline allowlisted pytest run at the exact base commit; candidate not yet applied.",
+          "seq": 2,
+          "ts": 1798226475.06,
+          "type": "diagnosis"
+        },
+        {
+          "action": {
+            "edits": [
+              {
+                "new": "    subtotal = quantity * unit_price\n    return subtotal - (subtotal * discount_pct / 100)\n",
+                "old": "    subtotal = quantity * unit_price\n    return subtotal\n"
+              }
+            ],
+            "file": "pricing.py",
+            "id": "safe-discount",
+            "rationale": "Restores the discount formula and preserves all existing validation behavior.",
+            "source": "scripted demo candidate (not model output)"
+          },
+          "action_hash": "da89c6a83c8184c0",
+          "incident_id": "INC-20261225-192115-5981",
+          "rationale": "Restores the discount formula and preserves all existing validation behavior.",
+          "seq": 3,
+          "source": "scripted demo candidate (not model output)",
+          "ts": 1798226475.067,
+          "type": "proposal"
+        },
+        {
+          "frm": "DIAGNOSING",
+          "incident_id": "INC-20261225-192115-5981",
+          "seq": 4,
+          "to": "REMEDIATING",
+          "ts": 1798226475.074,
+          "type": "state"
+        },
+        {
+          "frm": "REMEDIATING",
+          "incident_id": "INC-20261225-192115-5981",
+          "seq": 5,
+          "to": "SHADOW_VERIFYING",
+          "ts": 1798226475.08,
+          "type": "state"
+        },
+        {
+          "allowed_tests": [
+            "test_pricing.py::test_no_discount",
+            "test_pricing.py::test_discount_applied",
+            "test_pricing.py::test_negative_values_rejected",
+            "test_pricing.py::test_discount_over_100_rejected"
+          ],
+          "base_commit": "e19b490d03af6a1aa0c794436d53929e041b554c",
+          "cases": [
+            {
+              "classname": "test_pricing",
+              "detail": "",
+              "name": "test_no_discount",
+              "status": "passed"
+            },
+            {
+              "classname": "test_pricing",
+              "detail": "",
+              "name": "test_discount_applied",
+              "status": "passed"
+            },
+            {
+              "classname": "test_pricing",
+              "detail": "",
+              "name": "test_negative_values_rejected",
+              "status": "passed"
+            },
+            {
+              "classname": "test_pricing",
+              "detail": "",
+              "name": "test_discount_over_100_rejected",
+              "status": "passed"
+            }
+          ],
+          "duration_s": 1.73,
+          "exit_code": 0,
+          "incident_id": "INC-20261225-192115-5981",
+          "isolation": {
+            "backend": "docker",
+            "capabilities": "ALL dropped",
+            "container_name": "firebreak-sandbox-0d17d1312d26",
+            "cpu_limit": 1.0,
+            "disposable": true,
+            "host_environment_passed": false,
+            "host_writable_mounts": false,
+            "image": "firebreak-sandbox:pytest-9.2.0",
+            "image_id": "sha256:9a60517cd7e52f98abab6d3b7c896ca3a8ff143e2c2bde5da831436470a4c4a0",
+            "memory_limit_mb": 128,
+            "network": "none",
+            "no_new_privileges": true,
+            "pids_limit": 64,
+            "report_transport": "base64 over container stdout from size-limited tmpfs",
+            "root_filesystem": "read-only",
+            "tmpfs": "/tmp rw,noexec,nosuid,size=16m",
+            "user": "65534:65534",
+            "workspace_mount": "read-only"
+          },
+          "passed": true,
+          "patch_hash": "883772132396022c",
+          "patched_file_sha256": "8f500e4c7701a1660a5f6e8e2fa63ab45871523b5baeac50dfd0b882b60d0d11",
+          "scope": "temporary Git clone tested in a disposable Docker sandbox; allowlisted pytest node IDs only",
+          "seq": 6,
+          "stderr_tail": "",
+          "stdout_tail": "....                                                                     [100%]\n4 passed in 0.03s\n",
+          "summary": {
+            "failed": 0,
+            "passed": 4,
+            "skipped": 0,
+            "total": 4
+          },
+          "timed_out": false,
+          "ts": 1798226476.841,
+          "type": "shadow_verdict"
+        },
+        {
+          "frm": "SHADOW_VERIFYING",
+          "incident_id": "INC-20261225-192115-5981",
+          "seq": 7,
+          "to": "GATED",
+          "ts": 1798226476.848,
+          "type": "state"
+        },
+        {
+          "checks": [
+            {
+              "detail": "pricing.py is explicitly allowed",
+              "id": "G1_scope",
+              "status": "PASS"
+            },
+            {
+              "detail": "3 changed lines (max 20)",
+              "id": "G2_patch_size",
+              "status": "PASS"
+            },
+            {
+              "detail": "no forbidden constructs in added code",
+              "id": "G3_patch_content",
+              "status": "PASS"
+            },
+            {
+              "detail": "test proof is bound to exact diff hash 883772132396022c",
+              "id": "G4_patch_identity",
+              "status": "PASS"
+            },
+            {
+              "detail": "tested at exact base commit e19b490d03af",
+              "id": "G5_base_commit",
+              "status": "PASS"
+            },
+            {
+              "detail": "4/4 allowlisted tests passed; none skipped",
+              "id": "G6_allowlisted_tests",
+              "status": "PASS"
+            },
+            {
+              "detail": "code patch requires explicit operator approval before any repository change",
+              "id": "G7_approval",
+              "status": "PENDING"
+            }
+          ],
+          "decision": "AWAIT_APPROVAL",
+          "incident_id": "INC-20261225-192115-5981",
+          "policy_hash": "13649b45bc47",
+          "policy_version": "2026-12-23.1",
+          "seq": 8,
+          "ts": 1798226476.853,
+          "type": "gate"
+        },
+        {
+          "frm": "GATED",
+          "incident_id": "INC-20261225-192115-5981",
+          "seq": 9,
+          "to": "AWAITING_APPROVAL",
+          "ts": 1798226476.86,
+          "type": "state"
+        }
+      ],
+      "incident_db": "results/repo_guard/incidents/repo-20261225-192110-0330e4-safe-discount.db"
+    }
+  ],
+  "isolation": {
+    "backend": "docker",
+    "enforced": true,
+    "sandbox_image": "firebreak-sandbox:pytest-9.2.0"
+  },
+  "limits": "Narrow local integration only: candidate code is applied and executed inside a disposable Docker container with no network, a read-only root filesystem and read-only workspace, a non-root user, all capabilities dropped, no-new-privileges, and pids/memory/CPU limits; no host environment variables are passed. It runs explicit allowlisted pytest node IDs and never promotes to the source repository. This is Docker containment, not a kernel-level multi-tenant sandbox: the Docker daemon and host are trusted. Demo candidates are scripted and are not model output.",
+  "cleanup": {
+    "temporary_clones_removed": true,
+    "source_repo_untouched": true,
+    "temporary_demo_repository_removed": true
+  },
+  "errors": [],
+  "artifact": "results/repo_guard/repo-guard-20261225-192110-0330e4.json"
+}

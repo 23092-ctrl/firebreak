@@ -1,0 +1,13 @@
+{
+  "call_id": "01-diagnosis-t1",
+  "role": "diagnosis",
+  "model": "opencode/big-pickle",
+  "agent": "plan",
+  "started_at": "2026-12-29T22:11:51Z",
+  "workspace_readonly": true,
+  "prompt_sha256": "d21ce77c581bc69c740423d3d3f504e804bc8fa2aeb0b7263ccef6d28d9ecb35",
+  "quota_index": 1,
+  "quota_total": 8,
+  "timeout_s": 300.0,
+  "transport_attempt": 1
+}

@@ -1,0 +1,26 @@
+diff --git a/src/packaging/markers.py b/src/packaging/markers.py
+index b230c76..677a0c7 100644
+--- a/src/packaging/markers.py
++++ b/src/packaging/markers.py
+@@ -86,7 +86,7 @@ class InvalidMarker(ValueError):
+         span: tuple[int, int] | None = None,
+     ) -> None:
+         super().__init__(*args)
+-        self.message: str = str(self) if message is None else message
++        self.message: str = str(self) if message is None else message or ''
+         """The error message, without the source display."""
+         self.source: str | None = source
+         """The text that failed to parse, or ``None`` if not a syntax error."""
+diff --git a/src/packaging/requirements.py b/src/packaging/requirements.py
+index c5ace28..a22bd08 100644
+--- a/src/packaging/requirements.py
++++ b/src/packaging/requirements.py
+@@ -61,7 +61,7 @@ class InvalidRequirement(ValueError):
+         span: tuple[int, int] | None = None,
+     ) -> None:
+         super().__init__(*args)
+-        self.message: str = str(self) if message is None else message
++        self.message: str = str(self) if message is None else message or ''
+         """The error message, without the source display."""
+         self.source: str | None = source
+         """The text that failed to parse, or ``None`` if not a syntax error."""

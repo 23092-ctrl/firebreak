@@ -1,0 +1,10 @@
+{
+  "edits": [
+    {
+      "file": "src/packaging/_parser.py",
+      "old": "    token = tokenizer.peek(\"SPECIFIER_LIST\")\n    # ``===`` versions can contain commas, which SpecifierSet splits on.\n    if token is None or not token.text or \"===\" in token.text:\n        return None",
+      "new": "    token = tokenizer.peek(\"SPECIFIER_LIST\")\n    if token is None or not token.text:\n        return None"
+    }
+  ],
+  "rationale": "The fast path in _try_parse_specifier_set skips SpecifierSet whenever '===' appears, forcing the manual token loop. That loop cannot handle spaces inside specifiers like '>= 1' (it tokenizes the operator/version separately) and also drops whitespace when reconstructing, causing the reported parse failures. Removing the blanket '===' exclusion lets SpecifierSet parse mixed arbitrary-equality and normal specifiers (including spaced ones) using the original text; when SpecifierSet cannot parse (e.g., ambiguous comma inside an arbitrary version), it still returns None and the existing manual fallback remains."
+}

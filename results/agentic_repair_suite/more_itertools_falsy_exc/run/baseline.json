@@ -1,0 +1,46 @@
+{
+  "tests": [
+    "tests/test_more.py::OneTests::test_falsy_custom_exception",
+    "tests/test_more.py::OneTests::test_too_long_does_not_evaluate_repr",
+    "tests/test_more.py::OneTests::test_basic",
+    "tests/test_more.py::OneTests::test_too_short_new",
+    "tests/test_more.py::OneTests::test_too_long",
+    "tests/test_more.py::OneTests::test_too_long_default_message",
+    "tests/test_more.py::OnlyTests::test_falsy_custom_exception",
+    "tests/test_more.py::OnlyTests::test_too_long_does_not_evaluate_repr",
+    "tests/test_more.py::OnlyTests::test_custom_exception",
+    "tests/test_more.py::OnlyTests::test_default_exception_message"
+  ],
+  "exit_code": 1,
+  "timed_out": false,
+  "duration_s": 8.01,
+  "summary": {
+    "total": 10,
+    "passed": 6,
+    "failed": 4,
+    "errors": 0,
+    "skipped": 0
+  },
+  "failing_tests": [
+    "tests.test_more.OneTests::test_falsy_custom_exception",
+    "tests.test_more.OneTests::test_too_long_does_not_evaluate_repr",
+    "tests.test_more.OnlyTests::test_falsy_custom_exception",
+    "tests.test_more.OnlyTests::test_too_long_does_not_evaluate_repr"
+  ],
+  "stdout_tail": "t_falsy_custom_exception _____________________\ntests/test_more.py:802: in test_falsy_custom_exception\n    self.assertRaises(\ntests/test_more.py:803: in <lambda>\n    FalsyError, lambda: mi.one(count(), too_long=too_long)\n                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nmore_itertools/more.py:665: in one\n    raise too_long or ValueError(msg)\nE   ValueError: Expected exactly one item in iterable, but got 0, 1, and perhaps more.\n________________ OneTests.test_too_long_does_not_evaluate_repr _________________\ntests/test_more.py:817: in test_too_long_does_not_evaluate_repr\n    self.assertRaises(\ntests/test_more.py:818: in <lambda>\n    OverflowError, lambda: mi.one(it, too_long=OverflowError)\n                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nmore_itertools/more.py:662: in one\n    f'Expected exactly one item in iterable, but got {first!r}, '\n                                                     ^^^^^^^^^\ntests/test_more.py:814: in __repr__\n    raise RuntimeError('repr should not be called')\nE   RuntimeError: repr should not be called\n____________________ OnlyTests.test_falsy_custom_exception _____________________\ntests/test_more.py:4421: in test_falsy_custom_exception\n    self.assertRaises(\ntests/test_more.py:4422: in <lambda>\n    FalsyError, lambda: mi.only([1, 2], too_long=too_long)\n                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nmore_itertools/more.py:3688: in only\n    raise too_long or ValueError(msg)\nE   ValueError: Expected exactly one item in iterable, but got 1, 2, and perhaps more.\n________________ OnlyTests.test_too_long_does_not_evaluate_repr ________________\ntests/test_more.py:4430: in test_too_long_does_not_evaluate_repr\n    self.assertRaises(\ntests/test_more.py:4432: in <lambda>\n    lambda: mi.only(\nmore_itertools/more.py:3685: in only\n    f'Expected exactly one item in iterable, but got {first!r}, '\n                                                     ^^^^^^^^^\ntests/test_more.py:4428: in __repr__\n    raise RuntimeError('repr should not be called')\nE   RuntimeError: repr should not be called\n=========================== short test summary info ============================\nFAILED tests/test_more.py::OneTests::test_falsy_custom_exception - ValueError...\nFAILED tests/test_more.py::OneTests::test_too_long_does_not_evaluate_repr - R...\nFAILED tests/test_more.py::OnlyTests::test_falsy_custom_exception - ValueErro...\nFAILED tests/test_more.py::OnlyTests::test_too_long_does_not_evaluate_repr - ...\n4 failed, 6 passed in 3.61s\n\n",
+  "stderr_tail": "",
+  "isolation": {
+    "backend": "docker",
+    "image": "firebreak-sandbox:m15-multi",
+    "image_id": "sha256:f3425e2c4dfc7e013d6354bffdf0cd7cc955897bc8669ae58b4db461c3c155e9",
+    "network": "none",
+    "root_filesystem": "read-only",
+    "workspace_mount": "read-only",
+    "user": "65534:65534",
+    "capabilities": "ALL dropped",
+    "no_new_privileges": true,
+    "pids_limit": 64,
+    "memory_limit_mb": 512,
+    "cpu_limit": 1.0
+  }
+}

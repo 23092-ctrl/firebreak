@@ -1,0 +1,140 @@
+You are a careful Python library repair model. Diagnose the reported real regression at a fixed commit and return a minimal repair as exact text edits. Modify only the allowed production source file(s). Never edit tests, weaken assertions, add network/subprocess/credential behavior, or make unrelated changes. CRITICAL: All required source code and failing test output are embedded verbatim below. Do NOT call any tools (no bash, read, write, edit, grep, or glob), and do NOT write files. Reply directly with ONLY valid JSON in your final text message.
+Each `old` string must be copied byte-for-byte from the source shown below and occur exactly once; `new` is the exact replacement. Return ONLY valid JSON with keys `edits` (list of {file, old, new}) and `rationale` (string). Do NOT wrap in markdown or emit a diff.
+
+Repository: https://github.com/more-itertools/more-itertools (MIT)
+
+Parent commit: 4aeb4338ae1407d8da9723e86da99efeb446f719
+
+Bug description: In replace(iterable, pred, substitutes, count=None, window_size=1), when window_size > 1 and iterable is empty, internal padding is one item short of a full window, so windowed() fills with None instead of _marker. That spurious None leaks past marker stripping: pred gets called with (None,) and a non-matching predicate yields None. Empty iterables must call pred zero times and yield nothing for any window_size >= 1.
+
+Allowed production file(s): more_itertools/more.py
+
+Baseline failing test summary: {"total": 6, "passed": 4, "failed": 2, "errors": 0, "skipped": 0}
+
+Failing test nodes: ["tests.test_more.ReplaceTests::test_empty_iterable_window_size", "tests.test_more.ReplaceTests::test_empty_iterable_window_size_match"]
+
+Baseline pytest output tail:
+```text
+.F....                                                                [100%]
+=================================== FAILURES ===================================
+_________ ReplaceTests.test_empty_iterable_window_size (window_size=2) _________
+tests/test_more.py:4268: in test_empty_iterable_window_size
+    self.assertEqual(actual, [])
+E   AssertionError: Lists differ: [None] != []
+E   
+E   First list contains 1 additional elements.
+E   First extra element 0:
+E   None
+E   
+E   - [None]
+E   + []
+_________ ReplaceTests.test_empty_iterable_window_size (window_size=3) _________
+tests/test_more.py:4268: in test_empty_iterable_window_size
+    self.assertEqual(actual, [])
+E   AssertionError: Lists differ: [None] != []
+E   
+E   First list contains 1 additional elements.
+E   First extra element 0:
+E   None
+E   
+E   - [None]
+E   + []
+______________ ReplaceTests.test_empty_iterable_window_size_match ______________
+tests/test_more.py:4275: in test_empty_iterable_window_size_match
+    self.assertEqual(actual, [])
+E   AssertionError: Lists differ: [9] != []
+E   
+E   First list contains 1 additional elements.
+E   First extra element 0:
+E   9
+E   
+E   - [9]
+E   ?  -
+E   
+E   + []
+=========================== short test summary info ============================
+SUBFAILED(window_size=2) tests/test_more.py::ReplaceTests::test_empty_iterable_window_size
+SUBFAILED(window_size=3) tests/test_more.py::ReplaceTests::test_empty_iterable_window_size
+FAILED tests/test_more.py::ReplaceTests::test_empty_iterable_window_size_match
+3 failed, 5 passed, 1 subtests passed in 1.86s
+
+
+```
+
+Relevant production source:
+`more_itertools/more.py` lines 3444-3516:
+```python
+
+
+def replace(iterable, pred, substitutes, count=None, window_size=1):
+    """Yield the items from *iterable*, replacing the items for which *pred*
+    returns ``True`` with the items from the iterable *substitutes*.
+
+        >>> iterable = [1, 1, 0, 1, 1, 0, 1, 1]
+        >>> pred = lambda x: x == 0
+        >>> substitutes = (2, 3)
+        >>> list(replace(iterable, pred, substitutes))
+        [1, 1, 2, 3, 1, 1, 2, 3, 1, 1]
+
+    If *count* is given, the number of replacements will be limited:
+
+        >>> iterable = [1, 1, 0, 1, 1, 0, 1, 1, 0]
+        >>> pred = lambda x: x == 0
+        >>> substitutes = [None]
+        >>> list(replace(iterable, pred, substitutes, count=2))
+        [1, 1, None, 1, 1, None, 1, 1, 0]
+
+    Use *window_size* to control the number of items passed as arguments to
+    *pred*. This allows for locating and replacing subsequences.
+
+        >>> iterable = [0, 1, 2, 5, 0, 1, 2, 5]
+        >>> window_size = 3
+        >>> pred = lambda *args: args == (0, 1, 2)  # 3 items passed to pred
+        >>> substitutes = [3, 4] # Splice in these items
+        >>> list(replace(iterable, pred, substitutes, window_size=window_size))
+        [3, 4, 5, 3, 4, 5]
+
+    *pred* may receive fewer than *window_size* arguments at the end of
+    the iterable and should be able to handle this.
+
+    """
+    if window_size < 1:
+        raise ValueError('window_size must be at least 1')
+
+    # Save the substitutes iterable, since it's used more than once
+    substitutes = tuple(substitutes)
+
+    # Add padding such that the number of windows matches the length of the
+    # iterable
+    it = chain(iterable, repeat(_marker, window_size - 1))
+    windows = windowed(it, window_size)
+
+    n = 0
+    for w in windows:
+        # Strip any _marker padding so pred never sees internal sentinels.
+        # Near the end of the iterable, pred will receive fewer arguments.
+        args = tuple(x for x in w if x is not _marker)
+
+        # If the current window matches our predicate (and we haven't hit
+        # our maximum number of replacements), splice in the substitutes
+        # and then consume the following windows that overlap with this one.
+        # For example, if the iterable is (0, 1, 2, 3, 4...)
+        # and the window size is 2, we have (0, 1), (1, 2), (2, 3)...
+        # If the predicate matches on (0, 1), we need to zap (0, 1) and (1, 2)
+        if args and pred(*args):
+            if (count is None) or (n < count):
+                n += 1
+                yield from substitutes
+                consume(windows, window_size - 1)
+                continue
+
+        # If there was no match (or we've reached the replacement limit),
+        # yield the first item from the window.
+        if args:
+            yield args[0]
+
+
+def partitions(iterable):
+    """Yield all possible order-preserving partitions of *iterable*.
+
+```

@@ -1,0 +1,19 @@
+F......                                                                  [100%]
+=================================== FAILURES ===================================
+_____________ TestTimestampSigner.test_malformed_future_timestamp ______________
+tests/test_itsdangerous/test_timed.py:77: in test_malformed_future_timestamp
+    signer.unsign(signed)
+src/itsdangerous/timed.py:127: in unsign
+    ts_dt = self.timestamp_to_datetime(ts_int)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/itsdangerous/timed.py:47: in timestamp_to_datetime
+    return datetime.fromtimestamp(ts, tz=timezone.utc)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/site-packages/freezegun/api.py:392: in fromtimestamp
+    result = real_datetime.fromtimestamp(t, tz)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   ValueError: year must be in 1..9999, not 695863352
+=========================== short test summary info ============================
+FAILED tests/test_itsdangerous/test_timed.py::TestTimestampSigner::test_malformed_future_timestamp
+1 failed, 6 passed in 0.52s
+

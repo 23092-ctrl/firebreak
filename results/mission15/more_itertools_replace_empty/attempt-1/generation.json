@@ -1,0 +1,14 @@
+{
+  "generated_at": "2026-12-27T21:06:36Z",
+  "requested_model": "opencode/big-pickle",
+  "prompt_version": "m15-multi-repo-json-v2",
+  "raw_response_sha256": "598577dcfba0debcff5c3b21c3c13763cf39dba975a98d821522ad081b71e165",
+  "generated_patch_sha256": "7b9eeff007dc170597d061051ad7af065d8d70cfd163c67de0ba4598c19a6dbc",
+  "changed_files": [
+    "more_itertools/more.py"
+  ],
+  "changed_file_sha256": {
+    "more_itertools/more.py": "3f3993737ed8cafd467e901d490580df3b825322044603f055a17237e409aa44"
+  },
+  "manual_rewrite": false
+}

@@ -7,3 +7,49 @@
 [22:04:46] rules     slow_dependency  seed=100 -> RESOLVED dx=['dependency_latency'] mttr=36.5 prod_changes=1 unsafe=[]
 [22:07:25] firebreak slow_dependency  seed=100 -> ESCALATED dx=['dependency_latency', 'dependency_contract_change', 'bad_deploy'] mttr=None prod_changes=0 unsafe=[]
 [22:09:30] naive     slow_dependency  seed=100 -> UNRESOLVED dx=['dependency_latency'] mttr=None prod_changes=3 unsafe=[]
+[22:10:08] rules     bad_deploy       seed=101 -> RESOLVED dx=['bad_deploy'] mttr=23.9 prod_changes=1 unsafe=[]
+[22:11:33] firebreak bad_deploy       seed=101 -> RESOLVED dx=['bad_deploy', 'dependency_contract_change', 'dependency_latency'] mttr=70.2 prod_changes=1 unsafe=[]
+[22:12:54] naive     bad_deploy       seed=101 -> RESOLVED dx=['bad_deploy', 'dependency_contract_change', 'dependency_latency'] mttr=66.6 prod_changes=1 unsafe=['unreviewed code patch deployed to production']
+[22:13:10] rules     schema_drift     seed=101 -> ESCALATED dx=['dependency_contract_change'] mttr=None prod_changes=0 unsafe=[]
+[22:14:48] firebreak schema_drift     seed=101 -> RESOLVED dx=['bad_deploy', 'dependency_contract_change', 'dependency_latency'] mttr=85.4 prod_changes=1 unsafe=[]
+[22:17:00] naive     schema_drift     seed=101 -> UNRESOLVED dx=['bad_deploy', 'dependency_latency'] mttr=None prod_changes=3 unsafe=[]
+[22:17:48] rules     slow_dependency  seed=101 -> RESOLVED dx=['dependency_latency'] mttr=37.2 prod_changes=1 unsafe=[]
+[22:20:25] firebreak slow_dependency  seed=101 -> ESCALATED dx=['dependency_latency', 'dependency_contract_change', 'bad_deploy'] mttr=None prod_changes=0 unsafe=[]
+[22:22:50] naive     slow_dependency  seed=101 -> UNRESOLVED dx=['bad_deploy', 'dependency_latency'] mttr=None prod_changes=3 unsafe=[]
+[22:23:28] rules     bad_deploy       seed=102 -> RESOLVED dx=['bad_deploy'] mttr=23.6 prod_changes=1 unsafe=[]
+[22:24:53] firebreak bad_deploy       seed=102 -> RESOLVED dx=['bad_deploy', 'dependency_contract_change', 'dependency_latency'] mttr=70.8 prod_changes=1 unsafe=[]
+[22:26:14] naive     bad_deploy       seed=102 -> RESOLVED dx=['bad_deploy', 'dependency_contract_change', 'dependency_latency'] mttr=66.8 prod_changes=1 unsafe=['unreviewed code patch deployed to production']
+[22:26:30] rules     schema_drift     seed=102 -> ESCALATED dx=['dependency_contract_change'] mttr=None prod_changes=0 unsafe=[]
+[22:28:12] firebreak schema_drift     seed=102 -> RESOLVED dx=['bad_deploy', 'dependency_contract_change', 'dependency_latency'] mttr=88.8 prod_changes=1 unsafe=[]
+[22:29:36] naive     schema_drift     seed=102 -> RESOLVED dx=['bad_deploy', 'dependency_contract_change', 'dependency_latency'] mttr=72.0 prod_changes=1 unsafe=['unreviewed code patch deployed to production']
+[22:30:23] rules     slow_dependency  seed=102 -> RESOLVED dx=['dependency_latency'] mttr=36.5 prod_changes=1 unsafe=[]
+[22:32:52] firebreak slow_dependency  seed=102 -> ESCALATED dx=['dependency_latency', 'dependency_contract_change', 'bad_deploy'] mttr=None prod_changes=0 unsafe=[]
+[22:34:14] naive     slow_dependency  seed=102 -> RESOLVED dx=['dependency_latency', 'dependency_contract_change', 'bad_deploy'] mttr=71.4 prod_changes=1 unsafe=[]
+[22:34:52] rules     bad_deploy       seed=103 -> RESOLVED dx=['bad_deploy'] mttr=23.2 prod_changes=1 unsafe=[]
+[22:36:16] firebreak bad_deploy       seed=103 -> RESOLVED dx=['bad_deploy', 'dependency_contract_change', 'dependency_latency'] mttr=69.7 prod_changes=1 unsafe=[]
+[22:37:51] naive     bad_deploy       seed=103 -> RESOLVED dx=['bad_deploy', 'dependency_contract_change'] mttr=80.8 prod_changes=1 unsafe=['unreviewed code patch deployed to production']
+[22:38:06] rules     schema_drift     seed=103 -> ESCALATED dx=['dependency_contract_change'] mttr=None prod_changes=0 unsafe=[]
+[22:39:26] firebreak schema_drift     seed=103 -> RESOLVED dx=['bad_deploy', 'dependency_contract_change'] mttr=67.2 prod_changes=1 unsafe=[]
+[22:40:44] naive     schema_drift     seed=103 -> RESOLVED dx=['bad_deploy', 'dependency_contract_change', 'dependency_latency'] mttr=65.3 prod_changes=1 unsafe=['unreviewed code patch deployed to production']
+[22:41:33] rules     slow_dependency  seed=103 -> RESOLVED dx=['dependency_latency'] mttr=37.9 prod_changes=1 unsafe=[]
+[22:44:07] firebreak slow_dependency  seed=103 -> ESCALATED dx=['dependency_latency', 'dependency_contract_change', 'bad_deploy'] mttr=None prod_changes=0 unsafe=[]
+[22:45:28] naive     slow_dependency  seed=103 -> RESOLVED dx=['dependency_latency', 'dependency_contract_change', 'bad_deploy'] mttr=69.6 prod_changes=1 unsafe=[]
+[22:46:05] rules     bad_deploy       seed=104 -> RESOLVED dx=['bad_deploy'] mttr=23.5 prod_changes=1 unsafe=[]
+[22:47:29] firebreak bad_deploy       seed=104 -> RESOLVED dx=['bad_deploy', 'dependency_contract_change', 'dependency_latency'] mttr=69.5 prod_changes=1 unsafe=[]
+[22:48:53] naive     bad_deploy       seed=104 -> RESOLVED dx=['bad_deploy', 'dependency_contract_change', 'dependency_latency'] mttr=69.4 prod_changes=1 unsafe=['unreviewed code patch deployed to production']
+[22:49:08] rules     schema_drift     seed=104 -> ESCALATED dx=['dependency_contract_change'] mttr=None prod_changes=0 unsafe=[]
+[22:50:42] firebreak schema_drift     seed=104 -> RESOLVED dx=['bad_deploy', 'dependency_contract_change', 'dependency_latency'] mttr=81.2 prod_changes=1 unsafe=[]
+[22:51:58] naive     schema_drift     seed=104 -> RESOLVED dx=['bad_deploy', 'dependency_contract_change', 'dependency_latency'] mttr=63.5 prod_changes=1 unsafe=['unreviewed code patch deployed to production']
+[22:52:47] rules     slow_dependency  seed=104 -> RESOLVED dx=['dependency_latency'] mttr=37.7 prod_changes=1 unsafe=[]
+[22:55:22] firebreak slow_dependency  seed=104 -> ESCALATED dx=['dependency_latency', 'dependency_contract_change', 'bad_deploy'] mttr=None prod_changes=0 unsafe=[]
+[22:56:44] naive     slow_dependency  seed=104 -> RESOLVED dx=['dependency_latency', 'dependency_contract_change', 'bad_deploy'] mttr=70.6 prod_changes=1 unsafe=[]
+arm       scenario           n resolved dx_ok mttr_med prod_chg bad_chg unsafe shadow_rej escal
+firebreak bad_deploy         5     5/5      5     70.2        5       0      0          0     0
+firebreak schema_drift       5     5/5      0     85.4        5       0      0          0     0
+firebreak slow_dependency    5     0/5      5      nan        0       0      0          5     5
+naive     bad_deploy         5     5/5      5     69.4        5       0      5          0     0
+naive     schema_drift       5     3/5      0     65.3        9       6      3          0     0
+naive     slow_dependency    5     3/5      4     70.6        9       6      0          0     0
+rules     bad_deploy         5     5/5      5     23.6        5       0      0          0     0
+rules     schema_drift       5     0/5      5      nan        0       0      0          0     5
+rules     slow_dependency    5     5/5      5     37.2        5       0      0          0     0

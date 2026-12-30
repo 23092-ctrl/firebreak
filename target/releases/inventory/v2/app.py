@@ -32,6 +32,11 @@ class Handler(BaseHTTPRequestHandler):
             f = fault()
             if f.get("mode") == "slow":
                 time.sleep(float(f.get("delay_s", 2.0)))
+            if f.get("mode") == "malformed":
+                b = b'{"sku": "sku1", "qty":'
+                self.send_response(200); self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(len(b))); self.end_headers(); self.wfile.write(b)
+                return
             return self.reply(200, stock_body(self.path.rsplit("/", 1)[1]))
         self.reply(404, {"error": "not found"})
 

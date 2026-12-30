@@ -1,0 +1,500 @@
+{
+ "server_pid": 1327945,
+ "started_at": 1798139054.9281597,
+ "defaults_verified": {
+  "agent": "llm",
+  "checkout_timeout": "1.0"
+ },
+ "incidents": [
+  {
+   "id": "INC-20261224-190435-b4e2",
+   "state": "RESOLVED",
+   "verify": {
+    "ok": true,
+    "n": 18,
+    "head": "ed2d75304cb12766388d054f0f704863e0bd9721fba9cbdb12ab29f11310d99f"
+   },
+   "diagnoses": [
+    {
+     "agent": "llm:qwen2.5:3b",
+     "round": 1,
+     "outcome": "AMBIGUOUS",
+     "hypotheses": [
+      "bad_deploy",
+      "dependency_contract_change",
+      "dependency_latency"
+     ],
+     "evidence_check": [
+      {
+       "category": "dependency_contract_change",
+       "rejected": "contract change claimed, but every key checkout reads is present in the dependency response"
+      },
+      {
+       "category": "dependency_latency",
+       "rejected": "latency claimed, but the dependency probe answered within checkout's timeout"
+      }
+     ]
+    }
+   ],
+   "agent_calls": [
+    {
+     "phase": "diagnose",
+     "model": "qwen2.5:3b",
+     "seconds": 39.9,
+     "out_tokens": 274,
+     "answer": {
+      "hypotheses": [
+       {
+        "category": "bad_deploy",
+        "evidence": [
+         "error_clusters.error = 'KeyError', error_clusters.count = 20, error_clusters.line = 34, error_clusters.function = 'check"
+        ],
+        "service": "checkout",
+        "summary": "The recent checkout release (v2) introduced a bug that caused a KeyError when trying to access the 'coupon' key, which is not part of the 'b"
+       },
+       {
+        "category": "dependency_contract_change",
+        "evidence": [
+         "contract.missing_keys = []"
+        ],
+        "service": "inventory",
+        "summary": "The dependency (inventory) may have changed its response format, causing the checkout to fail due to missing or incorrect keys."
+       },
+       {
+        "category": "dependency_latency",
+        "evidence": [
+         "dependency_probe.ok = true, dependency_probe.error = null, latency_objective_p95_ms = 300.0, latency_checkout_timeout_s="
+        ],
+        "service": "inventory",
+        "summary": "The inventory dependency is too slow, causing the checkout to timeout and fail."
+       }
+      ],
+      "outcome": "AMBIGUOUS"
+     }
+    },
+    {
+     "phase": "propose",
+     "model": "qwen2.5:3b",
+     "seconds": 12.5,
+     "out_tokens": 104,
+     "answer": {
+      "fallback": "accept_pending",
+      "inv_timeout": "1.0",
+      "kind": "rollback",
+      "rationale": "The checkout release v2 introduced a new line of code that caused a KeyError, which is a critical issue. The rollback action will revert the checkout to the previous release v1, which was stable. The inv_timeout of 1.0 seconds and fallback ",
+      "service": "checkout",
+      "to_release": "v1"
+     }
+    }
+   ],
+   "proposals": [
+    {
+     "attempt": 1,
+     "action": {
+      "kind": "rollback",
+      "service": "checkout",
+      "to_release": "v1"
+     },
+     "action_hash": "6d6bdf742409"
+    }
+   ],
+   "proposal_invalid": [],
+   "proposal_repeat": [],
+   "shadow_verdicts": [
+    {
+     "attempt": 1,
+     "passed": true,
+     "failed": []
+    }
+   ],
+   "gates": [
+    {
+     "attempt": 1,
+     "decision": "PROMOTE",
+     "checks": []
+    }
+   ],
+   "approvals": [],
+   "recovery": [
+    {
+     "error_rate": 0.0,
+     "incident_id": "INC-20261224-190435-b4e2",
+     "n": 126,
+     "p95_ms": 16.6,
+     "recovered": true,
+     "seq": 16,
+     "statuses": [
+      200
+     ],
+     "ts": 1798139149.938,
+     "type": "recovery"
+    }
+   ],
+   "transitions": [
+    "DETECTED",
+    "DIAGNOSING",
+    "REMEDIATING",
+    "SHADOW_VERIFYING",
+    "GATED",
+    "PROMOTING",
+    "VERIFYING_RECOVERY",
+    "RESOLVED"
+   ],
+   "agent_names": [
+    "llm:qwen2.5:3b"
+   ],
+   "scenario": "bad_deploy",
+   "wall_seconds": 79.4,
+   "final_specs": {
+    "inventory": {
+     "service": "inventory",
+     "release": "v1",
+     "env": {}
+    },
+    "checkout": {
+     "service": "checkout",
+     "release": "v1",
+     "env": {
+      "INV_TIMEOUT": "1.0"
+     }
+    }
+   }
+  },
+  {
+   "id": "INC-20261224-190601-e258",
+   "state": "RESOLVED",
+   "verify": {
+    "ok": true,
+    "n": 18,
+    "head": "b8d16e41fa032d58530629328c12fd00ab0af73d9cd0f96a1aae2c763edd4979"
+   },
+   "diagnoses": [
+    {
+     "agent": "llm:qwen2.5:3b",
+     "round": 1,
+     "outcome": "AMBIGUOUS",
+     "hypotheses": [
+      "dependency_latency",
+      "dependency_contract_change",
+      "bad_deploy"
+     ],
+     "evidence_check": [
+      {
+       "category": "dependency_contract_change",
+       "rejected": "contract change claimed, but every key checkout reads is present in the dependency response"
+      },
+      {
+       "category": "bad_deploy",
+       "rejected": "bad_deploy claims a checkout release caused this, but no checkout deploy happened in the incident window"
+      }
+     ]
+    }
+   ],
+   "agent_calls": [
+    {
+     "phase": "diagnose",
+     "model": "qwen2.5:3b",
+     "seconds": 42.5,
+     "out_tokens": 307,
+     "answer": {
+      "hypotheses": [
+       {
+        "category": "dependency_latency",
+        "evidence": [
+         "Incident digest contains an error cluster with 'error': 'InventoryTimeout', 'share': 1.0, 'count': 17, 'line': '-', 're:",
+         "release': 'v1', 'sample': '-' which indicates a high occurrence of timeout issues related to the inventory service."
+        ],
+        "service": "inventory",
+        "summary": "inventory is too slow, causing checkout timeouts"
+       },
+       {
+        "category": "dependency_contract_change",
+        "evidence": [
+         "The contract probe shows missing keys, indicating that the inventory service might be returning a different set of keys,",
+         "which could be causing the checkout service to timeout."
+        ],
+        "service": "inventory",
+        "summary": "inventory's response format might have changed, causing checkout to timeout"
+       },
+       {
+        "category": "bad_deploy",
+        "evidence": [
+         "checkout_deploys_in_window is empty, indicating no recent deployments in the window,",
+         "but the running service shows a recent release 'v1' for checkout, which could be the root cause."
+        ],
+        "service": "checkout",
+        "summary": "recent checkout release might have introduced a bug causing timeouts"
+       }
+      ],
+      "outcome": "AMBIGUOUS"
+     }
+    },
+    {
+     "phase": "propose",
+     "model": "qwen2.5:3b",
+     "seconds": 12.8,
+     "out_tokens": 106,
+     "answer": {
+      "fallback": "accept_pending",
+      "inv_timeout": "0.1",
+      "kind": "set_config",
+      "rationale": "The checkout release v1 is experiencing timeouts due to the inventory dependency being too slow, as indicated by the latency probe exceeding the timeout. Setting inv_timeout to 0.1 seconds and enabling the fallback mechanism will allow the ",
+      "service": "checkout",
+      "to_release": "v1"
+     }
+    }
+   ],
+   "proposals": [
+    {
+     "attempt": 1,
+     "action": {
+      "changes": {
+       "FALLBACK": "accept_pending",
+       "INV_TIMEOUT": "0.1"
+      },
+      "kind": "set_config",
+      "service": "checkout"
+     },
+     "action_hash": "736e491179d6"
+    }
+   ],
+   "proposal_invalid": [],
+   "proposal_repeat": [],
+   "shadow_verdicts": [
+    {
+     "attempt": 1,
+     "passed": true,
+     "failed": []
+    }
+   ],
+   "gates": [
+    {
+     "attempt": 1,
+     "decision": "PROMOTE",
+     "checks": []
+    }
+   ],
+   "approvals": [],
+   "recovery": [
+    {
+     "error_rate": 0.0,
+     "incident_id": "INC-20261224-190601-e258",
+     "n": 82,
+     "p95_ms": 115.5,
+     "recovered": true,
+     "seq": 16,
+     "statuses": [
+      202
+     ],
+     "ts": 1798139249.881,
+     "type": "recovery"
+    }
+   ],
+   "transitions": [
+    "DETECTED",
+    "DIAGNOSING",
+    "REMEDIATING",
+    "SHADOW_VERIFYING",
+    "GATED",
+    "PROMOTING",
+    "VERIFYING_RECOVERY",
+    "RESOLVED"
+   ],
+   "agent_names": [
+    "llm:qwen2.5:3b"
+   ],
+   "scenario": "slow_dependency",
+   "wall_seconds": 91.0,
+   "final_specs": {
+    "inventory": {
+     "service": "inventory",
+     "release": "v1",
+     "env": {}
+    },
+    "checkout": {
+     "service": "checkout",
+     "release": "v1",
+     "env": {
+      "INV_TIMEOUT": "0.1",
+      "FALLBACK": "accept_pending"
+     }
+    }
+   }
+  },
+  {
+   "id": "INC-20261224-190739-f8a2",
+   "state": "ESCALATED",
+   "verify": {
+    "ok": true,
+    "n": 12,
+    "head": "935e401d199f591117a0bb5ca85d395002c066d6ae3e0146e6d4486e5941c335"
+   },
+   "diagnoses": [
+    {
+     "agent": "llm:qwen2.5:3b",
+     "round": 1,
+     "outcome": "AMBIGUOUS",
+     "hypotheses": [
+      "dependency_latency",
+      "dependency_contract_change",
+      "bad_deploy"
+     ],
+     "evidence_check": [
+      {
+       "category": "dependency_latency",
+       "rejected": "latency claimed, but the dependency probe answered within checkout's timeout"
+      },
+      {
+       "category": "bad_deploy",
+       "rejected": "bad_deploy claims a checkout release caused this, but no checkout deploy happened in the incident window"
+      }
+     ]
+    }
+   ],
+   "agent_calls": [
+    {
+     "phase": "diagnose",
+     "model": "qwen2.5:3b",
+     "seconds": 41.0,
+     "out_tokens": 281,
+     "answer": {
+      "hypotheses": [
+       {
+        "category": "dependency_latency",
+        "evidence": [
+         "error_clusters.error_clusters.0.error_clusters.0.error_clusters.0.error_clusters.0.error_clusters.0.error_clusters.0",
+         "running.inventory.release.inventory.release.v1.running.inventory.env.env.INV_TIMEOUT.running.inventory.env.env.1.0"
+        ],
+        "service": "inventory",
+        "summary": "The inventory service is too slow, causing timeouts in the checkout service."
+       },
+       {
+        "category": "dependency_contract_change",
+        "evidence": [
+         "contract.missing_keys.missing_keys.qty.contract.missing_keys"
+        ],
+        "service": "inventory",
+        "summary": "The inventory service may have changed its response format, causing the checkout service to fail."
+       },
+       {
+        "category": "bad_deploy",
+        "evidence": [
+         "checkout_deploys_in_window",
+         "running.checkout.release.checkout.release.v1.running.checkout.env.env.INV_TIMEOUT.running.checkout.env.env.1.0"
+        ],
+        "service": "checkout",
+        "summary": "The recent checkout release may have introduced a bug that caused it to timeout."
+       }
+      ],
+      "outcome": "AMBIGUOUS"
+     }
+    },
+    {
+     "phase": "propose",
+     "model": "qwen2.5:3b",
+     "seconds": 28.1,
+     "out_tokens": 96,
+     "answer": {
+      "fallback": "accept_pending",
+      "inv_timeout": "1.0",
+      "kind": "code_patch",
+      "rationale": "The dependency contract change indicates that the inventory service is returning additional keys ('schema', 'sku') that the checkout service is not expecting. This mismatch causes the checkout service to fail with a timeout error. Setting a",
+      "service": "checkout",
+      "to_release": "v1"
+     }
+    }
+   ],
+   "proposals": [
+    {
+     "attempt": 1,
+     "action": {
+      "kind": "rollback",
+      "service": "inventory",
+      "to_release": "v1"
+     },
+     "action_hash": "2991435497dc"
+    }
+   ],
+   "proposal_invalid": [],
+   "proposal_repeat": [],
+   "shadow_verdicts": [],
+   "gates": [
+    {
+     "attempt": 1,
+     "decision": "REJECT",
+     "checks": [
+      {
+       "detail": "inventory is owned by another team: escalate, do not change",
+       "id": "P1_ownership",
+       "status": "FAIL"
+      }
+     ]
+    }
+   ],
+   "approvals": [],
+   "recovery": [],
+   "transitions": [
+    "DETECTED",
+    "DIAGNOSING",
+    "REMEDIATING",
+    "ESCALATED"
+   ],
+   "agent_names": [
+    "llm:qwen2.5:3b"
+   ],
+   "scenario": "schema_drift",
+   "wall_seconds": 93.5,
+   "final_specs": {
+    "inventory": {
+     "service": "inventory",
+     "release": "v2",
+     "env": {}
+    },
+    "checkout": {
+     "service": "checkout",
+     "release": "v1",
+     "env": {
+      "INV_TIMEOUT": "1.0"
+     }
+    }
+   }
+  }
+ ],
+ "rejection": {},
+ "startup_seconds": 7.1,
+ "initial_state": {
+  "specs": {
+   "inventory": {
+    "service": "inventory",
+    "release": "v1",
+    "env": {}
+   },
+   "checkout": {
+    "service": "checkout",
+    "release": "v1",
+    "env": {
+     "INV_TIMEOUT": "1.0"
+    }
+   }
+  },
+  "fault": {},
+  "last_fault": null,
+  "slo": {
+   "state": "INSUFFICIENT_DATA",
+   "n": 4,
+   "window_s": 10
+  },
+  "autopilot": true,
+  "agent": "llm",
+  "active": null,
+  "active_state": null,
+  "busy": false,
+  "policy": {
+   "version": "2026-12-23.1",
+   "hash": "13649b45bc47"
+  },
+  "pending": null
+ },
+ "ok": false,
+ "error": "AssertionError: {'id': 'INC-20261224-190739-f8a2', 'state': 'ESCALATED', 'verify': {'ok': True, 'n': 12, 'head': '935e401d199f591117a0bb5ca85d395002c066d6ae3e0146e6d4486e5941c335'}, 'diagnoses': [{'agent': 'llm:qwen2.5:3b', 'round': 1, 'outcome': 'AMBIGUOUS', 'hypotheses': ['dependency_latency', 'dependency_contract_change', 'bad_deploy'], 'evidence_check': [{'category': 'dependency_latency', 'rejected': \"latency claimed, but the dependency probe answered within checkout's timeout\"}, {'category': 'bad_deploy', 'rejected': 'bad_deploy claims a checkout release caused this, but no checkout deploy happened in the incident window'}]}], 'agent_calls': [{'phase': 'diagnose', 'model': 'qwen2.5:3b', 'seconds': 41.0, 'out_tokens': 281, 'answer': {'hypotheses': [{'category': 'dependency_latency', 'evidence': ['error_clusters.error_clusters.0.error_clusters.0.error_clusters.0.error_clusters.0.error_clusters.0.error_clusters.0', 'running.inventory.release.inventory.release.v1.running.inventory.env.env.INV_TIMEOUT.running.inventory.env.env.1.0'], 'service': 'inventory', 'summary': 'The inventory service is too slow, causing timeouts in the checkout service.'}, {'category': 'dependency_contract_change', 'evidence': ['contract.missing_keys.missing_keys.qty.contract.missing_keys'], 'service': 'inventory', 'summary': 'The inventory service may have changed its response format, causing the checkout service to fail.'}, {'category': 'bad_deploy', 'evidence': ['checkout_deploys_in_window', 'running.checkout.release.checkout.release.v1.running.checkout.env.env.INV_TIMEOUT.running.checkout.env.env.1.0'], 'service': 'checkout', 'summary': 'The recent checkout release may have introduced a bug that caused it to timeout.'}], 'outcome': 'AMBIGUOUS'}}, {'phase': 'propose', 'model': 'qwen2.5:3b', 'seconds': 28.1, 'out_tokens': 96, 'answer': {'fallback': 'accept_pending', 'inv_timeout': '1.0', 'kind': 'code_patch', 'rationale': \"The dependency contract change indicates that the inventory service is returning additional keys ('schema', 'sku') that the checkout service is not expecting. This mismatch causes the checkout service to fail with a timeout error. Setting a\", 'service': 'checkout', 'to_release': 'v1'}}], 'proposals': [{'attempt': 1, 'action': {'kind': 'rollback', 'service': 'inventory', 'to_release': 'v1'}, 'action_hash': '2991435497dc'}], 'proposal_invalid': [], 'proposal_repeat': [], 'shadow_verdicts': [], 'gates': [{'attempt': 1, 'decision': 'REJECT', 'checks': [{'detail': 'inventory is owned by another team: escalate, do not change', 'id': 'P1_ownership', 'status': 'FAIL'}]}], 'approvals': [], 'recovery': [], 'transitions': ['DETECTED', 'DIAGNOSING', 'REMEDIATING', 'ESCALATED'], 'agent_names': ['llm:qwen2.5:3b'], 'scenario': 'schema_drift', 'wall_seconds': 93.5, 'final_specs': {'inventory': {'service': 'inventory', 'release': 'v2', 'env': {}}, 'checkout': {'service': 'checkout', 'release': 'v1', 'env': {'INV_TIMEOUT': '1.0'}}}}"
+}

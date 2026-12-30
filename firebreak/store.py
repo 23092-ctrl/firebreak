@@ -13,7 +13,8 @@ import threading
 import time
 import uuid
 
-SECRET = [re.compile(r"sk-ant-[A-Za-z0-9_\-]{8,}"), re.compile(r"(?i)(api[_-]?key|authorization|x-api-key)\s*[:=]\s*\S+")]
+SECRET = [re.compile(r"sk-ant-[A-Za-z0-9_\-]{8,}"), re.compile(r"(?i)(api[_-]?key|authorization|x-api-key)\s*[:=]\s*\S+"),
+          re.compile(r"gh[pousr]_[A-Za-z0-9]{20,}"), re.compile(r"github_pat_[A-Za-z0-9_]{20,}")]
 
 TRANSITIONS = {
     "DETECTED": {"DIAGNOSING", "CLOSED_FALSE_ALARM"},
@@ -74,8 +75,9 @@ class Store:
         return inc
 
     def state(self, inc: str) -> str | None:
-        r = self.db.execute("SELECT state FROM incident WHERE id=?", (inc,)).fetchone()
-        return r and r[0]
+        with self.lock:
+            r = self.db.execute("SELECT state FROM incident WHERE id=?", (inc,)).fetchone()
+            return r and r[0]
 
     def _append(self, inc: str, ev: dict):
         row = self.db.execute("SELECT seq, hash FROM event WHERE incident=? ORDER BY seq DESC LIMIT 1", (inc,)).fetchone()
@@ -108,7 +110,8 @@ class Store:
     def step(self, inc: str, name: str, inputs, fn):
         """Idempotent step keyed by inputs; a repeat returns the stored result without re-running fn."""
         key = f"{inc}:{name}:{hashlib.sha256(canonical(inputs).encode()).hexdigest()[:16]}"
-        r = self.db.execute("SELECT result FROM step WHERE key=?", (key,)).fetchone()
+        with self.lock:
+            r = self.db.execute("SELECT result FROM step WHERE key=?", (key,)).fetchone()
         if r:
             return json.loads(r[0])
         res = fn()
@@ -123,12 +126,14 @@ class Store:
         return res
 
     def events(self, inc: str) -> list[dict]:
-        return [dict(event=json.loads(b), hash=h) for b, h in
-                self.db.execute("SELECT body, hash FROM event WHERE incident=? ORDER BY seq", (inc,))]
+        with self.lock:
+            rows = self.db.execute("SELECT body, hash FROM event WHERE incident=? ORDER BY seq", (inc,)).fetchall()
+        return [dict(event=json.loads(b), hash=h) for b, h in rows]
 
     def incidents(self, limit=50) -> list[dict]:
-        return [dict(id=i, state=s, created=c, scenario=sc, agent=a) for i, s, c, sc, a in
-                self.db.execute("SELECT id, state, created, scenario, agent FROM incident ORDER BY created DESC LIMIT ?", (limit,))]
+        with self.lock:
+            rows = self.db.execute("SELECT id, state, created, scenario, agent FROM incident ORDER BY created DESC LIMIT ?", (limit,)).fetchall()
+        return [dict(id=i, state=s, created=c, scenario=sc, agent=a) for i, s, c, sc, a in rows]
 
 
 def verify_chain(records: list[dict], inc: str, trusted_head: str | None = None) -> dict:

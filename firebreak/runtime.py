@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import shutil
 import sqlite3
 import subprocess
@@ -34,7 +35,18 @@ def sh(*args: str, check: bool = True) -> str:
     return p.stdout.strip()
 
 
+_SEGMENT = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}")
+
+
+def _segment(value: str, label: str) -> str:
+    if not isinstance(value, str) or not _SEGMENT.fullmatch(value):
+        raise RuntimeError_(f"invalid {label} {value!r}")
+    return value
+
+
 def release_dir(service: str, release: str) -> Path:
+    service = _segment(service, "service")
+    release = _segment(release, "release")
     for base in (RELEASES, GENERATED):
         d = base / service / release
         if (d / "app.py").exists():
@@ -82,8 +94,11 @@ class Environment:
         sh("docker", "rm", "-f", self.container(spec.service), check=False)
         args = ["docker", "run", "-d", "--name", self.container(spec.service), "--network", self.net,
                 "--network-alias", spec.service, "--memory", "96m", "--cpus", "1.0",
+                "--cap-drop", "ALL", "--security-opt", "no-new-privileges:true", "--pids-limit", "128",
+                "--read-only", "--tmpfs", "/tmp:rw,noexec,nosuid,size=16m",
                 "--label", "firebreak=1", "--label", f"firebreak.env={self.name}",
                 "--user", f"{os.getuid()}:{os.getgid()}",           # host-owned data files
+                "-e", "PYTHONDONTWRITEBYTECODE=1",
                 "-v", f"{rd}:/app:ro", "-e", f"RELEASE={spec.release}"]
         if spec.service == PUBLIC:
             args += ["-v", f"{self.data}:/data", "-p", f"127.0.0.1:{self.port}:8000"]

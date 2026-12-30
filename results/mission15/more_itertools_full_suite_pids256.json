@@ -1,0 +1,26 @@
+{
+  "more_itertools_replace_empty": {
+    "patch_sha256": "7b9eeff007dc170597d061051ad7af065d8d70cfd163c67de0ba4598c19a6dbc",
+    "oracle_commit": "5beff40d24e1ac45a897f9ab89dec7a7ce1dd778",
+    "pids_limit": 256,
+    "exit_code": 0,
+    "duration_s": 40.41,
+    "tail": [
+      "............................................ [ 88%]",
+      "............................................................................................ [100%]",
+      "767 passed, 21197 subtests passed in 37.72s"
+    ]
+  },
+  "more_itertools_falsy_exc": {
+    "patch_sha256": "0c69e8abaa8640b17135dffa49ef69c2304754bdb243467d39a95d43190e8bca",
+    "oracle_commit": "d07df15d91fac5155bab243a89c22438b865cf5f",
+    "pids_limit": 256,
+    "exit_code": 0,
+    "duration_s": 40.0,
+    "tail": [
+      "..................................................... [ 98%]",
+      ".............                                       [100%]",
+      "753 passed, 21169 subtests passed in 37.89s"
+    ]
+  }
+}

@@ -1,0 +1,10 @@
+F....                                                                    [100%]
+=================================== FAILURES ===================================
+__________________ TestMiscellaneous.test_key_recursion_limit __________________
+tests/test_misc.py:144: in test_key_recursion_limit
+    with self.assertRaisesRegex(
+E   AssertionError: RecursionError not raised
+=========================== short test summary info ============================
+FAILED tests/test_misc.py::TestMiscellaneous::test_key_recursion_limit - Asse...
+1 failed, 4 passed in 0.13s
+

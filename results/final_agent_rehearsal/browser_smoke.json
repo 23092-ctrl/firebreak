@@ -1,0 +1,39 @@
+{
+  "ok": true,
+  "mode": "default LLM console smoke after final rehearsal; separate from the archived 7-incident run",
+  "initial": {
+    "health": "Healthy: 0% errors, p95 11.7 ms",
+    "agent": "llm",
+    "services": "checkout owned by us release v1INV_TIMEOUT=1.0inventory owned by another team release v1",
+    "title": "Firebreak console"
+  },
+  "incident": {
+    "id": "INC-20261225-014036-d2ac",
+    "state": "RESOLVED",
+    "verify_ok": true,
+    "verify_n": 18,
+    "action_kinds": [
+      "rollback"
+    ],
+    "shadow_passed": [
+      true
+    ],
+    "gate_decisions": [
+      "PROMOTE"
+    ],
+    "dom": {
+      "title": "Incident INC-20261225-014036-d2ac",
+      "health": "Healthy: 0% errors, p95 16.6 ms",
+      "verify": "Record intact: 18 events verified",
+      "gate": "Attempt 1: Roll back checkout to v1The recent checkout release (v2) broke the system, indicated by the 'KeyError' on line 34. This suggests that the checkout release might have introduced a bug that caused the system to fail when trying to fetch stock from the inventory. TheAllowedpasscheckout is owned by Firebreakpassshadow replay passed all invariantspass0 promotions so far (max 2)",
+      "sandbox": "Replay passed Sandbox shadow-94cdc7df started in 7.54 s, replayed 23 failing and 40 working requests.pass23/23 previously failing requests now < 500pass40/40 regression requests keep their status classpassp95 96.5 ms (SLO 300.0 ms)passsandbox error log classes: nonepassintegrity=ok; orders +63 for 63 successful writes",
+      "timelineHasRecovery": true
+    }
+  },
+  "reset_ok": true,
+  "errors": {
+    "console": [],
+    "page": [],
+    "requestFailed": []
+  }
+}

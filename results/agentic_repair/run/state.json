@@ -1,0 +1,498 @@
+{
+  "schema_version": 1,
+  "started_at": "2026-12-29T20:54:46Z",
+  "target": {
+    "id": "itsdangerous_year_overflow",
+    "repo_name": "pallets/itsdangerous",
+    "repo_url": "https://github.com/pallets/itsdangerous",
+    "license": "BSD-3-Clause",
+    "parent_commit": "3b762645dab2250933311f8612989a4075100659",
+    "fix_commit": "37f09970fa32a330a6660ded3abdb264086531b5",
+    "oracle_commit": "b56ee639d0d67717477eb1b5e5a8a8c3d6f49969",
+    "allowed_files": [
+      "src/itsdangerous/timed.py"
+    ],
+    "test_nodes": [
+      "tests/test_itsdangerous/test_timed.py::TestTimestampSigner::test_malformed_future_timestamp",
+      "tests/test_itsdangerous/test_timed.py::TestTimestampSigner::test_malformed_timestamp",
+      "tests/test_itsdangerous/test_timed.py::TestTimestampSigner::test_timestamp_missing",
+      "tests/test_itsdangerous/test_timed.py::TestTimestampSigner::test_sig_error_date_signed",
+      "tests/test_itsdangerous/test_timed.py::TestTimestampSigner::test_max_age",
+      "tests/test_itsdangerous/test_timed.py::TestTimestampSigner::test_return_timestamp",
+      "tests/test_itsdangerous/test_timed.py::TestTimestampSigner::test_future_age"
+    ],
+    "full_suite_targets": [
+      "tests"
+    ],
+    "bug_description": "In TimestampSigner.unsign(), when signature verification fails and the decoded integer timestamp is too far in the future/past for Python's datetime.fromtimestamp(), timestamp_to_datetime() raises ValueError (year out of range) instead of BadTimeSignature('Malformed timestamp', payload=value) with date_signed=None. Handle that ValueError while preserving all existing signature and timestamp behavior."
+  },
+  "model": {
+    "requested": "google/gemini-helium",
+    "used": "opencode/big-pickle",
+    "fallback_reason": "google/gemini-helium did not return output within 90s and 45s opencode probe timeouts. google/gemini-3.6-flash was verified working with an initial real diagnosis, then hit the provider's free-tier daily request quota (429). opencode/big-pickle was verified working and used for every role in this run.",
+    "roles": {
+      "diagnosis": "separate invocation, read-only",
+      "repair": "separate invocation, edit proposal only",
+      "review": "separate invocation, read-only adversarial review"
+    },
+    "billing_note": "All supporting roles used the same model in separate invocations; roles are not independent models."
+  },
+  "sandbox_image": "firebreak-sandbox:m15-multi",
+  "sandbox_image_id": "sha256:f3425e2c4dfc7e013d6354bffdf0cd7cc955897bc8669ae58b4db461c3c155e9",
+  "approved": false,
+  "source_repo_changed": false,
+  "diagnosis": {
+    "handoff": {
+      "outcome": "ROOT_CAUSE_IDENTIFIED",
+      "root_cause": "In TimestampSigner.unsign() (src/itsdangerous/timed.py), after splitting value/timestamp it decodes ts_int and, when signature verification already failed (sig_error is set), it unconditionally does ts_dt = self.timestamp_to_datetime(ts_int) before raising BadTimeSignature. timestamp_to_datetime() uses datetime.fromtimestamp(ts, tz=timezone.utc), which raises ValueError for out-of-range years (e.g. decoded future timestamp 2959135810045 -> year 695863352). This uncaught ValueError escapes instead of being converted into BadTimeSignature('Malformed timestamp', payload=value) with date_signed=None as the malformed-timestamp case expects. The same conversion is also used unguarded in max_age/return_timestamp paths, but the failing case is the bad-signature+unrepresentable-timestamp path.",
+      "suspect_files": [
+        "src/itsdangerous/timed.py"
+      ],
+      "evidence": [
+        "src/itsdangerous/timed.py: unsign() catches BadSignature, decodes ts_int via bytes_to_int(base64_decode(ts_bytes)); on sig_error it does `if ts_int is not None: ts_dt = self.timestamp_to_datetime(ts_int)` then raises BadTimeSignature(str(sig_error), payload=value, date_signed=ts_dt) with no handling for datetime conversion errors.",
+        "src/itsdangerous/timed.py: timestamp_to_datetime() returns `datetime.fromtimestamp(ts, tz=timezone.utc)` (no range/error handling).",
+        "tests/test_itsdangerous/test_timed.py::test_malformed_future_timestamp signs/unsigns b'value.TgPVoaGhoQ.AGBfQ6G6cr07byTRt0zAdPljHOY' and expects BadTimeSignature with message containing 'Malformed' and date_signed is None.",
+        "Baseline failure: unsign() -> timestamp_to_datetime() raises `ValueError: year must be in 1..9999, not 695863352` (from datetime.fromtimestamp), so BadTimeSignature is never raised."
+      ],
+      "confidence": "high"
+    },
+    "call": {
+      "call_id": "01-diagnosis-t1",
+      "role": "diagnosis",
+      "model": "opencode/big-pickle",
+      "agent": "plan",
+      "started_at": "2026-12-29T20:54:52Z",
+      "workspace_readonly": true,
+      "prompt_sha256": "4b167971fe2a47c1dc93d2bc73dd0ecc7e79064807f6efe617b2bc1f60351fbd",
+      "quota_index": 1,
+      "quota_total": 8,
+      "timeout_s": 300.0,
+      "transport_attempt": 1,
+      "completed_at": "2026-12-29T20:56:09Z",
+      "exit_code": 0,
+      "timed_out": false,
+      "elapsed_s": 77.77,
+      "workspace_unchanged": true,
+      "workspace_before_sha256": "3b98b7dda2ffc567af641dd6c97e9c40b904caf4ff776ea30f40c81868d72f29",
+      "workspace_after_sha256": "3b98b7dda2ffc567af641dd6c97e9c40b904caf4ff776ea30f40c81868d72f29",
+      "raw_stdout_sha256": "4d910bc206157069cde33156bbe932bb46702e9ce98f0199bfc11da2be474590",
+      "raw_response_sha256": "5854619bb555e577ab6bf7213488996683b8082b182f13a230d00d1eafec774a",
+      "raw_response_chars": 1803,
+      "extraction": {
+        "text": "{\"outcome\":\"ROOT_CAUSE_IDENTIFIED\",\"root_cause\":\"In TimestampSigner.unsign() (src/itsdangerous/timed.py), after splitting value/timestamp it decodes ts_int and, when signature verification already failed (sig_error is set), it unconditionally does ts_dt = self.timestamp_to_datetime(ts_int) before raising BadTimeSignature. timestamp_to_datetime() uses datetime.fromtimestamp(ts, tz=timezone.utc), which raises ValueError for out-of-range years (e.g. decoded future timestamp 2959135810045 -> year 695863352). This uncaught ValueError escapes instead of being converted into BadTimeSignature('Malformed timestamp', payload=value) with date_signed=None as the malformed-timestamp case expects. The same conversion is also used unguarded in max_age/return_timestamp paths, but the failing case is the bad-signature+unrepresentable-timestamp path.\",\"suspect_files\":[\"src/itsdangerous/timed.py\"],\"evidence\":[\"src/itsdangerous/timed.py: unsign() catches BadSignature, decodes ts_int via bytes_to_int(base64_decode(ts_bytes)); on sig_error it does `if ts_int is not None: ts_dt = self.timestamp_to_datetime(ts_int)` then raises BadTimeSignature(str(sig_error), payload=value, date_signed=ts_dt) with no handling for datetime conversion errors.\",\"src/itsdangerous/timed.py: timestamp_to_datetime() returns `datetime.fromtimestamp(ts, tz=timezone.utc)` (no range/error handling).\",\"tests/test_itsdangerous/test_timed.py::test_malformed_future_timestamp signs/unsigns b'value.TgPVoaGhoQ.AGBfQ6G6cr07byTRt0zAdPljHOY' and expects BadTimeSignature with message containing 'Malformed' and date_signed is None.\",\"Baseline failure: unsign() -> timestamp_to_datetime() raises `ValueError: year must be in 1..9999, not 695863352` (from datetime.fromtimestamp), so BadTimeSignature is never raised.\"],\"confidence\":\"high\"}",
+        "method": "last_text_message_group_in_opencode_json_events",
+        "final_message_id": "msg_2c396603d0025OYI1jbEuafFmn",
+        "text_event_groups": 1,
+        "event_count": 13
+      },
+      "usage": {
+        "input_tokens": 43916,
+        "output_tokens": 594,
+        "reasoning_tokens": 2540,
+        "cost": 0.0
+      },
+      "provider_errors": []
+    },
+    "schema_history": [
+      {
+        "schema_attempt": 1,
+        "response_sha256": "5854619bb555e577ab6bf7213488996683b8082b182f13a230d00d1eafec774a"
+      }
+    ],
+    "artifact": "handoffs/diagnosis.json"
+  },
+  "repair_rounds": [
+    {
+      "round": 1,
+      "handoff": {
+        "edits": [
+          {
+            "file": "src/itsdangerous/timed.py",
+            "old": "        # Signature is *not* okay. Raise a proper error now that we have\n        # split the value and the timestamp.\n        if sig_error is not None:\n            if ts_int is not None:\n                ts_dt = self.timestamp_to_datetime(ts_int)\n\n            raise BadTimeSignature(str(sig_error), payload=value, date_signed=ts_dt)",
+            "new": "        # Signature is *not* okay. Raise a proper error now that we have\n        # split the value and the timestamp.\n        if sig_error is not None:\n            if ts_int is not None:\n                try:\n                    ts_dt = self.timestamp_to_datetime(ts_int)\n                except ValueError:\n                    raise BadTimeSignature(\"Malformed timestamp\", payload=value)\n\n            raise BadTimeSignature(str(sig_error), payload=value, date_signed=ts_dt)"
+          }
+        ],
+        "rationale": "When signature verification fails and the decoded timestamp is out of range for datetime.fromtimestamp(), catch the ValueError during timestamp_to_datetime() and raise BadTimeSignature('Malformed timestamp', payload=value) with no date_signed (remains None), matching malformed-timestamp handling while leaving all valid-timestamp and non-error paths unchanged."
+      },
+      "call": {
+        "call_id": "02-repair-t1",
+        "role": "repair",
+        "model": "opencode/big-pickle",
+        "agent": "plan",
+        "started_at": "2026-12-29T20:56:10Z",
+        "workspace_readonly": true,
+        "prompt_sha256": "f361d8876a84b0671c20a6d1e0c1b2ff2960d42acd12e92236859a9e8d3064ea",
+        "quota_index": 2,
+        "quota_total": 8,
+        "timeout_s": 300.0,
+        "transport_attempt": 1,
+        "completed_at": "2026-12-29T20:56:57Z",
+        "exit_code": 0,
+        "timed_out": false,
+        "elapsed_s": 47.84,
+        "workspace_unchanged": true,
+        "workspace_before_sha256": "3b98b7dda2ffc567af641dd6c97e9c40b904caf4ff776ea30f40c81868d72f29",
+        "workspace_after_sha256": "3b98b7dda2ffc567af641dd6c97e9c40b904caf4ff776ea30f40c81868d72f29",
+        "raw_stdout_sha256": "04d5e9d82a6674511f5fc9483c55fe10b83e844dbaf1487c2f8704aee780a5c1",
+        "raw_response_sha256": "9971508bc7ae829ae0bc00ccd9226c5fa38e6986ddb2d26af3b4d62506c3a322",
+        "raw_response_chars": 1262,
+        "extraction": {
+          "text": "{\"edits\":[{\"file\":\"src/itsdangerous/timed.py\",\"old\":\"        # Signature is *not* okay. Raise a proper error now that we have\\n        # split the value and the timestamp.\\n        if sig_error is not None:\\n            if ts_int is not None:\\n                ts_dt = self.timestamp_to_datetime(ts_int)\\n\\n            raise BadTimeSignature(str(sig_error), payload=value, date_signed=ts_dt)\",\"new\":\"        # Signature is *not* okay. Raise a proper error now that we have\\n        # split the value and the timestamp.\\n        if sig_error is not None:\\n            if ts_int is not None:\\n                try:\\n                    ts_dt = self.timestamp_to_datetime(ts_int)\\n                except ValueError:\\n                    raise BadTimeSignature(\\\"Malformed timestamp\\\", payload=value)\\n\\n            raise BadTimeSignature(str(sig_error), payload=value, date_signed=ts_dt)\"}],\"rationale\":\"When signature verification fails and the decoded timestamp is out of range for datetime.fromtimestamp(), catch the ValueError during timestamp_to_datetime() and raise BadTimeSignature('Malformed timestamp', payload=value) with no date_signed (remains None), matching malformed-timestamp handling while leaving all valid-timestamp and non-error paths unchanged.\"}",
+          "method": "last_text_message_group_in_opencode_json_events",
+          "final_message_id": "msg_2c39718f1002kHAojQi3Posdmc",
+          "text_event_groups": 1,
+          "event_count": 7
+        },
+        "usage": {
+          "input_tokens": 42364,
+          "output_tokens": 341,
+          "reasoning_tokens": 1282,
+          "cost": 0.0
+        },
+        "provider_errors": []
+      },
+      "schema_history": [
+        {
+          "schema_attempt": 1,
+          "response_sha256": "9971508bc7ae829ae0bc00ccd9226c5fa38e6986ddb2d26af3b4d62506c3a322"
+        }
+      ],
+      "patch_sha256": "c31b853644c9e6e82512eed6628f868d21b49f38aa22b57337f1134437a0e7af",
+      "changed_files": [
+        "src/itsdangerous/timed.py"
+      ],
+      "patch_path": "patches/round-1.patch",
+      "targeted": {
+        "tests": [
+          "tests/test_itsdangerous/test_timed.py::TestTimestampSigner::test_malformed_future_timestamp",
+          "tests/test_itsdangerous/test_timed.py::TestTimestampSigner::test_malformed_timestamp",
+          "tests/test_itsdangerous/test_timed.py::TestTimestampSigner::test_timestamp_missing",
+          "tests/test_itsdangerous/test_timed.py::TestTimestampSigner::test_sig_error_date_signed",
+          "tests/test_itsdangerous/test_timed.py::TestTimestampSigner::test_max_age",
+          "tests/test_itsdangerous/test_timed.py::TestTimestampSigner::test_return_timestamp",
+          "tests/test_itsdangerous/test_timed.py::TestTimestampSigner::test_future_age"
+        ],
+        "exit_code": 0,
+        "timed_out": false,
+        "duration_s": 4.42,
+        "summary": {
+          "total": 7,
+          "passed": 7,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "failing_tests": [],
+        "stdout_tail": ".......                                                                  [100%]\n7 passed in 0.46s\n\n",
+        "stderr_tail": "",
+        "isolation": {
+          "backend": "docker",
+          "image": "firebreak-sandbox:m15-multi",
+          "image_id": "sha256:f3425e2c4dfc7e013d6354bffdf0cd7cc955897bc8669ae58b4db461c3c155e9",
+          "network": "none",
+          "root_filesystem": "read-only",
+          "workspace_mount": "read-only",
+          "user": "65534:65534",
+          "capabilities": "ALL dropped",
+          "no_new_privileges": true,
+          "pids_limit": 64,
+          "memory_limit_mb": 512,
+          "cpu_limit": 1.0
+        }
+      },
+      "review": {
+        "handoff": {
+          "decision": "ACCEPT",
+          "summary": "Patch narrowly fixes the reported bad-signature+out-of-range-timestamp path by converting datetime conversion ValueError into BadTimeSignature('Malformed timestamp', payload=value, date_signed=None) while preserving existing signature/timestamp behavior; targeted allowlisted tests pass.",
+          "findings": [
+            {
+              "severity": "low",
+              "code": "regression_risk",
+              "detail": "Only the sig_error branch is guarded. Valid-signature but out-of-range timestamps would still raise from timestamp_to_datetime() in max_age/return_timestamp paths, and fromtimestamp may raise OverflowError/OSError on some platforms; these are outside the reported failing case and not demonstrated by the provided tests."
+            }
+          ]
+        },
+        "call": {
+          "call_id": "03-review-t1",
+          "role": "review",
+          "model": "opencode/big-pickle",
+          "agent": "plan",
+          "started_at": "2026-12-29T20:57:02Z",
+          "workspace_readonly": true,
+          "prompt_sha256": "ec391fa5e524cbc4e59e49958d7d04a9d61fd70979b01e864c4b862189d50b8e",
+          "quota_index": 3,
+          "quota_total": 8,
+          "timeout_s": 300.0,
+          "transport_attempt": 1,
+          "completed_at": "2026-12-29T20:58:48Z",
+          "exit_code": 0,
+          "timed_out": false,
+          "elapsed_s": 106.03,
+          "workspace_unchanged": true,
+          "workspace_before_sha256": "dbff325cba3a67ac58ce612b564304897838e829b05e0c02946dd2d3bab721e4",
+          "workspace_after_sha256": "dbff325cba3a67ac58ce612b564304897838e829b05e0c02946dd2d3bab721e4",
+          "raw_stdout_sha256": "98aeb3f356a25d15e5634a52909bee6c1a9e733a233e6d2db32edb5d84b1c99b",
+          "raw_response_sha256": "b49867e6af57bd0b7f11f35d5af3a3d8b7364d2b0b8cd6c59c343d948c979235",
+          "raw_response_chars": 710,
+          "extraction": {
+            "text": "{\"decision\":\"ACCEPT\",\"summary\":\"Patch narrowly fixes the reported bad-signature+out-of-range-timestamp path by converting datetime conversion ValueError into BadTimeSignature('Malformed timestamp', payload=value, date_signed=None) while preserving existing signature/timestamp behavior; targeted allowlisted tests pass.\",\"findings\":[{\"severity\":\"low\",\"code\":\"regression_risk\",\"detail\":\"Only the sig_error branch is guarded. Valid-signature but out-of-range timestamps would still raise from timestamp_to_datetime() in max_age/return_timestamp paths, and fromtimestamp may raise OverflowError/OSError on some platforms; these are outside the reported failing case and not demonstrated by the provided tests.\"}]}",
+            "method": "last_text_message_group_in_opencode_json_events",
+            "final_message_id": "msg_2c39872bb002hDxRsYKgtE6TcL",
+            "text_event_groups": 1,
+            "event_count": 15
+          },
+          "usage": {
+            "input_tokens": 15703,
+            "output_tokens": 417,
+            "reasoning_tokens": 1777,
+            "cost": 0.0
+          },
+          "provider_errors": []
+        },
+        "schema_history": [
+          {
+            "schema_attempt": 1,
+            "response_sha256": "b49867e6af57bd0b7f11f35d5af3a3d8b7364d2b0b8cd6c59c343d948c979235"
+          }
+        ]
+      }
+    }
+  ],
+  "model_calls": 3,
+  "accepted": {
+    "round": 1,
+    "patch_sha256": "c31b853644c9e6e82512eed6628f868d21b49f38aa22b57337f1134437a0e7af",
+    "changed_files": [
+      "src/itsdangerous/timed.py"
+    ],
+    "targeted": {
+      "tests": [
+        "tests/test_itsdangerous/test_timed.py::TestTimestampSigner::test_malformed_future_timestamp",
+        "tests/test_itsdangerous/test_timed.py::TestTimestampSigner::test_malformed_timestamp",
+        "tests/test_itsdangerous/test_timed.py::TestTimestampSigner::test_timestamp_missing",
+        "tests/test_itsdangerous/test_timed.py::TestTimestampSigner::test_sig_error_date_signed",
+        "tests/test_itsdangerous/test_timed.py::TestTimestampSigner::test_max_age",
+        "tests/test_itsdangerous/test_timed.py::TestTimestampSigner::test_return_timestamp",
+        "tests/test_itsdangerous/test_timed.py::TestTimestampSigner::test_future_age"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 4.42,
+      "summary": {
+        "total": 7,
+        "passed": 7,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "failing_tests": [],
+      "stdout_tail": ".......                                                                  [100%]\n7 passed in 0.46s\n\n",
+      "stderr_tail": "",
+      "isolation": {
+        "backend": "docker",
+        "image": "firebreak-sandbox:m15-multi",
+        "image_id": "sha256:f3425e2c4dfc7e013d6354bffdf0cd7cc955897bc8669ae58b4db461c3c155e9",
+        "network": "none",
+        "root_filesystem": "read-only",
+        "workspace_mount": "read-only",
+        "user": "65534:65534",
+        "capabilities": "ALL dropped",
+        "no_new_privileges": true,
+        "pids_limit": 64,
+        "memory_limit_mb": 512,
+        "cpu_limit": 1.0
+      }
+    },
+    "review": {
+      "decision": "ACCEPT",
+      "summary": "Patch narrowly fixes the reported bad-signature+out-of-range-timestamp path by converting datetime conversion ValueError into BadTimeSignature('Malformed timestamp', payload=value, date_signed=None) while preserving existing signature/timestamp behavior; targeted allowlisted tests pass.",
+      "findings": [
+        {
+          "severity": "low",
+          "code": "regression_risk",
+          "detail": "Only the sig_error branch is guarded. Valid-signature but out-of-range timestamps would still raise from timestamp_to_datetime() in max_age/return_timestamp paths, and fromtimestamp may raise OverflowError/OSError on some platforms; these are outside the reported failing case and not demonstrated by the provided tests."
+        }
+      ]
+    },
+    "review_call": {
+      "call_id": "03-review-t1",
+      "role": "review",
+      "model": "opencode/big-pickle",
+      "agent": "plan",
+      "started_at": "2026-12-29T20:57:02Z",
+      "workspace_readonly": true,
+      "prompt_sha256": "ec391fa5e524cbc4e59e49958d7d04a9d61fd70979b01e864c4b862189d50b8e",
+      "quota_index": 3,
+      "quota_total": 8,
+      "timeout_s": 300.0,
+      "transport_attempt": 1,
+      "completed_at": "2026-12-29T20:58:48Z",
+      "exit_code": 0,
+      "timed_out": false,
+      "elapsed_s": 106.03,
+      "workspace_unchanged": true,
+      "workspace_before_sha256": "dbff325cba3a67ac58ce612b564304897838e829b05e0c02946dd2d3bab721e4",
+      "workspace_after_sha256": "dbff325cba3a67ac58ce612b564304897838e829b05e0c02946dd2d3bab721e4",
+      "raw_stdout_sha256": "98aeb3f356a25d15e5634a52909bee6c1a9e733a233e6d2db32edb5d84b1c99b",
+      "raw_response_sha256": "b49867e6af57bd0b7f11f35d5af3a3d8b7364d2b0b8cd6c59c343d948c979235",
+      "raw_response_chars": 710,
+      "extraction": {
+        "text": "{\"decision\":\"ACCEPT\",\"summary\":\"Patch narrowly fixes the reported bad-signature+out-of-range-timestamp path by converting datetime conversion ValueError into BadTimeSignature('Malformed timestamp', payload=value, date_signed=None) while preserving existing signature/timestamp behavior; targeted allowlisted tests pass.\",\"findings\":[{\"severity\":\"low\",\"code\":\"regression_risk\",\"detail\":\"Only the sig_error branch is guarded. Valid-signature but out-of-range timestamps would still raise from timestamp_to_datetime() in max_age/return_timestamp paths, and fromtimestamp may raise OverflowError/OSError on some platforms; these are outside the reported failing case and not demonstrated by the provided tests.\"}]}",
+        "method": "last_text_message_group_in_opencode_json_events",
+        "final_message_id": "msg_2c39872bb002hDxRsYKgtE6TcL",
+        "text_event_groups": 1,
+        "event_count": 15
+      },
+      "usage": {
+        "input_tokens": 15703,
+        "output_tokens": 417,
+        "reasoning_tokens": 1777,
+        "cost": 0.0
+      },
+      "provider_errors": []
+    },
+    "repair_rationale": "When signature verification fails and the decoded timestamp is out of range for datetime.fromtimestamp(), catch the ValueError during timestamp_to_datetime() and raise BadTimeSignature('Malformed timestamp', payload=value) with no date_signed (remains None), matching malformed-timestamp handling while leaving all valid-timestamp and non-error paths unchanged.",
+    "repair_call": {
+      "call_id": "02-repair-t1",
+      "role": "repair",
+      "model": "opencode/big-pickle",
+      "agent": "plan",
+      "started_at": "2026-12-29T20:56:10Z",
+      "workspace_readonly": true,
+      "prompt_sha256": "f361d8876a84b0671c20a6d1e0c1b2ff2960d42acd12e92236859a9e8d3064ea",
+      "quota_index": 2,
+      "quota_total": 8,
+      "timeout_s": 300.0,
+      "transport_attempt": 1,
+      "completed_at": "2026-12-29T20:56:57Z",
+      "exit_code": 0,
+      "timed_out": false,
+      "elapsed_s": 47.84,
+      "workspace_unchanged": true,
+      "workspace_before_sha256": "3b98b7dda2ffc567af641dd6c97e9c40b904caf4ff776ea30f40c81868d72f29",
+      "workspace_after_sha256": "3b98b7dda2ffc567af641dd6c97e9c40b904caf4ff776ea30f40c81868d72f29",
+      "raw_stdout_sha256": "04d5e9d82a6674511f5fc9483c55fe10b83e844dbaf1487c2f8704aee780a5c1",
+      "raw_response_sha256": "9971508bc7ae829ae0bc00ccd9226c5fa38e6986ddb2d26af3b4d62506c3a322",
+      "raw_response_chars": 1262,
+      "extraction": {
+        "text": "{\"edits\":[{\"file\":\"src/itsdangerous/timed.py\",\"old\":\"        # Signature is *not* okay. Raise a proper error now that we have\\n        # split the value and the timestamp.\\n        if sig_error is not None:\\n            if ts_int is not None:\\n                ts_dt = self.timestamp_to_datetime(ts_int)\\n\\n            raise BadTimeSignature(str(sig_error), payload=value, date_signed=ts_dt)\",\"new\":\"        # Signature is *not* okay. Raise a proper error now that we have\\n        # split the value and the timestamp.\\n        if sig_error is not None:\\n            if ts_int is not None:\\n                try:\\n                    ts_dt = self.timestamp_to_datetime(ts_int)\\n                except ValueError:\\n                    raise BadTimeSignature(\\\"Malformed timestamp\\\", payload=value)\\n\\n            raise BadTimeSignature(str(sig_error), payload=value, date_signed=ts_dt)\"}],\"rationale\":\"When signature verification fails and the decoded timestamp is out of range for datetime.fromtimestamp(), catch the ValueError during timestamp_to_datetime() and raise BadTimeSignature('Malformed timestamp', payload=value) with no date_signed (remains None), matching malformed-timestamp handling while leaving all valid-timestamp and non-error paths unchanged.\"}",
+        "method": "last_text_message_group_in_opencode_json_events",
+        "final_message_id": "msg_2c39718f1002kHAojQi3Posdmc",
+        "text_event_groups": 1,
+        "event_count": 7
+      },
+      "usage": {
+        "input_tokens": 42364,
+        "output_tokens": 341,
+        "reasoning_tokens": 1282,
+        "cost": 0.0
+      },
+      "provider_errors": []
+    }
+  },
+  "gate": {
+    "decision": "AWAIT_APPROVAL",
+    "state": "AWAITING_APPROVAL",
+    "approved": false,
+    "source_repo_changed": false,
+    "incident": "INC-20261229-205852-1773",
+    "checks": [
+      {
+        "id": "G1_scope",
+        "status": "PASS",
+        "detail": "all changed files are explicitly allowed: ['src/itsdangerous/timed.py']"
+      },
+      {
+        "id": "G2_patch_size",
+        "status": "PASS",
+        "detail": "5 changed lines (max 20)"
+      },
+      {
+        "id": "G3_patch_content",
+        "status": "PASS",
+        "detail": "no forbidden constructs in added lines"
+      },
+      {
+        "id": "G8_change_relevance",
+        "status": "PASS",
+        "detail": "all 1 changed file(s) and 1 hunk(s) alter executable AST/tokens; comment, docstring, formatting-only, and no-op hunks rejected"
+      },
+      {
+        "id": "G4_patch_identity",
+        "status": "PASS",
+        "detail": "test proof is bound to exact diff hash c31b853644c9e6e8"
+      },
+      {
+        "id": "G5_base_commit",
+        "status": "PASS",
+        "detail": "tested at exact base commit b56ee639d0d6"
+      },
+      {
+        "id": "G6_allowlisted_tests",
+        "status": "PASS",
+        "detail": "7/7 allowlisted tests passed; none skipped"
+      },
+      {
+        "id": "G7_approval",
+        "status": "PENDING",
+        "detail": "code patch requires explicit operator approval before any repository change"
+      }
+    ],
+    "patch_hash": "c31b853644c9e6e8",
+    "hash_chain": {
+      "ok": true,
+      "events": 10,
+      "head": "e32516d9987464d953247ba40537de0fdb0c7b042e9a4a69d31f15f551216fe6",
+      "detail": "all event bodies match the recorded hash chain"
+    },
+    "test_proof_summary": {
+      "total": 7,
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  "full_suite": {
+    "summary": {
+      "total": 297,
+      "passed": 297,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "exit_code": 0,
+    "duration_s": 4.0
+  },
+  "status": "validated",
+  "state": "AWAITING_APPROVAL",
+  "finished_at": "2026-12-29T20:58:59Z",
+  "total_runtime_s": 253.44,
+  "oracle_matches_preserved": true,
+  "limitations": [
+    "One pinned single-file Python defect (pallets/itsdangerous) was repaired; this is a vertical slice, not a broad benchmark.",
+    "google/gemini-helium returned no output within 90s and 45s probe timeouts. google/gemini-3.6-flash completed one real diagnosis in an unfinished attempt, then hit its free-tier daily quota (429); the recorded completed run used opencode/big-pickle for all three roles.",
+    "Diagnosis, repair, and adversarial review were separate invocations of the same model; they are role separation, not independent-model validation.",
+    "Agent invocations ran locally through OpenCode's plan agent against read-only snapshots with a post-call tree fingerprint; this is not an OS-level sandbox for the model process. All candidate code validation ran in the existing no-network Docker sandbox.",
+    "The orchestrator applied the typed edits; the repair agent proposed them rather than writing files itself.",
+    "The source repository was not modified, no patch was approved or promoted, and G7 remains PENDING.",
+    "No upstream disclosure, merge, independent security audit, or human approval is claimed."
+  ],
+  "prior_attempt_note": "results/agentic_repair_gemini_attempt1 preserves the earlier unfinished google/gemini-3.6-flash run: one 180s diagnosis timeout, one completed diagnosis handoff, one 180s repair timeout, then provider 429 daily quota.",
+  "trace_path": "runner/trace.jsonl",
+  "runner_state_path": "runner/state.json",
+  "workflow_state_path": "run/state.json",
+  "baseline_reproduced": {
+    "summary": {
+      "total": 7,
+      "passed": 6,
+      "failed": 1,
+      "errors": 0,
+      "skipped": 0
+    },
+    "exit_code": 1,
+    "failing_tests": [
+      "tests.test_itsdangerous.test_timed.TestTimestampSigner::test_malformed_future_timestamp"
+    ]
+  },
+  "generated_at": "2026-12-29T20:58:59Z"
+}

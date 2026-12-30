@@ -1,0 +1,26 @@
+# Fly.io configuration for the read-only public Firebreak judge portal.
+# Zero secrets, zero volumes, non-root (UID 65534), GET/HEAD only.
+app = "firebreak-judge"
+primary_region = "iad"
+
+[build]
+  dockerfile = "Dockerfile"
+
+[env]
+  PORT = "7860"
+  FIREBREAK_JUDGE_HOST = "0.0.0.0"
+  FIREBREAK_JUDGE_RATE_LIMIT = "120"
+
+[http_service]
+  internal_port = 7860
+  force_https = true
+  auto_stop_machines = "stop"
+  auto_start_machines = true
+  min_machines_running = 0
+
+  [[http_service.checks]]
+    grace_period = "5s"
+    interval = "30s"
+    timeout = "3s"
+    method = "GET"
+    path = "/healthz"

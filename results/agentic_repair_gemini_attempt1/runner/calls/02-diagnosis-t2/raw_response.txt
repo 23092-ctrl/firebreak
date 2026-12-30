@@ -1,0 +1,14 @@
+```json
+{
+  "outcome": "ROOT_CAUSE_IDENTIFIED",
+  "root_cause": "In TimestampSigner.unsign(), timestamp_to_datetime(ts_int) is called without handling ValueError when ts_int is too large or small for Python's datetime.fromtimestamp(). When signature verification fails or timestamp conversion is performed on an out-of-range integer timestamp, datetime.fromtimestamp() raises an unhandled ValueError instead of allowing date_signed to be None or raising BadTimeSignature.",
+  "suspect_files": [
+    "src/itsdangerous/timed.py"
+  ],
+  "evidence": [
+    "TestTimestampSigner::test_malformed_future_timestamp failed with 'ValueError: year must be in 1..9999, not 695863352' at src/itsdangerous/timed.py:127 in unsign()",
+    "src/itsdangerous/timed.py:127 calls ts_dt = self.timestamp_to_datetime(ts_int) inside 'if sig_error is not None:' without a try/except block for ValueError"
+  ],
+  "confidence": "high"
+}
+```

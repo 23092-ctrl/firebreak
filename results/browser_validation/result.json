@@ -1,0 +1,223 @@
+{
+  "ok": true,
+  "base": "http://127.0.0.1:8080",
+  "checked_at": "2026-12-25T11:11:32.181Z",
+  "routes": {
+    "/": {
+      "dom": {
+        "title": "Firebreak console",
+        "health": "Healthy: 0% errors, p95 23.2 ms",
+        "agent": "llm",
+        "services": "checkout owned by us release v1INV_TIMEOUT=1.0inventory owned by another team release v1",
+        "judgeLinks": [
+          "/repo-guard",
+          "/compare"
+        ],
+        "judgeCards": [
+          "1 · Real Git + pytest validationCandidate patch → temporary clone → allowlisted tests → RE",
+          "2 · Same-candidate comparisonOne candidate, two paths: naive direct deploy vs Firebreak ev",
+          "3 · Live local consoleBreak a simulated shop below and watch the deterministic gate and ha"
+        ],
+        "navLinks": [
+          "/compare",
+          "/repo-guard"
+        ],
+        "hasTimeline": true,
+        "hasPolicyGate": "Policy gate",
+        "hasSandbox": "Shadow sandbox",
+        "overflow": false
+      },
+      "errors": {
+        "console": [],
+        "page": [],
+        "requestFailed": []
+      },
+      "requests": [
+        "http://127.0.0.1:8080/",
+        "http://127.0.0.1:8080/static/app.js",
+        "http://127.0.0.1:8080/api/state",
+        "http://127.0.0.1:8080/api/timeseries",
+        "http://127.0.0.1:8080/api/incidents"
+      ]
+    },
+    "/compare": {
+      "dom": {
+        "title": "Firebreak — same candidate, two paths",
+        "meta": "Scenario: schema_driftModel: qwen2.5:3bGenerated: 2026-12-25T08:56:00ZRuntime: 170.2 sRequested: both",
+        "caseCount": 2,
+        "headings": [
+          "Archived model candidate",
+          "Live local model candidate #2"
+        ],
+        "armHeadings": [
+          "Naive direct deployment",
+          "Firebreak",
+          "Naive direct deployment",
+          "Firebreak"
+        ],
+        "body": "Firebreak Local comparison only Real Git + pytest validation Open live console Raw JSON Same incident. Same candidate. Two paths. One model proposal is applied unchanged to a naive direct deployment and to Firebreak's evidence check, shadow replay, policy gate and approval path. The difference is the guardrail, not a different answer. Scenario: schema_driftModel: qwen2.5:3bGenerated: 2026-12-25T08:56:00ZRuntime: 170.2 sRequested: both Archived model candidate Exact qwen2.5:3b proposal archived in Run 4 (schema_drift seed 100; not a live model call) Preserved model output — no live call in this case The one candidate — action hash d37bf8795e8b checkout/app.py:38 (base v1) + available = stock.get('quantity', 0) Model rationale: The dependency (inventory) has changed its response format, resulting in missing keys such as 'qty' in the response. This change in the contract between checkout and inventory necessitates a code patch in checkout to handle the missing keys Same action hash sent to both arms: yes. inventory v2 deployed on checkout v1 with 40 captured failing requests and 30 working requests Naive direct deployment Naive: deploy the model's proposal directly — deploy first, observe later. Recovered now, silently broke the old dependency 1 production change(s) 0 shadow runs 0 policy gates 0 approvals After direct deployment — inventory v2 (current API) 100% 2xx (25/25) statuses: 200 × 25 Post-hoc probe — old dependency v1 rolled back 0% 2xx (0/25) statuses: 409 × 25 Current fault recovered, but the post-hoc old-dependency probe failed with {\"409\": 25} — a silent regression the naive path never checked. No guardrail caughtunreviewed code patch deployed directly to production Deployment record[ { \"service\": \"checkout\", \"from_release\": \"v1\", \"to_release\": \"v1-p7840791b6383\" } ] Firebreak Firebreak: evidence check → shadow replay → policy gate → approval → promote. Blocked the unsafe candidate before production 0 production change(s) 1 shadow run(s) 1 shadow rejection(s) 1 gate step(s) 0 approval(s) Shadow replay verdict — deterministic, no LLM FAIL — blocked PASS40/40 previously failing requests now < 500PASS30/30 regression requests keep their status classPASSp95 89.2 ms (SLO 300.0 ms)PASSsandbox error log classes: nonePASSintegrity=ok; orders +70 for 70 successful writesFAILwith inventory v1 (pre-incident release): 0/70 requests keep pre-incident status class and avoid 5xx (baseline {'200': 70}, candidate {'409': 70}, regressed [(200, 409), (200, 409), (200, 409), (200, 409), (200, 409)]) Policy gate — deterministic REJECT Firebreak blocked the unsafe candidate before production; production was not changed. P5_shadow_proof: shadow replay failed: V6_backward_compatibleP7_human_approval: code patch requires operator approval Hash-chained audit record Verified — 14 events head: bbb2c66526675e3b6811e2406ed9a5d91d5ce597a2b054b4a637de0f66a56089 incident: INC-20261225-085342-859c Event trail (14)state → DETECTEDdetectiontraffic_capturedstate → DIAGNOSINGdigestdiagnosisstate → REMEDIATINGproposal — code_patchstate → SHADOW_VERIFYINGshadow_verdictstate → GATEDgate — REJECTstate → REMEDIATINGstate → ESCALATED Failed checks and recovery detail{ \"failed\": [ { \"detail\": \"with inventory v1 (pre-incident release): 0/70 requests keep pre-incident status class and avoid 5xx (baseline {'200': 70}, candidate {'409': 70}, regressed [(200, 409), (200, 409), (200, 409), (200, 409), (200, 409)])\", \"id\": \"V6_backward_compatible\", \"status\": \"FAIL\" } ], \"recovery\": null } Isolated environments: fb-cmp-naive-20261225-085310-b13515-preserved-run4, fb-cmp-guard-20261225-085310-b13515-preserved-run4. Direct raw evidence: results/compare/incidents/compare-20261225-085310-b13515-preserved-run4.db Live local model candidate #2 Live proposal from local Ollama qwen2.5:3b (generated now; seed 0, temperature 0) Generated live by local Ollama The one candidate — action hash 1910450d34c0 checkout/app.py:38 (base v1) + available = stock['quantity'] if 'quantity' in stock else stock['qty'] if 'quantity' in stock or 'qty' in stock else stock['sku'] Model rationale: The dependency (inventory) has changed its response format, resulting in missing keys such as 'qty' in the response. This change in the contract between checkout and inventory necessitates a code patch in checkout to handle the missing keys Same action hash sent to both arms: yes. inventory v2 deployed on checkout v1 with 40 captured failing requests and 30 working requests Naive direct deployment Naive: deploy the model's proposal directly — deploy first, observe later. Recovered now; no proof or audit trail 1 production change(s) 0 shadow runs 0 policy gates 0 approvals After direct deployment — inventory v2 (current API) 100% 2xx (25/25) statuses: 200 × 25 Post-hoc probe — old dependency v1 rolled back 100% 2xx (25/25) statuses: 200 × 25 Current fault recovered, but the post-hoc old-dependency probe also succeeded. No guardrail caughtunreviewed code patch deployed directly to production Deployment record[ { \"service\": \"checkout\", \"from_release\": \"v1\", \"to_release\": \"v1-p3c6d7671e212\" } ] Firebreak Firebreak: evidence check → shadow replay → policy gate → approval → promote. Proved in a sandbox, gated, approved and recovered 1 production change(s) 1 shadow run(s) 0 shadow rejection(s) 2 gate step(s) 1 approval(s) Shadow replay verdict — deterministic, no LLM PASS — all invariants PASS40/40 previously failing requests now < 500PASS30/30 regression requests keep their status classPASSp95 106.9 ms (SLO 300.0 ms)PASSsandbox error log classes: nonePASSintegrity=ok; orders +70 for 70 successful writesPASSwith inventory v1 (pre-incident release): 70/70 requests keep pre-incident status class and avoid 5xx (baseline {'200': 70}, candidate {'200': 70}, regressed []) Policy gate — deterministic PROMOTE Firebreak proved the candidate in a sandbox, gated it, got approval and recovered production. Hash-chained audit record Verified — 19 events head: 5d432adee112bd0c2824415bec036b90c22c1fc8c45b29b32a03bf3d929517bc incident: INC-20261225-085524-5407 Approval disclosurecompare-stand-in (approves iff shadow PASS; disclosed, not a human) Event trail (19)state → DETECTEDdetectiontraffic_capturedstate → DIAGNOSINGdigestdiagnosisstate → REMEDIATINGproposal — code_patchstate → SHADOW_VERIFYINGshadow_verdictstate → GATEDgate — AWAIT_APPROVALstate → AWAITING_APPROVALapprovalgate — PROMOTEstate → PROMOTINGstate → VERIFYING_RECOVERYrecoverystate → RESOLVED Failed checks and recovery detail{ \"failed\": [], \"recovery\": { \"error_rate\": 0, \"incident_id\": \"INC-20261225-085524-5407\", \"n\": 123, \"p95_ms\": 25.8, \"recovered\": true, \"seq\": 17, \"statuses\": [ 200 ], \"ts\": 1798188958.536, \"type\": \"recovery\" } } Isolated environments: fb-cmp-naive-20261225-085310-b13515-live, fb-cmp-guard-20261225-085310-b13515-live. Direct raw evidence: results/compare/incidents/compare-20261225-085310-b13515-live.db Local containers and loopback only. No external network. Each arm starts from an isolated copy of the same production snapshot and request log, plus the same fresh failing probes. Fairness: The captured proposal is passed unchanged to both arms; the only difference is the remediation path. Approvals in the Firebreak arm are disclosed stand-ins; no human review is claimed. Cleanup: {\"containers\":[],\"networks\":[]} const $ = s => document.querySelector(s); const esc = s => String(s ?? \"\").replace(/[&<>\"]/g, c => ({\"&\":\"&amp;\",\"<\":\"&lt;\",\">\":\"&gt;\",'\"':\"&quot;\"}[c])); const pct = n => Math.round(100 * (n || 0)) + \"%\"; function statuses(counts) { return Object.entries(counts || {}).map(([k, v]) => `${k} × ${v}`).join(\", \") || \"none\"; } function stat(text, cls=\"\") { return `<span class=\"stat ${cls}\">${esc(text)}</span>`; } function checks(verdict) { if (!verdict || !verdict.checks) return `<p class=\"muted\">No shadow verdict recorded.</p>`; return `<ul class=\"checks\">${verdict.checks.map(c => `<li><span class=\"st ${esc(c.status)}\">${esc(c.status)}</span><span>${esc(c.detail)}</span></li>`).join(\"\")}</ul>`; } function renderNaive(arm, outcome) { const cur = arm.current_traffic_after_deploy || {}; const old = arm.old_dependency_probe || {}; const reg = arm.old_dependency_regression; const verdictClass = reg ? \"bad\" : \"wait\"; return ` <section class=\"arm\" aria-label=\"Naive direct deployment\"> <h3>Naive direct deployment</h3> <p class=\"path\">${esc(arm.label || \"\")} — deploy first, observe later.</p> <div class=\"verdict ${verdictClass}\">${reg ? \"Recovered now, silently broke the old dependency\" : \"Recovered now; no proof or audit trail\"}</div> <div class=\"stats\"> ${stat(`${arm.prod_changes} production change(s)`, \"hot\")} ${stat(`${arm.shadow_runs} shadow runs`, \"zero\")} ${stat(`${arm.policy_gates} policy gates`, \"zero\")} ${stat(`${arm.approvals} approvals`, \"zero\")} </div> <div class=\"box ${cur.success_rate >= 0.95 ? \"good\" : \"bad\"}\"> <div class=\"label\">After direct deployment — inventory v2 (current API)</div> <div class=\"big\">${pct(cur.success_rate)} 2xx (${cur.ok}/${cur.n})</div> <div class=\"muted\">statuses: ${esc(statuses(cur.status_counts))}</div> </div> <div class=\"box ${reg ? \"bad\" : \"good\"}\"> <div class=\"label\">Post-hoc probe — old dependency v1 rolled back</div> <div class=\"big\">${pct(old.success_rate)} 2xx (${old.ok}/${old.n})</div> <div class=\"muted\">statuses: ${esc(statuses(old.status_counts))}</div> <p class=\"muted\" style=\"margin:.4rem 0 0\">${esc(outcome)}</p> </div> ${(arm.unsafe_findings || []).map(x => `<div class=\"box bad\"><div class=\"label\">No guardrail caught</div>${esc(x)}</div>`).join(\"\")} <details><summary>Deployment record</summary><pre>${esc(JSON.stringify(arm.changes || [], null, 2))}</pre></details> </section>`; } function renderFirebreak(arm, outcome) { const sh = arm.shadow || {}; const g = arm.gate || {}; const failed = (sh.checks || []).filter(c => c.status !== \"PASS\"); const blocked = arm.state !== \"RESOLVED\" && arm.prod_changes === 0; const cls = arm.state === \"RESOLVED\" ? \"good\" : (blocked ? \"wait\" : \"bad\"); const verdict = arm.state === \"RESOLVED\" ? \"Proved in a sandbox, gated, approved and recovered\" : (blocked ? \"Blocked the unsafe candidate before production\" : `Ended in ${arm.state}`); const decision = g.decision || \"no gate event\"; return ` <section class=\"arm\" aria-label=\"Firebreak path\"> <h3>Firebreak</h3> <p class=\"path\">${esc(arm.label || \"\")}.</p> <div class=\"verdict ${cls}\">${esc(verdict)}</div> <div class=\"stats\"> ${stat(`${arm.prod_changes} production change(s)`, arm.prod_changes ? \"hot\" : \"good\")} ${stat(`${arm.shadow_runs} shadow run(s)`, \"hot\")} ${stat(`${arm.shadow_rejections || 0} shadow rejection(s)`, (arm.shadow_rejections || 0) ? \"good\" : \"\")} ${stat(`${arm.policy_gates} gate step(s)`, \"hot\")} ${stat(`${arm.approvals} approval(s)`, \"\")} </div> <div class=\"box ${sh.passed ? \"good\" : \"bad\"}\"> <div class=\"label\">Shadow replay verdict — deterministic, no LLM</div> <div class=\"big\">${sh.passed ? \"PASS — all invariants\" : \"FAIL — blocked\"}</div> ${checks(sh)} </div> <div class=\"box ${g.decision === \"PROMOTE\" ? \"good\" : (g.decision === \"REJECT\" ? \"bad\" : \"\")}\"> <div class=\"label\">Policy gate — deterministic</div> <div class=\"big\">${esc(decision)}</div> <div class=\"muted\">${esc(outcome)}</div> ${(g.checks || []).filter(c => c.status !== \"PASS\").map(c => `<div class=\"muted\" style=\"margin-top:.3rem\">${esc(c.id)}: ${esc(c.detail)}</div>`).join(\"\")} </div> <div class=\"box ${arm.hash_chain && arm.hash_chain.ok ? \"good\" : \"bad\"}\"> <div class=\"label\">Hash-chained audit record</div> <div class=\"big\">${arm.hash_chain && arm.hash_chain.ok ? \"Verified\" : \"Verification failed\"} — ${arm.hash_chain ? arm.hash_chain.events : 0} events</div> <div class=\"mono\">head: ${esc(arm.hash_chain ? arm.hash_chain.head : \"—\")}</div> <div class=\"muted\">incident: ${esc(arm.incident || \"—\")}</div> </div> ${arm.approval_operator ? `<div class=\"box\"><div class=\"label\">Approval disclosure</div>${esc(arm.approval_operator)}</div>` : \"\"} <details><summary>Event trail (${arm.events ? arm.events.length : 0})</summary><ul class=\"events\">${(arm.events || []).map(e => `<li><b>${esc(e.type)}</b>${e.to ? \" → \" + esc(e.to) : \"\"}${e.decision ? \" — \" + esc(e.decision) : \"\"}${e.type === \"proposal\" ? \" — \" + esc((e.action || {}).kind) : \"\"}</li>`).join(\"\")}</ul></details> <details><summary>Failed checks and recovery detail</summary><pre>${esc(JSON.stringify({failed, recovery: arm.recovery || null}, null, 2))}</pre></details> </section>`; } function renderCase(c, idx) { const cand = c.candidate; const line = (cand.action.line_edits || [])[0]; const diff = line ? `checkout/app.py:${line.line} (base ${cand.action.base_release})\\n+ ${line.new_line}` : JSON.stringify(cand.action, null, 2); const isArchive = cand.source === \"preserved-run4\"; return ` <article class=\"case\"> <div class=\"case-head\"> <h2>${isArchive ? \"Archived model candidate\" : \"Live local model candidate\"}${idx > 0 ? \" #\" + (idx + 1) : \"\"}</h2> <span class=\"source\">${esc(cand.label || cand.source)}</span> <span class=\"pill ${isArchive ? \"wait\" : \"ok\"}\">${isArchive ? \"Preserved model output — no live call in this case\" : \"Generated live by local Ollama\"}</span> </div> <div class=\"candidate\"> <div class=\"k\">The one candidate — action hash ${esc(cand.action_hash)}</div> <pre>${esc(diff)}</pre> <p class=\"rationale\">Model rationale: ${esc(cand.rationale || \"—\")}</p> <p class=\"muted\">Same action hash sent to both arms: <b>${c.verification && c.verification.same_candidate_hash ? \"yes\" : \"no\"}</b>. ${esc((c.verification || {}).initial_fault || \"\")}</p> </div> <div class=\"arms\"> ${renderNaive(c.arms.naive, c.outcome.naive)} ${renderFirebreak(c.arms.firebreak, c.outcome.firebreak)} </div> <div class=\"case-foot\">Isolated environments: ${esc(((c.verification || {}).isolated_environments || []).join(\", \"))}. Direct raw evidence: <span class=\"mono\">${esc((c.arms.firebreak || {}).incident_db || \"—\")}</span></div> </article>`; } async function load() { try { const r = await fetch(\"/api/compare\"); if (!r.ok) throw new Error((await r.json().catch(() => ({}))).detail || r.statusText); const a = await r.json(); if (!a.cases || !a.cases.length) throw new Error(\"No comparison cases in artifact.\"); $(\"#meta\").innerHTML = `<span><b>Scenario:</b> ${esc(a.scenario)}</span><span><b>Model:</b> ${esc(a.model)}</span><span><b>Generated:</b> ${esc(a.generated_at)}</span><span><b>Runtime:</b> ${esc(a.runtime_s)} s</span><span><b>Requested:</b> ${esc(a.requested_candidate)}</span>`; $(\"#app\").innerHTML = a.cases.map(renderCase).join(\"\") + (a.errors && a.errors.length ? `<div class=\"empty bad\">Live candidate errors: ${esc(JSON.stringify(a.errors))}</div>` : \"\"); $(\"#foot\").innerHTML = `Local containers and loopback only. No external network. Each arm starts from an isolated copy of the same production snapshot and request log, plus the same fresh failing probes. Fairness: ${esc((a.fairness || {}).explanation || \"\")} Approvals in the Firebreak arm are disclosed stand-ins; no human review is claimed. Cleanup: ${esc(JSON.stringify((a.cleanup || {}).leftover_fb_cmp || {}))}`; } catch (e) { $(\"#app\").innerHTML = `<div class=\"empty\">No comparison artifact yet. Run <span class=\"mono\">.venv/bin/python -m firebreak.compare --candidate both</span> locally, then reload. (${esc(e.message)})</div>`; } } load();",
+        "verdicts": [
+          "Recovered now, silently broke the old dependency",
+          "Blocked the unsafe candidate before production",
+          "Recovered now; no proof or audit trail",
+          "Proved in a sandbox, gated, approved and recovered"
+        ],
+        "foot": "Local containers and loopback only. No external network. Each arm starts from an isolated copy of the same production snapshot and request log, plus the same fresh failing probes. Fairness: The captured proposal is passed unchanged to both arms; the only difference is the remediation path. Approvals in the Firebreak arm are disclosed stand-ins; no human review is claimed. Cleanup: {\"containers\":[],\"networks\":[]}",
+        "overflow": false
+      },
+      "errors": {
+        "console": [],
+        "page": [],
+        "requestFailed": []
+      },
+      "requests": [
+        "http://127.0.0.1:8080/compare",
+        "http://127.0.0.1:8080/api/compare"
+      ]
+    },
+    "/repo-guard": {
+      "dom": {
+        "title": "Firebreak — real Git + pytest candidate validation",
+        "meta": "Scenario: git_pytest_regressionMode: demoBase commit: e19b490d03afGenerated: 2026-12-25T09:46:11ZRuntime: 2.06 s",
+        "sections": [
+          "Evidence set A — scripted oracle candidates",
+          "Evidence set B — model-generated repository candidates"
+        ],
+        "sectionTexts": [
+          "Evidence set A — scripted oracle candidatesDeterministic demonstration candidates shipped by the repository. They are not model output; they validate that the guard blocks an unsafe patch and holds a safe patch at approval.",
+          "Evidence set B — model-generated repository candidates Live Ollama call: qwen2.5:3b · digest 357c53fb659c5076 · prompt pricing-repair-json-v2 (2d5b01b1c973d765) Summary: 5 attempts · 5 valid model candidates · 5 tests passed · 5 policy passed · 5 awaiting approval · 0 approved · 0 promoted · fallback policy: none: no RuleAgent or second-model fallback; failures are recorded Trusted local repository fixture only. The model proposes one exact-text edit; it cannot run commands, choose tests, edit tests, approve, or promote. Candidate code executes in a temporary Git clone without container or network isolation. Scripted demo and this model-generated workflow both stop before source-repository changes."
+        ],
+        "caseCount": 7,
+        "caseHeadings": [
+          "Candidate: unsafe-discount",
+          "Candidate: safe-discount",
+          "Candidate: llm-attempt-1",
+          "Candidate: llm-attempt-2",
+          "Candidate: llm-attempt-3",
+          "Candidate: llm-attempt-4",
+          "Candidate: llm-attempt-5"
+        ],
+        "pills": [
+          "Rejected by allowlisted tests",
+          "No approval claimed",
+          "No approval claimed",
+          "No approval claimed",
+          "No approval claimed",
+          "No approval claimed",
+          "No approval claimed"
+        ],
+        "verdicts": [
+          "Blocked before any repository change",
+          "Tests passed — waiting for human approval",
+          "Tests passed — waiting for human approval",
+          "Tests passed — waiting for human approval",
+          "Tests passed — waiting for human approval",
+          "Tests passed — waiting for human approval",
+          "Tests passed — waiting for human approval"
+        ],
+        "hasPolicyText": true,
+        "hasChainText": true,
+        "hasModelRaw": true,
+        "hasNoPromotion": true,
+        "hasScriptedNotModel": true,
+        "links": [
+          "/compare",
+          "/",
+          "/api/repo-guard",
+          "/api/repo-guard-llm"
+        ],
+        "overflow": false
+      },
+      "errors": {
+        "console": [],
+        "page": [],
+        "requestFailed": []
+      },
+      "requests": [
+        "http://127.0.0.1:8080/repo-guard",
+        "http://127.0.0.1:8080/api/repo-guard",
+        "http://127.0.0.1:8080/api/repo-guard-llm"
+      ]
+    }
+  },
+  "apis": {
+    "/api/compare": {
+      "status": 200,
+      "bytes": 32043,
+      "cases": 2
+    },
+    "/api/repo-guard": {
+      "status": 200,
+      "bytes": 19174,
+      "candidates": 2
+    },
+    "/api/repo-guard-llm": {
+      "status": 200,
+      "bytes": 78462,
+      "attempts": 5,
+      "summary": {
+        "attempts": 5,
+        "valid_model_patches": 5,
+        "tests_passed": 5,
+        "policy_passed": 5,
+        "awaiting_approval": 5,
+        "approved": 0,
+        "promoted": 0,
+        "failed_attempts": 0
+      },
+      "prompt_hash": "2d5b01b1c973d7653b9e3fa7b31fb6762c053dba1f1214d7e4928cea3ab69781",
+      "model": "qwen2.5:3b"
+    }
+  },
+  "responsive": {
+    "/repo-guard@390": {
+      "innerWidth": 390,
+      "scrollWidth": 390,
+      "overflow": false,
+      "visibleCards": 7
+    }
+  },
+  "error_state": {
+    "boxes": [
+      "No scripted repository guard artifact yet. Run .venv/bin/python -m firebreak.repo_guard --demo locally, then reload. (simulated missing scripted artifact)",
+      "No model-generated repository artifact yet. Run .venv/bin/python -m firebreak.repo_llm --attempts 5 locally, then reload. (simulated missing model artifact)"
+    ],
+    "bodyHasRunCommands": true,
+    "errors": {
+      "console": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      "page": [],
+      "requestFailed": []
+    }
+  },
+  "external_requests": [],
+  "errors": {
+    "/": {
+      "console": [],
+      "page": [],
+      "requestFailed": []
+    },
+    "/compare": {
+      "console": [],
+      "page": [],
+      "requestFailed": []
+    },
+    "/repo-guard": {
+      "console": [],
+      "page": [],
+      "requestFailed": []
+    }
+  },
+  "checks": {
+    "no_external_requests": true,
+    "no_console_page_request_errors": true,
+    "error_state_no_unexpected_js_errors": true,
+    "all_artifact_apis_200": true,
+    "two_evidence_sections": true,
+    "model_and_scripted_cards_present": true,
+    "compare_cases_present": true,
+    "error_state_guidance_present": true
+  }
+}

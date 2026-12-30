@@ -1,0 +1,191 @@
+{
+  "cleanroom": true,
+  "workdir": "/tmp/firebreak-m15-cleanroom-20261228c",
+  "image_tag": "firebreak-sandbox:m15-cleanroom",
+  "image_id": "sha256:f3425e2c4dfc7e013d6354bffdf0cd7cc955897bc8669ae58b4db461c3c155e9",
+  "sources_cloned_from_github": {
+    "itsdangerous": "https://github.com/pallets/itsdangerous.git",
+    "more-itertools": "https://github.com/more-itertools/more-itertools.git",
+    "tomli": "https://github.com/hukkin/tomli.git"
+  },
+  "prepare_ok": true,
+  "prepare_rc": 0,
+  "prepare_targets": [
+    {
+      "target": "itsdangerous_year_overflow",
+      "baseline": {
+        "total": 7,
+        "passed": 6,
+        "failed": 1,
+        "errors": 0,
+        "skipped": 0
+      },
+      "upstream_fix": {
+        "total": 7,
+        "passed": 7,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "baseline_fails": true,
+      "upstream_passes": true
+    },
+    {
+      "target": "more_itertools_replace_empty",
+      "baseline": {
+        "total": 6,
+        "passed": 4,
+        "failed": 2,
+        "errors": 0,
+        "skipped": 0
+      },
+      "upstream_fix": {
+        "total": 6,
+        "passed": 6,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "baseline_fails": true,
+      "upstream_passes": true
+    },
+    {
+      "target": "more_itertools_falsy_exc",
+      "baseline": {
+        "total": 10,
+        "passed": 6,
+        "failed": 4,
+        "errors": 0,
+        "skipped": 0
+      },
+      "upstream_fix": {
+        "total": 10,
+        "passed": 10,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "baseline_fails": true,
+      "upstream_passes": true
+    },
+    {
+      "target": "tomli_key_recursion",
+      "baseline": {
+        "total": 5,
+        "passed": 4,
+        "failed": 1,
+        "errors": 0,
+        "skipped": 0
+      },
+      "upstream_fix": {
+        "total": 5,
+        "passed": 5,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "baseline_fails": true,
+      "upstream_passes": true
+    }
+  ],
+  "replay": [
+    {
+      "target": "itsdangerous_year_overflow",
+      "repo_name": "pallets/itsdangerous",
+      "preserved_patch_sha256": "29a59d848ced0f962e4f8244c6695c1f9c7cf582cc02a34ba20c2296422bd2b4",
+      "gate_decision": "AWAIT_APPROVAL",
+      "gate_ok": true,
+      "gate_summary": {
+        "total": 7,
+        "passed": 7,
+        "failed": 0,
+        "skipped": 0
+      },
+      "full_suite": {
+        "total": 297,
+        "passed": 297,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "full_suite_ok": true,
+      "full_suite_exit_code": 0,
+      "full_suite_failing": [],
+      "full_suite_stdout_tail": "........................................................................ [ 24%]\n........................................................................ [ 48%]\n........................................................................ [ 72%]\n........................................................................ [ 96%]\n.........                                                                [100%]\n297 passed in 1.90s\n\n"
+    },
+    {
+      "target": "more_itertools_replace_empty",
+      "repo_name": "more-itertools/more-itertools",
+      "preserved_patch_sha256": "7b9eeff007dc170597d061051ad7af065d8d70cfd163c67de0ba4598c19a6dbc",
+      "gate_decision": "AWAIT_APPROVAL",
+      "gate_ok": true,
+      "gate_summary": {
+        "total": 6,
+        "passed": 6,
+        "failed": 0,
+        "skipped": 0
+      },
+      "full_suite": {
+        "total": 767,
+        "passed": 767,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "full_suite_ok": true,
+      "full_suite_exit_code": 0,
+      "full_suite_failing": [],
+      "full_suite_stdout_tail": "................................................... [ 30%]\n.................................................................................................................. [ 45%]\n.................................. [ 49%]\n................................................................................................ [ 62%]\n....................... [ 65%]\n......................................................... [ 72%]\n........................................................................ [ 82%]\n............................................ [ 88%]\n............................................................................................ [100%]\n767 passed, 21197 subtests passed in 38.15s\n\n"
+    },
+    {
+      "target": "more_itertools_falsy_exc",
+      "repo_name": "more-itertools/more-itertools",
+      "preserved_patch_sha256": "0c69e8abaa8640b17135dffa49ef69c2304754bdb243467d39a95d43190e8bca",
+      "gate_decision": "AWAIT_APPROVAL",
+      "gate_ok": true,
+      "gate_summary": {
+        "total": 10,
+        "passed": 10,
+        "failed": 0,
+        "skipped": 0
+      },
+      "full_suite": {
+        "total": 753,
+        "passed": 753,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "full_suite_ok": true,
+      "full_suite_exit_code": 0,
+      "full_suite_failing": [],
+      "full_suite_stdout_tail": "........... [ 31%]\n.................................................. [ 37%]\n..................................................................... [ 47%]\n..................................... [ 51%]\n.................................... [ 56%]\n.................................................................................. [ 67%]\n.............................................................. [ 75%]\n...................................................................... [ 85%]\n.............................................. [ 91%]\n..................................................... [ 98%]\n.............                                       [100%]\n753 passed, 21169 subtests passed in 38.54s\n\n"
+    },
+    {
+      "target": "tomli_key_recursion",
+      "repo_name": "hukkin/tomli",
+      "preserved_patch_sha256": "a9016ddbb3a30ecb1432eecc4a805c95d040046310fdf05d9551b74d1d3126b2",
+      "gate_decision": "AWAIT_APPROVAL",
+      "gate_ok": true,
+      "gate_summary": {
+        "total": 5,
+        "passed": 5,
+        "failed": 0,
+        "skipped": 0
+      },
+      "full_suite": {
+        "total": 17,
+        "passed": 17,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "full_suite_ok": true,
+      "full_suite_exit_code": 0,
+      "full_suite_failing": [],
+      "full_suite_stdout_tail": ".................                                [100%]\n17 passed, 744 subtests passed in 0.59s\n\n"
+    }
+  ],
+  "all_ok": true,
+  "duration_s": 157.61
+}

@@ -1,0 +1,65 @@
+name: Firebreak Patch Gate
+description: Gate an AI-written unified diff behind isolated tests, a deterministic policy gate, and explicit human approval.
+author: Firebreak
+branding:
+  icon: shield
+  color: red
+inputs:
+  spec-path:
+    description: Path to a Patch Gate spec JSON (repo, base_ref, tests, allowed_paths, candidates).
+    required: true
+  out-dir:
+    description: Directory for the preserved gate artifact.
+    required: false
+    default: firebreak-patch-gate
+  isolation:
+    description: docker (default, fail-closed) or explicit unsafe host execution.
+    required: false
+    default: docker
+  timeout:
+    description: Per-test-run timeout in seconds.
+    required: false
+    default: '20'
+  fail-on-reject:
+    description: Fail the job when any candidate is REJECTed.
+    required: false
+    default: 'true'
+outputs:
+  passed:
+    description: Whether the run completed and no candidate was REJECTed.
+    value: ${{ steps.gate.outputs.passed }}
+  decisions:
+    description: Comma-separated gate decisions for all candidates.
+    value: ${{ steps.gate.outputs.decisions }}
+  artifact:
+    description: Path to the preserved Patch Gate artifact.
+    value: ${{ steps.gate.outputs.artifact }}
+runs:
+  using: composite
+  steps:
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: '3.12'
+    - name: Install Firebreak
+      shell: bash
+      run: python -m pip install --quiet "$GITHUB_ACTION_PATH"
+    - name: Run deterministic Patch Gate
+      id: gate
+      shell: bash
+      env:
+        FIREBREAK_SPEC_PATH: ${{ inputs.spec-path }}
+        FIREBREAK_OUT_DIR: ${{ inputs.out-dir }}
+        FIREBREAK_ISOLATION: ${{ inputs.isolation }}
+        FIREBREAK_TIMEOUT: ${{ inputs.timeout }}
+        FIREBREAK_FAIL_ON_REJECT: ${{ inputs.fail-on-reject }}
+      run: |
+        set -euo pipefail
+        extra=()
+        if [ "$FIREBREAK_FAIL_ON_REJECT" = "false" ]; then extra+=(--no-fail-on-reject); fi
+        python "$GITHUB_ACTION_PATH/scripts/action_gate.py" \
+          --spec "$FIREBREAK_SPEC_PATH" \
+          --out-dir "$FIREBREAK_OUT_DIR" \
+          --isolation "$FIREBREAK_ISOLATION" \
+          --timeout "$FIREBREAK_TIMEOUT" \
+          "${extra[@]}"

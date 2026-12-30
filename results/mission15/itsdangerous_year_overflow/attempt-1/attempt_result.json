@@ -1,0 +1,35 @@
+{
+  "target_id": "itsdangerous_year_overflow",
+  "repo_name": "pallets/itsdangerous",
+  "license": "BSD-3-Clause",
+  "category": "exception_handling_timestamp_boundary",
+  "attempt": 1,
+  "model_requested": "opencode/big-pickle",
+  "prompt_version": "m15-multi-repo-json-v1",
+  "parent_commit": "3b762645dab2250933311f8612989a4075100659",
+  "oracle_commit": "b56ee639d0d67717477eb1b5e5a8a8c3d6f49969",
+  "fix_commit": "37f09970fa32a330a6660ded3abdb264086531b5",
+  "sandbox_image": "firebreak-sandbox:m15-multi",
+  "sandbox_image_id": "sha256:f3425e2c4dfc7e013d6354bffdf0cd7cc955897bc8669ae58b4db461c3c155e9",
+  "response_metadata": {
+    "completed_at": "2026-12-27T20:47:01Z",
+    "command_exit_code": 0,
+    "timed_out": false,
+    "timeout_s": 240.0,
+    "raw_stdout_sha256": "6fc439086958a5cf4a79440befd5bd7ce178026d5cbf6b7b5a8f990883ba9ca6",
+    "raw_model_response_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "raw_model_response_chars": 0,
+    "extraction": {
+      "text": "",
+      "method": "last_text_message_group_in_opencode_json_events",
+      "final_message_id": "",
+      "text_event_groups": 0,
+      "event_count": 10
+    }
+  },
+  "status": "model_call_or_extraction_failed",
+  "error": "opencode exited 0 or returned empty text",
+  "failure_class": "orchestration_or_provider_failure",
+  "raw_response_excerpt": "",
+  "runtime_s": 114.36
+}

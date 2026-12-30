@@ -1,0 +1,16 @@
+{
+  "completed_at": "2026-12-27T21:12:19Z",
+  "command_exit_code": 0,
+  "timed_out": false,
+  "timeout_s": 240.0,
+  "raw_stdout_sha256": "744d536de61e998141972c2f13c39c245e2bcc3f09bb8781403f04adb920039d",
+  "raw_model_response_sha256": "43d08a4516eb73862dc1fc9e4fe5f7ef161a50ae465a2b03e6679d30a660a584",
+  "raw_model_response_chars": 2152,
+  "extraction": {
+    "text": "{\n  \"edits\": [\n    {\n      \"file\": \"more_itertools/more.py\",\n      \"old\": \"    iterator = iter(iterable)\\n    for first in iterator:\\n        for second in iterator:\\n            msg = (\\n                f'Expected exactly one item in iterable, but got {first!r}, '\\n                f'{second!r}, and perhaps more.'\\n            )\\n            raise too_long or ValueError(msg)\\n        return first\\n    raise too_short or ValueError('too few items in iterable (expected 1)')\",\n      \"new\": \"    iterator = iter(iterable)\\n    for first in iterator:\\n        for second in iterator:\\n            if too_long is not None:\\n                raise too_long\\n            msg = (\\n                f'Expected exactly one item in iterable, but got {first!r}, '\\n                f'{second!r}, and perhaps more.'\\n            )\\n            raise ValueError(msg)\\n        return first\\n    if too_short is not None:\\n        raise too_short\\n    raise ValueError('too few items in iterable (expected 1)')\"\n    },\n    {\n      \"file\": \"more_itertools/more.py\",\n      \"old\": \"    iterator = iter(iterable)\\n    for first in iterator:\\n        for second in iterator:\\n            msg = (\\n                f'Expected exactly one item in iterable, but got {first!r}, '\\n                f'{second!r}, and perhaps more.'\\n            )\\n            raise too_long or ValueError(msg)\\n        return first\\n    return default\",\n      \"new\": \"    iterator = iter(iterable)\\n    for first in iterator:\\n        for second in iterator:\\n            if too_long is not None:\\n                raise too_long\\n            msg = (\\n                f'Expected exactly one item in iterable, but got {first!r}, '\\n                f'{second!r}, and perhaps more.'\\n            )\\n            raise ValueError(msg)\\n        return first\\n    return default\"\n    }\n  ],\n  \"rationale\": \"Use explicit `is not None` checks for custom exceptions in both `one()` and `only()`, and only construct the default error message when falling back to `ValueError`. This preserves falsy custom exceptions and avoids evaluating item reprs when a custom `too_long` (or `too_short`) was supplied.\"\n}",
+    "method": "last_text_message_group_in_opencode_json_events",
+    "final_message_id": "msg_2b9583d8f002Pw2Yzdf0xUu1OK",
+    "text_event_groups": 1,
+    "event_count": 3
+  }
+}

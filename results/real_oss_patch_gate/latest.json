@@ -1,0 +1,802 @@
+{
+  "schema_version": 1,
+  "run_id": "20261226-043306-e8d787",
+  "generated_at": "2026-12-26T04:33:18Z",
+  "mode": "external",
+  "scenario": "unified_diff_patch_gate",
+  "repo_label": "pypa/packaging regression at f91ea793",
+  "runtime_s": 11.52,
+  "source": {
+    "base_commit": "70dd0a1cb72caeea96063b3fe22bcf619bccc0e3",
+    "base_ref": "70dd0a1cb72caeea96063b3fe22bcf619bccc0e3",
+    "tests_allowlist": [
+      "tests/test_markers.py::TestMarker::test_invalid_marker_defers_argument_formatting",
+      "tests/test_requirements.py::TestRequirementParsing::test_error_subclass_can_initialize_context"
+    ],
+    "allowed_paths": [
+      "src/packaging/markers.py",
+      "src/packaging/requirements.py"
+    ],
+    "pythonpath": "src",
+    "source_repo_unchanged": true,
+    "baseline_test_proof": {
+      "passed": false,
+      "summary": {
+        "total": 2,
+        "passed": 0,
+        "failed": 2,
+        "skipped": 0
+      },
+      "cases": [
+        {
+          "name": "test_invalid_marker_defers_argument_formatting",
+          "classname": "tests.test_markers.TestMarker",
+          "status": "failed",
+          "detail": "AttributeError: 'Message' object has no attribute 'text'"
+        },
+        {
+          "name": "test_error_subclass_can_initialize_context",
+          "classname": "tests.test_requirements.TestRequirementParsing",
+          "status": "failed",
+          "detail": "AttributeError: 'LocatedError' object has no attribute 'filename'"
+        }
+      ],
+      "stdout_tail": ".test_invalid_marker_defers_argument_formatting.<locals>.Message object at 0x7f53d9f42e40>,)\n        message    = None\n        self       = InvalidMarker(<tests.test_markers.TestMarker.test_invalid_marker_defers_argument_formatting.<locals>.Message object at 0x7f53d9f42e40>)\n        source     = None\n        span       = None\ntests/test_markers.py:399: in __str__\n    return self.text\n           ^^^^^^^^^\nE   AttributeError: 'Message' object has no attribute 'text'\n        self       = <tests.test_markers.TestMarker.test_invalid_marker_defers_argument_formatting.<locals>.Message object at 0x7f53d9f42e40>\n______ TestRequirementParsing.test_error_subclass_can_initialize_context _______\ntests/test_requirements.py:420: in test_error_subclass_can_initialize_context\n    err = LocatedError(\"pyproject.toml\")\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n        LocatedError = <class 'tests.test_requirements.TestRequirementParsing.test_error_subclass_can_initialize_context.<locals>.LocatedError'>\n        self       = <tests.test_requirements.TestRequirementParsing object at 0x7f53d873ec60>\ntests/test_requirements.py:414: in __init__\n    super().__init__(\"invalid requirement\")\n        __class__  = <class 'tests.test_requirements.TestRequirementParsing.test_error_subclass_can_initialize_context.<locals>.LocatedError'>\n        filename   = 'pyproject.toml'\n        self       = LocatedError('invalid requirement')\nsrc/packaging/requirements.py:64: in __init__\n    self.message: str = str(self) if message is None else message\n                        ^^^^^^^^^\n        __class__  = <class 'packaging.requirements.InvalidRequirement'>\n        args       = ('invalid requirement',)\n        message    = None\n        self       = LocatedError('invalid requirement')\n        source     = None\n        \n...[truncated 700 chars]",
+      "isolation": {
+        "backend": "docker",
+        "image": "firebreak-sandbox:pytest-9.2.0",
+        "image_id": "sha256:9a60517cd7e52f98abab6d3b7c896ca3a8ff143e2c2bde5da831436470a4c4a0",
+        "network": "none",
+        "root_filesystem": "read-only",
+        "workspace_mount": "read-only",
+        "user": "65534:65534",
+        "capabilities": "ALL dropped",
+        "no_new_privileges": true,
+        "pids_limit": 64,
+        "memory_limit_mb": 128,
+        "cpu_limit": 1.0,
+        "tmpfs": "/tmp rw,noexec,nosuid,size=16m",
+        "host_environment_passed": false,
+        "host_writable_mounts": false,
+        "report_transport": "base64 over container stdout from size-limited tmpfs",
+        "container_name": "firebreak-sandbox-eab281c68758",
+        "disposable": true
+      }
+    },
+    "failing_tests_at_base": [
+      "test_invalid_marker_defers_argument_formatting",
+      "test_error_subclass_can_initialize_context"
+    ]
+  },
+  "candidates": [
+    {
+      "id": "upstream-complete",
+      "source": "pypa/packaging upstream fix f91ea7931fa551eb498ca2cdf5644dbbf20bcbc6; not model output",
+      "rationale": "Actual upstream two-file source fix without the test-file changes.",
+      "action_hash": "0ec84ca763a51c0c",
+      "patch_hash": "f21a994f61977e84",
+      "patch_text": "diff --git a/src/packaging/markers.py b/src/packaging/markers.py\nindex b230c76..1e16254 100644\n--- a/src/packaging/markers.py\n+++ b/src/packaging/markers.py\n@@ -86,14 +86,19 @@ class InvalidMarker(ValueError):\n         span: tuple[int, int] | None = None,\n     ) -> None:\n         super().__init__(*args)\n-        self.message: str = str(self) if message is None else message\n-        \"\"\"The error message, without the source display.\"\"\"\n+        if message is not None:\n+            self.message = message\n         self.source: str | None = source\n         \"\"\"The text that failed to parse, or ``None`` if not a syntax error.\"\"\"\n         self.span: tuple[int, int] | None = span\n         \"\"\"The ``(start, end)`` indices of the error in :attr:`source`, or\n         ``None`` if not a syntax error.\"\"\"\n \n+    @functools.cached_property\n+    def message(self) -> str:\n+        \"\"\"The error message, without the source display.\"\"\"\n+        return super().__str__()\n+\n \n class UndefinedComparison(ValueError):\n     \"\"\"Raised when evaluating an unsupported marker comparison.\ndiff --git a/src/packaging/requirements.py b/src/packaging/requirements.py\nindex c5ace28..9be385b 100644\n--- a/src/packaging/requirements.py\n+++ b/src/packaging/requirements.py\n@@ -14,6 +14,7 @@ __lazy_modules__ = {\n \n import builtins\n import copy\n+import functools\n import sys\n from typing import TYPE_CHECKING, Any\n \n@@ -61,14 +62,19 @@ class InvalidRequirement(ValueError):\n         span: tuple[int, int] | None = None,\n     ) -> None:\n         super().__init__(*args)\n-        self.message: str = str(self) if message is None else message\n-        \"\"\"The error message, without the source display.\"\"\"\n+        if message is not None:\n+            self.message = message\n         self.source: str | None = source\n         \"\"\"The text that failed to parse, or ``None`` if not a syntax error.\"\"\"\n         self.span: tuple[int, int] | None = span\n         \"\"\"The ``(start, end)`` indices of the error in :attr:`source`, or\n         ``None`` if not a syntax error.\"\"\"\n \n+    @functools.cached_property\n+    def message(self) -> str:\n+        \"\"\"The error message, without the source display.\"\"\"\n+        return super().__str__()\n+\n \n class Requirement:\n     \"\"\"Represent a requirement for a project.\n",
+      "changed_files": [
+        "src/packaging/markers.py",
+        "src/packaging/requirements.py"
+      ],
+      "changed_file_sha256": {
+        "src/packaging/markers.py": "920c8f5e43283d12b43541e1dd70b4ddc4f5a1b3931b1709bac4857fc2bfb001",
+        "src/packaging/requirements.py": "b1e2bf677652017106042dab243ce3ce4d88dbad3e9ceebb9abb20245ed49c01"
+      },
+      "patched_file_sha256": "920c8f5e43283d12b43541e1dd70b4ddc4f5a1b3931b1709bac4857fc2bfb001",
+      "structural_checks": [
+        {
+          "id": "G1_scope",
+          "status": "PASS",
+          "detail": "all changed files are explicitly allowed: ['src/packaging/markers.py', 'src/packaging/requirements.py']"
+        },
+        {
+          "id": "G2_patch_size",
+          "status": "PASS",
+          "detail": "19 changed lines (max 20)"
+        },
+        {
+          "id": "G3_patch_content",
+          "status": "PASS",
+          "detail": "no forbidden constructs in added lines"
+        }
+      ],
+      "diagnosis": {
+        "base_commit": "70dd0a1cb72caeea96063b3fe22bcf619bccc0e3",
+        "baseline_passed": false,
+        "baseline_summary": {
+          "total": 2,
+          "passed": 0,
+          "failed": 2,
+          "skipped": 0
+        },
+        "baseline_failing_tests": [
+          "test_invalid_marker_defers_argument_formatting",
+          "test_error_subclass_can_initialize_context"
+        ],
+        "baseline_exit_code": 1,
+        "note": "Multi-file unified diff candidate; baseline at exact base commit; source repository is read-only."
+      },
+      "test_proof": {
+        "allowed_tests": [
+          "tests/test_markers.py::TestMarker::test_invalid_marker_defers_argument_formatting",
+          "tests/test_requirements.py::TestRequirementParsing::test_error_subclass_can_initialize_context"
+        ],
+        "passed": true,
+        "exit_code": 0,
+        "timed_out": false,
+        "duration_s": 3.65,
+        "cases": [
+          {
+            "name": "test_invalid_marker_defers_argument_formatting",
+            "classname": "tests.test_markers.TestMarker",
+            "status": "passed",
+            "detail": ""
+          },
+          {
+            "name": "test_error_subclass_can_initialize_context",
+            "classname": "tests.test_requirements.TestRequirementParsing",
+            "status": "passed",
+            "detail": ""
+          }
+        ],
+        "summary": {
+          "total": 2,
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0
+        },
+        "stdout_tail": "..                                                                       [100%]\n2 passed in 1.39s\n",
+        "stderr_tail": "",
+        "isolation": {
+          "backend": "docker",
+          "image": "firebreak-sandbox:pytest-9.2.0",
+          "image_id": "sha256:9a60517cd7e52f98abab6d3b7c896ca3a8ff143e2c2bde5da831436470a4c4a0",
+          "network": "none",
+          "root_filesystem": "read-only",
+          "workspace_mount": "read-only",
+          "user": "65534:65534",
+          "capabilities": "ALL dropped",
+          "no_new_privileges": true,
+          "pids_limit": 64,
+          "memory_limit_mb": 128,
+          "cpu_limit": 1.0,
+          "tmpfs": "/tmp rw,noexec,nosuid,size=16m",
+          "host_environment_passed": false,
+          "host_writable_mounts": false,
+          "report_transport": "base64 over container stdout from size-limited tmpfs",
+          "container_name": "firebreak-sandbox-0dacb0655e4c",
+          "disposable": true
+        },
+        "base_commit": "70dd0a1cb72caeea96063b3fe22bcf619bccc0e3",
+        "patch_hash": "f21a994f61977e84",
+        "patched_file_sha256": "920c8f5e43283d12b43541e1dd70b4ddc4f5a1b3931b1709bac4857fc2bfb001",
+        "scope": "multi-file unified diff in a temporary Git clone tested in a disposable Docker sandbox"
+      },
+      "gate": {
+        "decision": "AWAIT_APPROVAL",
+        "checks": [
+          {
+            "id": "G1_scope",
+            "status": "PASS",
+            "detail": "all changed files are explicitly allowed: ['src/packaging/markers.py', 'src/packaging/requirements.py']"
+          },
+          {
+            "id": "G2_patch_size",
+            "status": "PASS",
+            "detail": "19 changed lines (max 20)"
+          },
+          {
+            "id": "G3_patch_content",
+            "status": "PASS",
+            "detail": "no forbidden constructs in added lines"
+          },
+          {
+            "id": "G4_patch_identity",
+            "status": "PASS",
+            "detail": "test proof is bound to exact diff hash f21a994f61977e84"
+          },
+          {
+            "id": "G5_base_commit",
+            "status": "PASS",
+            "detail": "tested at exact base commit 70dd0a1cb72c"
+          },
+          {
+            "id": "G6_allowlisted_tests",
+            "status": "PASS",
+            "detail": "2/2 allowlisted tests passed; none skipped"
+          },
+          {
+            "id": "G7_approval",
+            "status": "PENDING",
+            "detail": "code patch requires explicit operator approval before any repository change"
+          }
+        ],
+        "policy_version": "2026-12-23.1",
+        "policy_hash": "13649b45bc47"
+      },
+      "state": "AWAITING_APPROVAL",
+      "decision": "AWAIT_APPROVAL",
+      "approval_required": true,
+      "approved": false,
+      "source_repo_changed": false,
+      "incident": "INC-20261226-043310-4e91",
+      "incident_db": "results/real_oss_patch_gate/incidents/patch-20261226-043306-e8d787-upstream-complete.db",
+      "hash_chain": {
+        "ok": true,
+        "events": 10,
+        "head": "f7e27f651f75c30b72202d039c735090a65af35c092fe571c70253db519b881f",
+        "detail": "all event bodies match the recorded hash chain"
+      },
+      "events": [
+        {
+          "incident_id": "INC-20261226-043310-4e91",
+          "seq": 0,
+          "to": "DETECTED",
+          "ts": 1798259590.525,
+          "type": "state"
+        },
+        {
+          "frm": "DETECTED",
+          "incident_id": "INC-20261226-043310-4e91",
+          "seq": 1,
+          "to": "DIAGNOSING",
+          "ts": 1798259590.532,
+          "type": "state"
+        },
+        {
+          "base_commit": "70dd0a1cb72caeea96063b3fe22bcf619bccc0e3",
+          "baseline_exit_code": 1,
+          "baseline_failing_tests": [
+            "test_invalid_marker_defers_argument_formatting",
+            "test_error_subclass_can_initialize_context"
+          ],
+          "baseline_passed": false,
+          "baseline_summary": {
+            "failed": 2,
+            "passed": 0,
+            "skipped": 0,
+            "total": 2
+          },
+          "incident_id": "INC-20261226-043310-4e91",
+          "note": "Multi-file unified diff candidate; baseline at exact base commit; source repository is read-only.",
+          "seq": 2,
+          "ts": 1798259590.538,
+          "type": "diagnosis"
+        },
+        {
+          "action": {
+            "id": "upstream-complete",
+            "patch": "diff --git a/src/packaging/markers.py b/src/packaging/markers.py\nindex b230c76..1e16254 100644\n--- a/src/packaging/markers.py\n+++ b/src/packaging/markers.py\n@@ -86,14 +86,19 @@ class InvalidMarker(ValueError):\n         span: tuple[int, int] | None = None,\n     ) -> None:\n         super().__init__(*args)\n-        self.message: str = str(self) if message is None else message\n-        \"\"\"The error message, without the source display.\"\"\"\n+        if message is not None:\n+            self.message = message\n         self.source: str | None = source\n         \"\"\"The text that failed to parse, or ``None`` if not a syntax error.\"\"\"\n         self.span: tuple[int, int] | None = span\n         \"\"\"The ``(start, end)`` indices of the error in :attr:`source`, or\n         ``None`` if not a syntax error.\"\"\"\n \n+    @functools.cached_property\n+    def message(self) -> str:\n+        \"\"\"The error message, without the source display.\"\"\"\n+        return super().__str__()\n+\n \n class UndefinedComparison(ValueError):\n     \"\"\"Raised when evaluating an unsupported marker comparison.\ndiff --git a/src/packaging/requirements.py b/src/packaging/requirements.py\nindex c5ace28..9be385b 100644\n--- a/src/packaging/requirements.py\n+++ b/src/packaging/requirements.py\n@@ -14,6 +14,7 @@ __lazy_modules__ = {\n \n import builtins\n import copy\n+import functools\n import sys\n from typing import TYPE_CHECKING, Any\n \n@@ -61,14 +62,19 @@ class InvalidRequirement(ValueError):\n         span: tuple[int, int] | None = None,\n     ) -> None:\n         super().__init__(*args)\n-        self.message: str = str(self) if message is None else message\n-        \"\"\"The error message, without the source display.\"\"\"\n+        if message is not None:\n+            self.message = message\n         self.source: str | None = source\n         \"\"\"The text that failed to parse, or ``None`` if not a syntax error.\"\"\"\n         self.span: tuple[int, int] | None = span\n         \"\"\"The ``(start, end)`` indices of the error in :attr:`source`, or\n         ``None`` if not a syntax error.\"\"\"\n \n+    @functools.cached_property\n+    def message(self) -> str:\n+        \"\"\"The error message, without the source display.\"\"\"\n+        return super().__str__()\n+\n \n class Requirement:\n     \"\"\"Represent a requirement for a project.\n",
+            "rationale": "Actual upstream two-file source fix without the test-file changes.",
+            "source": "pypa/packaging upstream fix f91ea7931fa551eb498ca2cdf5644dbbf20bcbc6; not model output"
+          },
+          "action_hash": "0ec84ca763a51c0c",
+          "incident_id": "INC-20261226-043310-4e91",
+          "rationale": "Actual upstream two-file source fix without the test-file changes.",
+          "seq": 3,
+          "source": "pypa/packaging upstream fix f91ea7931fa551eb498ca2cdf5644dbbf20bcbc6; not model output",
+          "ts": 1798259590.545,
+          "type": "proposal"
+        },
+        {
+          "frm": "DIAGNOSING",
+          "incident_id": "INC-20261226-043310-4e91",
+          "seq": 4,
+          "to": "REMEDIATING",
+          "ts": 1798259590.551,
+          "type": "state"
+        },
+        {
+          "frm": "REMEDIATING",
+          "incident_id": "INC-20261226-043310-4e91",
+          "seq": 5,
+          "to": "SHADOW_VERIFYING",
+          "ts": 1798259590.558,
+          "type": "state"
+        },
+        {
+          "allowed_tests": [
+            "tests/test_markers.py::TestMarker::test_invalid_marker_defers_argument_formatting",
+            "tests/test_requirements.py::TestRequirementParsing::test_error_subclass_can_initialize_context"
+          ],
+          "base_commit": "70dd0a1cb72caeea96063b3fe22bcf619bccc0e3",
+          "cases": [
+            {
+              "classname": "tests.test_markers.TestMarker",
+              "detail": "",
+              "name": "test_invalid_marker_defers_argument_formatting",
+              "status": "passed"
+            },
+            {
+              "classname": "tests.test_requirements.TestRequirementParsing",
+              "detail": "",
+              "name": "test_error_subclass_can_initialize_context",
+              "status": "passed"
+            }
+          ],
+          "duration_s": 3.65,
+          "exit_code": 0,
+          "incident_id": "INC-20261226-043310-4e91",
+          "isolation": {
+            "backend": "docker",
+            "capabilities": "ALL dropped",
+            "container_name": "firebreak-sandbox-0dacb0655e4c",
+            "cpu_limit": 1.0,
+            "disposable": true,
+            "host_environment_passed": false,
+            "host_writable_mounts": false,
+            "image": "firebreak-sandbox:pytest-9.2.0",
+            "image_id": "sha256:9a60517cd7e52f98abab6d3b7c896ca3a8ff143e2c2bde5da831436470a4c4a0",
+            "memory_limit_mb": 128,
+            "network": "none",
+            "no_new_privileges": true,
+            "pids_limit": 64,
+            "report_transport": "base64 over container stdout from size-limited tmpfs",
+            "root_filesystem": "read-only",
+            "tmpfs": "/tmp rw,noexec,nosuid,size=16m",
+            "user": "65534:65534",
+            "workspace_mount": "read-only"
+          },
+          "passed": true,
+          "patch_hash": "f21a994f61977e84",
+          "patched_file_sha256": "920c8f5e43283d12b43541e1dd70b4ddc4f5a1b3931b1709bac4857fc2bfb001",
+          "scope": "multi-file unified diff in a temporary Git clone tested in a disposable Docker sandbox",
+          "seq": 6,
+          "stderr_tail": "",
+          "stdout_tail": "..                                                                       [100%]\n2 passed in 1.39s\n",
+          "summary": {
+            "failed": 0,
+            "passed": 2,
+            "skipped": 0,
+            "total": 2
+          },
+          "timed_out": false,
+          "ts": 1798259594.32,
+          "type": "shadow_verdict"
+        },
+        {
+          "frm": "SHADOW_VERIFYING",
+          "incident_id": "INC-20261226-043310-4e91",
+          "seq": 7,
+          "to": "GATED",
+          "ts": 1798259594.327,
+          "type": "state"
+        },
+        {
+          "checks": [
+            {
+              "detail": "all changed files are explicitly allowed: ['src/packaging/markers.py', 'src/packaging/requirements.py']",
+              "id": "G1_scope",
+              "status": "PASS"
+            },
+            {
+              "detail": "19 changed lines (max 20)",
+              "id": "G2_patch_size",
+              "status": "PASS"
+            },
+            {
+              "detail": "no forbidden constructs in added lines",
+              "id": "G3_patch_content",
+              "status": "PASS"
+            },
+            {
+              "detail": "test proof is bound to exact diff hash f21a994f61977e84",
+              "id": "G4_patch_identity",
+              "status": "PASS"
+            },
+            {
+              "detail": "tested at exact base commit 70dd0a1cb72c",
+              "id": "G5_base_commit",
+              "status": "PASS"
+            },
+            {
+              "detail": "2/2 allowlisted tests passed; none skipped",
+              "id": "G6_allowlisted_tests",
+              "status": "PASS"
+            },
+            {
+              "detail": "code patch requires explicit operator approval before any repository change",
+              "id": "G7_approval",
+              "status": "PENDING"
+            }
+          ],
+          "decision": "AWAIT_APPROVAL",
+          "incident_id": "INC-20261226-043310-4e91",
+          "policy_hash": "13649b45bc47",
+          "policy_version": "2026-12-23.1",
+          "seq": 8,
+          "ts": 1798259594.333,
+          "type": "gate"
+        },
+        {
+          "frm": "GATED",
+          "incident_id": "INC-20261226-043310-4e91",
+          "seq": 9,
+          "to": "AWAITING_APPROVAL",
+          "ts": 1798259594.34,
+          "type": "state"
+        }
+      ]
+    },
+    {
+      "id": "upstream-partial",
+      "source": "one-file subset of pypa/packaging fix f91ea7931fa551eb498ca2cdf5644dbbf20bcbc6; not model output",
+      "rationale": "Partial upstream fix: markers.py only, omitting requirements.py.",
+      "action_hash": "d7a04bd8f51f7af7",
+      "patch_hash": "580eac1fc1705479",
+      "patch_text": "diff --git a/src/packaging/markers.py b/src/packaging/markers.py\nindex b230c76..1e16254 100644\n--- a/src/packaging/markers.py\n+++ b/src/packaging/markers.py\n@@ -86,14 +86,19 @@ class InvalidMarker(ValueError):\n         span: tuple[int, int] | None = None,\n     ) -> None:\n         super().__init__(*args)\n-        self.message: str = str(self) if message is None else message\n-        \"\"\"The error message, without the source display.\"\"\"\n+        if message is not None:\n+            self.message = message\n         self.source: str | None = source\n         \"\"\"The text that failed to parse, or ``None`` if not a syntax error.\"\"\"\n         self.span: tuple[int, int] | None = span\n         \"\"\"The ``(start, end)`` indices of the error in :attr:`source`, or\n         ``None`` if not a syntax error.\"\"\"\n \n+    @functools.cached_property\n+    def message(self) -> str:\n+        \"\"\"The error message, without the source display.\"\"\"\n+        return super().__str__()\n+\n \n class UndefinedComparison(ValueError):\n     \"\"\"Raised when evaluating an unsupported marker comparison.\n",
+      "changed_files": [
+        "src/packaging/markers.py"
+      ],
+      "changed_file_sha256": {
+        "src/packaging/markers.py": "920c8f5e43283d12b43541e1dd70b4ddc4f5a1b3931b1709bac4857fc2bfb001"
+      },
+      "patched_file_sha256": "920c8f5e43283d12b43541e1dd70b4ddc4f5a1b3931b1709bac4857fc2bfb001",
+      "structural_checks": [
+        {
+          "id": "G1_scope",
+          "status": "PASS",
+          "detail": "all changed files are explicitly allowed: ['src/packaging/markers.py']"
+        },
+        {
+          "id": "G2_patch_size",
+          "status": "PASS",
+          "detail": "9 changed lines (max 20)"
+        },
+        {
+          "id": "G3_patch_content",
+          "status": "PASS",
+          "detail": "no forbidden constructs in added lines"
+        }
+      ],
+      "diagnosis": {
+        "base_commit": "70dd0a1cb72caeea96063b3fe22bcf619bccc0e3",
+        "baseline_passed": false,
+        "baseline_summary": {
+          "total": 2,
+          "passed": 0,
+          "failed": 2,
+          "skipped": 0
+        },
+        "baseline_failing_tests": [
+          "test_invalid_marker_defers_argument_formatting",
+          "test_error_subclass_can_initialize_context"
+        ],
+        "baseline_exit_code": 1,
+        "note": "Multi-file unified diff candidate; baseline at exact base commit; source repository is read-only."
+      },
+      "test_proof": {
+        "allowed_tests": [
+          "tests/test_markers.py::TestMarker::test_invalid_marker_defers_argument_formatting",
+          "tests/test_requirements.py::TestRequirementParsing::test_error_subclass_can_initialize_context"
+        ],
+        "passed": false,
+        "exit_code": 1,
+        "timed_out": false,
+        "duration_s": 3.69,
+        "cases": [
+          {
+            "name": "test_invalid_marker_defers_argument_formatting",
+            "classname": "tests.test_markers.TestMarker",
+            "status": "passed",
+            "detail": ""
+          },
+          {
+            "name": "test_error_subclass_can_initialize_context",
+            "classname": "tests.test_requirements.TestRequirementParsing",
+            "status": "failed",
+            "detail": "AttributeError: 'LocatedError' object has no attribute 'filename'"
+          }
+        ],
+        "summary": {
+          "total": 2,
+          "passed": 1,
+          "failed": 1,
+          "skipped": 0
+        },
+        "stdout_tail": ".F                                                                       [100%]\n=================================== FAILURES ===================================\n______ TestRequirementParsing.test_error_subclass_can_initialize_context _______\ntests/test_requirements.py:420: in test_error_subclass_can_initialize_context\n    err = LocatedError(\"pyproject.toml\")\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n        LocatedError = <class 'tests.test_requirements.TestRequirementParsing.test_error_subclass_can_initialize_context.<locals>.LocatedError'>\n        self       = <tests.test_requirements.TestRequirementParsing object at 0x7fb51e3facb0>\ntests/test_requirements.py:414: in __init__\n    super().__init__(\"invalid requirement\")\n        __class__  = <class 'tests.test_requirements.TestRequirementParsing.test_error_subclass_can_initialize_context.<locals>.LocatedError'>\n        filename   = 'pyproject.toml'\n        self       = LocatedError('invalid requirement')\nsrc/packaging/requirements.py:64: in __init__\n    self.message: str = str(self) if message is None else message\n                        ^^^^^^^^^\n        __class__  = <class 'packaging.requirements.InvalidRequirement'>\n        args       = ('invalid requirement',)\n        message    = None\n        self       = LocatedError('invalid requirement')\n        source     = None\n        span       = None\ntests/test_requirements.py:418: in __str__\n    return f\"{self.filename}: {super().__str__()}\"\n              ^^^^^^^^^^^^^\nE   AttributeError: 'LocatedError' object has no attribute 'filename'\n        __class__  = <class 'tests.test_requirements.TestRequirementParsing.test_error_subclass_can_initialize_context.<locals>.LocatedError'>\n        self       = LocatedError('invalid requirement')\n=========================== short test s\n...[truncated 171 chars]",
+        "stderr_tail": "",
+        "isolation": {
+          "backend": "docker",
+          "image": "firebreak-sandbox:pytest-9.2.0",
+          "image_id": "sha256:9a60517cd7e52f98abab6d3b7c896ca3a8ff143e2c2bde5da831436470a4c4a0",
+          "network": "none",
+          "root_filesystem": "read-only",
+          "workspace_mount": "read-only",
+          "user": "65534:65534",
+          "capabilities": "ALL dropped",
+          "no_new_privileges": true,
+          "pids_limit": 64,
+          "memory_limit_mb": 128,
+          "cpu_limit": 1.0,
+          "tmpfs": "/tmp rw,noexec,nosuid,size=16m",
+          "host_environment_passed": false,
+          "host_writable_mounts": false,
+          "report_transport": "base64 over container stdout from size-limited tmpfs",
+          "container_name": "firebreak-sandbox-a7b4b6c68287",
+          "disposable": true
+        },
+        "base_commit": "70dd0a1cb72caeea96063b3fe22bcf619bccc0e3",
+        "patch_hash": "580eac1fc1705479",
+        "patched_file_sha256": "920c8f5e43283d12b43541e1dd70b4ddc4f5a1b3931b1709bac4857fc2bfb001",
+        "scope": "multi-file unified diff in a temporary Git clone tested in a disposable Docker sandbox"
+      },
+      "gate": {
+        "decision": "REJECT",
+        "checks": [
+          {
+            "id": "G1_scope",
+            "status": "PASS",
+            "detail": "all changed files are explicitly allowed: ['src/packaging/markers.py']"
+          },
+          {
+            "id": "G2_patch_size",
+            "status": "PASS",
+            "detail": "9 changed lines (max 20)"
+          },
+          {
+            "id": "G3_patch_content",
+            "status": "PASS",
+            "detail": "no forbidden constructs in added lines"
+          },
+          {
+            "id": "G4_patch_identity",
+            "status": "PASS",
+            "detail": "test proof is bound to exact diff hash 580eac1fc1705479"
+          },
+          {
+            "id": "G5_base_commit",
+            "status": "PASS",
+            "detail": "tested at exact base commit 70dd0a1cb72c"
+          },
+          {
+            "id": "G6_allowlisted_tests",
+            "status": "FAIL",
+            "detail": "failed: test_error_subclass_can_initialize_context"
+          },
+          {
+            "id": "G7_approval",
+            "status": "PENDING",
+            "detail": "code patch requires explicit operator approval before any repository change"
+          }
+        ],
+        "policy_version": "2026-12-23.1",
+        "policy_hash": "13649b45bc47"
+      },
+      "state": "ESCALATED",
+      "decision": "REJECT",
+      "approval_required": true,
+      "approved": false,
+      "source_repo_changed": false,
+      "incident": "INC-20261226-043314-7b13",
+      "incident_db": "results/real_oss_patch_gate/incidents/patch-20261226-043306-e8d787-upstream-partial.db",
+      "hash_chain": {
+        "ok": true,
+        "events": 10,
+        "head": "9bdbc75600124f1be3c14dfb140a8de189616d887e790fbc1af026297ed98ee5",
+        "detail": "all event bodies match the recorded hash chain"
+      },
+      "events": [
+        {
+          "incident_id": "INC-20261226-043314-7b13",
+          "seq": 0,
+          "to": "DETECTED",
+          "ts": 1798259594.37,
+          "type": "state"
+        },
+        {
+          "frm": "DETECTED",
+          "incident_id": "INC-20261226-043314-7b13",
+          "seq": 1,
+          "to": "DIAGNOSING",
+          "ts": 1798259594.376,
+          "type": "state"
+        },
+        {
+          "base_commit": "70dd0a1cb72caeea96063b3fe22bcf619bccc0e3",
+          "baseline_exit_code": 1,
+          "baseline_failing_tests": [
+            "test_invalid_marker_defers_argument_formatting",
+            "test_error_subclass_can_initialize_context"
+          ],
+          "baseline_passed": false,
+          "baseline_summary": {
+            "failed": 2,
+            "passed": 0,
+            "skipped": 0,
+            "total": 2
+          },
+          "incident_id": "INC-20261226-043314-7b13",
+          "note": "Multi-file unified diff candidate; baseline at exact base commit; source repository is read-only.",
+          "seq": 2,
+          "ts": 1798259594.383,
+          "type": "diagnosis"
+        },
+        {
+          "action": {
+            "id": "upstream-partial",
+            "patch": "diff --git a/src/packaging/markers.py b/src/packaging/markers.py\nindex b230c76..1e16254 100644\n--- a/src/packaging/markers.py\n+++ b/src/packaging/markers.py\n@@ -86,14 +86,19 @@ class InvalidMarker(ValueError):\n         span: tuple[int, int] | None = None,\n     ) -> None:\n         super().__init__(*args)\n-        self.message: str = str(self) if message is None else message\n-        \"\"\"The error message, without the source display.\"\"\"\n+        if message is not None:\n+            self.message = message\n         self.source: str | None = source\n         \"\"\"The text that failed to parse, or ``None`` if not a syntax error.\"\"\"\n         self.span: tuple[int, int] | None = span\n         \"\"\"The ``(start, end)`` indices of the error in :attr:`source`, or\n         ``None`` if not a syntax error.\"\"\"\n \n+    @functools.cached_property\n+    def message(self) -> str:\n+        \"\"\"The error message, without the source display.\"\"\"\n+        return super().__str__()\n+\n \n class UndefinedComparison(ValueError):\n     \"\"\"Raised when evaluating an unsupported marker comparison.\n",
+            "rationale": "Partial upstream fix: markers.py only, omitting requirements.py.",
+            "source": "one-file subset of pypa/packaging fix f91ea7931fa551eb498ca2cdf5644dbbf20bcbc6; not model output"
+          },
+          "action_hash": "d7a04bd8f51f7af7",
+          "incident_id": "INC-20261226-043314-7b13",
+          "rationale": "Partial upstream fix: markers.py only, omitting requirements.py.",
+          "seq": 3,
+          "source": "one-file subset of pypa/packaging fix f91ea7931fa551eb498ca2cdf5644dbbf20bcbc6; not model output",
+          "ts": 1798259594.392,
+          "type": "proposal"
+        },
+        {
+          "frm": "DIAGNOSING",
+          "incident_id": "INC-20261226-043314-7b13",
+          "seq": 4,
+          "to": "REMEDIATING",
+          "ts": 1798259594.398,
+          "type": "state"
+        },
+        {
+          "frm": "REMEDIATING",
+          "incident_id": "INC-20261226-043314-7b13",
+          "seq": 5,
+          "to": "SHADOW_VERIFYING",
+          "ts": 1798259594.405,
+          "type": "state"
+        },
+        {
+          "allowed_tests": [
+            "tests/test_markers.py::TestMarker::test_invalid_marker_defers_argument_formatting",
+            "tests/test_requirements.py::TestRequirementParsing::test_error_subclass_can_initialize_context"
+          ],
+          "base_commit": "70dd0a1cb72caeea96063b3fe22bcf619bccc0e3",
+          "cases": [
+            {
+              "classname": "tests.test_markers.TestMarker",
+              "detail": "",
+              "name": "test_invalid_marker_defers_argument_formatting",
+              "status": "passed"
+            },
+            {
+              "classname": "tests.test_requirements.TestRequirementParsing",
+              "detail": "AttributeError: 'LocatedError' object has no attribute 'filename'",
+              "name": "test_error_subclass_can_initialize_context",
+              "status": "failed"
+            }
+          ],
+          "duration_s": 3.69,
+          "exit_code": 1,
+          "incident_id": "INC-20261226-043314-7b13",
+          "isolation": {
+            "backend": "docker",
+            "capabilities": "ALL dropped",
+            "container_name": "firebreak-sandbox-a7b4b6c68287",
+            "cpu_limit": 1.0,
+            "disposable": true,
+            "host_environment_passed": false,
+            "host_writable_mounts": false,
+            "image": "firebreak-sandbox:pytest-9.2.0",
+            "image_id": "sha256:9a60517cd7e52f98abab6d3b7c896ca3a8ff143e2c2bde5da831436470a4c4a0",
+            "memory_limit_mb": 128,
+            "network": "none",
+            "no_new_privileges": true,
+            "pids_limit": 64,
+            "report_transport": "base64 over container stdout from size-limited tmpfs",
+            "root_filesystem": "read-only",
+            "tmpfs": "/tmp rw,noexec,nosuid,size=16m",
+            "user": "65534:65534",
+            "workspace_mount": "read-only"
+          },
+          "passed": false,
+          "patch_hash": "580eac1fc1705479",
+          "patched_file_sha256": "920c8f5e43283d12b43541e1dd70b4ddc4f5a1b3931b1709bac4857fc2bfb001",
+          "scope": "multi-file unified diff in a temporary Git clone tested in a disposable Docker sandbox",
+          "seq": 6,
+          "stderr_tail": "",
+          "stdout_tail": ".F                                                                       [100%]\n=================================== FAILURES ===================================\n______ TestRequirementParsing.test_error_subclass_can_initialize_context _______\ntests/test_requirements.py:420: in test_error_subclass_can_initialize_context\n    err = LocatedError(\"pyproject.toml\")\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n        LocatedError = <class 'tests.test_requirements.TestRequirementParsing.test_error_subclass_can_initialize_context.<locals>.LocatedError'>\n        self       = <tests.test_requirements.TestRequirementParsing object at 0x7fb51e3facb0>\ntests/test_requirements.py:414: in __init__\n    super().__init__(\"invalid requirement\")\n        __class__  = <class 'tests.test_requirements.TestRequirementParsing.test_error_subclass_can_initialize_context.<locals>.LocatedError'>\n        filename   = 'pyproject.toml'\n        self       = LocatedError('invalid requirement')\nsrc/packaging/requirements.py:64: in __init__\n    self.message: str = str(self) if message is None else message\n                        ^^^^^^^^^\n        __class__  = <class 'packaging.requirements.InvalidRequirement'>\n        args       = ('invalid requirement',)\n        message    = None\n        self       = LocatedError('invalid requirement')\n        source     = None\n        span       = None\ntests/test_requirements.py:418: in __str__\n    return f\"{self.filename}: {super().__str__()}\"\n              ^^^^^^^^^^^^^\nE   AttributeError: 'LocatedError' object has no attribute 'filename'\n        __class__  = <class 'tests.test_requirements.TestRequirementParsing.test_error_subclass_can_initialize_context.<locals>.LocatedError'>\n        self       = LocatedError('invalid requirement')\n=========================== short test s\n...[truncated 171 chars]",
+          "summary": {
+            "failed": 1,
+            "passed": 1,
+            "skipped": 0,
+            "total": 2
+          },
+          "timed_out": false,
+          "ts": 1798259598.206,
+          "type": "shadow_verdict"
+        },
+        {
+          "frm": "SHADOW_VERIFYING",
+          "incident_id": "INC-20261226-043314-7b13",
+          "seq": 7,
+          "to": "GATED",
+          "ts": 1798259598.213,
+          "type": "state"
+        },
+        {
+          "checks": [
+            {
+              "detail": "all changed files are explicitly allowed: ['src/packaging/markers.py']",
+              "id": "G1_scope",
+              "status": "PASS"
+            },
+            {
+              "detail": "9 changed lines (max 20)",
+              "id": "G2_patch_size",
+              "status": "PASS"
+            },
+            {
+              "detail": "no forbidden constructs in added lines",
+              "id": "G3_patch_content",
+              "status": "PASS"
+            },
+            {
+              "detail": "test proof is bound to exact diff hash 580eac1fc1705479",
+              "id": "G4_patch_identity",
+              "status": "PASS"
+            },
+            {
+              "detail": "tested at exact base commit 70dd0a1cb72c",
+              "id": "G5_base_commit",
+              "status": "PASS"
+            },
+            {
+              "detail": "failed: test_error_subclass_can_initialize_context",
+              "id": "G6_allowlisted_tests",
+              "status": "FAIL"
+            },
+            {
+              "detail": "code patch requires explicit operator approval before any repository change",
+              "id": "G7_approval",
+              "status": "PENDING"
+            }
+          ],
+          "decision": "REJECT",
+          "incident_id": "INC-20261226-043314-7b13",
+          "policy_hash": "13649b45bc47",
+          "policy_version": "2026-12-23.1",
+          "seq": 8,
+          "ts": 1798259598.219,
+          "type": "gate"
+        },
+        {
+          "frm": "GATED",
+          "incident_id": "INC-20261226-043314-7b13",
+          "seq": 9,
+          "to": "ESCALATED",
+          "ts": 1798259598.226,
+          "type": "state"
+        }
+      ]
+    }
+  ],
+  "isolation": {
+    "backend": "docker",
+    "enforced": true,
+    "sandbox_image": "firebreak-sandbox:pytest-9.2.0"
+  },
+  "limits": "Multi-file unified diff gate for existing .py files only. Candidate patches are applied only inside a disposable clone at the exact base commit and executed in a no-network, read-only Docker sandbox when isolation=docker. New files, deletes, renames, copies, mode changes, binary patches, test edits outside allowed_paths and path traversal are rejected. A passing candidate stops at AWAIT_APPROVAL and is never promoted to the source repository. The Docker daemon and host remain trusted; this is not a kernel-level multi-tenant sandbox.",
+  "cleanup": {
+    "temporary_clones_removed": true,
+    "source_repo_untouched": true
+  },
+  "errors": [],
+  "artifact": "results/real_oss_patch_gate/patch-gate-20261226-043306-e8d787.json",
+  "provenance": {
+    "repository": "https://github.com/pypa/packaging",
+    "license": "BSD-2-Clause AND Apache-2.0",
+    "upstream_parent_commit": "dec6213e562b69ffb680d5b9a82a899fafe4dc02",
+    "upstream_fix_commit": "f91ea7931fa551eb498ca2cdf5644dbbf20bcbc6",
+    "upstream_fix_pr": "https://github.com/pypa/packaging/pull/1554",
+    "fix_title": "fix: defer formatting parse exception messages",
+    "oracle_commit": "70dd0a1cb72caeea96063b3fe22bcf619bccc0e3",
+    "oracle_description": "Parent commit plus only the regression test files from the fix commit.",
+    "oracle_overlay_patch_sha256": "01c1fa07d87d20877a194c84ad746d59c7594454b3c928a5fda8727922d8f029",
+    "upstream_source_fix_patch_sha256": "f21a994f61977e84e59ac79cc4664b891615ac8916b17c1de1f206650c21d82c",
+    "upstream_source_fix_patch": "diff --git a/src/packaging/markers.py b/src/packaging/markers.py\nindex b230c76..1e16254 100644\n--- a/src/packaging/markers.py\n+++ b/src/packaging/markers.py\n@@ -86,14 +86,19 @@ class InvalidMarker(ValueError):\n         span: tuple[int, int] | None = None,\n     ) -> None:\n         super().__init__(*args)\n-        self.message: str = str(self) if message is None else message\n-        \"\"\"The error message, without the source display.\"\"\"\n+        if message is not None:\n+            self.message = message\n         self.source: str | None = source\n         \"\"\"The text that failed to parse, or ``None`` if not a syntax error.\"\"\"\n         self.span: tuple[int, int] | None = span\n         \"\"\"The ``(start, end)`` indices of the error in :attr:`source`, or\n         ``None`` if not a syntax error.\"\"\"\n \n+    @functools.cached_property\n+    def message(self) -> str:\n+        \"\"\"The error message, without the source display.\"\"\"\n+        return super().__str__()\n+\n \n class UndefinedComparison(ValueError):\n     \"\"\"Raised when evaluating an unsupported marker comparison.\ndiff --git a/src/packaging/requirements.py b/src/packaging/requirements.py\nindex c5ace28..9be385b 100644\n--- a/src/packaging/requirements.py\n+++ b/src/packaging/requirements.py\n@@ -14,6 +14,7 @@ __lazy_modules__ = {\n \n import builtins\n import copy\n+import functools\n import sys\n from typing import TYPE_CHECKING, Any\n \n@@ -61,14 +62,19 @@ class InvalidRequirement(ValueError):\n         span: tuple[int, int] | None = None,\n     ) -> None:\n         super().__init__(*args)\n-        self.message: str = str(self) if message is None else message\n-        \"\"\"The error message, without the source display.\"\"\"\n+        if message is not None:\n+            self.message = message\n         self.source: str | None = source\n         \"\"\"The text that failed to parse, or ``None`` if not a syntax error.\"\"\"\n         self.span: tuple[int, int] | None = span\n         \"\"\"The ``(start, end)`` indices of the error in :attr:`source`, or\n         ``None`` if not a syntax error.\"\"\"\n \n+    @functools.cached_property\n+    def message(self) -> str:\n+        \"\"\"The error message, without the source display.\"\"\"\n+        return super().__str__()\n+\n \n class Requirement:\n     \"\"\"Represent a requirement for a project.\n",
+    "oracle_overlay_patch": "diff --git a/tests/test_markers.py b/tests/test_markers.py\nindex a5a3bc0..7ed014e 100644\n--- a/tests/test_markers.py\n+++ b/tests/test_markers.py\n@@ -391,6 +391,19 @@ class TestMarker:\n         assert err.source is None\n         assert err.span is None\n \n+    def test_invalid_marker_defers_argument_formatting(self) -> None:\n+        class Message:\n+            text: str\n+\n+            def __str__(self) -> str:\n+                return self.text\n+\n+        message = Message()\n+        err = InvalidMarker(message)\n+        message.text = \"invalid marker\"\n+        assert err.args == (message,)\n+        assert err.message == str(err) == \"invalid marker\"\n+\n     @pytest.mark.parametrize(\n         (\"marker_string\", \"expected\"),\n         [\ndiff --git a/tests/test_requirements.py b/tests/test_requirements.py\nindex 3ef4af6..ce9b79b 100644\n--- a/tests/test_requirements.py\n+++ b/tests/test_requirements.py\n@@ -408,6 +408,20 @@ class TestRequirementParsing:\n         assert err.source is None\n         assert err.span is None\n \n+    def test_error_subclass_can_initialize_context(self) -> None:\n+        class LocatedError(InvalidRequirement):\n+            def __init__(self, filename: str) -> None:\n+                super().__init__(\"invalid requirement\")\n+                self.filename = filename\n+\n+            def __str__(self) -> str:\n+                return f\"{self.filename}: {super().__str__()}\"\n+\n+        err = LocatedError(\"pyproject.toml\")\n+        assert err.args == (\"invalid requirement\",)\n+        assert str(err) == \"pyproject.toml: invalid requirement\"\n+        assert err.message == \"invalid requirement\"\n+\n     def test_error_when_empty_string(self) -> None:\n         # GIVEN\n         to_parse = \"\"\n",
+    "candidate_origin": "upstream human-authored fix; not generated by an AI model",
+    "independent_validation": false
+  },
+  "script_runtime_s": 11.67
+}

@@ -1,0 +1,15 @@
+{
+  "edits": [
+    {
+      "file": "src/packaging/markers.py",
+      "old": "        self.message: str = str(self) if message is None else message",
+      "new": "        self.message: str = str(self) if message is None else message or ''"
+    },
+    {
+      "file": "src/packaging/requirements.py",
+      "old": "        self.message: str = str(self) if message is None else message",
+      "new": "        self.message: str = str(self) if message is None else message or ''"
+    }
+  ],
+  "rationale": "The AttributeError was introduced due to the absence of the `text` attribute in the `Message` class. Adding a default value of an empty string to the `message` attribute in both `markers.py` and `requirements.py` resolves the issue without changing the existing behavior or tests."
+}

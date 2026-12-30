@@ -1,0 +1,2767 @@
+{
+  "status": "validated",
+  "error": null,
+  "candidate": {
+    "id": "bp-metadata_utf8_charset-a1",
+    "source": "Big Pickle via OpenCode (opencode/big-pickle); Mission 12 trial attempt 1",
+    "rationale": "Root cause: charset validation compared the parsed parameter value to \"UTF-8\" with case-sensitive equality, so valid RFC-compliant spellings like \"utf-8\"/\"Utf-8\" were rejected. Fix: compare case-insensitively (charset.upper()) while keeping the allowed charset restricted to UTF-8 and preserving the original value/error behavior.",
+    "action_hash": "d1a905ab78639605",
+    "patch_hash": "f6f1889766384a92",
+    "patch_text": "diff --git a/src/packaging/metadata.py b/src/packaging/metadata.py\nindex e602f1a..e10421e 100644\n--- a/src/packaging/metadata.py\n+++ b/src/packaging/metadata.py\n@@ -668,7 +668,7 @@ class _Validator(Generic[T]):\n             raise self._invalid_metadata(invalid_msg)\n \n         charset = parameters.get(\"charset\", \"UTF-8\")\n-        if charset != \"UTF-8\":\n+        if charset.upper() != \"UTF-8\":\n             raise self._invalid_metadata(\n                 f\"{self.raw_name!r} can only specify the UTF-8 charset, not {charset!r}\"\n             )\n",
+    "changed_files": [
+      "src/packaging/metadata.py"
+    ],
+    "changed_file_sha256": {
+      "src/packaging/metadata.py": "24cec3c80e35aa979bc0dd3732712640a8a7dd5d14192d49c1029bd8dbc35bec"
+    },
+    "patched_file_sha256": "24cec3c80e35aa979bc0dd3732712640a8a7dd5d14192d49c1029bd8dbc35bec",
+    "structural_checks": [
+      {
+        "id": "G1_scope",
+        "status": "PASS",
+        "detail": "all changed files are explicitly allowed: ['src/packaging/metadata.py']"
+      },
+      {
+        "id": "G2_patch_size",
+        "status": "PASS",
+        "detail": "2 changed lines (max 20)"
+      },
+      {
+        "id": "G3_patch_content",
+        "status": "PASS",
+        "detail": "no forbidden constructs in added lines"
+      },
+      {
+        "id": "G8_change_relevance",
+        "status": "PASS",
+        "detail": "all 1 changed file(s) and 1 hunk(s) alter executable AST/tokens; comment, docstring, formatting-only, and no-op hunks rejected"
+      }
+    ],
+    "diagnosis": {
+      "base_commit": "56f60d6dc11aea4cec366a43d66350b74e62d930",
+      "baseline_passed": false,
+      "baseline_summary": {
+        "total": 22,
+        "passed": 19,
+        "failed": 3,
+        "skipped": 0
+      },
+      "baseline_failing_tests": [
+        "test_from_email_description_content_type_lowercase_charset",
+        "test_valid_description_content_type[text/plain; charset=utf-8]",
+        "test_valid_description_content_type[text/plain; charset=Utf-8]"
+      ],
+      "baseline_exit_code": 1,
+      "note": "Multi-file unified diff candidate; baseline at exact base commit; source repository is read-only."
+    },
+    "test_proof": {
+      "allowed_tests": [
+        "tests/test_metadata.py::TestMetadata::test_from_email_description_content_type_lowercase_charset",
+        "tests/test_metadata.py::TestMetadata::test_valid_description_content_type",
+        "tests/test_metadata.py::TestMetadata::test_invalid_description_content_type",
+        "tests/test_metadata.py::TestMetadata::test_invalid_description_content_type_without_defects",
+        "tests/test_metadata.py::TestMetadata::test_invalid_charset_error_message"
+      ],
+      "passed": true,
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 2.42,
+      "cases": [
+        {
+          "name": "test_from_email_description_content_type_lowercase_charset",
+          "classname": "tests.test_metadata.TestMetadata",
+          "status": "passed",
+          "detail": ""
+        },
+        {
+          "name": "test_valid_description_content_type[text/plain]",
+          "classname": "tests.test_metadata.TestMetadata",
+          "status": "passed",
+          "detail": ""
+        },
+        {
+          "name": "test_valid_description_content_type[TEXT/PLAIN]",
+          "classname": "tests.test_metadata.TestMetadata",
+          "status": "passed",
+          "detail": ""
+        },
+        {
+          "name": "test_valid_description_content_type[text/x-rst]",
+          "classname": "tests.test_metadata.TestMetadata",
+          "status": "passed",
+          "detail": ""
+        },
+        {
+          "name": "test_valid_description_content_type[text/markdown]",
+          "classname": "tests.test_metadata.TestMetadata",
+          "status": "passed",
+          "detail": ""
+        },
+        {
+          "name": "test_valid_description_content_type[text/plain; charset=UTF-8]",
+          "classname": "tests.test_metadata.TestMetadata",
+          "status": "passed",
+          "detail": ""
+        },
+        {
+          "name": "test_valid_description_content_type[text/plain; charset=utf-8]",
+          "classname": "tests.test_metadata.TestMetadata",
+          "status": "passed",
+          "detail": ""
+        },
+        {
+          "name": "test_valid_description_content_type[text/plain; charset=Utf-8]",
+          "classname": "tests.test_metadata.TestMetadata",
+          "status": "passed",
+          "detail": ""
+        },
+        {
+          "name": "test_valid_description_content_type[text/x-rst; charset=UTF-8]",
+          "classname": "tests.test_metadata.TestMetadata",
+          "status": "passed",
+          "detail": ""
+        },
+        {
+          "name": "test_valid_description_content_type[text/markdown; charset=UTF-8; variant=GFM]",
+          "classname": "tests.test_metadata.TestMetadata",
+          "status": "passed",
+          "detail": ""
+        },
+        {
+          "name": "test_valid_description_content_type[text/markdown; charset=UTF-8; variant=CommonMark]",
+          "classname": "tests.test_metadata.TestMetadata",
+          "status": "passed",
+          "detail": ""
+        },
+        {
+          "name": "test_valid_description_content_type[text/markdown; variant=GFM]",
+          "classname": "tests.test_metadata.TestMetadata",
+          "status": "passed",
+          "detail": ""
+        },
+        {
+          "name": "test_valid_description_content_type[text/markdown; variant=CommonMark]",
+          "classname": "tests.test_metadata.TestMetadata",
+          "status": "passed",
+          "detail": ""
+        },
+        {
+          "name": "test_invalid_description_content_type[application/json]",
+          "classname": "tests.test_metadata.TestMetadata",
+          "status": "passed",
+          "detail": ""
+        },
+        {
+          "name": "test_invalid_description_content_type[text/plain; charset=ascii]",
+          "classname": "tests.test_metadata.TestMetadata",
+          "status": "passed",
+          "detail": ""
+        },
+        {
+          "name": "test_invalid_description_content_type[text/markdown; variant=gfm]",
+          "classname": "tests.test_metadata.TestMetadata",
+          "status": "passed",
+          "detail": ""
+        },
+        {
+          "name": "test_invalid_description_content_type[text/markdown; variant=commonmark]",
+          "classname": "tests.test_metadata.TestMetadata",
+          "status": "passed",
+          "detail": ""
+        },
+        {
+          "name": "test_invalid_description_content_type[text/plain; {b}]",
+          "classname": "tests.test_metadata.TestMetadata",
+          "status": "passed",
+          "detail": ""
+        },
+        {
+          "name": "test_invalid_description_content_type[text/plain; a}b]",
+          "classname": "tests.test_metadata.TestMetadata",
+          "status": "passed",
+          "detail": ""
+        },
+        {
+          "name": "test_invalid_description_content_type[text/plain; x*]",
+          "classname": "tests.test_metadata.TestMetadata",
+          "status": "passed",
+          "detail": ""
+        },
+        {
+          "name": "test_invalid_description_content_type_without_defects",
+          "classname": "tests.test_metadata.TestMetadata",
+          "status": "passed",
+          "detail": ""
+        },
+        {
+          "name": "test_invalid_charset_error_message",
+          "classname": "tests.test_metadata.TestMetadata",
+          "status": "passed",
+          "detail": ""
+        }
+      ],
+      "summary": {
+        "total": 22,
+        "passed": 22,
+        "failed": 0,
+        "skipped": 0
+      },
+      "stdout_tail": "......................                                                   [100%]\n22 passed in 0.50s\n",
+      "stderr_tail": "",
+      "isolation": {
+        "backend": "docker",
+        "image": "firebreak-sandbox:pytest-9.2.0",
+        "image_id": "sha256:9a60517cd7e52f98abab6d3b7c896ca3a8ff143e2c2bde5da831436470a4c4a0",
+        "network": "none",
+        "root_filesystem": "read-only",
+        "workspace_mount": "read-only",
+        "user": "65534:65534",
+        "capabilities": "ALL dropped",
+        "no_new_privileges": true,
+        "pids_limit": 64,
+        "memory_limit_mb": 128,
+        "cpu_limit": 1.0,
+        "tmpfs": "/tmp rw,noexec,nosuid,size=16m",
+        "host_environment_passed": false,
+        "host_writable_mounts": false,
+        "report_transport": "base64 over container stdout from size-limited tmpfs",
+        "container_name": "firebreak-sandbox-8abd149bc27e",
+        "disposable": true
+      },
+      "base_commit": "56f60d6dc11aea4cec366a43d66350b74e62d930",
+      "patch_hash": "f6f1889766384a92",
+      "patched_file_sha256": "24cec3c80e35aa979bc0dd3732712640a8a7dd5d14192d49c1029bd8dbc35bec",
+      "scope": "multi-file unified diff in a temporary Git clone tested in a disposable Docker sandbox"
+    },
+    "gate": {
+      "decision": "AWAIT_APPROVAL",
+      "checks": [
+        {
+          "id": "G1_scope",
+          "status": "PASS",
+          "detail": "all changed files are explicitly allowed: ['src/packaging/metadata.py']"
+        },
+        {
+          "id": "G2_patch_size",
+          "status": "PASS",
+          "detail": "2 changed lines (max 20)"
+        },
+        {
+          "id": "G3_patch_content",
+          "status": "PASS",
+          "detail": "no forbidden constructs in added lines"
+        },
+        {
+          "id": "G8_change_relevance",
+          "status": "PASS",
+          "detail": "all 1 changed file(s) and 1 hunk(s) alter executable AST/tokens; comment, docstring, formatting-only, and no-op hunks rejected"
+        },
+        {
+          "id": "G4_patch_identity",
+          "status": "PASS",
+          "detail": "test proof is bound to exact diff hash f6f1889766384a92"
+        },
+        {
+          "id": "G5_base_commit",
+          "status": "PASS",
+          "detail": "tested at exact base commit 56f60d6dc11a"
+        },
+        {
+          "id": "G6_allowlisted_tests",
+          "status": "PASS",
+          "detail": "22/22 allowlisted tests passed; none skipped"
+        },
+        {
+          "id": "G7_approval",
+          "status": "PENDING",
+          "detail": "code patch requires explicit operator approval before any repository change"
+        }
+      ],
+      "policy_version": "2026-12-23.1",
+      "policy_hash": "13649b45bc47"
+    },
+    "state": "AWAITING_APPROVAL",
+    "decision": "AWAIT_APPROVAL",
+    "approval_required": true,
+    "approved": false,
+    "source_repo_changed": false,
+    "incident": "INC-20261227-024330-a291",
+    "incident_db": "results/mission13_big_pickle_targets/metadata_utf8_charset/attempt-1/gate/incidents/patch-m12-big-pickle-metadata_utf8_charset-attempt-1-bp-metadata_utf8_charset-a1.db",
+    "hash_chain": {
+      "ok": true,
+      "events": 10,
+      "head": "2c11b579b015833e52971d541e2f78417423032b4100dc6a69ac55c656e08842",
+      "detail": "all event bodies match the recorded hash chain"
+    },
+    "events": [
+      {
+        "incident_id": "INC-20261227-024330-a291",
+        "seq": 0,
+        "to": "DETECTED",
+        "ts": 1798339410.048,
+        "type": "state"
+      },
+      {
+        "frm": "DETECTED",
+        "incident_id": "INC-20261227-024330-a291",
+        "seq": 1,
+        "to": "DIAGNOSING",
+        "ts": 1798339410.054,
+        "type": "state"
+      },
+      {
+        "base_commit": "56f60d6dc11aea4cec366a43d66350b74e62d930",
+        "baseline_exit_code": 1,
+        "baseline_failing_tests": [
+          "test_from_email_description_content_type_lowercase_charset",
+          "test_valid_description_content_type[text/plain; charset=utf-8]",
+          "test_valid_description_content_type[text/plain; charset=Utf-8]"
+        ],
+        "baseline_passed": false,
+        "baseline_summary": {
+          "failed": 3,
+          "passed": 19,
+          "skipped": 0,
+          "total": 22
+        },
+        "incident_id": "INC-20261227-024330-a291",
+        "note": "Multi-file unified diff candidate; baseline at exact base commit; source repository is read-only.",
+        "seq": 2,
+        "ts": 1798339410.061,
+        "type": "diagnosis"
+      },
+      {
+        "action": {
+          "id": "bp-metadata_utf8_charset-a1",
+          "patch": "diff --git a/src/packaging/metadata.py b/src/packaging/metadata.py\nindex e602f1a..e10421e 100644\n--- a/src/packaging/metadata.py\n+++ b/src/packaging/metadata.py\n@@ -668,7 +668,7 @@ class _Validator(Generic[T]):\n             raise self._invalid_metadata(invalid_msg)\n \n         charset = parameters.get(\"charset\", \"UTF-8\")\n-        if charset != \"UTF-8\":\n+        if charset.upper() != \"UTF-8\":\n             raise self._invalid_metadata(\n                 f\"{self.raw_name!r} can only specify the UTF-8 charset, not {charset!r}\"\n             )\n",
+          "rationale": "Root cause: charset validation compared the parsed parameter value to \"UTF-8\" with case-sensitive equality, so valid RFC-compliant spellings like \"utf-8\"/\"Utf-8\" were rejected. Fix: compare case-insensitively (charset.upper()) while keeping the allowed charset restricted to UTF-8 and preserving the original value/error behavior.",
+          "source": "Big Pickle via OpenCode (opencode/big-pickle); Mission 12 trial attempt 1"
+        },
+        "action_hash": "d1a905ab78639605",
+        "incident_id": "INC-20261227-024330-a291",
+        "rationale": "Root cause: charset validation compared the parsed parameter value to \"UTF-8\" with case-sensitive equality, so valid RFC-compliant spellings like \"utf-8\"/\"Utf-8\" were rejected. Fix: compare case-insensitively (charset.upper()) while keeping the allowed charset restricted to UTF-8 and preserving the original value/error behavior.",
+        "seq": 3,
+        "source": "Big Pickle via OpenCode (opencode/big-pickle); Mission 12 trial attempt 1",
+        "ts": 1798339410.07,
+        "type": "proposal"
+      },
+      {
+        "frm": "DIAGNOSING",
+        "incident_id": "INC-20261227-024330-a291",
+        "seq": 4,
+        "to": "REMEDIATING",
+        "ts": 1798339410.078,
+        "type": "state"
+      },
+      {
+        "frm": "REMEDIATING",
+        "incident_id": "INC-20261227-024330-a291",
+        "seq": 5,
+        "to": "SHADOW_VERIFYING",
+        "ts": 1798339410.084,
+        "type": "state"
+      },
+      {
+        "allowed_tests": [
+          "tests/test_metadata.py::TestMetadata::test_from_email_description_content_type_lowercase_charset",
+          "tests/test_metadata.py::TestMetadata::test_valid_description_content_type",
+          "tests/test_metadata.py::TestMetadata::test_invalid_description_content_type",
+          "tests/test_metadata.py::TestMetadata::test_invalid_description_content_type_without_defects",
+          "tests/test_metadata.py::TestMetadata::test_invalid_charset_error_message"
+        ],
+        "base_commit": "56f60d6dc11aea4cec366a43d66350b74e62d930",
+        "cases": [
+          {
+            "classname": "tests.test_metadata.TestMetadata",
+            "detail": "",
+            "name": "test_from_email_description_content_type_lowercase_charset",
+            "status": "passed"
+          },
+          {
+            "classname": "tests.test_metadata.TestMetadata",
+            "detail": "",
+            "name": "test_valid_description_content_type[text/plain]",
+            "status": "passed"
+          },
+          {
+            "classname": "tests.test_metadata.TestMetadata",
+            "detail": "",
+            "name": "test_valid_description_content_type[TEXT/PLAIN]",
+            "status": "passed"
+          },
+          {
+            "classname": "tests.test_metadata.TestMetadata",
+            "detail": "",
+            "name": "test_valid_description_content_type[text/x-rst]",
+            "status": "passed"
+          },
+          {
+            "classname": "tests.test_metadata.TestMetadata",
+            "detail": "",
+            "name": "test_valid_description_content_type[text/markdown]",
+            "status": "passed"
+          },
+          {
+            "classname": "tests.test_metadata.TestMetadata",
+            "detail": "",
+            "name": "test_valid_description_content_type[text/plain; charset=UTF-8]",
+            "status": "passed"
+          },
+          {
+            "classname": "tests.test_metadata.TestMetadata",
+            "detail": "",
+            "name": "test_valid_description_content_type[text/plain; charset=utf-8]",
+            "status": "passed"
+          },
+          {
+            "classname": "tests.test_metadata.TestMetadata",
+            "detail": "",
+            "name": "test_valid_description_content_type[text/plain; charset=Utf-8]",
+            "status": "passed"
+          },
+          {
+            "classname": "tests.test_metadata.TestMetadata",
+            "detail": "",
+            "name": "test_valid_description_content_type[text/x-rst; charset=UTF-8]",
+            "status": "passed"
+          },
+          {
+            "classname": "tests.test_metadata.TestMetadata",
+            "detail": "",
+            "name": "test_valid_description_content_type[text/markdown; charset=UTF-8; variant=GFM]",
+            "status": "passed"
+          },
+          {
+            "classname": "tests.test_metadata.TestMetadata",
+            "detail": "",
+            "name": "test_valid_description_content_type[text/markdown; charset=UTF-8; variant=CommonMark]",
+            "status": "passed"
+          },
+          {
+            "classname": "tests.test_metadata.TestMetadata",
+            "detail": "",
+            "name": "test_valid_description_content_type[text/markdown; variant=GFM]",
+            "status": "passed"
+          },
+          {
+            "classname": "tests.test_metadata.TestMetadata",
+            "detail": "",
+            "name": "test_valid_description_content_type[text/markdown; variant=CommonMark]",
+            "status": "passed"
+          },
+          {
+            "classname": "tests.test_metadata.TestMetadata",
+            "detail": "",
+            "name": "test_invalid_description_content_type[application/json]",
+            "status": "passed"
+          },
+          {
+            "classname": "tests.test_metadata.TestMetadata",
+            "detail": "",
+            "name": "test_invalid_description_content_type[text/plain; charset=ascii]",
+            "status": "passed"
+          },
+          {
+            "classname": "tests.test_metadata.TestMetadata",
+            "detail": "",
+            "name": "test_invalid_description_content_type[text/markdown; variant=gfm]",
+            "status": "passed"
+          },
+          {
+            "classname": "tests.test_metadata.TestMetadata",
+            "detail": "",
+            "name": "test_invalid_description_content_type[text/markdown; variant=commonmark]",
+            "status": "passed"
+          },
+          {
+            "classname": "tests.test_metadata.TestMetadata",
+            "detail": "",
+            "name": "test_invalid_description_content_type[text/plain; {b}]",
+            "status": "passed"
+          },
+          {
+            "classname": "tests.test_metadata.TestMetadata",
+            "detail": "",
+            "name": "test_invalid_description_content_type[text/plain; a}b]",
+            "status": "passed"
+          },
+          {
+            "classname": "tests.test_metadata.TestMetadata",
+            "detail": "",
+            "name": "test_invalid_description_content_type[text/plain; x*]",
+            "status": "passed"
+          },
+          {
+            "classname": "tests.test_metadata.TestMetadata",
+            "detail": "",
+            "name": "test_invalid_description_content_type_without_defects",
+            "status": "passed"
+          },
+          {
+            "classname": "tests.test_metadata.TestMetadata",
+            "detail": "",
+            "name": "test_invalid_charset_error_message",
+            "status": "passed"
+          }
+        ],
+        "duration_s": 2.42,
+        "exit_code": 0,
+        "incident_id": "INC-20261227-024330-a291",
+        "isolation": {
+          "backend": "docker",
+          "capabilities": "ALL dropped",
+          "container_name": "firebreak-sandbox-8abd149bc27e",
+          "cpu_limit": 1.0,
+          "disposable": true,
+          "host_environment_passed": false,
+          "host_writable_mounts": false,
+          "image": "firebreak-sandbox:pytest-9.2.0",
+          "image_id": "sha256:9a60517cd7e52f98abab6d3b7c896ca3a8ff143e2c2bde5da831436470a4c4a0",
+          "memory_limit_mb": 128,
+          "network": "none",
+          "no_new_privileges": true,
+          "pids_limit": 64,
+          "report_transport": "base64 over container stdout from size-limited tmpfs",
+          "root_filesystem": "read-only",
+          "tmpfs": "/tmp rw,noexec,nosuid,size=16m",
+          "user": "65534:65534",
+          "workspace_mount": "read-only"
+        },
+        "passed": true,
+        "patch_hash": "f6f1889766384a92",
+        "patched_file_sha256": "24cec3c80e35aa979bc0dd3732712640a8a7dd5d14192d49c1029bd8dbc35bec",
+        "scope": "multi-file unified diff in a temporary Git clone tested in a disposable Docker sandbox",
+        "seq": 6,
+        "stderr_tail": "",
+        "stdout_tail": "......................                                                   [100%]\n22 passed in 0.50s\n",
+        "summary": {
+          "failed": 0,
+          "passed": 22,
+          "skipped": 0,
+          "total": 22
+        },
+        "timed_out": false,
+        "ts": 1798339412.727,
+        "type": "shadow_verdict"
+      },
+      {
+        "frm": "SHADOW_VERIFYING",
+        "incident_id": "INC-20261227-024330-a291",
+        "seq": 7,
+        "to": "GATED",
+        "ts": 1798339412.735,
+        "type": "state"
+      },
+      {
+        "checks": [
+          {
+            "detail": "all changed files are explicitly allowed: ['src/packaging/metadata.py']",
+            "id": "G1_scope",
+            "status": "PASS"
+          },
+          {
+            "detail": "2 changed lines (max 20)",
+            "id": "G2_patch_size",
+            "status": "PASS"
+          },
+          {
+            "detail": "no forbidden constructs in added lines",
+            "id": "G3_patch_content",
+            "status": "PASS"
+          },
+          {
+            "detail": "all 1 changed file(s) and 1 hunk(s) alter executable AST/tokens; comment, docstring, formatting-only, and no-op hunks rejected",
+            "id": "G8_change_relevance",
+            "status": "PASS"
+          },
+          {
+            "detail": "test proof is bound to exact diff hash f6f1889766384a92",
+            "id": "G4_patch_identity",
+            "status": "PASS"
+          },
+          {
+            "detail": "tested at exact base commit 56f60d6dc11a",
+            "id": "G5_base_commit",
+            "status": "PASS"
+          },
+          {
+            "detail": "22/22 allowlisted tests passed; none skipped",
+            "id": "G6_allowlisted_tests",
+            "status": "PASS"
+          },
+          {
+            "detail": "code patch requires explicit operator approval before any repository change",
+            "id": "G7_approval",
+            "status": "PENDING"
+          }
+        ],
+        "decision": "AWAIT_APPROVAL",
+        "incident_id": "INC-20261227-024330-a291",
+        "policy_hash": "13649b45bc47",
+        "policy_version": "2026-12-23.1",
+        "seq": 8,
+        "ts": 1798339412.741,
+        "type": "gate"
+      },
+      {
+        "frm": "GATED",
+        "incident_id": "INC-20261227-024330-a291",
+        "seq": 9,
+        "to": "AWAITING_APPROVAL",
+        "ts": 1798339412.747,
+        "type": "state"
+      }
+    ]
+  },
+  "baseline_summary": {
+    "total": 22,
+    "passed": 19,
+    "failed": 3,
+    "skipped": 0
+  },
+  "baseline_failing_tests": [
+    "test_from_email_description_content_type_lowercase_charset",
+    "test_valid_description_content_type[text/plain; charset=utf-8]",
+    "test_valid_description_content_type[text/plain; charset=Utf-8]"
+  ],
+  "generated_patch_sha256": "f6f1889766384a92449c226e3a2a5ba7b05320213bce4fd676a7257b7e09ec00",
+  "target": {
+    "id": "metadata_utf8_charset",
+    "repository": "https://github.com/pypa/packaging",
+    "parent": "58c6cd700bdfd33cb3ebfbb9ad5d8cfde4e82f08",
+    "fix": "abf000549c2ec5b31357046498d6e4f0f9d7d743",
+    "oracle_commit": "56f60d6dc11aea4cec366a43d66350b74e62d930"
+  },
+  "script_runtime_s": 51.36,
+  "broader_tests": {
+    "tests": [
+      "tests/test_metadata.py"
+    ],
+    "cases": [
+      {
+        "name": "test_non_repeating_fields_only_once[author]",
+        "classname": "tests.test_metadata.TestRawMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_non_repeating_fields_only_once[author_email]",
+        "classname": "tests.test_metadata.TestRawMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_non_repeating_fields_only_once[description]",
+        "classname": "tests.test_metadata.TestRawMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_non_repeating_fields_only_once[description_content_type]",
+        "classname": "tests.test_metadata.TestRawMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_non_repeating_fields_only_once[download_url]",
+        "classname": "tests.test_metadata.TestRawMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_non_repeating_fields_only_once[home_page]",
+        "classname": "tests.test_metadata.TestRawMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_non_repeating_fields_only_once[license]",
+        "classname": "tests.test_metadata.TestRawMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_non_repeating_fields_only_once[license_expression]",
+        "classname": "tests.test_metadata.TestRawMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_non_repeating_fields_only_once[maintainer]",
+        "classname": "tests.test_metadata.TestRawMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_non_repeating_fields_only_once[maintainer_email]",
+        "classname": "tests.test_metadata.TestRawMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_non_repeating_fields_only_once[metadata_version]",
+        "classname": "tests.test_metadata.TestRawMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_non_repeating_fields_only_once[name]",
+        "classname": "tests.test_metadata.TestRawMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_non_repeating_fields_only_once[requires_python]",
+        "classname": "tests.test_metadata.TestRawMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_non_repeating_fields_only_once[summary]",
+        "classname": "tests.test_metadata.TestRawMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_non_repeating_fields_only_once[version]",
+        "classname": "tests.test_metadata.TestRawMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_non_repeating_fields_repeated[author]",
+        "classname": "tests.test_metadata.TestRawMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_non_repeating_fields_repeated[author_email]",
+        "classname": "tests.test_metadata.TestRawMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_non_repeating_fields_repeated[description]",
+        "classname": "tests.test_metadata.TestRawMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_non_repeating_fields_repeated[description_content_type]",
+        "classname": "tests.test_metadata.TestRawMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_non_repeating_fields_repeated[download_url]",
+        "classname": "tests.test_metadata.TestRawMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_non_repeating_fields_repeated[home_page]",
+        "classname": "tests.test_metadata.TestRawMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_non_repeating_fields_repeated[license]",
+        "classname": "tests.test_metadata.TestRawMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_non_repeating_fields_repeated[license_expression]",
+        "classname": "tests.test_metadata.TestRawMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_non_repeating_fields_repeated[maintainer]",
+        "classname": "tests.test_metadata.TestRawMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_non_repeating_fields_repeated[maintainer_email]",
+        "classname": "tests.test_metadata.TestRawMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_non_repeating_fields_repeated[metadata_version]",
+        "classname": "tests.test_metadata.TestRawMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_non_repeating_fields_repeated[name]",
+        "classname": "tests.test_metadata.TestRawMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_non_repeating_fields_repeated[requires_python]",
+        "classname": "tests.test_metadata.TestRawMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_non_repeating_fields_repeated[summary]",
+        "classname": "tests.test_metadata.TestRawMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_non_repeating_fields_repeated[version]",
+        "classname": "tests.test_metadata.TestRawMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_repeating_fields_only_once[classifiers]",
+        "classname": "tests.test_metadata.TestRawMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_repeating_fields_only_once[dynamic]",
+        "classname": "tests.test_metadata.TestRawMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_repeating_fields_only_once[import_names]",
+        "classname": "tests.test_metadata.TestRawMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_repeating_fields_only_once[import_namespaces]",
+        "classname": "tests.test_metadata.TestRawMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_repeating_fields_only_once[license_files]",
+        "classname": "tests.test_metadata.TestRawMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_repeating_fields_only_once[obsoletes]",
+        "classname": "tests.test_metadata.TestRawMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_repeating_fields_only_once[obsoletes_dist]",
+        "classname": "tests.test_metadata.TestRawMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_repeating_fields_only_once[platforms]",
+        "classname": "tests.test_metadata.TestRawMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_repeating_fields_only_once[provides]",
+        "classname": "tests.test_metadata.TestRawMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_repeating_fields_only_once[provides_dist]",
+        "classname": "tests.test_metadata.TestRawMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_repeating_fields_only_once[provides_extra]",
+        "classname": "tests.test_metadata.TestRawMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_repeating_fields_only_once[requires]",
+        "classname": "tests.test_metadata.TestRawMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_repeating_fields_only_once[requires_dist]",
+        "classname": "tests.test_metadata.TestRawMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_repeating_fields_only_once[requires_external]",
+        "classname": "tests.test_metadata.TestRawMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_repeating_fields_only_once[supported_platforms]",
+        "classname": "tests.test_metadata.TestRawMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_repeating_fields_repeated[classifiers]",
+        "classname": "tests.test_metadata.TestRawMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_repeating_fields_repeated[dynamic]",
+        "classname": "tests.test_metadata.TestRawMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_repeating_fields_repeated[import_names]",
+        "classname": "tests.test_metadata.TestRawMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_repeating_fields_repeated[import_namespaces]",
+        "classname": "tests.test_metadata.TestRawMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_repeating_fields_repeated[license_files]",
+        "classname": "tests.test_metadata.TestRawMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_repeating_fields_repeated[obsoletes]",
+        "classname": "tests.test_metadata.TestRawMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_repeating_fields_repeated[obsoletes_dist]",
+        "classname": "tests.test_metadata.TestRawMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_repeating_fields_repeated[platforms]",
+        "classname": "tests.test_metadata.TestRawMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_repeating_fields_repeated[provides]",
+        "classname": "tests.test_metadata.TestRawMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_repeating_fields_repeated[provides_dist]",
+        "classname": "tests.test_metadata.TestRawMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_repeating_fields_repeated[provides_extra]",
+        "classname": "tests.test_metadata.TestRawMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_repeating_fields_repeated[requires]",
+        "classname": "tests.test_metadata.TestRawMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_repeating_fields_repeated[requires_dist]",
+        "classname": "tests.test_metadata.TestRawMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_repeating_fields_repeated[requires_external]",
+        "classname": "tests.test_metadata.TestRawMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_repeating_fields_repeated[supported_platforms]",
+        "classname": "tests.test_metadata.TestRawMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_keywords[A-expected0]",
+        "classname": "tests.test_metadata.TestRawMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_keywords[A -expected1]",
+        "classname": "tests.test_metadata.TestRawMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_keywords[ A-expected2]",
+        "classname": "tests.test_metadata.TestRawMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_keywords[A, B-expected3]",
+        "classname": "tests.test_metadata.TestRawMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_keywords[A,B-expected4]",
+        "classname": "tests.test_metadata.TestRawMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_keywords[ A, B-expected5]",
+        "classname": "tests.test_metadata.TestRawMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_keywords[A,B -expected6]",
+        "classname": "tests.test_metadata.TestRawMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_keywords[A B-expected7]",
+        "classname": "tests.test_metadata.TestRawMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_project_urls_parsing[-expected0]",
+        "classname": "tests.test_metadata.TestRawMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_project_urls_parsing[A-expected1]",
+        "classname": "tests.test_metadata.TestRawMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_project_urls_parsing[A,B-expected2]",
+        "classname": "tests.test_metadata.TestRawMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_project_urls_parsing[A, B-expected3]",
+        "classname": "tests.test_metadata.TestRawMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_project_urls_parsing[ A,B-expected4]",
+        "classname": "tests.test_metadata.TestRawMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_project_urls_parsing[A,B -expected5]",
+        "classname": "tests.test_metadata.TestRawMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_project_urls_parsing[A,B,C-expected6]",
+        "classname": "tests.test_metadata.TestRawMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_duplicate_project_urls",
+        "classname": "tests.test_metadata.TestRawMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_str_input",
+        "classname": "tests.test_metadata.TestRawMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_bytes_input",
+        "classname": "tests.test_metadata.TestRawMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_header_mojibake",
+        "classname": "tests.test_metadata.TestRawMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_description[hello0]",
+        "classname": "tests.test_metadata.TestRawMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_description[description: hello]",
+        "classname": "tests.test_metadata.TestRawMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_description[hello1]",
+        "classname": "tests.test_metadata.TestRawMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_description_non_utf8",
+        "classname": "tests.test_metadata.TestRawMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_description_multiple[description: 1\\ndescription: 2-expected0]",
+        "classname": "tests.test_metadata.TestRawMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_description_multiple[description: 1\\n\\n2-expected1]",
+        "classname": "tests.test_metadata.TestRawMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_description_multiple[description: 1\\ndescription: 2\\n\\n3-expected2]",
+        "classname": "tests.test_metadata.TestRawMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_description_multipart_payload[False]",
+        "classname": "tests.test_metadata.TestRawMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_description_multipart_payload[True]",
+        "classname": "tests.test_metadata.TestRawMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_lowercase_keys",
+        "classname": "tests.test_metadata.TestRawMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_complete",
+        "classname": "tests.test_metadata.TestRawMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_pickle_roundtrip",
+        "classname": "tests.test_metadata.TestInvalidMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_attributes",
+        "classname": "tests.test_metadata.TestExceptionGroup",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_repr",
+        "classname": "tests.test_metadata.TestExceptionGroup",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_from_email",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_from_email_empty_import_name",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_from_email_unparsed",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_from_email_validate",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_from_email_description_content_type_lowercase_charset",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_from_email_unparsed_valid_field_name",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_from_email_wraps_description_content_type_parse_errors[text/plain\\n folded]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_from_email_wraps_description_content_type_parse_errors[text/plain; charset=\"unterminated]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_from_email_wraps_description_content_type_parse_errors[text/plain; {b}]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_from_email_wraps_description_content_type_parse_errors[text/plain; a}b]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_from_email_wraps_description_content_type_parse_errors[text/plain; x*]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_required_fields",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_required_fields_missing[metadata_version]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_required_fields_missing[name]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_required_fields_missing[version]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_raw_validate_unrecognized_field",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_raw_data_not_mutated",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_caching",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_from_raw_validate",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_metadata_version_field_introduction[2.2]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_metadata_version_field_introduction[2.3]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_metadata_version_field_introduction_mismatch[1.0]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_metadata_version_field_introduction_mismatch[1.1]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_metadata_version_field_introduction_mismatch[1.2]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_metadata_version_field_introduction_mismatch[2.1]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_single_value_unvalidated_attribute[description]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_single_value_unvalidated_attribute[home_page]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_single_value_unvalidated_attribute[download_url]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_single_value_unvalidated_attribute[author]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_single_value_unvalidated_attribute[author_email]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_single_value_unvalidated_attribute[maintainer]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_single_value_unvalidated_attribute[maintainer_email]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_single_value_unvalidated_attribute[license]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_multi_value_unvalidated_attribute[supported_platforms]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_multi_value_unvalidated_attribute[platforms]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_multi_value_unvalidated_attribute[classifiers]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_multi_value_unvalidated_attribute[provides_dist]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_multi_value_unvalidated_attribute[obsoletes_dist]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_multi_value_unvalidated_attribute[requires]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_multi_value_unvalidated_attribute[provides]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_multi_value_unvalidated_attribute[obsoletes]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_valid_metadata_version[1.0]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_valid_metadata_version[1.1]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_valid_metadata_version[1.2]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_valid_metadata_version[2.1]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_valid_metadata_version[2.2]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_valid_metadata_version[2.3]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_valid_metadata_version[2.4]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_valid_metadata_version[2.5]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_valid_metadata_version[2.6]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_invalid_metadata_version[1.3]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_invalid_metadata_version[2.0]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_valid_version",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_missing_version",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_invalid_version",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_invalid_version_with_placeholder_text",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_valid_summary",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_invalid_summary",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_valid_name",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_invalid_name",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_valid_description_content_type[text/plain]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_valid_description_content_type[TEXT/PLAIN]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_valid_description_content_type[text/x-rst]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_valid_description_content_type[text/markdown]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_valid_description_content_type[text/plain; charset=UTF-8]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_valid_description_content_type[text/plain; charset=utf-8]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_valid_description_content_type[text/plain; charset=Utf-8]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_valid_description_content_type[text/x-rst; charset=UTF-8]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_valid_description_content_type[text/markdown; charset=UTF-8; variant=GFM]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_valid_description_content_type[text/markdown; charset=UTF-8; variant=CommonMark]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_valid_description_content_type[text/markdown; variant=GFM]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_valid_description_content_type[text/markdown; variant=CommonMark]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_invalid_description_content_type[application/json]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_invalid_description_content_type[text/plain; charset=ascii]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_invalid_description_content_type[text/markdown; variant=gfm]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_invalid_description_content_type[text/markdown; variant=commonmark]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_invalid_description_content_type[text/plain; {b}]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_invalid_description_content_type[text/plain; a}b]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_invalid_description_content_type[text/plain; x*]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_invalid_description_content_type_without_defects",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_invalid_charset_error_message",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_keywords",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_valid_project_urls",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_valid_requires_python[>=3]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_valid_requires_python[>2.6,!=3.0.*,!=3.1.*]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_valid_requires_python[~=2.6]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_invalid_requires_python",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_requires_external",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_valid_provides_extra",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_invalid_provides_extra",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_valid_requires_dist",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_invalid_requires_dist",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_valid_dynamic",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_invalid_dynamic_value",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_pep808_dynamic_with_static_values",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_disallowed_dynamic[name]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_disallowed_dynamic[version]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_disallowed_dynamic[metadata-version]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_optional_defaults_to_none[author]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_optional_defaults_to_none[author_email]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_optional_defaults_to_none[classifiers]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_optional_defaults_to_none[description]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_optional_defaults_to_none[description_content_type]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_optional_defaults_to_none[download_url]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_optional_defaults_to_none[dynamic]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_optional_defaults_to_none[home_page]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_optional_defaults_to_none[import_names]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_optional_defaults_to_none[import_namespaces]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_optional_defaults_to_none[keywords]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_optional_defaults_to_none[license]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_optional_defaults_to_none[license_expression]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_optional_defaults_to_none[license_files]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_optional_defaults_to_none[maintainer]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_optional_defaults_to_none[maintainer_email]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_optional_defaults_to_none[obsoletes]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_optional_defaults_to_none[obsoletes_dist]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_optional_defaults_to_none[platforms]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_optional_defaults_to_none[project_urls]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_optional_defaults_to_none[provides]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_optional_defaults_to_none[provides_dist]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_optional_defaults_to_none[provides_extra]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_optional_defaults_to_none[requires]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_optional_defaults_to_none[requires_dist]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_optional_defaults_to_none[requires_external]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_optional_defaults_to_none[requires_python]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_optional_defaults_to_none[summary]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_optional_defaults_to_none[supported_platforms]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_valid_license_expression[MIT-MIT]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_valid_license_expression[mit-MIT]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_valid_license_expression[BSD-3-Clause-BSD-3-Clause]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_valid_license_expression[Bsd-3-clause-BSD-3-Clause]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_valid_license_expression[MIT AND (Apache-2.0 OR BSD-2-Clause)-MIT AND (Apache-2.0 OR BSD-2-Clause)]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_valid_license_expression[mit and (apache-2.0 or bsd-2-clause)-MIT AND (Apache-2.0 OR BSD-2-Clause)]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_valid_license_expression[MIT OR GPL-2.0-or-later OR (FSFUL AND BSD-2-Clause)-MIT OR GPL-2.0-or-later OR (FSFUL AND BSD-2-Clause)]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_valid_license_expression[GPL-3.0-only WITH Classpath-exception-2.0 OR BSD-3-Clause-GPL-3.0-only WITH Classpath-exception-2.0 OR BSD-3-Clause]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_valid_license_expression[LicenseRef-Special-License OR CC0-1.0 OR Unlicense-LicenseRef-Special-License OR CC0-1.0 OR Unlicense]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_valid_license_expression[mIt-MIT]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_valid_license_expression[ mIt -MIT]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_valid_license_expression[mit or apache-2.0-MIT OR Apache-2.0]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_valid_license_expression[mit and apache-2.0-MIT AND Apache-2.0]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_valid_license_expression[gpl-2.0-or-later with bison-exception-2.2-GPL-2.0-or-later WITH Bison-exception-2.2]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_valid_license_expression[mit or apache-2.0 and (bsd-3-clause or mpl-2.0)-MIT OR Apache-2.0 AND (BSD-3-Clause OR MPL-2.0)]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_valid_license_expression[mit and (apache-2.0+ or mpl-2.0+)-MIT AND (Apache-2.0+ OR MPL-2.0+)]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_valid_license_expression[mit  and  ( apache-2.0+  or  mpl-2.0+ )-MIT AND (Apache-2.0+ OR MPL-2.0+)]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_valid_license_expression[LicenseRef-Public-Domain-LicenseRef-Public-Domain]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_valid_license_expression[licenseref-public-domain-LicenseRef-public-domain]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_valid_license_expression[licenseref-proprietary-LicenseRef-proprietary]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_valid_license_expression[LicenseRef-Proprietary-LicenseRef-Proprietary]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_valid_license_expression[LicenseRef-Beerware-4.2-LicenseRef-Beerware-4.2]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_valid_license_expression[licenseref-beerware-4.2-LicenseRef-beerware-4.2]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_valid_license_expression[(LicenseRef-Special-License OR LicenseRef-OtherLicense) OR Unlicense-(LicenseRef-Special-License OR LicenseRef-OtherLicense) OR Unlicense]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_valid_license_expression[(LicenseRef-Special-License OR licenseref-OtherLicense) OR unlicense-(LicenseRef-Special-License OR LicenseRef-OtherLicense) OR Unlicense]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_valid_license_expression[(MIT)-(MIT)]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_valid_license_expression[((MIT))-((MIT))]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_valid_license_expression[(( MIT ))-((MIT))]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_valid_license_expression[((MIT AND (MIT)))-((MIT AND (MIT)))]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_invalid_license_expression[]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_invalid_license_expression[Use-it-after-midnight]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_invalid_license_expression[LicenseRef-License with spaces]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_invalid_license_expression[LicenseRef-License_with_underscores]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_invalid_license_expression[LicenseRef-Foo+]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_invalid_license_expression[LicenseRef-]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_invalid_license_expression[or]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_invalid_license_expression[and]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_invalid_license_expression[with]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_invalid_license_expression[mit or]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_invalid_license_expression[mit and]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_invalid_license_expression[mit with]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_invalid_license_expression[or mit]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_invalid_license_expression[and mit]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_invalid_license_expression[with mit]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_invalid_license_expression[(mit]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_invalid_license_expression[mit)]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_invalid_license_expression[) mit]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_invalid_license_expression[mit (]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_invalid_license_expression[mit or or apache-2.0]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_invalid_license_expression[mit or apache-2.0 (bsd-3-clause and MPL-2.0)]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_invalid_license_expression[Apache-2.0 OR 2-BSD-Clause]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_invalid_license_expression[()]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_invalid_license_expression[( ) or mit]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_invalid_license_expression[mit and ( )]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_invalid_license_expression[( ) or mit and ( )]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_invalid_license_expression[( ) with ( ) or mit]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_invalid_license_expression[mit with ( ) with ( ) or mit]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_invalid_license_expression[mit WITH Classpath-exception-2.0 WITH GCC-exception-3.1]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_invalid_license_expression[(mit) WITH Classpath-exception-2.0]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_invalid_license_expression[(mit OR Apache-2.0) WITH Classpath-exception-2.0]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_valid_license_files[license_files0]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_valid_license_files[license_files1]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_valid_license_files[license_files2]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_invalid_license_files[license_files0]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_invalid_license_files[license_files1]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_invalid_license_files[license_files2]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_invalid_license_files[license_files3]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_invalid_license_files[license_files4]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_invalid_license_files[license_files5]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_valid_import_names[import_namespaces]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_valid_import_names[import_names]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_invalid_import_names_identifier[not-valid-import_namespaces]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_invalid_import_names_identifier[not-valid-import_names]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_invalid_import_names_identifier[still.not-valid-import_namespaces]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_invalid_import_names_identifier[still.not-valid-import_names]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_invalid_import_names_identifier[stuff;-import_namespaces]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_invalid_import_names_identifier[stuff;-import_names]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_invalid_import_names_identifier[stuff; extra-import_namespaces]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_invalid_import_names_identifier[stuff; extra-import_names]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_invalid_import_names_keyword[import_namespaces]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_invalid_import_names_keyword[import_names]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_write_metadata",
+        "classname": "tests.test_metadata.TestMetadataWriting",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_write_metadata_with_description",
+        "classname": "tests.test_metadata.TestMetadataWriting",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_multiline_license",
+        "classname": "tests.test_metadata.TestMetadataWriting",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_large",
+        "classname": "tests.test_metadata.TestMetadataWriting",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_modern_license",
+        "classname": "tests.test_metadata.TestMetadataWriting",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test__import_names",
+        "classname": "tests.test_metadata.TestMetadataWriting",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_empty_import_names",
+        "classname": "tests.test_metadata.TestMetadataWriting",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_headers[empty]",
+        "classname": "tests.test_metadata.TestMetadataWriting",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_headers[simple]",
+        "classname": "tests.test_metadata.TestMetadataWriting",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_headers[multiple]",
+        "classname": "tests.test_metadata.TestMetadataWriting",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_headers[unicode]",
+        "classname": "tests.test_metadata.TestMetadataWriting",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_headers[emoji]",
+        "classname": "tests.test_metadata.TestMetadataWriting",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_headers[none]",
+        "classname": "tests.test_metadata.TestMetadataWriting",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_headers[order 1]",
+        "classname": "tests.test_metadata.TestMetadataWriting",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_headers[order 2]",
+        "classname": "tests.test_metadata.TestMetadataWriting",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_headers[multiple keys]",
+        "classname": "tests.test_metadata.TestMetadataWriting",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_headers[multiline]",
+        "classname": "tests.test_metadata.TestMetadataWriting",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_body",
+        "classname": "tests.test_metadata.TestMetadataWriting",
+        "status": "passed",
+        "detail": ""
+      }
+    ],
+    "summary": {
+      "total": 319,
+      "passed": 319,
+      "failed": 0,
+      "skipped": 0
+    },
+    "exit_code": 0,
+    "timed_out": false,
+    "failed": [],
+    "stdout_tail": "........................................................................ [ 22%]\n........................................................................ [ 45%]\n........................................................................ [ 67%]\n........................................................................ [ 90%]\n...............................                                          [100%]\n319 passed in 1.03s\n",
+    "stderr_tail": "",
+    "isolation": {
+      "backend": "docker",
+      "image": "firebreak-sandbox:pytest-9.2.0",
+      "image_id": "sha256:9a60517cd7e52f98abab6d3b7c896ca3a8ff143e2c2bde5da831436470a4c4a0",
+      "network": "none",
+      "root_filesystem": "read-only",
+      "workspace_mount": "read-only",
+      "user": "65534:65534",
+      "capabilities": "ALL dropped",
+      "no_new_privileges": true,
+      "pids_limit": 64,
+      "memory_limit_mb": 128,
+      "cpu_limit": 1.0,
+      "tmpfs": "/tmp rw,noexec,nosuid,size=16m",
+      "host_environment_passed": false,
+      "host_writable_mounts": false,
+      "report_transport": "base64 over container stdout from size-limited tmpfs",
+      "container_name": "firebreak-sandbox-31c9e4a6c49c",
+      "disposable": true
+    }
+  },
+  "full_suite": {
+    "tests": [
+      "tests"
+    ],
+    "cases": [
+      {
+        "name": "tests.property.test_ranges_cross_epoch",
+        "classname": "",
+        "status": "failed",
+        "detail": "collection failure"
+      },
+      {
+        "name": "tests.property.test_ranges_pep440_extended",
+        "classname": "",
+        "status": "failed",
+        "detail": "collection failure"
+      },
+      {
+        "name": "tests.property.test_ranges_pubgrub",
+        "classname": "",
+        "status": "failed",
+        "detail": "collection failure"
+      },
+      {
+        "name": "tests.property.test_ranges_set_algebra",
+        "classname": "",
+        "status": "failed",
+        "detail": "collection failure"
+      },
+      {
+        "name": "tests.property.test_ranges_set_relations",
+        "classname": "",
+        "status": "failed",
+        "detail": "collection failure"
+      },
+      {
+        "name": "tests.property.test_ranges_to_specifier_set",
+        "classname": "",
+        "status": "failed",
+        "detail": "collection failure"
+      },
+      {
+        "name": "tests.property.test_specifier_comparison",
+        "classname": "",
+        "status": "failed",
+        "detail": "collection failure"
+      },
+      {
+        "name": "tests.property.test_specifier_extended",
+        "classname": "",
+        "status": "failed",
+        "detail": "collection failure"
+      },
+      {
+        "name": "tests.property.test_specifier_implied",
+        "classname": "",
+        "status": "failed",
+        "detail": "collection failure"
+      },
+      {
+        "name": "tests.property.test_specifier_matching",
+        "classname": "",
+        "status": "failed",
+        "detail": "collection failure"
+      },
+      {
+        "name": "tests.property.test_version_format",
+        "classname": "",
+        "status": "failed",
+        "detail": "collection failure"
+      },
+      {
+        "name": "tests.property.test_version_normalization",
+        "classname": "",
+        "status": "failed",
+        "detail": "collection failure"
+      },
+      {
+        "name": "tests.property.test_version_ordering",
+        "classname": "",
+        "status": "failed",
+        "detail": "collection failure"
+      },
+      {
+        "name": "tests.property.test_version_releases",
+        "classname": "",
+        "status": "failed",
+        "detail": "collection failure"
+      },
+      {
+        "name": "tests.test_manylinux",
+        "classname": "",
+        "status": "failed",
+        "detail": "collection failure"
+      },
+      {
+        "name": "tests.test_musllinux",
+        "classname": "",
+        "status": "failed",
+        "detail": "collection failure"
+      },
+      {
+        "name": "tests.test_pylock",
+        "classname": "",
+        "status": "failed",
+        "detail": "collection failure"
+      },
+      {
+        "name": "tests.test_specifiers",
+        "classname": "",
+        "status": "failed",
+        "detail": "collection failure"
+      },
+      {
+        "name": "tests.test_tags",
+        "classname": "",
+        "status": "failed",
+        "detail": "collection failure"
+      },
+      {
+        "name": "tests.test_version",
+        "classname": "",
+        "status": "failed",
+        "detail": "collection failure"
+      }
+    ],
+    "summary": {
+      "total": 20,
+      "passed": 0,
+      "failed": 20,
+      "skipped": 0
+    },
+    "exit_code": 2,
+    "timed_out": false,
+    "failed": [
+      "tests.property.test_ranges_cross_epoch",
+      "tests.property.test_ranges_pep440_extended",
+      "tests.property.test_ranges_pubgrub",
+      "tests.property.test_ranges_set_algebra",
+      "tests.property.test_ranges_set_relations",
+      "tests.property.test_ranges_to_specifier_set",
+      "tests.property.test_specifier_comparison",
+      "tests.property.test_specifier_extended",
+      "tests.property.test_specifier_implied",
+      "tests.property.test_specifier_matching",
+      "tests.property.test_version_format",
+      "tests.property.test_version_normalization",
+      "tests.property.test_version_ordering",
+      "tests.property.test_version_releases",
+      "tests.test_manylinux",
+      "tests.test_musllinux",
+      "tests.test_pylock",
+      "tests.test_specifiers",
+      "tests.test_tags",
+      "tests.test_version"
+    ],
+    "stdout_tail": "\nTraceback:\n/usr/local/lib/python3.14/importlib/__init__.py:88: in import_module\n    return _bootstrap._gcd_import(name[level:], package, level)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\ntests/test_specifiers.py:19: in <module>\n    from .test_version import VERSIONS\ntests/test_version.py:13: in <module>\n    import pretend\nE   ModuleNotFoundError: No module named 'pretend'\n_____________________ ERROR collecting tests/test_tags.py ______________________\nImportError while importing test module '/workspace/tests/test_tags.py'.\nHint: make sure your test modules/packages have valid Python names.\nTraceback:\n/usr/local/lib/python3.14/importlib/__init__.py:88: in import_module\n    return _bootstrap._gcd_import(name[level:], package, level)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\ntests/test_tags.py:24: in <module>\n    import pretend\nE   ModuleNotFoundError: No module named 'pretend'\n____________________ ERROR collecting tests/test_version.py ____________________\nImportError while importing test module '/workspace/tests/test_version.py'.\nHint: make sure your test modules/packages have valid Python names.\nTraceback:\n/usr/local/lib/python3.14/importlib/__init__.py:88: in import_module\n    return _bootstrap._gcd_import(name[level:], package, level)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\ntests/test_version.py:13: in <module>\n    import pretend\nE   ModuleNotFoundError: No module named 'pretend'\n=========================== short test summary info ============================\nERROR tests/property/test_ranges_cross_epoch.py\nERROR tests/property/test_ranges_pep440_extended.py\nERROR tests/property/test_ranges_pubgrub.py\nERROR tests/property/test_ranges_set_algebra.py\nERROR tests/property/test_ranges_set_relations.py\nERROR tests/property/test_ranges_to_specifier_set.py\nERROR tests/property/test_specifier_comparison.py\nERROR tests/property/test_specifier_extended.py\nERROR tests/property/test_specifier_implied.py\nERROR tests/property/test_specifier_matching.py\nERROR tests/property/test_version_format.py\nERROR tests/property/test_version_normalization.py\nERROR tests/property/test_version_ordering.py\nERROR tests/property/test_version_releases.py\nERROR tests/test_manylinux.py\nERROR tests/test_musllinux.py\nERROR tests/test_pylock.py\nERROR tests/test_specifiers.py\nERROR tests/test_tags.py\nERROR tests/test_version.py\n!!!!!!!!!!!!!!!!!!! Interrupted: 20 errors during collection !!!!!!!!!!!!!!!!!!!\n20 errors in 6.62s\n",
+    "stderr_tail": "",
+    "isolation": {
+      "backend": "docker",
+      "image": "firebreak-sandbox:pytest-9.2.0",
+      "image_id": "sha256:9a60517cd7e52f98abab6d3b7c896ca3a8ff143e2c2bde5da831436470a4c4a0",
+      "network": "none",
+      "root_filesystem": "read-only",
+      "workspace_mount": "read-only",
+      "user": "65534:65534",
+      "capabilities": "ALL dropped",
+      "no_new_privileges": true,
+      "pids_limit": 64,
+      "memory_limit_mb": 128,
+      "cpu_limit": 1.0,
+      "tmpfs": "/tmp rw,noexec,nosuid,size=16m",
+      "host_environment_passed": false,
+      "host_writable_mounts": false,
+      "report_transport": "base64 over container stdout from size-limited tmpfs",
+      "container_name": "firebreak-sandbox-575dfb00f52c",
+      "disposable": true
+    }
+  }
+}

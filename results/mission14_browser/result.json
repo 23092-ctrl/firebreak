@@ -1,0 +1,20 @@
+{
+  "ok": false,
+  "errors": [
+    "console.error: Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ],
+  "overflow": {
+    "desktop_/": false,
+    "desktop_/workflow": false,
+    "desktop_/ai-repair": false,
+    "desktop_/compare": false,
+    "desktop_/repo-guard": false,
+    "mobile_/": false,
+    "mobile_/workflow": false,
+    "mobile_/ai-repair": false
+  },
+  "interactive_checks": [
+    "s6_m14_closure_verified",
+    "s5_specifier_g3_token_reject"
+  ]
+}

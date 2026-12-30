@@ -1,0 +1,14 @@
+{
+  "approved": true,
+  "operator": "mission11-standin-operator",
+  "approved_at": "2026-12-26T05:07:08Z",
+  "candidate_id": "upstream-complete",
+  "action_hash": "0ec84ca763a51c0c",
+  "patch_hash": "f21a994f61977e84",
+  "patch_sha256": "f21a994f61977e84e59ac79cc4664b891615ac8916b17c1de1f206650c21d82c",
+  "base_commit": "70dd0a1cb72caeea96063b3fe22bcf619bccc0e3",
+  "changed_file_sha256": {
+    "src/packaging/markers.py": "920c8f5e43283d12b43541e1dd70b4ddc4f5a1b3931b1709bac4857fc2bfb001",
+    "src/packaging/requirements.py": "b1e2bf677652017106042dab243ce3ce4d88dbad3e9ceebb9abb20245ed49c01"
+  }
+}

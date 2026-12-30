@@ -1,0 +1,25 @@
+{
+  "completed_at": "2026-12-27T02:36:40Z",
+  "command_exit_code": null,
+  "timed_out": true,
+  "timeout_s": 300.0,
+  "raw_stdout_sha256": "e0a1da2f66fbb61df42838f9e7603599b73955e8952ad8d80741715ce3b620a3",
+  "raw_stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "raw_model_response_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "raw_model_response_chars": 0,
+  "extraction": {
+    "text": "",
+    "method": "last_text_message_group_in_opencode_json_events",
+    "final_message_id": "",
+    "text_event_groups": 0,
+    "event_count": 59
+  },
+  "observed": {
+    "event_types": [
+      "step_finish",
+      "step_start",
+      "tool_use"
+    ],
+    "model_identifiers": {}
+  }
+}

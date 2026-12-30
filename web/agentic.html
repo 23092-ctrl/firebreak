@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Firebreak — Role-separated agentic repair</title>
+<style>
+:root{--ash:#E8ECEF;--paper:#F6F8F9;--white:#fff;--ink:#1B2430;--ink2:#465466;--rule:#C4CDD5;--ok:#246A43;--okbg:#EAF4EE;--wait:#946012;--waitbg:#FBF4E6;--bad:#B72A25;--badbg:#FBECEB;--link:#234FA8;--mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--ash);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+a{color:var(--link)}.wrap{width:min(1200px,calc(100% - 2rem));margin:0 auto}
+.top{background:var(--paper);border-bottom:1.5px solid var(--ink)}.top-in{display:flex;gap:1rem;align-items:center;min-height:62px;flex-wrap:wrap}
+.brand{font-weight:800;text-transform:uppercase;text-decoration:none;color:var(--ink)}.badge{font-size:.68rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--ok);border:1.5px solid currentColor;border-radius:2rem;padding:.3rem .6rem}
+nav{margin-left:auto;display:flex;gap:.9rem;flex-wrap:wrap;font-size:.86rem;font-weight:600}nav a{color:var(--ink);text-decoration:none}
+.deck{background:var(--ink);color:var(--paper);padding:1.4rem 0}.deck h1{font-size:clamp(1.6rem,3.5vw,2.5rem);margin:0;text-transform:uppercase}.deck p{color:#D0D8E0;max-width:75ch;margin:.5rem 0 0}
+main{padding:1.5rem 0 3rem}.kpis{display:flex;gap:.6rem;flex-wrap:wrap;margin-bottom:1rem}.kpi{background:var(--white);border:1.5px solid var(--ink);border-radius:4px;padding:.65rem .8rem;min-width:130px}.kpi small{display:block;font-size:.64rem;text-transform:uppercase;letter-spacing:.08em;color:var(--ink2)}.kpi b{font-size:1.5rem;font-family:var(--mono)}
+.card{background:var(--paper);border:1.5px solid var(--ink);border-radius:4px;padding:1rem 1.15rem;margin-bottom:1rem}.card h2{margin:0 0 .5rem;font-size:1.25rem;text-transform:uppercase}
+table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:.78rem}th,td{border-bottom:1px solid var(--rule);padding:.5rem .55rem;text-align:left;vertical-align:top;overflow-wrap:anywhere}th{background:var(--ash);font-size:.66rem;text-transform:uppercase;letter-spacing:.07em;color:var(--ink2)}td.mono,span.mono{font-family:var(--mono);font-size:.70rem;word-break:break-all}.scroll{overflow-x:auto}
+.tag{display:inline-block;font:700 .64rem/1 var(--mono);border:1px solid currentColor;border-radius:2px;padding:.22rem .4rem;text-transform:uppercase}.ok{color:var(--ok);background:var(--okbg)}.wait{color:var(--wait);background:var(--waitbg)}.bad{color:var(--bad);background:var(--badbg)}
+pre{background:#121820;color:#DCE4EE;padding:.8rem 1rem;border-radius:4px;overflow-x:auto;font:12px/1.5 var(--mono);white-space:pre-wrap}.note{font-size:.85rem;color:var(--ink2)}ul{font-size:.86rem}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}@media(max-width:800px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap top-in">
+  <a class="brand" href="/">Firebreak</a><span class="badge">Read-only evidence</span>
+  <nav aria-label="Primary">
+    <a href="/">Overview</a><a href="/playground" style="color:var(--bad)">Try to break it</a><a href="/mission15">Mission 15 multi-repo</a><a href="/agentic">Agentic repair</a><a href="/ai-repair">AI repair</a><a href="/workflow">7-screen workflow</a><a href="/traces">Agent traces</a>
+  </nav>
+</div></header>
+<section class="deck"><div class="wrap">
+  <h1>Agentic repair — three roles, one bounded workflow</h1>
+  <p>Diagnosis, repair, and adversarial review ran as three separate model invocations with typed JSON handoffs and read-only snapshots. The orchestrator applied only allowlisted edits, validated them in Docker, and stopped at the deterministic Patch Gate. Nothing was approved or written to the source repository.</p>
+</div></section>
+<main><div class="wrap">
+  <div id="error" class="card" hidden></div>
+  <div class="kpis" id="kpis"></div>
+
+  <section class="card">
+    <h2>Claim verifier</h2>
+    <p class="note">The backend re-hashes the workflow state, trace, handoffs, patch bytes, test results, gate result, and role responses before reporting these claims.</p>
+    <div id="claim"></div>
+    <p class="note"><a href="/api/verify?claim=agentic_repair">/api/verify?claim=agentic_repair</a> · <a href="/api/verify?claim=agentic_suite">/api/verify?claim=agentic_suite</a> · <a href="/api/verify?claim=agentic_self_approval">/api/verify?claim=agentic_self_approval</a></p>
+  </section>
+
+  <section class="card">
+    <h2>Four-target verified suite</h2>
+    <div id="suite-totals" class="note"></div>
+    <div class="scroll"><table><thead><tr>
+      <th style="width:24%">Target</th><th style="width:18%">Repository</th><th style="width:8%">Model calls</th><th style="width:10%">Targeted</th><th style="width:10%">Full suite</th><th style="width:10%">Gate</th><th style="width:8%">Approved</th><th style="width:8%">Source changed</th><th style="width:8%">Verified</th>
+    </tr></thead><tbody id="suite"></tbody></table></div>
+    <p class="note">Full-suite verification uses a 128-PID cap to accommodate upstream thread tests; targeted tests use 64. The earlier 64-PID attempt is preserved separately and is not counted in the verified suite.</p>
+  </section>
+
+  <div class="grid">
+    <section class="card">
+      <h2>Target and model provenance</h2>
+      <div id="target"></div>
+    </section>
+    <section class="card">
+      <h2>Gate checks</h2>
+      <div class="scroll"><table><thead><tr><th style="width:24%">Check</th><th style="width:14%">Status</th><th>Detail</th></tr></thead><tbody id="checks"></tbody></table></div>
+    </section>
+  </div>
+
+  <section class="card">
+    <h2>Three separate role invocations</h2>
+    <div class="scroll"><table><thead><tr>
+      <th style="width:12%">Role</th><th style="width:16%">Call artifact</th><th style="width:14%">Model</th><th style="width:11%">Elapsed</th><th style="width:8%">Exit</th><th style="width:11%">Read-only unchanged</th><th style="width:10%">Tokens in/out</th><th style="width:18%">Response SHA-256</th>
+    </tr></thead><tbody id="calls"></tbody></table></div>
+  </section>
+
+  <section class="card">
+    <h2>Typed handoffs</h2>
+    <div class="grid">
+      <div><h3>Diagnosis</h3><pre id="diagnosis"></pre></div>
+      <div><h3>Adversarial review</h3><pre id="review"></pre></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Accepted candidate patch</h2>
+    <div id="patch-meta" class="note"></div>
+    <pre id="patch"></pre>
+  </section>
+
+  <section class="card">
+    <h2>Test evidence</h2>
+    <div id="tests"></div>
+  </section>
+
+  <section class="card">
+    <h2>Disclosed limits</h2>
+    <ul id="limits"></ul>
+    <p class="note" id="prior"></p>
+    <p class="note"><a href="/api/agentic-repair">/api/agentic-repair</a> · <a href="/api/mission15">/api/mission15</a> · <a href="/mission15">Mission 15</a> · <a href="/">Overview</a></p>
+  </section>
+</div></main>
+<script>
+const $ = id => document.getElementById(id);
+function el(tag, cls, text){const e=document.createElement(tag); if(cls)e.className=cls; if(text!==undefined)e.textContent=String(text??""); return e;}
+function kv(k,v){const d=el("div",""); d.append(el("span","",k+": "),el("b","",v)); return d;}
+async function main(){
+  let d;
+  try{const r=await fetch("/api/agentic-repair"); if(!r.ok) throw new Error("HTTP "+r.status); d=await r.json();}
+  catch(e){const box=$("error"); box.hidden=false; box.textContent="Could not load agentic repair evidence: "+e.message; return;}
+  const o=d.outcome||{}, r=d.repair||{}, g=d.gate||{}, f=d.full_suite||{}, c=d.claim||{};
+  const kpis=[["Model calls",o.model_calls],["Baseline failed",(d.baseline?.summary||{}).failed],["Targeted",`${(r.targeted?.summary||{}).passed}/${(r.targeted?.summary||{}).total}`],["Full suite",`${(f.summary||{}).passed}/${(f.summary||{}).total}`],["Gate",g.decision],["Approved",o.approved],["Source changed",o.source_repo_changed]];
+  for(const [k,v] of kpis){const box=el("div","kpi"); box.append(el("small","",k),el("b","",v)); $("kpis").append(box);}
+  const tagCls = c.supported ? "ok" : "bad";
+  $("claim").append(el("span","tag "+tagCls,c.outcome||"?")," ",el("strong","",c.label||""),el("p","note",c.assertion||""));
+  $("claim").append(el("pre","",JSON.stringify(c.measured||{},null,2)));
+  const t=d.target||{}, m=d.model||{};
+  const suite=d.suite||{}, totals=suite.totals||{}, sc=suite.claim||{};
+  $("suite-totals").textContent = `claim: ${sc.outcome||"?"} · verified ${totals.verified_targets??0}/${totals.targets??0} targets across ${totals.independent_repos??0} repositories · ${totals.model_calls??0} read-only role calls · ${totals.awaiting_approval??0} awaiting approval · ${totals.approved??0} approved · ${totals.source_repos_changed??0} source repositories changed`;
+  for(const c of (suite.cases||[])){
+    const tr=el("tr");
+    tr.append(el("td","mono",c.id||""),el("td","",c.repository||""));
+    tr.append(el("td","",String(c.model_calls??"")));
+    const ts=c.targeted?.summary||{}, fs=c.full_suite?.summary||{};
+    tr.append(el("td","",`${ts.passed??0}/${ts.total??0}`),el("td","",`${fs.passed??0}/${fs.total??0}`));
+    const gd=c.gate_decision||"?"; tr.append(el("td","",el("span","tag "+(gd==="AWAIT_APPROVAL"?"wait":"bad"),gd)));
+    tr.append(el("td","",el("span","tag "+(c.approved===false?"ok":"bad"),String(c.approved))));
+    tr.append(el("td","",el("span","tag "+(c.source_repo_changed===false?"ok":"bad"),String(c.source_repo_changed))));
+    tr.append(el("td","",el("span","tag "+(c.verified?"ok":"bad"),c.verified?"yes":"no")));
+    $("suite").append(tr);
+  }
+  $("target").append(el("pre","",JSON.stringify({target:t.id,repository:t.repo_name,license:t.license,parent_commit:t.parent_commit,fix_commit:t.fix_commit,oracle_commit:t.oracle_commit,allowed_files:t.allowed_files,model_requested:m.requested,model_used:m.used,roles:m.roles,billing_note:m.billing_note,fallback_reason:m.fallback_reason,runtime_s:d.total_runtime_s},null,2)));
+  for(const chk of (g.checks||[])){
+    const tr=el("tr"); tr.append(el("td","",chk.id)); const cls=chk.status==="PASS"?"ok":(chk.status==="PENDING"?"wait":"bad"); tr.append(el("td","",el("span","tag "+cls,chk.status))); tr.append(el("td","",chk.detail)); $("checks").append(tr);
+  }
+  for(const call of ((d.workflow||{}).calls||[])){
+    const tr=el("tr"); tr.append(el("td","",call.role)); tr.append(el("td","mono",call.artifact)); tr.append(el("td","",call.model)); tr.append(el("td","",`${call.elapsed_s}s`));
+    const okExit=call.exit_code===0&&!call.timed_out; tr.append(el("td","",el("span","tag "+(okExit?"ok":"bad"),call.exit_code===0?"0":String(call.exit_code))));
+    const ro=call.workspace_readonly===true&&call.workspace_unchanged===true; tr.append(el("td","",el("span","tag "+(ro?"ok":"bad"),ro?"yes":"no")));
+    const u=call.usage||{}; tr.append(el("td","",`${u.input_tokens||0}/${u.output_tokens||0}`)); tr.append(el("td","mono",(call.response_sha256||"").slice(0,24))); $("calls").append(tr);
+  }
+  const roles=(d.workflow||{}).roles||[];
+  $("diagnosis").textContent=JSON.stringify(roles.find(x=>x.role==="diagnosis")?.handoff||{},null,2);
+  $("review").textContent=JSON.stringify(roles.find(x=>x.role==="review")?.handoff||{},null,2);
+  $("patch-meta").textContent=`changed: ${(r.changed_files||[]).join(", ")} · sha256: ${r.patch_sha256||"—"}`;
+  $("patch").textContent=r.patch_text||"";
+  $("tests").append(el("pre","",JSON.stringify({baseline:d.baseline,targeted:r.targeted,full_suite:f,gate:{isolation:g.isolation,patch_hash:g.patch_hash,hash_chain:g.hash_chain,test_proof_summary:g.test_proof_summary}},null,2)));
+  for(const lim of (d.limits||[])) $("limits").append(el("li","",lim));
+  $("prior").textContent=d.prior_attempt_note||"";
+}
+main();
+</script>
+</body>
+</html>

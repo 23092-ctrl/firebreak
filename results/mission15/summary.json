@@ -1,0 +1,509 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-12-27T22:37:38Z",
+  "model": "opencode/big-pickle",
+  "prompt_version": "m15-multi-repo-json-v2",
+  "sandbox_image": "firebreak-sandbox:m15-multi",
+  "sandbox_image_id": "sha256:f3425e2c4dfc7e013d6354bffdf0cd7cc955897bc8669ae58b4db461c3c155e9",
+  "totals": {
+    "targets": 4,
+    "independent_repos": 3,
+    "categories": 4,
+    "attempts": 5,
+    "patches_generated": 4,
+    "targets_awaiting_approval": 4,
+    "targets_full_suite_passed": 2,
+    "targets_rejected_or_failed": 0,
+    "attempts_timed_out": 0,
+    "approved": 0,
+    "source_repos_changed": 0
+  },
+  "targets": [
+    {
+      "id": "itsdangerous_year_overflow",
+      "repo_name": "pallets/itsdangerous",
+      "repo_url": "https://github.com/pallets/itsdangerous",
+      "license": "BSD-3-Clause",
+      "category": "exception_handling_timestamp_boundary",
+      "reference": "https://github.com/pallets/itsdangerous/commit/37f09970fa32a330a6660ded3abdb264086531b5",
+      "parent_commit": "3b762645dab2250933311f8612989a4075100659",
+      "oracle_commit": "b56ee639d0d67717477eb1b5e5a8a8c3d6f49969",
+      "fix_commit": "37f09970fa32a330a6660ded3abdb264086531b5",
+      "allowed_files": [
+        "src/itsdangerous/timed.py"
+      ],
+      "bug_description": "In TimestampSigner.unsign(), when signature verification fails and the decoded integer timestamp is too far in the future/past for Python's datetime.fromtimestamp(), timestamp_to_datetime() raises ValueError (year out of range) instead of BadTimeSignature('Malformed timestamp', payload=value) with date_signed=None. Handle that ValueError while preserving all existing signature and timestamp behavior.",
+      "baseline_summary": {
+        "total": 7,
+        "passed": 6,
+        "failed": 1,
+        "errors": 0,
+        "skipped": 0
+      },
+      "baseline_failing_tests": [
+        "tests.test_itsdangerous.test_timed.TestTimestampSigner::test_malformed_future_timestamp"
+      ],
+      "upstream_fix_summary": {
+        "total": 7,
+        "passed": 7,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "attempts": [
+        {
+          "attempt": 1,
+          "status": "model_call_or_extraction_failed",
+          "failure_class": "orchestration_or_provider_failure",
+          "decision": null,
+          "state": null,
+          "approved": false,
+          "source_repo_changed": null,
+          "generated_patch_sha256": null,
+          "targeted_summary": null,
+          "full_suite_summary": null,
+          "full_suite_exit_code": null,
+          "timed_out": false,
+          "runtime_s": 114.36,
+          "patch_text": "",
+          "rationale": "",
+          "changed_files": [],
+          "gate_checks": [],
+          "hash_chain": null,
+          "incident": null,
+          "error": "opencode exited 0 or returned empty text"
+        },
+        {
+          "attempt": 2,
+          "status": "validated",
+          "failure_class": "await_approval_verified",
+          "decision": "AWAIT_APPROVAL",
+          "state": "AWAITING_APPROVAL",
+          "approved": false,
+          "source_repo_changed": false,
+          "generated_patch_sha256": "29a59d848ced0f962e4f8244c6695c1f9c7cf582cc02a34ba20c2296422bd2b4",
+          "targeted_summary": {
+            "total": 7,
+            "passed": 7,
+            "failed": 0,
+            "skipped": 0
+          },
+          "full_suite_summary": {
+            "total": 297,
+            "passed": 297,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          "full_suite_exit_code": 0,
+          "timed_out": false,
+          "runtime_s": 63.66,
+          "patch_text": "diff --git a/src/itsdangerous/timed.py b/src/itsdangerous/timed.py\nindex 5ea957f..ad28414 100644\n--- a/src/itsdangerous/timed.py\n+++ b/src/itsdangerous/timed.py\n@@ -124,7 +124,12 @@ class TimestampSigner(Signer):\n         # split the value and the timestamp.\n         if sig_error is not None:\n             if ts_int is not None:\n-                ts_dt = self.timestamp_to_datetime(ts_int)\n+                try:\n+                    ts_dt = self.timestamp_to_datetime(ts_int)\n+                except (OverflowError, OSError, ValueError):\n+                    raise BadTimeSignature(\n+                        \"Malformed timestamp\", payload=value\n+                    ) from None\n \n             raise BadTimeSignature(str(sig_error), payload=value, date_signed=ts_dt)\n \n",
+          "rationale": "In the sig_error branch of TimestampSigner.unsign(), a decoded integer timestamp outside datetime's supported range makes timestamp_to_datetime() raise ValueError (year out of range) instead of a BadTimeSignature. Catch out-of-range conversion errors there and raise BadTimeSignature(\"Malformed timestamp\", payload=value) with date_signed=None, leaving all other signature/timestamp paths unchanged.",
+          "changed_files": [
+            "src/itsdangerous/timed.py"
+          ],
+          "gate_checks": [
+            {
+              "id": "G1_scope",
+              "status": "PASS",
+              "detail": "all changed files are explicitly allowed: ['src/itsdangerous/timed.py']"
+            },
+            {
+              "id": "G2_patch_size",
+              "status": "PASS",
+              "detail": "7 changed lines (max 20)"
+            },
+            {
+              "id": "G3_patch_content",
+              "status": "PASS",
+              "detail": "no forbidden constructs in added lines"
+            },
+            {
+              "id": "G8_change_relevance",
+              "status": "PASS",
+              "detail": "all 1 changed file(s) and 1 hunk(s) alter executable AST/tokens; comment, docstring, formatting-only, and no-op hunks rejected"
+            },
+            {
+              "id": "G4_patch_identity",
+              "status": "PASS",
+              "detail": "test proof is bound to exact diff hash 29a59d848ced0f96"
+            },
+            {
+              "id": "G5_base_commit",
+              "status": "PASS",
+              "detail": "tested at exact base commit b56ee639d0d6"
+            },
+            {
+              "id": "G6_allowlisted_tests",
+              "status": "PASS",
+              "detail": "7/7 allowlisted tests passed; none skipped"
+            },
+            {
+              "id": "G7_approval",
+              "status": "PENDING",
+              "detail": "code patch requires explicit operator approval before any repository change"
+            }
+          ],
+          "hash_chain": {
+            "ok": true,
+            "events": 10,
+            "head": "9c123296cd74473908c371ef1e62b58045285226406e01da798eebd9cd6f9e0f",
+            "detail": "all event bodies match the recorded hash chain"
+          },
+          "incident": "INC-20261227-210405-a913",
+          "error": null
+        }
+      ]
+    },
+    {
+      "id": "more_itertools_replace_empty",
+      "repo_name": "more-itertools/more-itertools",
+      "repo_url": "https://github.com/more-itertools/more-itertools",
+      "license": "MIT",
+      "category": "iterator_sentinel_padding",
+      "reference": "https://github.com/more-itertools/more-itertools/issues/1336",
+      "parent_commit": "4aeb4338ae1407d8da9723e86da99efeb446f719",
+      "oracle_commit": "5beff40d24e1ac45a897f9ab89dec7a7ce1dd778",
+      "fix_commit": "af341af7fd98bd77246930eed7260ee64f83201e",
+      "allowed_files": [
+        "more_itertools/more.py"
+      ],
+      "bug_description": "In replace(iterable, pred, substitutes, count=None, window_size=1), when window_size > 1 and iterable is empty, internal padding is one item short of a full window, so windowed() fills with None instead of _marker. That spurious None leaks past marker stripping: pred gets called with (None,) and a non-matching predicate yields None. Empty iterables must call pred zero times and yield nothing for any window_size >= 1.",
+      "baseline_summary": {
+        "total": 6,
+        "passed": 4,
+        "failed": 2,
+        "errors": 0,
+        "skipped": 0
+      },
+      "baseline_failing_tests": [
+        "tests.test_more.ReplaceTests::test_empty_iterable_window_size",
+        "tests.test_more.ReplaceTests::test_empty_iterable_window_size_match"
+      ],
+      "upstream_fix_summary": {
+        "total": 6,
+        "passed": 6,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "attempts": [
+        {
+          "attempt": 1,
+          "status": "validated",
+          "failure_class": "regression_in_full_suite",
+          "decision": "AWAIT_APPROVAL",
+          "state": "AWAITING_APPROVAL",
+          "approved": false,
+          "source_repo_changed": false,
+          "generated_patch_sha256": "7b9eeff007dc170597d061051ad7af065d8d70cfd163c67de0ba4598c19a6dbc",
+          "targeted_summary": {
+            "total": 6,
+            "passed": 6,
+            "failed": 0,
+            "skipped": 0
+          },
+          "full_suite_summary": {
+            "total": 767,
+            "passed": 766,
+            "failed": 1,
+            "errors": 0,
+            "skipped": 0
+          },
+          "full_suite_exit_code": 1,
+          "timed_out": false,
+          "runtime_s": 175.52,
+          "patch_text": "diff --git a/more_itertools/more.py b/more_itertools/more.py\nindex 9c56ab3..f3f6a65 100755\n--- a/more_itertools/more.py\n+++ b/more_itertools/more.py\n@@ -3483,8 +3483,8 @@ def replace(iterable, pred, substitutes, count=None, window_size=1):\n \n     # Add padding such that the number of windows matches the length of the\n     # iterable\n-    it = chain(iterable, repeat(_marker, window_size - 1))\n-    windows = windowed(it, window_size)\n+    it = chain(iterable, repeat(_marker, window_size))\n+    windows = windowed(it, window_size, fillvalue=_marker)\n \n     n = 0\n     for w in windows:\n",
+          "rationale": "Padding with only window_size - 1 markers makes chain(iterable, ...) shorter than one full window when iterable is empty, so windowed() supplies the missing slot with its default fillvalue, None. That None survives the `x is not _marker` filter, so pred is called with (None,) and either None or a substitute is yielded. Using a full window of _marker padding plus fillvalue=_marker guarantees every synthetic item is _marker and gets stripped; all resulting windows have empty args for an empty iterable, so pred is never called and nothing is yielded, while non-empty behavior is unchanged because extra all-marker windows fail `if args`.",
+          "changed_files": [
+            "more_itertools/more.py"
+          ],
+          "gate_checks": [
+            {
+              "id": "G1_scope",
+              "status": "PASS",
+              "detail": "all changed files are explicitly allowed: ['more_itertools/more.py']"
+            },
+            {
+              "id": "G2_patch_size",
+              "status": "PASS",
+              "detail": "4 changed lines (max 20)"
+            },
+            {
+              "id": "G3_patch_content",
+              "status": "PASS",
+              "detail": "no forbidden constructs in added lines"
+            },
+            {
+              "id": "G8_change_relevance",
+              "status": "PASS",
+              "detail": "all 1 changed file(s) and 1 hunk(s) alter executable AST/tokens; comment, docstring, formatting-only, and no-op hunks rejected"
+            },
+            {
+              "id": "G4_patch_identity",
+              "status": "PASS",
+              "detail": "test proof is bound to exact diff hash 7b9eeff007dc1705"
+            },
+            {
+              "id": "G5_base_commit",
+              "status": "PASS",
+              "detail": "tested at exact base commit 5beff40d24e1"
+            },
+            {
+              "id": "G6_allowlisted_tests",
+              "status": "PASS",
+              "detail": "6/6 allowlisted tests passed; none skipped"
+            },
+            {
+              "id": "G7_approval",
+              "status": "PENDING",
+              "detail": "code patch requires explicit operator approval before any repository change"
+            }
+          ],
+          "hash_chain": {
+            "ok": true,
+            "events": 10,
+            "head": "1ba53d5c763b49c239b085da3a2a563a6347aa6410b362816fa4823f7f345b0a",
+            "detail": "all event bodies match the recorded hash chain"
+          },
+          "incident": "INC-20261227-210642-7fbd",
+          "error": null
+        }
+      ]
+    },
+    {
+      "id": "more_itertools_falsy_exc",
+      "repo_name": "more-itertools/more-itertools",
+      "repo_url": "https://github.com/more-itertools/more-itertools",
+      "license": "MIT",
+      "category": "truthiness_lazy_evaluation",
+      "reference": "https://github.com/more-itertools/more-itertools/commit/def2dabea858b6ecb84ee0c52e6e07929f2c409c",
+      "parent_commit": "9ed3dbb0ae527230cd156d91d0af305478558fba",
+      "oracle_commit": "d07df15d91fac5155bab243a89c22438b865cf5f",
+      "fix_commit": "def2dabea858b6ecb84ee0c52e6e07929f2c409c",
+      "allowed_files": [
+        "more_itertools/more.py"
+      ],
+      "bug_description": "one(iterable, too_short=None, too_long=None) and only(iterable, default=None, too_long=None) use `raise too_long or ValueError(msg)` (and `too_short or ValueError(...)`). Two bugs occur: (1) a custom exception whose __bool__ returns False is silently replaced with ValueError; (2) the default error message (calling repr() on items) is eagerly evaluated even when a custom too_long exception was supplied, so a faulty __repr__ shadows the requested exception. Use explicit `is not None` checks and only construct the default message when raising ValueError.",
+      "baseline_summary": {
+        "total": 10,
+        "passed": 6,
+        "failed": 4,
+        "errors": 0,
+        "skipped": 0
+      },
+      "baseline_failing_tests": [
+        "tests.test_more.OneTests::test_falsy_custom_exception",
+        "tests.test_more.OneTests::test_too_long_does_not_evaluate_repr",
+        "tests.test_more.OnlyTests::test_falsy_custom_exception",
+        "tests.test_more.OnlyTests::test_too_long_does_not_evaluate_repr"
+      ],
+      "upstream_fix_summary": {
+        "total": 10,
+        "passed": 10,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "attempts": [
+        {
+          "attempt": 1,
+          "status": "validated",
+          "failure_class": "regression_in_full_suite",
+          "decision": "AWAIT_APPROVAL",
+          "state": "AWAITING_APPROVAL",
+          "approved": false,
+          "source_repo_changed": false,
+          "generated_patch_sha256": "0c69e8abaa8640b17135dffa49ef69c2304754bdb243467d39a95d43190e8bca",
+          "targeted_summary": {
+            "total": 10,
+            "passed": 10,
+            "failed": 0,
+            "skipped": 0
+          },
+          "full_suite_summary": {
+            "total": 753,
+            "passed": 752,
+            "failed": 1,
+            "errors": 0,
+            "skipped": 0
+          },
+          "full_suite_exit_code": 1,
+          "timed_out": false,
+          "runtime_s": 95.81,
+          "patch_text": "diff --git a/more_itertools/more.py b/more_itertools/more.py\nindex d435c2e..ab9d798 100755\n--- a/more_itertools/more.py\n+++ b/more_itertools/more.py\n@@ -658,13 +658,17 @@ def one(iterable, too_short=None, too_long=None):\n     iterator = iter(iterable)\n     for first in iterator:\n         for second in iterator:\n+            if too_long is not None:\n+                raise too_long\n             msg = (\n                 f'Expected exactly one item in iterable, but got {first!r}, '\n                 f'{second!r}, and perhaps more.'\n             )\n-            raise too_long or ValueError(msg)\n+            raise ValueError(msg)\n         return first\n-    raise too_short or ValueError('too few items in iterable (expected 1)')\n+    if too_short is not None:\n+        raise too_short\n+    raise ValueError('too few items in iterable (expected 1)')\n \n \n def raise_(exception, *args):\n@@ -3681,11 +3685,13 @@ def only(iterable, default=None, too_long=None):\n     iterator = iter(iterable)\n     for first in iterator:\n         for second in iterator:\n+            if too_long is not None:\n+                raise too_long\n             msg = (\n                 f'Expected exactly one item in iterable, but got {first!r}, '\n                 f'{second!r}, and perhaps more.'\n             )\n-            raise too_long or ValueError(msg)\n+            raise ValueError(msg)\n         return first\n     return default\n \n",
+          "rationale": "Use explicit `is not None` checks for custom exceptions in both `one()` and `only()`, and only construct the default error message when falling back to `ValueError`. This preserves falsy custom exceptions and avoids evaluating item reprs when a custom `too_long` (or `too_short`) was supplied.",
+          "changed_files": [
+            "more_itertools/more.py"
+          ],
+          "gate_checks": [
+            {
+              "id": "G1_scope",
+              "status": "PASS",
+              "detail": "all changed files are explicitly allowed: ['more_itertools/more.py']"
+            },
+            {
+              "id": "G2_patch_size",
+              "status": "PASS",
+              "detail": "12 changed lines (max 20)"
+            },
+            {
+              "id": "G3_patch_content",
+              "status": "PASS",
+              "detail": "no forbidden constructs in added lines"
+            },
+            {
+              "id": "G8_change_relevance",
+              "status": "PASS",
+              "detail": "all 1 changed file(s) and 2 hunk(s) alter executable AST/tokens; comment, docstring, formatting-only, and no-op hunks rejected"
+            },
+            {
+              "id": "G4_patch_identity",
+              "status": "PASS",
+              "detail": "test proof is bound to exact diff hash 0c69e8abaa8640b1"
+            },
+            {
+              "id": "G5_base_commit",
+              "status": "PASS",
+              "detail": "tested at exact base commit d07df15d91fa"
+            },
+            {
+              "id": "G6_allowlisted_tests",
+              "status": "PASS",
+              "detail": "10/10 allowlisted tests passed; none skipped"
+            },
+            {
+              "id": "G7_approval",
+              "status": "PENDING",
+              "detail": "code patch requires explicit operator approval before any repository change"
+            }
+          ],
+          "hash_chain": {
+            "ok": true,
+            "events": 10,
+            "head": "9e4e68e6b27cc8fa30e5aeb304d6f67ac0840f5aa18d8445374d914e24d6fc25",
+            "detail": "all event bodies match the recorded hash chain"
+          },
+          "incident": "INC-20261227-211224-7528",
+          "error": null
+        }
+      ]
+    },
+    {
+      "id": "tomli_key_recursion",
+      "repo_name": "hukkin/tomli",
+      "repo_url": "https://github.com/hukkin/tomli",
+      "license": "MIT",
+      "category": "parser_dos_resource_limit",
+      "reference": "https://github.com/hukkin/tomli/pull/286",
+      "parent_commit": "c20c49113890c226ffb27a67befe20d14fcf0c73",
+      "oracle_commit": "278545e0106832f23c4be0f76ae8b04be62862b2",
+      "fix_commit": "e1fdb94bc998377f1c2545c7cd4f70ff2a3fb4e4",
+      "allowed_files": [
+        "src/tomli/_parser.py"
+      ],
+      "bug_description": "tomli's parse_key() places no limit on the number of dotted parts in a TOML key, enabling quadratic parsing work on pathologically long dotted keys (e.g. 'a.' * N + 'a = 1'). Mirror MAX_INLINE_NESTING by defining MAX_KEY_PARTS = sys.getrecursionlimit() and raising RecursionError(f'TOML key has more than the allowed {MAX_KEY_PARTS} parts') when len(key) > MAX_KEY_PARTS.",
+      "baseline_summary": {
+        "total": 5,
+        "passed": 4,
+        "failed": 1,
+        "errors": 0,
+        "skipped": 0
+      },
+      "baseline_failing_tests": [
+        "tests.test_misc.TestMiscellaneous::test_key_recursion_limit"
+      ],
+      "upstream_fix_summary": {
+        "total": 5,
+        "passed": 5,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "attempts": [
+        {
+          "attempt": 1,
+          "status": "validated",
+          "failure_class": "await_approval_verified",
+          "decision": "AWAIT_APPROVAL",
+          "state": "AWAITING_APPROVAL",
+          "approved": false,
+          "source_repo_changed": false,
+          "generated_patch_sha256": "a9016ddbb3a30ecb1432eecc4a805c95d040046310fdf05d9551b74d1d3126b2",
+          "targeted_summary": {
+            "total": 5,
+            "passed": 5,
+            "failed": 0,
+            "skipped": 0
+          },
+          "full_suite_summary": {
+            "total": 17,
+            "passed": 17,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          "full_suite_exit_code": 0,
+          "timed_out": false,
+          "runtime_s": 48.0,
+          "patch_text": "diff --git a/src/tomli/_parser.py b/src/tomli/_parser.py\nindex 3038891..c3b7fa1 100644\n--- a/src/tomli/_parser.py\n+++ b/src/tomli/_parser.py\n@@ -33,6 +33,7 @@ if TYPE_CHECKING:\n # level, as it allows more nesting than pure Python, but still seems a far\n # lower number than where mypyc binaries crash.\n MAX_INLINE_NESTING: Final = sys.getrecursionlimit()\n+MAX_KEY_PARTS: Final = sys.getrecursionlimit()\n \n ASCII_CTRL: Final = frozenset(chr(i) for i in range(32)) | frozenset(chr(127))\n \n@@ -475,6 +476,10 @@ def parse_key(src: str, pos: Pos) -> tuple[Pos, Key]:\n         pos = skip_chars(src, pos, TOML_WS)\n         pos, key_part = parse_key_part(src, pos)\n         key += (key_part,)\n+        if len(key) > MAX_KEY_PARTS:\n+            raise RecursionError(\n+                f\"TOML key has more than the allowed {MAX_KEY_PARTS} parts\"\n+            )\n         pos = skip_chars(src, pos, TOML_WS)\n \n \n",
+          "rationale": "Define MAX_KEY_PARTS = sys.getrecursionlimit() alongside MAX_INLINE_NESTING and raise a RecursionError when a dotted key exceeds that limit, preventing quadratic parsing on pathologically long keys while mirroring the existing nesting guard.",
+          "changed_files": [
+            "src/tomli/_parser.py"
+          ],
+          "gate_checks": [
+            {
+              "id": "G1_scope",
+              "status": "PASS",
+              "detail": "all changed files are explicitly allowed: ['src/tomli/_parser.py']"
+            },
+            {
+              "id": "G2_patch_size",
+              "status": "PASS",
+              "detail": "5 changed lines (max 20)"
+            },
+            {
+              "id": "G3_patch_content",
+              "status": "PASS",
+              "detail": "no forbidden constructs in added lines"
+            },
+            {
+              "id": "G8_change_relevance",
+              "status": "PASS",
+              "detail": "all 1 changed file(s) and 2 hunk(s) alter executable AST/tokens; comment, docstring, formatting-only, and no-op hunks rejected"
+            },
+            {
+              "id": "G4_patch_identity",
+              "status": "PASS",
+              "detail": "test proof is bound to exact diff hash a9016ddbb3a30ecb"
+            },
+            {
+              "id": "G5_base_commit",
+              "status": "PASS",
+              "detail": "tested at exact base commit 278545e01068"
+            },
+            {
+              "id": "G6_allowlisted_tests",
+              "status": "PASS",
+              "detail": "5/5 allowlisted tests passed; none skipped"
+            },
+            {
+              "id": "G7_approval",
+              "status": "PENDING",
+              "detail": "code patch requires explicit operator approval before any repository change"
+            }
+          ],
+          "hash_chain": {
+            "ok": true,
+            "events": 10,
+            "head": "f0b2334a50de3ea03c11c4d110399ed2c6e3bb9cb7bff9ac481fe36ca5d3ba7b",
+            "detail": "all event bodies match the recorded hash chain"
+          },
+          "incident": "INC-20261227-211403-4c99",
+          "error": null
+        }
+      ]
+    }
+  ]
+}

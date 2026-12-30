@@ -1,0 +1,418 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-12-26T12:17:20Z",
+  "target": {
+    "label": "Description-Content-Type rejects case variants of UTF-8",
+    "parent": "58c6cd700bdfd33cb3ebfbb9ad5d8cfde4e82f08",
+    "fix": "abf000549c2ec5b31357046498d6e4f0f9d7d743",
+    "fix_pr": "https://github.com/pypa/packaging/pull/1330",
+    "upstream_version_describe": "26.2-110-g58c6cd7",
+    "allowed": [
+      "src/packaging/metadata.py"
+    ],
+    "test_files": [
+      "tests/test_metadata.py"
+    ],
+    "regression_tests": [
+      "tests/test_metadata.py::TestMetadata::test_from_email_description_content_type_lowercase_charset",
+      "tests/test_metadata.py::TestMetadata::test_valid_description_content_type"
+    ],
+    "existing_tests": [
+      "tests/test_metadata.py::TestMetadata::test_invalid_description_content_type",
+      "tests/test_metadata.py::TestMetadata::test_invalid_description_content_type_without_defects",
+      "tests/test_metadata.py::TestMetadata::test_invalid_charset_error_message"
+    ],
+    "bug_description": "Core metadata validation for Description-Content-Type rejects UTF-8 charset spellings that differ in letter case, such as 'text/plain; charset=utf-8' or 'text/plain; charset=Utf-8'. The charset comparison must accept UTF-8 case-insensitively while still rejecting non-UTF-8 charsets and preserving all existing content-type validation.",
+    "id": "metadata_utf8_charset",
+    "test_nodes": [
+      "tests/test_metadata.py::TestMetadata::test_from_email_description_content_type_lowercase_charset",
+      "tests/test_metadata.py::TestMetadata::test_valid_description_content_type",
+      "tests/test_metadata.py::TestMetadata::test_invalid_description_content_type",
+      "tests/test_metadata.py::TestMetadata::test_invalid_description_content_type_without_defects",
+      "tests/test_metadata.py::TestMetadata::test_invalid_charset_error_message"
+    ]
+  },
+  "repository": "https://github.com/pypa/packaging",
+  "license": "BSD-2-Clause AND Apache-2.0",
+  "upstream_parent_commit": "58c6cd700bdfd33cb3ebfbb9ad5d8cfde4e82f08",
+  "upstream_fix_commit": "abf000549c2ec5b31357046498d6e4f0f9d7d743",
+  "upstream_fix_pr": "https://github.com/pypa/packaging/pull/1330",
+  "upstream_parent_describe": "26.2-110-g58c6cd7",
+  "upstream_fix_subject": "fix(metadata): accept UTF-8 charset case-insensitively (#1330)",
+  "oracle_commit": "56f60d6dc11aea4cec366a43d66350b74e62d930",
+  "oracle_description": "Pinned parent commit plus only the complete upstream test file(s) from the fix commit; production source is unpatched parent source.",
+  "oracle_overlay_patch_sha256": "11af8711596b4287de283d9e4f89e6410c0c8b3191a88d5f3744ea6a562b7ac8",
+  "oracle_overlay_patch": "diff --git a/tests/test_metadata.py b/tests/test_metadata.py\nindex 90c6235..e077f69 100644\n--- a/tests/test_metadata.py\n+++ b/tests/test_metadata.py\n@@ -357,6 +357,16 @@ class TestMetadata:\n             # Lacking all required fields.\n             metadata.Metadata.from_email(\"Name: packaging\", validate=True)\n \n+    def test_from_email_description_content_type_lowercase_charset(self) -> None:\n+        meta = metadata.Metadata.from_email(\n+            \"Metadata-Version: 2.6\\n\"\n+            \"Name: packaging\\n\"\n+            \"Version: 1.0\\n\"\n+            \"Description-Content-Type: text/plain; charset=utf-8\\n\"\n+        )\n+\n+        assert meta.description_content_type == \"text/plain; charset=utf-8\"\n+\n     def test_from_email_unparsed_valid_field_name(self) -> None:\n         with pytest.raises(ExceptionGroup):\n             metadata.Metadata.from_email(\n@@ -575,6 +585,8 @@ class TestMetadata:\n             \"text/x-rst\",\n             \"text/markdown\",\n             \"text/plain; charset=UTF-8\",\n+            \"text/plain; charset=utf-8\",\n+            \"text/plain; charset=Utf-8\",\n             \"text/x-rst; charset=UTF-8\",\n             \"text/markdown; charset=UTF-8; variant=GFM\",\n             \"text/markdown; charset=UTF-8; variant=CommonMark\",\n@@ -594,7 +606,6 @@ class TestMetadata:\n         [\n             \"application/json\",\n             \"text/plain; charset=ascii\",\n-            \"text/plain; charset=utf-8\",\n             \"text/markdown; variant=gfm\",\n             \"text/markdown; variant=commonmark\",\n             \"text/plain; {b}\",\n",
+  "baseline_script_runtime_s": 0.0,
+  "target_source_unchanged_before": {
+    "head": "56f60d6dc11aea4cec366a43d66350b74e62d930",
+    "status": ""
+  },
+  "target_source_unchanged_after": {
+    "head": "56f60d6dc11aea4cec366a43d66350b74e62d930",
+    "status": ""
+  },
+  "target_source_unchanged": true,
+  "baseline": {
+    "allowed_tests": [
+      "tests/test_metadata.py::TestMetadata::test_from_email_description_content_type_lowercase_charset",
+      "tests/test_metadata.py::TestMetadata::test_valid_description_content_type",
+      "tests/test_metadata.py::TestMetadata::test_invalid_description_content_type",
+      "tests/test_metadata.py::TestMetadata::test_invalid_description_content_type_without_defects",
+      "tests/test_metadata.py::TestMetadata::test_invalid_charset_error_message"
+    ],
+    "passed": false,
+    "exit_code": 1,
+    "timed_out": false,
+    "duration_s": 2.61,
+    "cases": [
+      {
+        "name": "test_from_email_description_content_type_lowercase_charset",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "failed",
+        "detail": "InvalidMetadata(\"'description-content-type' can only specify the UTF-8 charset, not 'utf-8'\") [single exception in ExceptionGroup]"
+      },
+      {
+        "name": "test_valid_description_content_type[text/plain]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_valid_description_content_type[TEXT/PLAIN]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_valid_description_content_type[text/x-rst]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_valid_description_content_type[text/markdown]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_valid_description_content_type[text/plain; charset=UTF-8]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_valid_description_content_type[text/plain; charset=utf-8]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "failed",
+        "detail": "packaging.metadata.InvalidMetadata: 'description-content-type' can only specify the UTF-8 charset, not 'utf-8'"
+      },
+      {
+        "name": "test_valid_description_content_type[text/plain; charset=Utf-8]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "failed",
+        "detail": "packaging.metadata.InvalidMetadata: 'description-content-type' can only specify the UTF-8 charset, not 'Utf-8'"
+      },
+      {
+        "name": "test_valid_description_content_type[text/x-rst; charset=UTF-8]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_valid_description_content_type[text/markdown; charset=UTF-8; variant=GFM]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_valid_description_content_type[text/markdown; charset=UTF-8; variant=CommonMark]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_valid_description_content_type[text/markdown; variant=GFM]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_valid_description_content_type[text/markdown; variant=CommonMark]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_invalid_description_content_type[application/json]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_invalid_description_content_type[text/plain; charset=ascii]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_invalid_description_content_type[text/markdown; variant=gfm]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_invalid_description_content_type[text/markdown; variant=commonmark]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_invalid_description_content_type[text/plain; {b}]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_invalid_description_content_type[text/plain; a}b]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_invalid_description_content_type[text/plain; x*]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_invalid_description_content_type_without_defects",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_invalid_charset_error_message",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      }
+    ],
+    "summary": {
+      "total": 22,
+      "passed": 19,
+      "failed": 3,
+      "skipped": 0
+    },
+    "stdout_tail": "object at 0x7f52f88a0e20>\n        parameters = mappingproxy({'charset': 'utf-8'})\n        self       = <packaging.metadata._Validator object at 0x7f52f86c2550>\n        value      = 'text/plain; charset=utf-8'\n_ TestMetadata.test_valid_description_content_type[text/plain; charset=Utf-8] __\ntests/test_metadata.py:602: in test_valid_description_content_type\n    assert meta.description_content_type == content_type\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n        content_type = 'text/plain; charset=Utf-8'\n        meta       = <packaging.metadata.Metadata object at 0x7f52f88a0c00>\n        self       = <tests.test_metadata.TestMetadata object at 0x7f52f887b2f0>\nsrc/packaging/metadata.py:587: in __get__\n    value = converter(value)\n            ^^^^^^^^^^^^^^^^\n        _owner     = <class 'packaging.metadata.Metadata'>\n        cache      = {'_raw': {'description_content_type': 'text/plain; charset=Utf-8'}}\n        converter  = <bound method _Validator._process_description_content_type of <packaging.metadata._Validator object at 0x7f52f86c2550>>\n        instance   = <packaging.metadata.Metadata object at 0x7f52f88a0c00>\n        self       = <packaging.metadata._Validator object at 0x7f52f86c2550>\n        value      = 'text/plain; charset=Utf-8'\nsrc/packaging/metadata.py:672: in _process_description_content_type\n    raise self._invalid_metadata(\nE   packaging.metadata.InvalidMetadata: 'description-content-type' can only specify the UTF-8 charset, not 'Utf-8'\n        charset    = 'Utf-8'\n        content_type = 'text/plain'\n        content_type_header = 'text/plain; charset=\"Utf-8\"'\n        content_types = {'text/markdown', 'text/plain', 'text/x-rst'}\n        invalid_msg = \"'description-content-type' must be one of ['text/x-rst', 'text/markdown', 'text/plain'], not 'text/plain; char\n...[truncated 700 chars]",
+    "stderr_tail": "",
+    "isolation": {
+      "backend": "docker",
+      "image": "firebreak-sandbox:pytest-9.2.0",
+      "image_id": "sha256:9a60517cd7e52f98abab6d3b7c896ca3a8ff143e2c2bde5da831436470a4c4a0",
+      "network": "none",
+      "root_filesystem": "read-only",
+      "workspace_mount": "read-only",
+      "user": "65534:65534",
+      "capabilities": "ALL dropped",
+      "no_new_privileges": true,
+      "pids_limit": 64,
+      "memory_limit_mb": 128,
+      "cpu_limit": 1.0,
+      "tmpfs": "/tmp rw,noexec,nosuid,size=16m",
+      "host_environment_passed": false,
+      "host_writable_mounts": false,
+      "report_transport": "base64 over container stdout from size-limited tmpfs",
+      "container_name": "firebreak-sandbox-a7e40911ea58",
+      "disposable": true
+    },
+    "base_commit": "56f60d6dc11aea4cec366a43d66350b74e62d930",
+    "failing_tests": [
+      "test_from_email_description_content_type_lowercase_charset",
+      "test_valid_description_content_type[text/plain; charset=utf-8]",
+      "test_valid_description_content_type[text/plain; charset=Utf-8]"
+    ]
+  },
+  "baseline_fails_selected_regression_tests": true,
+  "upstream_fix_proof": {
+    "allowed_tests": [
+      "tests/test_metadata.py::TestMetadata::test_from_email_description_content_type_lowercase_charset",
+      "tests/test_metadata.py::TestMetadata::test_valid_description_content_type",
+      "tests/test_metadata.py::TestMetadata::test_invalid_description_content_type",
+      "tests/test_metadata.py::TestMetadata::test_invalid_description_content_type_without_defects",
+      "tests/test_metadata.py::TestMetadata::test_invalid_charset_error_message"
+    ],
+    "passed": true,
+    "exit_code": 0,
+    "timed_out": false,
+    "duration_s": 2.55,
+    "cases": [
+      {
+        "name": "test_from_email_description_content_type_lowercase_charset",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_valid_description_content_type[text/plain]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_valid_description_content_type[TEXT/PLAIN]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_valid_description_content_type[text/x-rst]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_valid_description_content_type[text/markdown]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_valid_description_content_type[text/plain; charset=UTF-8]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_valid_description_content_type[text/plain; charset=utf-8]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_valid_description_content_type[text/plain; charset=Utf-8]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_valid_description_content_type[text/x-rst; charset=UTF-8]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_valid_description_content_type[text/markdown; charset=UTF-8; variant=GFM]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_valid_description_content_type[text/markdown; charset=UTF-8; variant=CommonMark]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_valid_description_content_type[text/markdown; variant=GFM]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_valid_description_content_type[text/markdown; variant=CommonMark]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_invalid_description_content_type[application/json]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_invalid_description_content_type[text/plain; charset=ascii]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_invalid_description_content_type[text/markdown; variant=gfm]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_invalid_description_content_type[text/markdown; variant=commonmark]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_invalid_description_content_type[text/plain; {b}]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_invalid_description_content_type[text/plain; a}b]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_invalid_description_content_type[text/plain; x*]",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_invalid_description_content_type_without_defects",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      },
+      {
+        "name": "test_invalid_charset_error_message",
+        "classname": "tests.test_metadata.TestMetadata",
+        "status": "passed",
+        "detail": ""
+      }
+    ],
+    "summary": {
+      "total": 22,
+      "passed": 22,
+      "failed": 0,
+      "skipped": 0
+    },
+    "stdout_tail": "......................                                                   [100%]\n22 passed in 0.53s\n",
+    "stderr_tail": "",
+    "isolation": {
+      "backend": "docker",
+      "image": "firebreak-sandbox:pytest-9.2.0",
+      "image_id": "sha256:9a60517cd7e52f98abab6d3b7c896ca3a8ff143e2c2bde5da831436470a4c4a0",
+      "network": "none",
+      "root_filesystem": "read-only",
+      "workspace_mount": "read-only",
+      "user": "65534:65534",
+      "capabilities": "ALL dropped",
+      "no_new_privileges": true,
+      "pids_limit": 64,
+      "memory_limit_mb": 128,
+      "cpu_limit": 1.0,
+      "tmpfs": "/tmp rw,noexec,nosuid,size=16m",
+      "host_environment_passed": false,
+      "host_writable_mounts": false,
+      "report_transport": "base64 over container stdout from size-limited tmpfs",
+      "container_name": "firebreak-sandbox-e16113f69def",
+      "disposable": true
+    },
+    "commit": "abf000549c2ec5b31357046498d6e4f0f9d7d743",
+    "failing_tests": []
+  },
+  "upstream_fix_passes_selected_tests": true,
+  "upstream_fix_source_unchanged": true,
+  "candidate_origin_policy": "AI model output is generated in immutable attempt directories; upstream fix is never provided to the model and no manual correction is allowed."
+}

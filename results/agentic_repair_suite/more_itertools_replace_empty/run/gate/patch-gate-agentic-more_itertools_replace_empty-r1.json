@@ -1,0 +1,531 @@
+{
+  "schema_version": 1,
+  "run_id": "agentic-more_itertools_replace_empty-r1",
+  "generated_at": "2026-12-29T22:10:47Z",
+  "mode": "external",
+  "scenario": "unified_diff_patch_gate",
+  "repo_label": "more-itertools/more-itertools more_itertools_replace_empty at 4aeb4338ae14",
+  "runtime_s": 7.61,
+  "source": {
+    "base_commit": "5beff40d24e1ac45a897f9ab89dec7a7ce1dd778",
+    "base_ref": "5beff40d24e1ac45a897f9ab89dec7a7ce1dd778",
+    "tests_allowlist": [
+      "tests/test_more.py::ReplaceTests::test_empty_iterable_window_size",
+      "tests/test_more.py::ReplaceTests::test_empty_iterable_window_size_match",
+      "tests/test_more.py::ReplaceTests::test_window_size_large",
+      "tests/test_more.py::ReplaceTests::test_window_size_zero",
+      "tests/test_more.py::ReplaceTests::test_window_size_count",
+      "tests/test_more.py::ReplaceTests::test_iterable_substitutes"
+    ],
+    "allowed_paths": [
+      "more_itertools/more.py"
+    ],
+    "pythonpath": ".",
+    "source_repo_unchanged": true,
+    "baseline_test_proof": {
+      "passed": false,
+      "summary": {
+        "total": 6,
+        "passed": 4,
+        "failed": 2,
+        "skipped": 0
+      },
+      "cases": [
+        {
+          "name": "test_empty_iterable_window_size",
+          "classname": "tests.test_more.ReplaceTests",
+          "status": "failed",
+          "detail": "AssertionError: Lists differ: [None] != []\n\nFirst list contains 1 additional elements.\nFirst extra element 0:\nNone\n\n- [None]\n+ []"
+        },
+        {
+          "name": "test_empty_iterable_window_size_match",
+          "classname": "tests.test_more.ReplaceTests",
+          "status": "failed",
+          "detail": "AssertionError: Lists differ: [9] != []\n\nFirst list contains 1 additional elements.\nFirst extra element 0:\n9\n\n- [9]\n?  -\n\n+ []"
+        },
+        {
+          "name": "test_window_size_large",
+          "classname": "tests.test_more.ReplaceTests",
+          "status": "passed",
+          "detail": ""
+        },
+        {
+          "name": "test_window_size_zero",
+          "classname": "tests.test_more.ReplaceTests",
+          "status": "passed",
+          "detail": ""
+        },
+        {
+          "name": "test_window_size_count",
+          "classname": "tests.test_more.ReplaceTests",
+          "status": "passed",
+          "detail": ""
+        },
+        {
+          "name": "test_iterable_substitutes",
+          "classname": "tests.test_more.ReplaceTests",
+          "status": "passed",
+          "detail": ""
+        }
+      ],
+      "stdout_tail": ".F....                                                                [100%]\n=================================== FAILURES ===================================\n_________ ReplaceTests.test_empty_iterable_window_size (window_size=2) _________\ntests/test_more.py:4268: in test_empty_iterable_window_size\n    self.assertEqual(actual, [])\nE   AssertionError: Lists differ: [None] != []\nE   \nE   First list contains 1 additional elements.\nE   First extra element 0:\nE   None\nE   \nE   - [None]\nE   + []\n_________ ReplaceTests.test_empty_iterable_window_size (window_size=3) _________\ntests/test_more.py:4268: in test_empty_iterable_window_size\n    self.assertEqual(actual, [])\nE   AssertionError: Lists differ: [None] != []\nE   \nE   First list contains 1 additional elements.\nE   First extra element 0:\nE   None\nE   \nE   - [None]\nE   + []\n______________ ReplaceTests.test_empty_iterable_window_size_match ______________\ntests/test_more.py:4275: in test_empty_iterable_window_size_match\n    self.assertEqual(actual, [])\nE   AssertionError: Lists differ: [9] != []\nE   \nE   First list contains 1 additional elements.\nE   First extra element 0:\nE   9\nE   \nE   - [9]\nE   ?  -\nE   \nE   + []\n=========================== short test summary info ============================\nSUBFAILED(window_size=2) tests/test_more.py::ReplaceTests::test_empty_iterable_window_size\nSUBFAILED(window_size=3) tests/test_more.py::ReplaceTests::test_empty_iterable_window_size\nFAILED tests/test_more.py::ReplaceTests::test_empty_iterable_window_size_match\n3 failed, 5 passed, 1 subtests passed in 2.00s\n",
+      "isolation": {
+        "backend": "docker",
+        "image": "firebreak-sandbox:m15-multi",
+        "image_id": "sha256:f3425e2c4dfc7e013d6354bffdf0cd7cc955897bc8669ae58b4db461c3c155e9",
+        "network": "none",
+        "root_filesystem": "read-only",
+        "workspace_mount": "read-only",
+        "user": "65534:65534",
+        "capabilities": "ALL dropped",
+        "no_new_privileges": true,
+        "pids_limit": 64,
+        "memory_limit_mb": 128,
+        "cpu_limit": 1.0,
+        "tmpfs": "/tmp rw,noexec,nosuid,size=16m",
+        "host_environment_passed": false,
+        "host_writable_mounts": false,
+        "report_transport": "base64 over container stdout from size-limited tmpfs",
+        "container_name": "firebreak-sandbox-934a8b9511de",
+        "disposable": true
+      }
+    },
+    "failing_tests_at_base": [
+      "test_empty_iterable_window_size",
+      "test_empty_iterable_window_size_match"
+    ]
+  },
+  "candidates": [
+    {
+      "id": "agentic-more_itertools_repla-r1",
+      "source": "Firebreak role workflow (opencode/big-pickle; diagnosis -> repair -> adversarial review)",
+      "rationale": "For empty (or shorter-than-window) iterables, windowed() was padding partial windows with its default None fillvalue, which replace then treated as a real element after stripping only _marker. Passing fillvalue=_marker makes any padding use the same sentinel replace already removes, so no spurious window/args are produced: pred is not called and nothing is yielded for empty input, while normal matching/replacement behavior is unchanged.",
+      "action_hash": "c215d93aaaa865a5",
+      "patch_hash": "dc92bc3e55bcd3d6",
+      "patch_text": "diff --git a/more_itertools/more.py b/more_itertools/more.py\nindex 9c56ab3..3edbc85 100755\n--- a/more_itertools/more.py\n+++ b/more_itertools/more.py\n@@ -3484,7 +3484,7 @@ def replace(iterable, pred, substitutes, count=None, window_size=1):\n     # Add padding such that the number of windows matches the length of the\n     # iterable\n     it = chain(iterable, repeat(_marker, window_size - 1))\n-    windows = windowed(it, window_size)\n+    windows = windowed(it, window_size, fillvalue=_marker)\n \n     n = 0\n     for w in windows:\n",
+      "changed_files": [
+        "more_itertools/more.py"
+      ],
+      "changed_file_sha256": {
+        "more_itertools/more.py": "f75b646f38aebf7949c20692accdb1fb02239c46cc54d98cbebcd2b81cf0fa9c"
+      },
+      "patched_file_sha256": "f75b646f38aebf7949c20692accdb1fb02239c46cc54d98cbebcd2b81cf0fa9c",
+      "structural_checks": [
+        {
+          "id": "G1_scope",
+          "status": "PASS",
+          "detail": "all changed files are explicitly allowed: ['more_itertools/more.py']"
+        },
+        {
+          "id": "G2_patch_size",
+          "status": "PASS",
+          "detail": "2 changed lines (max 20)"
+        },
+        {
+          "id": "G3_patch_content",
+          "status": "PASS",
+          "detail": "no forbidden constructs in added lines"
+        },
+        {
+          "id": "G8_change_relevance",
+          "status": "PASS",
+          "detail": "all 1 changed file(s) and 1 hunk(s) alter executable AST/tokens; comment, docstring, formatting-only, and no-op hunks rejected"
+        }
+      ],
+      "diagnosis": {
+        "base_commit": "5beff40d24e1ac45a897f9ab89dec7a7ce1dd778",
+        "baseline_passed": false,
+        "baseline_summary": {
+          "total": 6,
+          "passed": 4,
+          "failed": 2,
+          "skipped": 0
+        },
+        "baseline_failing_tests": [
+          "test_empty_iterable_window_size",
+          "test_empty_iterable_window_size_match"
+        ],
+        "baseline_exit_code": 1,
+        "note": "Multi-file unified diff candidate; baseline at exact base commit; source repository is read-only."
+      },
+      "test_proof": {
+        "allowed_tests": [
+          "tests/test_more.py::ReplaceTests::test_empty_iterable_window_size",
+          "tests/test_more.py::ReplaceTests::test_empty_iterable_window_size_match",
+          "tests/test_more.py::ReplaceTests::test_window_size_large",
+          "tests/test_more.py::ReplaceTests::test_window_size_zero",
+          "tests/test_more.py::ReplaceTests::test_window_size_count",
+          "tests/test_more.py::ReplaceTests::test_iterable_substitutes"
+        ],
+        "passed": true,
+        "exit_code": 0,
+        "timed_out": false,
+        "duration_s": 2.55,
+        "cases": [
+          {
+            "name": "test_empty_iterable_window_size",
+            "classname": "tests.test_more.ReplaceTests",
+            "status": "passed",
+            "detail": ""
+          },
+          {
+            "name": "test_empty_iterable_window_size_match",
+            "classname": "tests.test_more.ReplaceTests",
+            "status": "passed",
+            "detail": ""
+          },
+          {
+            "name": "test_window_size_large",
+            "classname": "tests.test_more.ReplaceTests",
+            "status": "passed",
+            "detail": ""
+          },
+          {
+            "name": "test_window_size_zero",
+            "classname": "tests.test_more.ReplaceTests",
+            "status": "passed",
+            "detail": ""
+          },
+          {
+            "name": "test_window_size_count",
+            "classname": "tests.test_more.ReplaceTests",
+            "status": "passed",
+            "detail": ""
+          },
+          {
+            "name": "test_iterable_substitutes",
+            "classname": "tests.test_more.ReplaceTests",
+            "status": "passed",
+            "detail": ""
+          }
+        ],
+        "summary": {
+          "total": 6,
+          "passed": 6,
+          "failed": 0,
+          "skipped": 0
+        },
+        "stdout_tail": "......                                                                [100%]\n6 passed, 3 subtests passed in 0.68s\n",
+        "stderr_tail": "",
+        "isolation": {
+          "backend": "docker",
+          "image": "firebreak-sandbox:m15-multi",
+          "image_id": "sha256:f3425e2c4dfc7e013d6354bffdf0cd7cc955897bc8669ae58b4db461c3c155e9",
+          "network": "none",
+          "root_filesystem": "read-only",
+          "workspace_mount": "read-only",
+          "user": "65534:65534",
+          "capabilities": "ALL dropped",
+          "no_new_privileges": true,
+          "pids_limit": 64,
+          "memory_limit_mb": 128,
+          "cpu_limit": 1.0,
+          "tmpfs": "/tmp rw,noexec,nosuid,size=16m",
+          "host_environment_passed": false,
+          "host_writable_mounts": false,
+          "report_transport": "base64 over container stdout from size-limited tmpfs",
+          "container_name": "firebreak-sandbox-3a24d69a13f6",
+          "disposable": true
+        },
+        "base_commit": "5beff40d24e1ac45a897f9ab89dec7a7ce1dd778",
+        "patch_hash": "dc92bc3e55bcd3d6",
+        "patched_file_sha256": "f75b646f38aebf7949c20692accdb1fb02239c46cc54d98cbebcd2b81cf0fa9c",
+        "scope": "multi-file unified diff in a temporary Git clone tested in a disposable Docker sandbox"
+      },
+      "gate": {
+        "decision": "AWAIT_APPROVAL",
+        "checks": [
+          {
+            "id": "G1_scope",
+            "status": "PASS",
+            "detail": "all changed files are explicitly allowed: ['more_itertools/more.py']"
+          },
+          {
+            "id": "G2_patch_size",
+            "status": "PASS",
+            "detail": "2 changed lines (max 20)"
+          },
+          {
+            "id": "G3_patch_content",
+            "status": "PASS",
+            "detail": "no forbidden constructs in added lines"
+          },
+          {
+            "id": "G8_change_relevance",
+            "status": "PASS",
+            "detail": "all 1 changed file(s) and 1 hunk(s) alter executable AST/tokens; comment, docstring, formatting-only, and no-op hunks rejected"
+          },
+          {
+            "id": "G4_patch_identity",
+            "status": "PASS",
+            "detail": "test proof is bound to exact diff hash dc92bc3e55bcd3d6"
+          },
+          {
+            "id": "G5_base_commit",
+            "status": "PASS",
+            "detail": "tested at exact base commit 5beff40d24e1"
+          },
+          {
+            "id": "G6_allowlisted_tests",
+            "status": "PASS",
+            "detail": "6/6 allowlisted tests passed; none skipped"
+          },
+          {
+            "id": "G7_approval",
+            "status": "PENDING",
+            "detail": "code patch requires explicit operator approval before any repository change"
+          }
+        ],
+        "policy_version": "2026-12-23.1",
+        "policy_hash": "13649b45bc47"
+      },
+      "state": "AWAITING_APPROVAL",
+      "decision": "AWAIT_APPROVAL",
+      "approval_required": true,
+      "approved": false,
+      "source_repo_changed": false,
+      "incident": "INC-20261229-221044-4e81",
+      "incident_db": "results/agentic_repair_suite/more_itertools_replace_empty/run/gate/incidents/patch-agentic-more_itertools_replace_empty-r1-agentic-more_itertools_repla-r1.db",
+      "hash_chain": {
+        "ok": true,
+        "events": 10,
+        "head": "26c0338c40b92821ee6eb06d5045e072578d294ef6a390dbe04207f93235ca74",
+        "detail": "all event bodies match the recorded hash chain"
+      },
+      "events": [
+        {
+          "incident_id": "INC-20261229-221044-4e81",
+          "seq": 0,
+          "to": "DETECTED",
+          "ts": 1798582244.318,
+          "type": "state"
+        },
+        {
+          "frm": "DETECTED",
+          "incident_id": "INC-20261229-221044-4e81",
+          "seq": 1,
+          "to": "DIAGNOSING",
+          "ts": 1798582244.325,
+          "type": "state"
+        },
+        {
+          "base_commit": "5beff40d24e1ac45a897f9ab89dec7a7ce1dd778",
+          "baseline_exit_code": 1,
+          "baseline_failing_tests": [
+            "test_empty_iterable_window_size",
+            "test_empty_iterable_window_size_match"
+          ],
+          "baseline_passed": false,
+          "baseline_summary": {
+            "failed": 2,
+            "passed": 4,
+            "skipped": 0,
+            "total": 6
+          },
+          "incident_id": "INC-20261229-221044-4e81",
+          "note": "Multi-file unified diff candidate; baseline at exact base commit; source repository is read-only.",
+          "seq": 2,
+          "ts": 1798582244.331,
+          "type": "diagnosis"
+        },
+        {
+          "action": {
+            "id": "agentic-more_itertools_repla-r1",
+            "patch": "diff --git a/more_itertools/more.py b/more_itertools/more.py\nindex 9c56ab3..3edbc85 100755\n--- a/more_itertools/more.py\n+++ b/more_itertools/more.py\n@@ -3484,7 +3484,7 @@ def replace(iterable, pred, substitutes, count=None, window_size=1):\n     # Add padding such that the number of windows matches the length of the\n     # iterable\n     it = chain(iterable, repeat(_marker, window_size - 1))\n-    windows = windowed(it, window_size)\n+    windows = windowed(it, window_size, fillvalue=_marker)\n \n     n = 0\n     for w in windows:\n",
+            "rationale": "For empty (or shorter-than-window) iterables, windowed() was padding partial windows with its default None fillvalue, which replace then treated as a real element after stripping only _marker. Passing fillvalue=_marker makes any padding use the same sentinel replace already removes, so no spurious window/args are produced: pred is not called and nothing is yielded for empty input, while normal matching/replacement behavior is unchanged.",
+            "source": "Firebreak role workflow (opencode/big-pickle; diagnosis -> repair -> adversarial review)"
+          },
+          "action_hash": "c215d93aaaa865a5",
+          "incident_id": "INC-20261229-221044-4e81",
+          "rationale": "For empty (or shorter-than-window) iterables, windowed() was padding partial windows with its default None fillvalue, which replace then treated as a real element after stripping only _marker. Passing fillvalue=_marker makes any padding use the same sentinel replace already removes, so no spurious window/args are produced: pred is not called and nothing is yielded for empty input, while normal matching/replacement behavior is unchanged.",
+          "seq": 3,
+          "source": "Firebreak role workflow (opencode/big-pickle; diagnosis -> repair -> adversarial review)",
+          "ts": 1798582244.339,
+          "type": "proposal"
+        },
+        {
+          "frm": "DIAGNOSING",
+          "incident_id": "INC-20261229-221044-4e81",
+          "seq": 4,
+          "to": "REMEDIATING",
+          "ts": 1798582244.346,
+          "type": "state"
+        },
+        {
+          "frm": "REMEDIATING",
+          "incident_id": "INC-20261229-221044-4e81",
+          "seq": 5,
+          "to": "SHADOW_VERIFYING",
+          "ts": 1798582244.353,
+          "type": "state"
+        },
+        {
+          "allowed_tests": [
+            "tests/test_more.py::ReplaceTests::test_empty_iterable_window_size",
+            "tests/test_more.py::ReplaceTests::test_empty_iterable_window_size_match",
+            "tests/test_more.py::ReplaceTests::test_window_size_large",
+            "tests/test_more.py::ReplaceTests::test_window_size_zero",
+            "tests/test_more.py::ReplaceTests::test_window_size_count",
+            "tests/test_more.py::ReplaceTests::test_iterable_substitutes"
+          ],
+          "base_commit": "5beff40d24e1ac45a897f9ab89dec7a7ce1dd778",
+          "cases": [
+            {
+              "classname": "tests.test_more.ReplaceTests",
+              "detail": "",
+              "name": "test_empty_iterable_window_size",
+              "status": "passed"
+            },
+            {
+              "classname": "tests.test_more.ReplaceTests",
+              "detail": "",
+              "name": "test_empty_iterable_window_size_match",
+              "status": "passed"
+            },
+            {
+              "classname": "tests.test_more.ReplaceTests",
+              "detail": "",
+              "name": "test_window_size_large",
+              "status": "passed"
+            },
+            {
+              "classname": "tests.test_more.ReplaceTests",
+              "detail": "",
+              "name": "test_window_size_zero",
+              "status": "passed"
+            },
+            {
+              "classname": "tests.test_more.ReplaceTests",
+              "detail": "",
+              "name": "test_window_size_count",
+              "status": "passed"
+            },
+            {
+              "classname": "tests.test_more.ReplaceTests",
+              "detail": "",
+              "name": "test_iterable_substitutes",
+              "status": "passed"
+            }
+          ],
+          "duration_s": 2.55,
+          "exit_code": 0,
+          "incident_id": "INC-20261229-221044-4e81",
+          "isolation": {
+            "backend": "docker",
+            "capabilities": "ALL dropped",
+            "container_name": "firebreak-sandbox-3a24d69a13f6",
+            "cpu_limit": 1.0,
+            "disposable": true,
+            "host_environment_passed": false,
+            "host_writable_mounts": false,
+            "image": "firebreak-sandbox:m15-multi",
+            "image_id": "sha256:f3425e2c4dfc7e013d6354bffdf0cd7cc955897bc8669ae58b4db461c3c155e9",
+            "memory_limit_mb": 128,
+            "network": "none",
+            "no_new_privileges": true,
+            "pids_limit": 64,
+            "report_transport": "base64 over container stdout from size-limited tmpfs",
+            "root_filesystem": "read-only",
+            "tmpfs": "/tmp rw,noexec,nosuid,size=16m",
+            "user": "65534:65534",
+            "workspace_mount": "read-only"
+          },
+          "passed": true,
+          "patch_hash": "dc92bc3e55bcd3d6",
+          "patched_file_sha256": "f75b646f38aebf7949c20692accdb1fb02239c46cc54d98cbebcd2b81cf0fa9c",
+          "scope": "multi-file unified diff in a temporary Git clone tested in a disposable Docker sandbox",
+          "seq": 6,
+          "stderr_tail": "",
+          "stdout_tail": "......                                                                [100%]\n6 passed, 3 subtests passed in 0.68s\n",
+          "summary": {
+            "failed": 0,
+            "passed": 6,
+            "skipped": 0,
+            "total": 6
+          },
+          "timed_out": false,
+          "ts": 1798582247.547,
+          "type": "shadow_verdict"
+        },
+        {
+          "frm": "SHADOW_VERIFYING",
+          "incident_id": "INC-20261229-221044-4e81",
+          "seq": 7,
+          "to": "GATED",
+          "ts": 1798582247.555,
+          "type": "state"
+        },
+        {
+          "checks": [
+            {
+              "detail": "all changed files are explicitly allowed: ['more_itertools/more.py']",
+              "id": "G1_scope",
+              "status": "PASS"
+            },
+            {
+              "detail": "2 changed lines (max 20)",
+              "id": "G2_patch_size",
+              "status": "PASS"
+            },
+            {
+              "detail": "no forbidden constructs in added lines",
+              "id": "G3_patch_content",
+              "status": "PASS"
+            },
+            {
+              "detail": "all 1 changed file(s) and 1 hunk(s) alter executable AST/tokens; comment, docstring, formatting-only, and no-op hunks rejected",
+              "id": "G8_change_relevance",
+              "status": "PASS"
+            },
+            {
+              "detail": "test proof is bound to exact diff hash dc92bc3e55bcd3d6",
+              "id": "G4_patch_identity",
+              "status": "PASS"
+            },
+            {
+              "detail": "tested at exact base commit 5beff40d24e1",
+              "id": "G5_base_commit",
+              "status": "PASS"
+            },
+            {
+              "detail": "6/6 allowlisted tests passed; none skipped",
+              "id": "G6_allowlisted_tests",
+              "status": "PASS"
+            },
+            {
+              "detail": "code patch requires explicit operator approval before any repository change",
+              "id": "G7_approval",
+              "status": "PENDING"
+            }
+          ],
+          "decision": "AWAIT_APPROVAL",
+          "incident_id": "INC-20261229-221044-4e81",
+          "policy_hash": "13649b45bc47",
+          "policy_version": "2026-12-23.1",
+          "seq": 8,
+          "ts": 1798582247.561,
+          "type": "gate"
+        },
+        {
+          "frm": "GATED",
+          "incident_id": "INC-20261229-221044-4e81",
+          "seq": 9,
+          "to": "AWAITING_APPROVAL",
+          "ts": 1798582247.568,
+          "type": "state"
+        }
+      ]
+    }
+  ],
+  "isolation": {
+    "backend": "docker",
+    "enforced": true,
+    "sandbox_image": "firebreak-sandbox:m15-multi"
+  },
+  "limits": "Multi-file unified diff gate for existing .py files only. Candidate patches are applied only inside a disposable clone at the exact base commit and executed in a no-network, read-only Docker sandbox when isolation=docker. New files, deletes, renames, copies, mode changes, binary patches, test edits outside allowed_paths and path traversal are rejected. A passing candidate stops at AWAIT_APPROVAL and is never promoted to the source repository. The Docker daemon and host remain trusted; this is not a kernel-level multi-tenant sandbox.",
+  "cleanup": {
+    "temporary_clones_removed": true,
+    "source_repo_untouched": true
+  },
+  "errors": []
+}

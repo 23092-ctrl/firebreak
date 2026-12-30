@@ -1,0 +1,15 @@
+{
+  "generated_at": "2026-12-27T02:41:44Z",
+  "origin": "Big Pickle via OpenCode; exact parsed model edits serialized by deterministic Firebreak git diff",
+  "requested_model": "opencode/big-pickle",
+  "raw_response_sha256": "d1f1463c14a0a6678e014499d1ca34c85f5e6bed91d2de2dde1eb53d35e91773",
+  "generated_patch_sha256": "e7a94934543fa785d420c42addade67d9536799a8d5564870946a1e673627083",
+  "changed_files": [
+    "src/packaging/_parser.py"
+  ],
+  "changed_file_sha256": {
+    "src/packaging/_parser.py": "af0954177323f99410e5396383f6975aa3fc62e4eecb7e47c94a7d45e6c20aac"
+  },
+  "model_edits_sha256": "f459f2f37fa3e81f0a0605b7c6edb2d3b3d4b7a3ae8c52e0c7c036f0f40f36a8",
+  "manual_rewrite": false
+}

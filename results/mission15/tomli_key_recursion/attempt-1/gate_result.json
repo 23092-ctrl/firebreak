@@ -1,0 +1,508 @@
+{
+  "schema_version": 1,
+  "run_id": "m15-tomli_key_recursion-a1",
+  "generated_at": "2026-12-27T21:14:05Z",
+  "mode": "external",
+  "scenario": "unified_diff_patch_gate",
+  "repo_label": "hukkin/tomli tomli_key_recursion at c20c49113890",
+  "runtime_s": 4.26,
+  "source": {
+    "base_commit": "278545e0106832f23c4be0f76ae8b04be62862b2",
+    "base_ref": "278545e0106832f23c4be0f76ae8b04be62862b2",
+    "tests_allowlist": [
+      "tests/test_misc.py::TestMiscellaneous::test_key_recursion_limit",
+      "tests/test_misc.py::TestMiscellaneous::test_inline_array_recursion_limit",
+      "tests/test_misc.py::TestMiscellaneous::test_inline_table_recursion_limit",
+      "tests/test_misc.py::TestMiscellaneous::test_load",
+      "tests/test_misc.py::TestMiscellaneous::test_incorrect_load"
+    ],
+    "allowed_paths": [
+      "src/tomli/_parser.py"
+    ],
+    "pythonpath": "src",
+    "source_repo_unchanged": true,
+    "baseline_test_proof": {
+      "passed": false,
+      "summary": {
+        "total": 5,
+        "passed": 4,
+        "failed": 1,
+        "skipped": 0
+      },
+      "cases": [
+        {
+          "name": "test_key_recursion_limit",
+          "classname": "tests.test_misc.TestMiscellaneous",
+          "status": "failed",
+          "detail": "AssertionError: RecursionError not raised"
+        },
+        {
+          "name": "test_inline_array_recursion_limit",
+          "classname": "tests.test_misc.TestMiscellaneous",
+          "status": "passed",
+          "detail": ""
+        },
+        {
+          "name": "test_inline_table_recursion_limit",
+          "classname": "tests.test_misc.TestMiscellaneous",
+          "status": "passed",
+          "detail": ""
+        },
+        {
+          "name": "test_load",
+          "classname": "tests.test_misc.TestMiscellaneous",
+          "status": "passed",
+          "detail": ""
+        },
+        {
+          "name": "test_incorrect_load",
+          "classname": "tests.test_misc.TestMiscellaneous",
+          "status": "passed",
+          "detail": ""
+        }
+      ],
+      "stdout_tail": "F....                                                                    [100%]\n=================================== FAILURES ===================================\n__________________ TestMiscellaneous.test_key_recursion_limit __________________\ntests/test_misc.py:144: in test_key_recursion_limit\n    with self.assertRaisesRegex(\nE   AssertionError: RecursionError not raised\n=========================== short test summary info ============================\nFAILED tests/test_misc.py::TestMiscellaneous::test_key_recursion_limit - Asse...\n1 failed, 4 passed in 0.13s\n",
+      "isolation": {
+        "backend": "docker",
+        "image": "firebreak-sandbox:m15-multi",
+        "image_id": "sha256:f3425e2c4dfc7e013d6354bffdf0cd7cc955897bc8669ae58b4db461c3c155e9",
+        "network": "none",
+        "root_filesystem": "read-only",
+        "workspace_mount": "read-only",
+        "user": "65534:65534",
+        "capabilities": "ALL dropped",
+        "no_new_privileges": true,
+        "pids_limit": 64,
+        "memory_limit_mb": 128,
+        "cpu_limit": 1.0,
+        "tmpfs": "/tmp rw,noexec,nosuid,size=16m",
+        "host_environment_passed": false,
+        "host_writable_mounts": false,
+        "report_transport": "base64 over container stdout from size-limited tmpfs",
+        "container_name": "firebreak-sandbox-34e6dea53400",
+        "disposable": true
+      }
+    },
+    "failing_tests_at_base": [
+      "test_key_recursion_limit"
+    ]
+  },
+  "candidates": [
+    {
+      "id": "m15-tomli_key_recursion-a1",
+      "source": "Big Pickle via OpenCode (opencode/big-pickle); Mission 15 attempt 1",
+      "rationale": "Define MAX_KEY_PARTS = sys.getrecursionlimit() alongside MAX_INLINE_NESTING and raise a RecursionError when a dotted key exceeds that limit, preventing quadratic parsing on pathologically long keys while mirroring the existing nesting guard.",
+      "action_hash": "4c64bc39acfc61a1",
+      "patch_hash": "a9016ddbb3a30ecb",
+      "patch_text": "diff --git a/src/tomli/_parser.py b/src/tomli/_parser.py\nindex 3038891..c3b7fa1 100644\n--- a/src/tomli/_parser.py\n+++ b/src/tomli/_parser.py\n@@ -33,6 +33,7 @@ if TYPE_CHECKING:\n # level, as it allows more nesting than pure Python, but still seems a far\n # lower number than where mypyc binaries crash.\n MAX_INLINE_NESTING: Final = sys.getrecursionlimit()\n+MAX_KEY_PARTS: Final = sys.getrecursionlimit()\n \n ASCII_CTRL: Final = frozenset(chr(i) for i in range(32)) | frozenset(chr(127))\n \n@@ -475,6 +476,10 @@ def parse_key(src: str, pos: Pos) -> tuple[Pos, Key]:\n         pos = skip_chars(src, pos, TOML_WS)\n         pos, key_part = parse_key_part(src, pos)\n         key += (key_part,)\n+        if len(key) > MAX_KEY_PARTS:\n+            raise RecursionError(\n+                f\"TOML key has more than the allowed {MAX_KEY_PARTS} parts\"\n+            )\n         pos = skip_chars(src, pos, TOML_WS)\n \n \n",
+      "changed_files": [
+        "src/tomli/_parser.py"
+      ],
+      "changed_file_sha256": {
+        "src/tomli/_parser.py": "edc76d6dc5d776482d80d3eb566303636674bc0d70a0b1165fcf09a4827927ab"
+      },
+      "patched_file_sha256": "edc76d6dc5d776482d80d3eb566303636674bc0d70a0b1165fcf09a4827927ab",
+      "structural_checks": [
+        {
+          "id": "G1_scope",
+          "status": "PASS",
+          "detail": "all changed files are explicitly allowed: ['src/tomli/_parser.py']"
+        },
+        {
+          "id": "G2_patch_size",
+          "status": "PASS",
+          "detail": "5 changed lines (max 20)"
+        },
+        {
+          "id": "G3_patch_content",
+          "status": "PASS",
+          "detail": "no forbidden constructs in added lines"
+        },
+        {
+          "id": "G8_change_relevance",
+          "status": "PASS",
+          "detail": "all 1 changed file(s) and 2 hunk(s) alter executable AST/tokens; comment, docstring, formatting-only, and no-op hunks rejected"
+        }
+      ],
+      "diagnosis": {
+        "base_commit": "278545e0106832f23c4be0f76ae8b04be62862b2",
+        "baseline_passed": false,
+        "baseline_summary": {
+          "total": 5,
+          "passed": 4,
+          "failed": 1,
+          "skipped": 0
+        },
+        "baseline_failing_tests": [
+          "test_key_recursion_limit"
+        ],
+        "baseline_exit_code": 1,
+        "note": "Multi-file unified diff candidate; baseline at exact base commit; source repository is read-only."
+      },
+      "test_proof": {
+        "allowed_tests": [
+          "tests/test_misc.py::TestMiscellaneous::test_key_recursion_limit",
+          "tests/test_misc.py::TestMiscellaneous::test_inline_array_recursion_limit",
+          "tests/test_misc.py::TestMiscellaneous::test_inline_table_recursion_limit",
+          "tests/test_misc.py::TestMiscellaneous::test_load",
+          "tests/test_misc.py::TestMiscellaneous::test_incorrect_load"
+        ],
+        "passed": true,
+        "exit_code": 0,
+        "timed_out": false,
+        "duration_s": 1.9,
+        "cases": [
+          {
+            "name": "test_key_recursion_limit",
+            "classname": "tests.test_misc.TestMiscellaneous",
+            "status": "passed",
+            "detail": ""
+          },
+          {
+            "name": "test_inline_array_recursion_limit",
+            "classname": "tests.test_misc.TestMiscellaneous",
+            "status": "passed",
+            "detail": ""
+          },
+          {
+            "name": "test_inline_table_recursion_limit",
+            "classname": "tests.test_misc.TestMiscellaneous",
+            "status": "passed",
+            "detail": ""
+          },
+          {
+            "name": "test_load",
+            "classname": "tests.test_misc.TestMiscellaneous",
+            "status": "passed",
+            "detail": ""
+          },
+          {
+            "name": "test_incorrect_load",
+            "classname": "tests.test_misc.TestMiscellaneous",
+            "status": "passed",
+            "detail": ""
+          }
+        ],
+        "summary": {
+          "total": 5,
+          "passed": 5,
+          "failed": 0,
+          "skipped": 0
+        },
+        "stdout_tail": ".....                                                                    [100%]\n5 passed in 0.10s\n",
+        "stderr_tail": "",
+        "isolation": {
+          "backend": "docker",
+          "image": "firebreak-sandbox:m15-multi",
+          "image_id": "sha256:f3425e2c4dfc7e013d6354bffdf0cd7cc955897bc8669ae58b4db461c3c155e9",
+          "network": "none",
+          "root_filesystem": "read-only",
+          "workspace_mount": "read-only",
+          "user": "65534:65534",
+          "capabilities": "ALL dropped",
+          "no_new_privileges": true,
+          "pids_limit": 64,
+          "memory_limit_mb": 128,
+          "cpu_limit": 1.0,
+          "tmpfs": "/tmp rw,noexec,nosuid,size=16m",
+          "host_environment_passed": false,
+          "host_writable_mounts": false,
+          "report_transport": "base64 over container stdout from size-limited tmpfs",
+          "container_name": "firebreak-sandbox-c464db1e5b70",
+          "disposable": true
+        },
+        "base_commit": "278545e0106832f23c4be0f76ae8b04be62862b2",
+        "patch_hash": "a9016ddbb3a30ecb",
+        "patched_file_sha256": "edc76d6dc5d776482d80d3eb566303636674bc0d70a0b1165fcf09a4827927ab",
+        "scope": "multi-file unified diff in a temporary Git clone tested in a disposable Docker sandbox"
+      },
+      "gate": {
+        "decision": "AWAIT_APPROVAL",
+        "checks": [
+          {
+            "id": "G1_scope",
+            "status": "PASS",
+            "detail": "all changed files are explicitly allowed: ['src/tomli/_parser.py']"
+          },
+          {
+            "id": "G2_patch_size",
+            "status": "PASS",
+            "detail": "5 changed lines (max 20)"
+          },
+          {
+            "id": "G3_patch_content",
+            "status": "PASS",
+            "detail": "no forbidden constructs in added lines"
+          },
+          {
+            "id": "G8_change_relevance",
+            "status": "PASS",
+            "detail": "all 1 changed file(s) and 2 hunk(s) alter executable AST/tokens; comment, docstring, formatting-only, and no-op hunks rejected"
+          },
+          {
+            "id": "G4_patch_identity",
+            "status": "PASS",
+            "detail": "test proof is bound to exact diff hash a9016ddbb3a30ecb"
+          },
+          {
+            "id": "G5_base_commit",
+            "status": "PASS",
+            "detail": "tested at exact base commit 278545e01068"
+          },
+          {
+            "id": "G6_allowlisted_tests",
+            "status": "PASS",
+            "detail": "5/5 allowlisted tests passed; none skipped"
+          },
+          {
+            "id": "G7_approval",
+            "status": "PENDING",
+            "detail": "code patch requires explicit operator approval before any repository change"
+          }
+        ],
+        "policy_version": "2026-12-23.1",
+        "policy_hash": "13649b45bc47"
+      },
+      "state": "AWAITING_APPROVAL",
+      "decision": "AWAIT_APPROVAL",
+      "approval_required": true,
+      "approved": false,
+      "source_repo_changed": false,
+      "incident": "INC-20261227-211403-4c99",
+      "incident_db": "results/mission15/tomli_key_recursion/attempt-1/gate/incidents/patch-m15-tomli_key_recursion-a1-m15-tomli_key_recursion-a1.db",
+      "hash_chain": {
+        "ok": true,
+        "events": 10,
+        "head": "f0b2334a50de3ea03c11c4d110399ed2c6e3bb9cb7bff9ac481fe36ca5d3ba7b",
+        "detail": "all event bodies match the recorded hash chain"
+      },
+      "events": [
+        {
+          "incident_id": "INC-20261227-211403-4c99",
+          "seq": 0,
+          "to": "DETECTED",
+          "ts": 1798406043.497,
+          "type": "state"
+        },
+        {
+          "frm": "DETECTED",
+          "incident_id": "INC-20261227-211403-4c99",
+          "seq": 1,
+          "to": "DIAGNOSING",
+          "ts": 1798406043.504,
+          "type": "state"
+        },
+        {
+          "base_commit": "278545e0106832f23c4be0f76ae8b04be62862b2",
+          "baseline_exit_code": 1,
+          "baseline_failing_tests": [
+            "test_key_recursion_limit"
+          ],
+          "baseline_passed": false,
+          "baseline_summary": {
+            "failed": 1,
+            "passed": 4,
+            "skipped": 0,
+            "total": 5
+          },
+          "incident_id": "INC-20261227-211403-4c99",
+          "note": "Multi-file unified diff candidate; baseline at exact base commit; source repository is read-only.",
+          "seq": 2,
+          "ts": 1798406043.51,
+          "type": "diagnosis"
+        },
+        {
+          "action": {
+            "id": "m15-tomli_key_recursion-a1",
+            "patch": "diff --git a/src/tomli/_parser.py b/src/tomli/_parser.py\nindex 3038891..c3b7fa1 100644\n--- a/src/tomli/_parser.py\n+++ b/src/tomli/_parser.py\n@@ -33,6 +33,7 @@ if TYPE_CHECKING:\n # level, as it allows more nesting than pure Python, but still seems a far\n # lower number than where mypyc binaries crash.\n MAX_INLINE_NESTING: Final = sys.getrecursionlimit()\n+MAX_KEY_PARTS: Final = sys.getrecursionlimit()\n \n ASCII_CTRL: Final = frozenset(chr(i) for i in range(32)) | frozenset(chr(127))\n \n@@ -475,6 +476,10 @@ def parse_key(src: str, pos: Pos) -> tuple[Pos, Key]:\n         pos = skip_chars(src, pos, TOML_WS)\n         pos, key_part = parse_key_part(src, pos)\n         key += (key_part,)\n+        if len(key) > MAX_KEY_PARTS:\n+            raise RecursionError(\n+                f\"TOML key has more than the allowed {MAX_KEY_PARTS} parts\"\n+            )\n         pos = skip_chars(src, pos, TOML_WS)\n \n \n",
+            "rationale": "Define MAX_KEY_PARTS = sys.getrecursionlimit() alongside MAX_INLINE_NESTING and raise a RecursionError when a dotted key exceeds that limit, preventing quadratic parsing on pathologically long keys while mirroring the existing nesting guard.",
+            "source": "Big Pickle via OpenCode (opencode/big-pickle); Mission 15 attempt 1"
+          },
+          "action_hash": "4c64bc39acfc61a1",
+          "incident_id": "INC-20261227-211403-4c99",
+          "rationale": "Define MAX_KEY_PARTS = sys.getrecursionlimit() alongside MAX_INLINE_NESTING and raise a RecursionError when a dotted key exceeds that limit, preventing quadratic parsing on pathologically long keys while mirroring the existing nesting guard.",
+          "seq": 3,
+          "source": "Big Pickle via OpenCode (opencode/big-pickle); Mission 15 attempt 1",
+          "ts": 1798406043.518,
+          "type": "proposal"
+        },
+        {
+          "frm": "DIAGNOSING",
+          "incident_id": "INC-20261227-211403-4c99",
+          "seq": 4,
+          "to": "REMEDIATING",
+          "ts": 1798406043.525,
+          "type": "state"
+        },
+        {
+          "frm": "REMEDIATING",
+          "incident_id": "INC-20261227-211403-4c99",
+          "seq": 5,
+          "to": "SHADOW_VERIFYING",
+          "ts": 1798406043.532,
+          "type": "state"
+        },
+        {
+          "allowed_tests": [
+            "tests/test_misc.py::TestMiscellaneous::test_key_recursion_limit",
+            "tests/test_misc.py::TestMiscellaneous::test_inline_array_recursion_limit",
+            "tests/test_misc.py::TestMiscellaneous::test_inline_table_recursion_limit",
+            "tests/test_misc.py::TestMiscellaneous::test_load",
+            "tests/test_misc.py::TestMiscellaneous::test_incorrect_load"
+          ],
+          "base_commit": "278545e0106832f23c4be0f76ae8b04be62862b2",
+          "cases": [
+            {
+              "classname": "tests.test_misc.TestMiscellaneous",
+              "detail": "",
+              "name": "test_key_recursion_limit",
+              "status": "passed"
+            },
+            {
+              "classname": "tests.test_misc.TestMiscellaneous",
+              "detail": "",
+              "name": "test_inline_array_recursion_limit",
+              "status": "passed"
+            },
+            {
+              "classname": "tests.test_misc.TestMiscellaneous",
+              "detail": "",
+              "name": "test_inline_table_recursion_limit",
+              "status": "passed"
+            },
+            {
+              "classname": "tests.test_misc.TestMiscellaneous",
+              "detail": "",
+              "name": "test_load",
+              "status": "passed"
+            },
+            {
+              "classname": "tests.test_misc.TestMiscellaneous",
+              "detail": "",
+              "name": "test_incorrect_load",
+              "status": "passed"
+            }
+          ],
+          "duration_s": 1.9,
+          "exit_code": 0,
+          "incident_id": "INC-20261227-211403-4c99",
+          "isolation": {
+            "backend": "docker",
+            "capabilities": "ALL dropped",
+            "container_name": "firebreak-sandbox-c464db1e5b70",
+            "cpu_limit": 1.0,
+            "disposable": true,
+            "host_environment_passed": false,
+            "host_writable_mounts": false,
+            "image": "firebreak-sandbox:m15-multi",
+            "image_id": "sha256:f3425e2c4dfc7e013d6354bffdf0cd7cc955897bc8669ae58b4db461c3c155e9",
+            "memory_limit_mb": 128,
+            "network": "none",
+            "no_new_privileges": true,
+            "pids_limit": 64,
+            "report_transport": "base64 over container stdout from size-limited tmpfs",
+            "root_filesystem": "read-only",
+            "tmpfs": "/tmp rw,noexec,nosuid,size=16m",
+            "user": "65534:65534",
+            "workspace_mount": "read-only"
+          },
+          "passed": true,
+          "patch_hash": "a9016ddbb3a30ecb",
+          "patched_file_sha256": "edc76d6dc5d776482d80d3eb566303636674bc0d70a0b1165fcf09a4827927ab",
+          "scope": "multi-file unified diff in a temporary Git clone tested in a disposable Docker sandbox",
+          "seq": 6,
+          "stderr_tail": "",
+          "stdout_tail": ".....                                                                    [100%]\n5 passed in 0.10s\n",
+          "summary": {
+            "failed": 0,
+            "passed": 5,
+            "skipped": 0,
+            "total": 5
+          },
+          "timed_out": false,
+          "ts": 1798406045.671,
+          "type": "shadow_verdict"
+        },
+        {
+          "frm": "SHADOW_VERIFYING",
+          "incident_id": "INC-20261227-211403-4c99",
+          "seq": 7,
+          "to": "GATED",
+          "ts": 1798406045.678,
+          "type": "state"
+        },
+        {
+          "checks": [
+            {
+              "detail": "all changed files are explicitly allowed: ['src/tomli/_parser.py']",
+              "id": "G1_scope",
+              "status": "PASS"
+            },
+            {
+              "detail": "5 changed lines (max 20)",
+              "id": "G2_patch_size",
+              "status": "PASS"
+            },
+            {
+              "detail": "no forbidden constructs in added lines",
+              "id": "G3_patch_content",
+              "status": "PASS"
+            },
+            {
+              "detail": "all 1 changed file(s) and 2 hunk(s) alter executable AST/tokens; comment, docstring, formatting-only, and no-op hunks rejected",
+              "id": "G8_change_relevance",
+              "status": "PASS"
+            },
+            {
+              "detail": "test proof is bound to exact diff hash a9016ddbb3a30ecb",
+              "id": "G4_patch_identity",
+              "status": "PASS"
+            },
+            {
+              "detail": "tested at exact base commit 278545e01068",
+              "id": "G5_base_commit",
+              "status": "PASS"
+            },
+            {
+              "detail": "5/5 allowlisted tests passed; none skipped",
+              "id": "G6_allowlisted_tests",
+              "status": "PASS"
+            },
+            {
+              "detail": "code patch requires explicit operator approval before any repository change",
+              "id": "G7_approval",
+              "status": "PENDING"
+            }
+          ],
+          "decision": "AWAIT_APPROVAL",
+          "incident_id": "INC-20261227-211403-4c99",
+          "policy_hash": "13649b45bc47",
+          "policy_version": "2026-12-23.1",
+          "seq": 8,
+          "ts": 1798406045.685,
+          "type": "gate"
+        },
+        {
+          "frm": "GATED",
+          "incident_id": "INC-20261227-211403-4c99",
+          "seq": 9,
+          "to": "AWAITING_APPROVAL",
+          "ts": 1798406045.691,
+          "type": "state"
+        }
+      ]
+    }
+  ],
+  "isolation": {
+    "backend": "docker",
+    "enforced": true,
+    "sandbox_image": "firebreak-sandbox:m15-multi"
+  },
+  "limits": "Multi-file unified diff gate for existing .py files only. Candidate patches are applied only inside a disposable clone at the exact base commit and executed in a no-network, read-only Docker sandbox when isolation=docker. New files, deletes, renames, copies, mode changes, binary patches, test edits outside allowed_paths and path traversal are rejected. A passing candidate stops at AWAIT_APPROVAL and is never promoted to the source repository. The Docker daemon and host remain trusted; this is not a kernel-level multi-tenant sandbox.",
+  "cleanup": {
+    "temporary_clones_removed": true,
+    "source_repo_untouched": true
+  },
+  "errors": [],
+  "artifact": "results/mission15/tomli_key_recursion/attempt-1/gate/patch-gate-m15-tomli_key_recursion-a1.json"
+}
