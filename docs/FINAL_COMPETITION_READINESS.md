@@ -19,7 +19,7 @@
 | Checksums refreshed | Done | `docs/SUBMISSION_PACKAGE_SHA256SUMS.txt` regenerated after the final edits for tracked package files (excluding large snapshot/candidate checkouts) and verified with `sha256sum -c` |
 | Public static mirror | Live via htmlpreview | https://htmlpreview.github.io/?https://raw.githubusercontent.com/23092-ctrl/firebreak/gh-pages/index.html — all 9 pages render and `/agentic` four-target selection works. Canonical Pages https://23092-ctrl.github.io/firebreak/ still needs Pages enabled from `gh-pages`. |
 | Durable live runtime | Pending user | Render deployment needs the user account/credentials; follow `deployment/RENDER_FINAL_DEPLOYMENT_GUIDE.md` and run `deployment/RENDER_POST_DEPLOYMENT_SMOKE_TEST.sh`. |
-| Public repository / commit | Done | Public repo https://github.com/23092-ctrl/firebreak (`main`); product/V2 commit `de42dfb` pushed; final docs/checksum commit follows. `Publish static judge mirror` succeeded for `de42dfb`. |
+| Public repository / commit | Done | Public repo https://github.com/23092-ctrl/firebreak (`main`); product/V2 commit `de42dfb` plus the final docs/checksum commit pushed. `Publish static judge mirror` succeeded for `de42dfb`. |
 | Hosted walkthrough video | V2 in repo; YouTube upload pending | `submission/FIREBREAK_FINAL_WALKTHROUGH_V2.mp4` (151.72 s, shows `/agentic` selector, real browser capture, synthetic narration) is public in the GitHub repo; YouTube upload is a user action (`submission/FIREBREAK_VIDEO_*.md`) |
 | External independent validation | Not done | Package and guide exist; no independent tester has executed them |
 | Human approval / upstream disclosure | Not done | G7 remains `PENDING`; no merge or disclosure claimed |

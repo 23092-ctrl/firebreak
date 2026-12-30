@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-30
 
-**Public `main` product/V2 commit:** `de42dfb002c2dbd7fef43119fdfd7bec190dd9b5` (final docs/checksum commit follows)
+**Public `main` product/V2 commit:** `de42dfb002c2dbd7fef43119fdfd7bec190dd9b5` plus the final docs/checksum commit
 
 **Workspace:** `/home/cheikh/projects/firebreak`
 

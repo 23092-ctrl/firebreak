@@ -95,7 +95,7 @@ The static mirror is exported by `scripts/export_static_judge.py` (9 pages, 12 A
 - [`submission/FIREBREAK_VIDEO_SCRIPT.md`](submission/FIREBREAK_VIDEO_SCRIPT.md), [`FIREBREAK_VIDEO_DESCRIPTION.md`](submission/FIREBREAK_VIDEO_DESCRIPTION.md), [`FIREBREAK_VIDEO_CHAPTERS.md`](submission/FIREBREAK_VIDEO_CHAPTERS.md) — metadata for the genuine V2 walkthrough.
 - `submission/FIREBREAK_FINAL_WALKTHROUGH_V2.mp4` — genuine 151.72 s browser-captured walkthrough (H.264 1440×900, AAC mono, 34 embedded English cues) showing the selectable `/agentic` four-target suite; poster and `.srt` alongside.
 - `submission/FIREBREAK_GRAND_PRIZE_WALKTHROUGH.mp4` — preserved 120.16 s fallback from before the `/agentic` selector; superseded by V2 but retained for provenance.
-- [`submission/FINAL_USER_HANDOFF.md`](submission/FINAL_USER_HANDOFF.md) — exact remaining user actions for commit/push, Pages, Render, YouTube, and Devpost.
+- [`submission/FINAL_USER_HANDOFF.md`](submission/FINAL_USER_HANDOFF.md) — exact remaining user actions for Render, optional Pages, YouTube, and Devpost.
 - [`docs/FINAL_COMPETITIVE_ASSESSMENT.md`](docs/FINAL_COMPETITIVE_ASSESSMENT.md) — revised internal rubric estimate (~74/100 current; not judge feedback).
 - [`docs/FINAL_RELEASE_VERIFICATION.md`](docs/FINAL_RELEASE_VERIFICATION.md) — final validation commands, results, and container digest.
 - [`docs/FINAL_EVIDENCE_INDEX.md`](docs/FINAL_EVIDENCE_INDEX.md) — claim-to-artifact map and verification commands.
