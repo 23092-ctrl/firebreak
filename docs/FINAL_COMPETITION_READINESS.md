@@ -1,8 +1,8 @@
 # Final Competition Readiness
 
-**Assessment date:** 2026-12-29  
+**Assessment date:** 2026-12-30  
 **Deadline:** 2026-12-31 20:45 IST (15:15 UTC)  
-**Submission state:** technically ready for local demonstration; public source repository published; public judge deployment and submission mechanics remain open.
+**Submission state:** technically ready for local demonstration; public source repository published; GitHub Actions green; static judge mirror published to `gh-pages`; durable public URL (one-click Pages enablement) and submission mechanics remain open.
 
 ## Readiness checklist
 
@@ -14,11 +14,11 @@
 | Multi-repository repair evidence | Ready | Mission 15: 4 targets, 3 repositories, clean-room replay preserved |
 | Benchmark and routing evidence | Ready | Run 8, Council, and evidence-routed arm preserved; limits documented |
 | Agentic workflow evidence page | Ready | `/agentic` and `/api/agentic-repair`; `/` overview cards fixed (`renderRepo` + `#agentic-proof`); 11 allowlisted claims (8 verify, 3 refuted; `agentic_suite` checks 72 SHA-256 receipts) |
-| Full repository test run | Passed | **197/197 passed in 590.19 s**; 182 non-Docker in 68.37 s; judge + agentic 36/36; `results/` excluded from collection |
+| Full repository test run | Passed | **200 tests** (177 non-Docker + 23 Docker); both split jobs passed on GitHub-hosted Actions on 2026-12-30; Docker job builds the sandbox image and runs 23 Docker-marked tests; judge + agentic 36/36; `results/` excluded from collection |
 | Judge container build/smoke | Passed | `firebreak-judge:m15` digest `sha256:2aff0c0129ec193a60ea05321e434a4fe4febea4d7cffb8daae7c752660f349d` (210 MB); read-only/non-root smoke passed; all 10 pages `200`, 11 claims, canonical + 4/4 suite `VERIFIED` |
-| Checksums refreshed | Done | `docs/SUBMISSION_PACKAGE_SHA256SUMS.txt` regenerated for the tracked package files (excluding large snapshot/candidate checkouts) and verified with `sha256sum -c` |
-| Durable public URL | Blocked | No credentials/deployment authorized; earlier localhost.run tunnel expired |
-| Public repository / commit | Done | Public repo https://github.com/23092-ctrl/firebreak (`main`); fresh clone verified `sha256sum -c docs/SUBMISSION_PACKAGE_SHA256SUMS.txt` (1,153 files) |
+| Checksums refreshed | Done | `docs/SUBMISSION_PACKAGE_SHA256SUMS.txt` regenerated after the final edits for tracked package files (excluding large snapshot/candidate checkouts) and verified with `sha256sum -c` |
+| Durable public URL | One click pending | Static judge mirror is published to `gh-pages`; enable Pages (Deploy from a branch → `gh-pages` / root) to serve https://23092-ctrl.github.io/firebreak/. Render/Fly deployment still needs credentials. No live URL yet. |
+| Public repository / commit | Done | Public repo https://github.com/23092-ctrl/firebreak (`main`); GitHub Actions checks and static mirror publish are green; fresh clone verifies `sha256sum -c docs/SUBMISSION_PACKAGE_SHA256SUMS.txt` |
 | Hosted walkthrough video | In repo | `submission/FIREBREAK_GRAND_PRIZE_WALKTHROUGH.mp4` is public in the GitHub repo; no separate video-platform host |
 | External independent validation | Not done | Package and guide exist; no independent tester has executed them |
 | Human approval / upstream disclosure | Not done | G7 remains `PENDING`; no merge or disclosure claimed |
@@ -36,7 +36,7 @@
 
 ## Hard blockers before submission
 
-1. Confirm whether a live judge URL is mandatory and obtain hosting credentials/authorization if so.
+1. Enable GitHub Pages from `gh-pages` (Settings → Pages) for https://23092-ctrl.github.io/firebreak/, or supply Render/Fly credentials; confirm whether a live URL is mandatory.
 2. Confirm whether a separate video-platform host is required beyond the public repo-hosted walkthrough video.
 3. Confirm student eligibility and team rules directly from the official source.
 4. Re-run the full test suite and judge-container smoke after final edits, then refresh checksums.

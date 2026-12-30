@@ -1,6 +1,6 @@
 # Devpost Submission Draft — Firebreak
 
-> **Status:** copy ready except `[LIVE_URL]` and Devpost-required fields. Public repo and repo-hosted video are filled below. Replace `[LIVE_URL]` only if the judge build is durably reachable (its temporary localhost.run tunnel expired on 2026-12-29; do not use it). Do not publish placeholders.
+> **Status:** copy ready except `[LIVE_URL]` and Devpost-required fields. Public repo, public video, green hosted CI, and a static mirror on `gh-pages` are in place. Replace `[LIVE_URL]` only after enabling GitHub Pages from `gh-pages` (expected URL: https://23092-ctrl.github.io/firebreak/) or deploying the Docker judge with credentials; do not use the expired localhost.run tunnel or placeholders.
 
 ## Project name
 
@@ -30,7 +30,7 @@ The model never touches production. The public judge portal is a separate read-o
 
 ### How we built it
 
-Python control plane with a deterministic evidence router, a three-role Council on a local `qwen2.5:3b` model, a single-model agent, and a no-model rules fallback; deterministic evidence, shadow, policy, and approval modules; a multi-file unified-diff Patch Gate with Docker sandboxed test execution; a GitHub Action wrapper (tested locally, not on hosted runners); a benchmark harness comparing naive deploy vs Firebreak vs rules baseline; a hash-chained SQLite event store; and a FastAPI read-only judge portal served from a non-root, read-only Docker image.
+Python control plane with a deterministic evidence router, a three-role Council on a local `qwen2.5:3b` model, a single-model agent, and a no-model rules fallback; deterministic evidence, shadow, policy, and approval modules; a multi-file unified-diff Patch Gate with Docker sandboxed test execution; a GitHub Action wrapper (its tests pass in hosted CI; the wrapper itself is not invoked as an action in hosted CI); a benchmark harness comparing naive deploy vs Firebreak vs rules baseline; a hash-chained SQLite event store; and a FastAPI read-only judge portal served from a non-root, read-only Docker image.
 
 ### Challenges we ran into
 
@@ -47,7 +47,7 @@ Python control plane with a deterministic evidence router, a three-role Council 
 - The evidence-routed arm on the same seed met 5/5 expected outcomes with 0 unsafe actions using **6 model calls vs Council's 14** (257.0 vs 473.4 LLM seconds; 945 vs 2271 output tokens): `bad_deploy` resolved via `fast_rollback` and `slow_dependency` via `fast_latency`, both with 0 model calls; `schema_drift` still routed to Council with 4 calls.
 - Four pinned real defects across three repositories outside `pypa/packaging` produced four patches that matched recorded digests, passed full upstream suites, verified clean-room, and stopped at `AWAIT_APPROVAL` with 0 approvals and 0 source changes.
 - Across **4 pinned OSS defects in 3 independent repositories** (`pallets/itsdangerous`, `more-itertools/more-itertools`, `hukkin/tomli`), three separate role invocations of `opencode/big-pickle` (diagnosis, repair proposal, adversarial review; 12 completed calls) produced 4 typed, allowlisted patches that passed targeted and full-suite Docker tests (`297`, `767`, `753`, `17` = **1,834 passing**), reached `AWAIT_APPROVAL`, and left every source repository unchanged (`approved=false`). This is role separation over one model, not independent-model validation; Gemini helium/flash failures and the initial 64-PID `more-itertools` thread-limit attempt are preserved and disclosed.
-- The current tree passes **197/197 tests** (182 non-Docker + 15 Docker), including agentic-workflow, judge (with 11 live allowlisted claims, 72 receipts on `agentic_suite`), router, Council, Patch Gate, and Docker integration tests; `/traces` contains 27/27 verified hash chains, 48 recorded model calls, and 5 routed traces; `/agentic` presents the recomputed 4-target role-separated repair suite.
+- The current tree collects **200 tests** (177 non-Docker + 23 Docker); both split jobs pass on GitHub-hosted Actions (the Docker job builds the sandbox image and runs the 23 Docker-marked tests), including agentic-workflow, judge (with 11 allowlisted claims, 72 receipts on `agentic_suite`), router, Council, Patch Gate, and Docker integration tests; `/traces` contains 27/27 verified hash chains, 48 recorded model calls, and 5 routed traces; `/agentic` presents the recomputed 4-target role-separated repair suite.
 - A 120-second technical walkthrough and a live judge playground let anyone try to break the claims themselves; `/traces` exposes the actual recorded agent calls, route decisions, and reviewer revision rather than a replay animation.
 
 ### What we learned
@@ -56,7 +56,7 @@ Guardrails, not a smarter model, changed the outcome. A model-generated fix shou
 
 ### What's next
 
-Exercise the included GitHub Action on hosted runners, add organization-owned policy packs, and evaluate with real production telemetry. The current system is a local demonstration and read-only judge portal — not a production service.
+Invoke the included GitHub Action as an action in a hosted workflow, add organization-owned policy packs, and evaluate with real production telemetry. The current system is a local demonstration and read-only judge portal — not a production service.
 
 ## Built with
 
@@ -64,7 +64,7 @@ Python, FastAPI, SQLite, Docker, Ollama (`qwen2.5:3b`), Playwright/Chromium, Web
 
 ## Links
 
-- Live demo: `[LIVE_URL]` (unfilled until a durable judge URL exists; start at `/playground`; inspect raw traces at `/traces`)
+- Live demo: `[LIVE_URL]` (unfilled until GitHub Pages is enabled from `gh-pages` or the Docker judge is deployed; static mirror limitation: API/claim JSON is recomputed at export time)
 - Video: https://github.com/23092-ctrl/firebreak/raw/main/submission/FIREBREAK_GRAND_PRIZE_WALKTHROUGH.mp4 — also in `submission/FIREBREAK_GRAND_PRIZE_WALKTHROUGH.mp4`
 - Source: https://github.com/23092-ctrl/firebreak
 - Technical brief: `submission/FIREBREAK_TECHNICAL_BRIEF.md`

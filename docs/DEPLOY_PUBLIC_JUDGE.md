@@ -1,6 +1,6 @@
 # Deploy the Read-Only Judge Portal to a Live HTTPS URL (~2 minutes)
 
-**Status:** public source repo published at https://github.com/23092-ctrl/firebreak (`main`); configs ready (`render.yaml`, `fly.toml`, `Dockerfile`). **No durable judge deployment yet** — requires your hosting account/credentials/authorization. A temporary localhost.run tunnel (`https://4dcc839b9abaef.app.lhr.life`) was externally verified earlier on 2026-12-29 (`/healthz` 200, `/api/traces` 27 traces / 48 calls / 27 verified chains) and later expired; it is not a durable URL.
+**Status:** public source repo published at https://github.com/23092-ctrl/firebreak (`main`); configs ready (`render.yaml`, `fly.toml`, `Dockerfile`); a static judge mirror is exported and force-pushed to the `gh-pages` branch on every `main` push. **No durable public judge URL is live yet** — GitHub Pages is not enabled in repo settings, and no Render/Fly credentials were supplied. A temporary localhost.run tunnel expired and is not a durable URL.
 
 `firebreak-judge` is safe for public hosting because it is completely isolated from the local privileged console:
 - GET/HEAD only (`POST`/`PUT`/`PATCH`/`DELETE` return `405`)
@@ -9,6 +9,22 @@
 - Rate-limited (`/api/*`, default 120 rpm/IP) with strict CSP & security headers
 - Serves `/`, `/playground`, `/traces`, `/workflow`, `/mission15`, `/agentic`, `/compare`, `/ai-repair`, `/repo-guard`, `/healthz`
 - `/healthz` bypasses `FIREBREAK_JUDGE_ALLOWED_HOSTS` so Docker/platform health checks with an internal `Host` still pass; every other page and API enforces the allowlist.
+
+## Option 0 — GitHub Pages static mirror (already published; one click to enable)
+
+The workflow `.github/workflows/publish-static-judge.yml` exports `site/` and pushes it to the `gh-pages` branch. To serve it:
+
+1. Open https://github.com/23092-ctrl/firebreak/settings/pages.
+2. Under **Build and deployment → Source**, choose **Deploy from a branch**.
+3. Select branch **`gh-pages`** and folder **`/ (root)`**, then **Save**.
+4. Wait ~1 minute, then verify https://23092-ctrl.github.io/firebreak/.
+
+```bash
+curl -sf -o /dev/null -w '%{http_code}\n' https://23092-ctrl.github.io/firebreak/
+curl -sf https://23092-ctrl.github.io/firebreak/api/verify/agentic_suite.json | head -c 200
+```
+
+**Honest limitation:** this is a read-only static mirror. API and claim-verification JSON are recomputed at export time on each `main` push, not per request; the local/Docker judge recomputes per request. Use Render/Fly if a live runtime is required.
 
 ## Option A — Render (zero CLI required)
 

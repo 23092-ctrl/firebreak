@@ -7,3 +7,6 @@ spikes/s1/data/
 .env
 results/**/snapshots/
 results/**/candidates/
+
+*.egg-info/
+site/
