@@ -4,7 +4,7 @@
 
 The Render Blueprint is `render.yaml`; the container is built from `Dockerfile`. The service has no mutating routes, no secrets, no model client, and no Docker access. Write methods return `405`.
 
-> **Critical:** Render deploys from the GitHub branch you select. Local final-sprint changes are uncommitted at handoff time. Commit and push the final workspace to `main` first, wait for `Firebreak checks` to pass, and confirm Render rebuilt that commit. Deploying the current public `5bee2e8` commit will show the older `/agentic` page and may fail the post-deployment smoke assertions that require the four-target selector and per-case evidence.
+> **Critical:** Render deploys from the GitHub branch you select. The final workspace and V2 walkthrough are already pushed to `main` (`de42dfb` plus the final docs/checksum commit). Confirm `Firebreak checks` passes on the latest commit and that Render rebuilt it. Deploying an older commit such as `5bee2e8` would show the older `/agentic` page and fail the post-deployment smoke assertions for the four-target selector.
 
 ## 1. Configuration summary
 
@@ -27,7 +27,7 @@ The Render Blueprint is `render.yaml`; the container is built from `Dockerfile`.
 
 ## 2. Preconditions
 
-1. Final workspace committed and pushed to `main`; `Firebreak checks` green on that commit.
+1. Latest final workspace pushed to `main` (done for `de42dfb` plus docs commit); confirm `Firebreak checks` green on the latest commit.
 2. A Render account with access to the GitHub repository.
 3. No local uncommitted changes left behind — for example, run:
 

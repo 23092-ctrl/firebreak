@@ -1,6 +1,6 @@
 # Devpost final submission — Firebreak
 
-> **Submission status:** copy-ready except user-reserved fields. Local final-sprint changes are **uncommitted** at handoff. Before submitting: commit and push the final workspace, wait for public CI, deploy the read-only judge on Render and run the smoke script, enable/verify GitHub Pages if used, and upload the video. Replace every `[PLACEHOLDER]` in the final text below. Do **not** leave placeholders or an expired tunnel URL in the published form.
+> **Submission status:** copy-ready except user-reserved live-runtime and YouTube fields. The final workspace and genuine V2 walkthrough are **pushed to `main`** (`de42dfb` plus the final docs/checksum commit); all hosted CI jobs (188 non-Docker, 3 browser, 23 Docker) and static-mirror publish succeeded on `de42dfb`; public static mirror is usable via htmlpreview. Before submitting: deploy the read-only judge on Render and run the smoke script, upload the V2 walkthrough to YouTube and replace its placeholder, optionally enable GitHub Pages, then replace every `[PLACEHOLDER]` in the final text below. Do **not** leave placeholders or an expired tunnel URL in the published form.
 
 ## Project name
 
@@ -47,8 +47,8 @@ Python control plane; deterministic evidence, shadow, policy, and approval modul
 - **Role-separated agentic repair suite:** 4/4 pinned defects across 3 OSS repositories (`pallets/itsdangerous`, `more-itertools/more-itertools`, `hukkin/tomli`) produced allowlisted patches that passed targeted and full-suite Docker tests (`297`, `767`, `753`, `17` = **1,834 passing tests**), using 12 separate role calls on `opencode/big-pickle`. Every target reached `AWAIT_APPROVAL` with `approved=false` and zero source-repository changes. This is role separation on one model runtime, not independent multi-model validation.
 - **Verifiable claims:** 11 allowlisted claims — 8 `VERIFIED`, 3 `CONTRADICTED` — with receipt counts including 19 for `agentic_repair`, 72 for `agentic_suite`, 17 for `mission15_multi_repo`, and 2 for `agentic_self_approval`.
 - **Traceability:** 27 preserved victim/agent traces, 48 recorded model calls, 27/27 valid hash chains.
-- **Real browser coverage:** the final local workspace adds 3 Playwright/Chromium browser tests covering desktop/mobile route rendering, all four `/agentic` target selections, and playground/trace interactions under the strict CSP. Current workspace collects **214 tests** (191 non-Docker incl. browser + 23 Docker); public commit `5bee2e8` had **200 tests** (177 + 23) with green hosted CI.
-- **Read-only public judge design:** non-root, read-only container, GET/HEAD-only, Host allowlist support, rate limiting, sanitized evidence, plus deterministic static export to `gh-pages`.
+- **Real browser coverage:** 3 Playwright/Chromium browser tests cover desktop/mobile route rendering, all four `/agentic` target selections, and playground/trace interactions under the strict CSP. Current `main` (`de42dfb`) collects **214 tests** (191 non-Docker incl. 3 browser + 23 Docker); hosted CI splits them into 188 non-Docker, 3 browser, and 23 Docker tests.
+- **Read-only public judge design:** non-root, read-only container, GET/HEAD-only, Host allowlist support, rate limiting, sanitized evidence, plus deterministic static export to `gh-pages` that is publicly usable through htmlpreview and works on any static host.
 
 ### What we learned
 
@@ -65,8 +65,10 @@ Python, FastAPI, SQLite, Docker, pytest, Ollama (`qwen2.5:3b`), OpenCode (`openc
 ## Links to fill in the Devpost form
 
 - **Live judge portal:** `[RENDER_URL]` — deploy per `deployment/RENDER_FINAL_DEPLOYMENT_GUIDE.md`, then verify with `deployment/RENDER_POST_DEPLOYMENT_SMOKE_TEST.sh [RENDER_URL]`
-- **Static judge mirror:** https://23092-ctrl.github.io/firebreak/ — only after GitHub Pages is enabled and the URL opens; otherwise leave this field out
-- **Video:** `[YOUTUBE_VIDEO_URL]` — upload the real walkthrough video, then paste its public/unlisted URL; the repo also holds `submission/FIREBREAK_GRAND_PRIZE_WALKTHROUGH.mp4`
+- **Static judge mirror (works now):** https://htmlpreview.github.io/?https://raw.githubusercontent.com/23092-ctrl/firebreak/gh-pages/index.html — serves the 9-page read-only mirror from `gh-pages`; claim JSON is recomputed at export time, not per request
+- **Canonical GitHub Pages URL:** https://23092-ctrl.github.io/firebreak/ — only after GitHub Pages is enabled from `gh-pages` and the URL opens; otherwise leave this out
+- **Static API JSON:** https://raw.githubusercontent.com/23092-ctrl/firebreak/gh-pages/api/judge.json
+- **Video:** `[YOUTUBE_VIDEO_URL]` — upload the genuine V2 walkthrough `submission/FIREBREAK_FINAL_WALKTHROUGH_V2.mp4` (151.72 s, shows the `/agentic` four-target selector), then paste its public/unlisted URL; repo fallback URL: https://github.com/23092-ctrl/firebreak/raw/main/submission/FIREBREAK_FINAL_WALKTHROUGH_V2.mp4
 - **Source code:** https://github.com/23092-ctrl/firebreak
 - **Technical brief:** https://github.com/23092-ctrl/firebreak/blob/main/submission/FIREBREAK_TECHNICAL_BRIEF.md
 - **Judge guide:** https://github.com/23092-ctrl/firebreak/blob/main/docs/JUDGE_GUIDE.md
@@ -76,7 +78,7 @@ Python, FastAPI, SQLite, Docker, pytest, Ollama (`qwen2.5:3b`), OpenCode (`openc
 
 ## Suggested Devpost image order
 
-1. `submission/FIREBREAK_GRAND_PRIZE_WALKTHROUGH_POSTER.png` — silent-409 caught
+1. `submission/FIREBREAK_FINAL_WALKTHROUGH_V2_POSTER.png` — V2 walkthrough / agentic suite poster
 2. `submission/traces_silent_409.png` — preserved trace where V6 catches the silent 409 and the gate rejects
 3. `submission/traces_routed_fastpath.png` — routed fast path with zero model calls
 4. `submission/playground_tamper.png` — one-byte patch tamper proof
@@ -85,13 +87,14 @@ Python, FastAPI, SQLite, Docker, pytest, Ollama (`qwen2.5:3b`), OpenCode (`openc
 
 ## Honest disclosure text (include in the submission if a notes field exists)
 
-Firebreak's public evidence is recomputed from preserved artifacts; the judge does not call models or modify source code. Role-separated agentic runs use one model runtime (`opencode/big-pickle`), not multi-model consensus. No patch is human-approved or merged. Model calls were not OS-sandboxed; candidate tests ran in Docker isolation. The existing fallback walkthrough (120.16 s) predates the final `/agentic` selector and local security/browser-test changes. No independent audit, production SLA, or external validation is claimed.
+Firebreak's public evidence is recomputed from preserved artifacts; the judge does not call models or modify source code. Role-separated agentic runs use one model runtime (`opencode/big-pickle`), not multi-model consensus. No patch is human-approved or merged. Model calls were not OS-sandboxed; candidate tests ran in Docker isolation. The V2 walkthrough (151.72 s) is a real browser capture with synthetic narration and shows the `/agentic` four-target selector. No independent audit, production SLA, or external validation is claimed.
 
 ## Pre-submit checklist (user actions)
 
-- [ ] Commit and push the final workspace to `main`; confirm `Firebreak checks` passes on the pushed commit.
-- [ ] Enable GitHub Pages from `gh-pages` if using the static URL, then verify it loads.
+- [x] Commit and push the final workspace to `main` (`de42dfb` plus docs/checksum commit); hosted CI green on `de42dfb`.
+- [x] Publish static mirror to `gh-pages` (usable via htmlpreview).
+- [ ] Optionally enable GitHub Pages from `gh-pages` and verify https://23092-ctrl.github.io/firebreak/ opens; otherwise omit that URL.
 - [ ] Deploy the read-only Judge Portal to Render; set `FIREBREAK_JUDGE_ALLOWED_HOSTS`; run the post-deployment smoke script and confirm PASS.
-- [ ] Upload the video, confirm visibility and playback, and replace `[YOUTUBE_VIDEO_URL]`.
+- [ ] Upload the V2 video `submission/FIREBREAK_FINAL_WALKTHROUGH_V2.mp4`, confirm visibility and playback, and replace `[YOUTUBE_VIDEO_URL]`.
 - [ ] Replace `[RENDER_URL]`, remove any unfilled optional URL, and re-read the form for placeholders.
 - [ ] Confirm deadline: **2026-12-31 20:45 IST / 15:15 UTC**.

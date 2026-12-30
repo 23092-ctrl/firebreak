@@ -1,7 +1,7 @@
 # Final Deployment Status
 
 **Date:** 2026-12-30  
-**Current status:** final local workspace and read-only container smoke verified; public source repository at https://github.com/23092-ctrl/firebreak (`main` at `5bee2e8`); GitHub Actions green on `5bee2e8` for both test jobs; static judge mirror published to `gh-pages`; final local edits remain uncommitted; no durable public judge URL is live because GitHub Pages is not enabled and no Render/Fly deployment was performed.
+**Current status:** product/V2 commit `de42dfb` pushed to https://github.com/23092-ctrl/firebreak (`main`); read-only container smoke verified; `Publish static judge mirror` and all hosted `Firebreak checks` jobs (non-Docker, browser, Docker) green on `de42dfb` (run `52738713799`); static judge mirror refreshed on `gh-pages` and publicly usable via https://htmlpreview.github.io/?https://raw.githubusercontent.com/23092-ctrl/firebreak/gh-pages/index.html. Canonical GitHub Pages is still disabled and no Render/Fly runtime deployment was performed (needs user credentials/account). The genuine 151.72 s V2 walkthrough is public in the repo and shows `/agentic`.
 
 ## Available deployment artifacts
 
@@ -16,8 +16,8 @@
 - The judge portal was previously built and smoke-tested locally with read-only filesystem, dropped capabilities, and no-new-privileges.
 - A temporary localhost.run tunnel reached `/healthz` and `/api/traces` earlier on 2026-12-29 but expired; it is not a durable submission URL.
 - No Render or Fly deployment was created: no credentials, domain, or deployment authorization was supplied.
-- Public repository published at https://github.com/23092-ctrl/firebreak (`main`); commits through `2b7e079` include publication, CI fixes, and static judge export. Large vendored `results/**/snapshots/` and `results/**/candidates/` checkouts are excluded via `.gitignore` and from checksums. `docs/SUBMISSION_PACKAGE_SHA256SUMS.txt` was refreshed after the final edits and verified from a fresh clone. The walkthrough video is public in the repository.
-- GitHub Actions `Firebreak checks` passes on hosted runners in two jobs: 177 non-Docker tests and 23 Docker-marked tests (sandbox image built on the runner). `Publish static judge mirror` passes and updates `gh-pages` on each `main` push. `Deploy judge mirror to GitHub Pages` was removed after failing at `actions/configure-pages` because Pages enablement needs repo settings or a token other than `GITHUB_TOKEN`.
+- Public repository published at https://github.com/23092-ctrl/firebreak (`main`); product/V2 commit `de42dfb` includes the selector, hardening, portable browser tests, and V2 walkthrough, and a final docs/checksum commit follows. Large vendored `results/**/snapshots/` and `results/**/candidates/` checkouts are excluded via `.gitignore` and from checksums. `docs/SUBMISSION_PACKAGE_SHA256SUMS.txt` is regenerated after the final edits and verified with `sha256sum -c`. The genuine V2 walkthrough (`submission/FIREBREAK_FINAL_WALKTHROUGH_V2.mp4`, 151.72 s) is public in the repository.
+- GitHub Actions `Firebreak checks` on `de42dfb` passes three jobs (run `52738713799`): 188 non-Docker tests, 3 Playwright/Chromium browser tests, and 23 Docker-marked tests (sandbox image built on the runner). `Publish static judge mirror` succeeds and updates `gh-pages` on each `main` push; the mirror is publicly usable via htmlpreview. `Deploy judge mirror to GitHub Pages` was removed after failing at `actions/configure-pages` because Pages enablement needs repo settings or a token other than `GITHUB_TOKEN`.
 
 ## Agentic update smoke verification
 
@@ -31,7 +31,7 @@ The `Dockerfile` includes `web/agentic.html`, the minimal canonical `results/age
 - `POST /api/judge`, `POST /api/agentic-repair`, and `POST /api/verify?claim=agentic_suite` returned `405`; no `/home/`, `/Users/`, or `C:\\Users` paths appeared;
 - the container health check (reading `PORT` dynamically) reported `health=healthy`; smoke script passed all assertions.
 
-`docs/SUBMISSION_PACKAGE_SHA256SUMS.txt` is regenerated after the final doc edits and verified with `sha256sum -c`. Final local test gate: 191 non-Docker tests (incl. 3 browser tests) passed and 23 Docker-marked tests passed. Public `5bee2e8` CI remains 200 tests (177 + 23).
+`docs/SUBMISSION_PACKAGE_SHA256SUMS.txt` is regenerated after the final doc edits and verified with `sha256sum -c`. Local test gate: 191 non-Docker tests (incl. 3 browser tests) passed and 23 Docker-marked tests passed. Hosted CI on `de42dfb` runs the same 214 tests split into 188 + 3 + 23 and all jobs passed.
 
 ## Required smoke checks
 
@@ -48,13 +48,13 @@ The `Dockerfile` includes `web/agentic.html`, the minimal canonical `results/age
 
 ## Public deployment blockers
 
-- No durable live URL yet: the static mirror is on `gh-pages`, but GitHub Pages is not enabled; enabling it requires repo settings access or a token other than `GITHUB_TOKEN`.
-- No Render/Fly hosting credentials or written deployment authorization for a live runtime.
+- Canonical GitHub Pages is not enabled (repo settings access needed); the static mirror is usable today via htmlpreview over `gh-pages`.
+- No Render/Fly hosting credentials or live runtime deployment; deploying needs the user's account and then `deployment/RENDER_POST_DEPLOYMENT_SMOKE_TEST.sh`.
 - Judge portal is read-only and public-safe; the interactive console remains loopback-only.
-- Public source repository, repo-hosted video, and green GitHub Actions CI are in place; static mirror only, no live per-request judge URL.
+- Public source repository, repo-hosted V2 video, functional htmlpreview static mirror, and GitHub Actions CI are in place; no live per-request judge runtime yet.
 - Before sharing any live URL, run `deployment/RENDER_POST_DEPLOYMENT_SMOKE_TEST.sh [URL]` and confirm secrets, host-local paths, Host allowlisting, rate limiting, and exact claim output.
-- Commit and push the final workspace first; Render builds from GitHub, not from this local working tree.
+- The final product/V2 commit is already pushed; Render builds from GitHub `main`.
 
 ## Bottom line
 
-The judge is deployable as a read-only local Docker service and the platform configs are prepared. The submission is **not deployed as a judge service**, and no public judge URL should be claimed until an actual deployment is completed and verified. The source repository and walkthrough video are public on GitHub.
+The judge is deployable as a read-only local Docker service and the platform configs are prepared. The submission is **not deployed as a live judge runtime**, and no Render/live judge URL should be claimed until an actual deployment is completed and verified. The source repository, V2 walkthrough, and htmlpreview static judge mirror are public; canonical Pages awaits enablement.

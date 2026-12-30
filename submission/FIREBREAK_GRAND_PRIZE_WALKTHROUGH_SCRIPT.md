@@ -1,5 +1,7 @@
 # Firebreak — Grand-Prize Walkthrough Script & Provenance
 
+> **Superseded for submission:** use `submission/FIREBREAK_FINAL_WALKTHROUGH_V2.mp4` (151.72 s, includes `/agentic` selector; see `FIREBREAK_VIDEO_SCRIPT.md`). This file documents the preserved earlier 120.16 s fallback.
+
 **Video:** `submission/FIREBREAK_GRAND_PRIZE_WALKTHROUGH.mp4`  
 **Length:** 120.16 s · H.264 1440×900 · AAC mono · English soft subtitles embedded (28 cues)  
 **Poster:** `submission/FIREBREAK_GRAND_PRIZE_WALKTHROUGH_POSTER.png`  

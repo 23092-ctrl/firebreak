@@ -1,6 +1,6 @@
 # Deploy the Read-Only Judge Portal to a Live HTTPS URL (~2 minutes)
 
-**Status:** public source repo published at https://github.com/23092-ctrl/firebreak (`main`); configs ready (`render.yaml`, `fly.toml`, `Dockerfile`); a static judge mirror is exported and force-pushed to the `gh-pages` branch on every `main` push. **No durable public judge URL is live yet** — GitHub Pages is not enabled in repo settings, and no Render/Fly credentials were supplied. A temporary localhost.run tunnel expired and is not a durable URL.
+**Status:** public source repo published at https://github.com/23092-ctrl/firebreak (`main`, product/V2 commit `de42dfb`); configs ready (`render.yaml`, `fly.toml`, `Dockerfile`); a static judge mirror is exported and force-pushed to `gh-pages` on every `main` push and is **publicly usable via htmlpreview**: https://htmlpreview.github.io/?https://raw.githubusercontent.com/23092-ctrl/firebreak/gh-pages/index.html. Canonical GitHub Pages (https://23092-ctrl.github.io/firebreak/) is still disabled in repo settings, and no Render/Fly live runtime was deployed (no credentials supplied). A temporary localhost.run tunnel expired and is not a durable URL.
 
 `firebreak-judge` is safe for public hosting because it is completely isolated from the local privileged console:
 - GET/HEAD only (`POST`/`PUT`/`PATCH`/`DELETE` return `405`)
@@ -12,7 +12,7 @@
 
 ## Option 0 — GitHub Pages static mirror (already published; one click to enable)
 
-The workflow `.github/workflows/publish-static-judge.yml` exports `site/` and pushes it to the `gh-pages` branch. To serve it:
+The workflow `.github/workflows/publish-static-judge.yml` exports `site/` and pushes it to the `gh-pages` branch. It already works through htmlpreview using the URL above. To serve the canonical Pages URL:
 
 1. Open https://github.com/23092-ctrl/firebreak/settings/pages.
 2. Under **Build and deployment → Source**, choose **Deploy from a branch**.

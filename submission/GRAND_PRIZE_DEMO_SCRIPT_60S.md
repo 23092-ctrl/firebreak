@@ -1,6 +1,6 @@
 # Firebreak — 60-Second Grand-Prize Demo Script (Human Voiceover)
 
-**Status:** planning script retained for a human-voiced or live-URL re-record. The primary recorded walkthrough is now `submission/FIREBREAK_GRAND_PRIZE_WALKTHROUGH.mp4` (120.16 s, synthetic narration over real browser interaction including Council and routed traces; see `FIREBREAK_GRAND_PRIZE_WALKTHROUGH_SCRIPT.md`). This 60-second script remains an optional human-voiceover plan.
+**Status:** planning script retained for a human-voiced or live-URL re-record. The primary recorded walkthrough is now `submission/FIREBREAK_FINAL_WALKTHROUGH_V2.mp4` (151.72 s, synthetic narration over real browser interaction including the `/agentic` four-target suite; see `FIREBREAK_VIDEO_SCRIPT.md`). This 60-second script remains an optional human-voiceover plan.
 
 Record your own screen + voice (do **not** use `espeak`) against the deployed HTTPS URL (or local `PORT=7860 .venv/bin/python -m firebreak.judge`). Total: **60 seconds**. Open straight into the failure — no logo intro, no "Hi my name is…".
 

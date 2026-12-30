@@ -8,55 +8,56 @@
 
 | Measure | Estimate |
 |---|---:|
-| Current workspace submission strength | **~78 / 100** |
-| Honest range | **75–80** |
-| Expected with GitHub Pages enabled and checked | **~81 / 100** (79–83) |
-| Realistic ceiling if Render is deployed and a genuine current UI walkthrough is uploaded | **~84–87** |
+| Current submission package strength (pushed `de42dfb` + final docs, V2 video, working public static mirror) | **~74 / 100** |
+| Honest range | **71–77** |
+| Expected with Render live judge + YouTube V2 + canonical GitHub Pages | **~77–79 / 100** |
+| Realistic ceiling with independent third-party reproduction / human security review | **~79–81 / 100** |
 | Confidence | Medium; based on rubric mapping, not judge feedback |
 
-This is an internal, non-official estimate. It should not be presented to judges as a score. The public artifact record is strong, but the submission is not yet award-ready because the public Pages URL returns 404, no live Render URL exists, and no video clearly demonstrates the newly added `/agentic` selector. The current workspace also adds uncommitted hardening and browser tests. The preserved fallback video is usable and honest but predates parts of the final UI.
+This is an internal, non-official estimate and must not be presented to judges as a score. Earlier drafts estimated ~78 local and an ~84–87 ceiling; that was optimistic given the absence of independent validation, production users, and live hosted runtime. The score was revised downward to match the evidence.
+
+## What changed since the earlier assessment
+
+- The final workspace was committed and pushed to `main` (`de42dfb`), including the selectable `/agentic` UI, hardening, portable Playwright/Chromium tests, and browser-test CI job.
+- A genuine 151.72 s V2 walkthrough (`submission/FIREBREAK_FINAL_WALKTHROUGH_V2.mp4`) was recorded with real Playwright/Chromium interaction and now demonstrates the `/agentic` four-target selector.
+- The static judge mirror on `gh-pages` was verified live through htmlpreview: all 9 pages load, the four `/agentic` target buttons work, and the playground renders. Canonical GitHub Pages is still disabled.
+- Still missing: Render live runtime with a real hostname/smoke run, YouTube upload, canonical Pages URL, independent reproduction, any human approval/merge, and production usage.
 
 ## Rubric mapping
 
 | Criterion | Weight | Estimated score | Rationale |
 |---|---:|---:|---|
-| Technical architecture and engineering depth | 35% | **27 / 35** | Typed role-separated workflow, read-only snapshots, allowlisted patch identity, Docker-backed pytest gates, human-approval boundary, deterministic evidence receipts, trace hash chains, and a tested FastAPI judge portal with offline static export. Depth is limited to a compact benchmark suite and one shared model runtime, not production-scale multi-tenant infrastructure. |
-| Innovation and originality | 25% | **19.5 / 25** | The core idea is sharp: AI may propose patches, but it does not self-approve just because tests pass. The immutable `AWAIT_APPROVAL` gate and evidence verifier that deliberately contradicts over-strong claims are distinctive. Novelty is reduced by a crowded AI-code-review and agentic-repair field; this is a focused verification control rather than a new foundation model or general agent platform. |
-| Real-world utility and scalability | 25% | **18 / 25** | Directly relevant to teams adopting coding agents safely. Runs locally or as a read-only judge server, supports multiple repositories, and can be wired into GitHub Actions. Not yet validated with production teams, real pull requests, or enterprise controls; no live hosted instance at assessment time. |
-| Execution and demo clarity | 15% | **13.5 / 15** | Reproducible tests (214 current tests; 200 on public `main`), public CI, 11 claim checks, 27 trace chains, real-browser interaction tests, and an explainable UI. The fallback video covers the core gate but does not clearly show the new four-target `/agentic` selector; the static mirror is not yet publicly reachable via Pages. |
+| Technical architecture and engineering depth | 35% | **26 / 35** | Typed role-separated workflow, read-only snapshots, allowlisted patch identity, Docker-backed pytest gates, human-approval boundary, deterministic evidence receipts, trace hash chains, strict-CSP browser tests, and a tested FastAPI judge portal with offline static export. Limits: compact benchmark, one shared model runtime across roles, no distributed/multi-tenant infrastructure. |
+| Innovation and originality | 25% | **18.5 / 25** | The core idea is sharp: AI may propose patches, but it does not self-approve just because tests pass. The immutable `AWAIT_APPROVAL` gate, evidence router, and claim verifier that deliberately contradicts over-strong claims are distinctive. The AI code-review/agentic-repair field is crowded, so this is a focused verification control rather than a new foundation model or general agent platform. |
+| Real-world utility and scalability | 25% | **16.5 / 25** | Directly relevant to teams adopting coding agents safely. Runs locally or as a read-only judge, covers 4 pinned defects across 3 OSS repositories with 1,834 full-suite Docker tests, includes a reusable GitHub Action wrapper, and has a publicly reachable static mirror. Limits: no production teams, no live Render runtime or canonical Pages URL yet, no durable telemetry, and the proactive scanner still runs locally. |
+| Execution and demo clarity | 15% | **13 / 15** | Reproducible tests (214 total; hosted CI jobs 188 non-Docker + 3 browser + 23 Docker), 11 claim checks, 27 trace chains, strict-CSP browser tests, a genuine V2 video covering the `/agentic` selector, and a functional public static mirror. Missing: YouTube-hosted video and canonical Pages/Render URL; static mirror depends on htmlpreview. |
 
-**Weighted total:** 27 + 19.5 + 18 + 13.5 = **78 / 100**.
+**Weighted total:** 26 + 18.5 + 16.5 + 13 = **74 / 100**.
 
 ## Strongest evidence to show judges
 
 1. **One real defect, three separate role calls** — diagnosis, repair, and review handoffs over a read-only snapshot; patch digest matched; 7/7 targeted and 297/297 full-suite Docker tests; final state `AWAIT_APPROVAL`, `approved=false`, zero source changes.
-2. **Four-target breadth** — 4/4 verified targets across 3 repositories, 12 role invocations, 1,834 passing full-suite tests in aggregate, still zero approvals or source repository changes.
+2. **Four-target breadth** — 4/4 verified targets across 3 repositories (`pallets/itsdangerous`, `more-itertools`, `hukkin/tomli`), 12 role invocations, 1,834 passing full-suite tests in aggregate, still zero approvals or source repository changes.
 3. **Claims that can fail verification** — 11 allowlisted claims, with 3 explicitly `CONTRADICTED` rather than hidden. This is a stronger integrity signal than a dashboard of only green checks.
-4. **Read-only judge design** — write methods return 405, deployment guidance isolates the read-only Judge Portal from the privileged local console, and the API is checked for host-path leakage.
-5. **Traceability** — 27 traces, 48 model calls, 27/27 valid hash chains, plus static-export tests and public CI on commit `5bee2e8` (before the local uncommitted sprint changes).
+4. **Read-only judge design and working public mirror** — write methods return 405, read-only non-root container smoke passed, API is checked for host-path leakage, and the 9-page static export works publicly via htmlpreview without Pages enablement.
+5. **Traceability and honest failure preservation** — 27 traces, 48 model calls, 27/27 valid hash chains; Gemini timeout/quota and an initial PID-limit failure remain visible.
 
 ## Main weaknesses and likely judge questions
 
 | Weakness | Honest answer | Mitigation before submission |
 |---|---|---|
-| Live URLs missing | Public `https://23092-ctrl.github.io/firebreak/` is 404 and Render is not deployed. | Enable GitHub Pages; deploy `firebreak-judge` on Render and run the smoke script. |
-| Static mirror is not live | `gh-pages` contains exported files, but Pages is disabled. | Enable Pages from `gh-pages` branch in repository settings. |
-| Video does not show final `/agentic` UI | Existing video is 120.16 s H.264/AAC fallback, recorded before the selector work. | Upload it only with accurate description, or record a genuine short current walkthrough if feasible. Never label a synthetic cut as live capture. |
+| No live Render runtime | Static mirror works, but no live FastAPI judge URL exists. | Deploy the read-only judge on Render, set `FIREBREAK_JUDGE_ALLOWED_HOSTS`, run the smoke script. |
+| Video is not on YouTube yet | V2 walkthrough is genuine and in the repo, but Devpost may require a video-host URL. | Upload `submission/FIREBREAK_FINAL_WALKTHROUGH_V2.mp4` with the prepared description/chapters. |
+| Canonical Pages URL is 404 | `gh-pages` exists and works through htmlpreview; Pages setting is off. | Enable Pages from `gh-pages`, or rely on the htmlpreview mirror and Render. |
 | One model, not consensus | Roles are separate calls with separate prompts and typed handoffs, using `opencode/big-pickle`. | Describe as role separation and independent review stage, not multi-model consensus. |
 | No human approval or upstream merge | Gate demonstrates the control; no human approved and no source repo changed. | Frame as proof of enforced stop, not proof of deployment readiness. |
 | Judge recomputes from preserved files | No live LLM inference during historical review; static mirror uses export-time recomputation. | Say "recomputed from preserved artifacts" explicitly. |
-| Uncommitted local sprint changes | Public GitHub `main` and CI results cover commit `5bee2e8`; local improvements are not yet public. | Commit and push, then rerun CI and redeploy. |
-
-## Readiness distinctions
-
-- **Submission can be filed:** yes, with the existing public repo, public CI evidence, static mirror branch, preserved fallback video, and clear limitations.
-- **Submission is fully polished:** no — pending Pages enablement, Render deployment, video fit, and publishing the uncommitted local changes.
-- **Award-ready under strongest interpretation of the rubric:** closer with a live judge URL, verified smoke test, crisp short demo focused on the approval boundary, and an explicit evidence map.
+| No independent validation | All validation is local or self-hosted CI. | Do not claim external audit or production readiness; seek reproduction if time allows. |
 
 ## Recommendation
 
-1. Publish the local changes (commit + push) and let public CI pass on the committed revision.
-2. Enable GitHub Pages on `gh-pages` and verify the static URL.
-3. Deploy the isolated read-only Judge Portal to Render; set `FIREBREAK_JUDGE_ALLOWED_HOSTS` to the assigned hostname and run `deployment/RENDER_POST_DEPLOYMENT_SMOKE_TEST.sh`.
-4. Upload the fallback video with a description that honestly notes what it covers, or record a genuine current walkthrough including `/agentic`.
-5. Submit Devpost only after the URLs are live and the video is public or unlisted as required.
+1. Upload the genuine V2 walkthrough to YouTube and paste its URL into Devpost.
+2. Deploy the isolated read-only Judge Portal to Render; set `FIREBREAK_JUDGE_ALLOWED_HOSTS` to the assigned hostname and run `deployment/RENDER_POST_DEPLOYMENT_SMOKE_TEST.sh`.
+3. Optionally enable GitHub Pages from `gh-pages` for the canonical URL; the htmlpreview mirror already works.
+4. Keep the V2 video, htmlpreview mirror, and honest limitations in the submission; mention the earlier 120.16 s fallback only as preserved provenance.
+5. Submit by the deadline and verify every published link in a private browser.

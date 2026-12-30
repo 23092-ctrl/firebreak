@@ -1,17 +1,20 @@
 # Firebreak — Final Reproduction Guide
 
-**Date:** 2026-12-30  
-**Public revision at start of final sprint:** `5bee2e8fc450b459bf626617518477fddd8921cf`  
-**Workspace:** `/home/cheikh/projects/firebreak`  
+**Date:** 2026-12-30
+
+**Public `main` product/V2 commit:** `de42dfb002c2dbd7fef43119fdfd7bec190dd9b5` (final docs/checksum commit follows)
+
+**Workspace:** `/home/cheikh/projects/firebreak`
+
 **Goal:** reproduce the read-only judge, claims, tests, container smoke, and packaged evidence without calling a model.
 
-> Final-sprint edits are uncommitted. A fresh clone of public `main` reproduces `5bee2e8`; the current workspace additionally contains uncommitted documentation, evidence-selector changes, and checksum updates. Do not describe uncommitted work as published until the user commits and pushes.
+> The final workspace and genuine V2 walkthrough are pushed to `main` (`de42dfb` plus final docs/checksum commit). A fresh clone of `main` at the latest commit reproduces the 214-test workspace and V2 video; replace the commit hash below with `git rev-parse HEAD` after the docs commit.
 
 ## 1. Pinned prerequisites
 
 - Linux or macOS; Python 3.12+ for the project.
 - Docker for the 23 Docker-marked tests and judge container.
-- Optional browser verification: `/usr/bin/chromium` and system Playwright (`/usr/bin/python3 -c "import playwright.sync_api"`); the 3 `@pytest.mark.browser` tests skip automatically when unavailable. They require no model and no network beyond localhost.
+- Optional browser verification: system Chromium or Playwright-bundled Chromium, plus Playwright Python (auto-detected; override with `FIREBREAK_CHROMIUM` / `FIREBREAK_PLAYWRIGHT_PYTHON`); the 3 `@pytest.mark.browser` tests skip automatically when unavailable. They require no model and no network beyond localhost.
 - No model, Ollama, API key, or network access is needed to inspect preserved evidence or run the judge portal.
 - Optional for rerunning the agentic workflow: OpenCode/`opencode/big-pickle`, a fresh output directory, and Docker.
 
@@ -20,7 +23,7 @@
 ```bash
 git clone https://github.com/23092-ctrl/firebreak.git
 cd firebreak
-git rev-parse HEAD   # public main at the start of this sprint: 5bee2e8fc450b459bf626617518477fddd8921cf
+git rev-parse HEAD   # latest main; product/V2 commit is de42dfb002c2dbd7fef43119fdfd7bec190dd9b5
 python3.12 -m venv .venv
 .venv/bin/python -m pip install --upgrade pip
 .venv/bin/python -m pip install -e . pytest httpx
@@ -62,7 +65,7 @@ PYTHONPATH=. .venv/bin/python -m pytest -q -m docker
 PYTHONPATH=. .venv/bin/python -m pytest -q
 ```
 
-Current collection is **214 tests** (**191 non-Docker, including 3 browser tests, + 23 Docker**). The public `main` commit `5bee2e8` collected 200 tests (177 + 23); the local final-sprint edits add 14 tests (including browser tests and new security/gate regressions), which are uncommitted until the user publishes them. The Docker job builds `firebreak-sandbox:pytest-9.2.0`:
+Current collection is **214 tests** (**191 non-Docker, including 3 browser tests, + 23 Docker**). The previous public commit `5bee2e8` collected 200 tests (177 + 23); `de42dfb` adds 14 tests (11 unit/integration + 3 browser) and a hosted browser-test CI job. The Docker job builds `firebreak-sandbox:pytest-9.2.0`:
 
 ```bash
 docker pull python:3.14-slim
@@ -150,5 +153,5 @@ PY
 
 - Missing Docker: Docker-marked tests are expected to be skipped only if selected explicitly; `-m "not docker"` should still pass.
 - `agentic_self_approval` is intentionally `CONTRADICTED`; it disproves self-approval.
-- Public `main` at `5bee2e8` lacks the final-sprint uncommitted changes. A Render deploy from GitHub uses that commit unless the user commits and pushes.
+- Public `main` at `de42dfb` (plus the final docs commit) includes the selector, hardening, browser tests, and V2 walkthrough. Render builds from `main`; ensure it builds the latest commit.
 - No model rerun, human approval, upstream merge, third-party audit, or production deployment is implied by this guide.

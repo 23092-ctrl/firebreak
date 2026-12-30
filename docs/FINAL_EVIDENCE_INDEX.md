@@ -1,9 +1,12 @@
 # Final evidence index
 
-**Status:** final local sprint evidence map  
-**Repository:** https://github.com/23092-ctrl/firebreak  
-**Public baseline commit:** `5bee2e8fc450b459bf626617518477fddd8921cf`  
-**Local state:** final sprint edits and these documents are uncommitted until the user publishes them.
+**Status:** final evidence map
+
+**Repository:** https://github.com/23092-ctrl/firebreak
+
+**Public `main` commit:** `de42dfb002c2dbd7fef43119fdfd7bec190dd9b5`
+
+**Published state:** product/V2 commit `de42dfb` (code hardening, browser tests, V2 walkthrough) and the final docs/checksum commit are pushed to `main`; hosted CI and static-mirror publish succeeded on `de42dfb`.
 
 This index maps public claims to preserved artifacts and deterministic verification commands. It does not claim a Render deployment, YouTube upload, independent audit, upstream acceptance, or human approval.
 
@@ -12,7 +15,7 @@ This index maps public claims to preserved artifacts and deterministic verificat
 | Item | Verified current value | Source |
 |---|---|---|
 | Current workspace test suite | **214 tests** = 191 non-Docker (including 3 browser) + 23 Docker-marked | `pytest --collect-only -q` |
-| Public `main` (`5bee2e8`) test suite | **200 tests** = 177 non-Docker + 23 Docker-marked | hosted `Firebreak checks` |
+| Public `main` (`de42dfb`) test suite | **214 tests** = 191 non-Docker (incl. 3 browser) + 23 Docker-marked | hosted `Firebreak checks` (188 non-Docker + 3 browser + 23 Docker jobs) |
 | Agentic repair targets | **4/4 verified** across **3 repositories** | `results/agentic_repair_suite/` and `GET /api/agentic-repair` |
 | Agentic role invocations | **12 separate calls** (3 roles × 4 targets) | `GET /api/agentic-repair`; `results/agentic_repair*/runner/` |
 | Approval boundary | **4 AWAIT_APPROVAL**, **0 approved**, **0 source repos changed** | `GET /api/agentic-repair`; gate artifacts |
@@ -23,7 +26,9 @@ This index maps public claims to preserved artifacts and deterministic verificat
 | Static judge mirror | 9 pages + 12 API JSON + 11 verify JSON + 27 trace JSON = **50 JSON files** | `gh-pages` / `scripts/export_static_judge.py` |
 | Package manifest | Regenerated checksums for final workspace files | `docs/SUBMISSION_PACKAGE_SHA256SUMS.txt` |
 | Render service | **Not deployed by this work session; URL pending user** | `deployment/RENDER_FINAL_DEPLOYMENT_GUIDE.md` |
-| GitHub Pages URL | **404 until the user enables Pages**; static files are published to `gh-pages` | repository state |
+| Working public static mirror | https://htmlpreview.github.io/?https://raw.githubusercontent.com/23092-ctrl/firebreak/gh-pages/index.html — 9 pages functional via htmlpreview proxy; no Pages setting required | browser verification of `gh-pages` |
+| GitHub Pages canonical URL | **404 until the user enables Pages**; static files are published to `gh-pages` | repository state |
+| Video | `submission/FIREBREAK_FINAL_WALKTHROUGH_V2.mp4` (151.72 s, shows `/agentic` selector); YouTube upload pending user | ffmpeg/Playwright capture |
 
 ## Claim verification table
 
@@ -71,7 +76,7 @@ This index maps public claims to preserved artifacts and deterministic verificat
 
 ### CI and packaging
 
-- `.github/workflows/firebreak-checks.yml` — public CI with non-Docker and Docker test jobs.
+- `.github/workflows/firebreak-checks.yml` — public CI with non-Docker, browser, and Docker jobs.
 - `action.yml`, `scripts/action_gate.py`, `tests/test_action_gate.py` — GitHub Action / Patch Gate.
 - `docs/SUBMISSION_PACKAGE_MANIFEST.md` — package contents.
 - `docs/SUBMISSION_PACKAGE_SHA256SUMS.txt` — final checksum manifest.
@@ -100,9 +105,9 @@ sha256sum -c docs/SUBMISSION_PACKAGE_SHA256SUMS.txt
 
 ## What is not evidenced
 
-- No live public Render URL has been verified here.
-- No public GitHub Pages URL is live until the user enables Pages (the `gh-pages` branch files exist).
-- No genuine browser-recorded V2 video exists; the preserved fallback video is `submission/FIREBREAK_GRAND_PRIZE_WALKTHROUGH.mp4` (120.16 s).
+- No Render deployment URL exists yet (needs the user's Render account).
+- Canonical GitHub Pages URL is not live until the user enables Pages; the static mirror is usable today through the htmlpreview proxy over `gh-pages`.
+- No YouTube upload exists yet; the genuine V2 walkthrough is `submission/FIREBREAK_FINAL_WALKTHROUGH_V2.mp4` (151.72 s, includes the `/agentic` four-target selector). The older 120.16 s fallback is preserved for provenance.
 - No independent security audit, external reproduction by a third party, human code approval, upstream merge, or production telemetry.
 - Agentic roles share one model runtime (`opencode/big-pickle`); this is role separation, not multi-vendor or multi-model consensus.
 - Historical agentic artifacts are replayed from preserved files; the judge does not run live inference per request.

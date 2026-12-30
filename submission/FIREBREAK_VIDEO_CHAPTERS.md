@@ -1,6 +1,6 @@
 # Firebreak video chapters
 
-These chapters match the preserved fallback video `submission/FIREBREAK_GRAND_PRIZE_WALKTHROUGH.mp4` (120.16 s, recorded 2026-12-29). Each chapter is at least 10 seconds long for YouTube chapter eligibility, and the first starts at 0:00.
+These chapters match the genuine V2 walkthrough `submission/FIREBREAK_FINAL_WALKTHROUGH_V2.mp4` (151.72 s, recorded 2026-12-30). Each chapter is at least 10 seconds long and the first starts at 0:00.
 
 ## Copy-paste for YouTube description
 
@@ -10,8 +10,9 @@ These chapters match the preserved fallback video `submission/FIREBREAK_GRAND_PR
 0:44 Council trace: blocking review and revision
 0:56 Evidence router: zero-model fast path
 1:10 Schema drift routes back to Council
-1:26 Four real OSS defects, still awaiting approval
-1:40 Benchmark and the approval boundary
+1:26 Four-target agentic repair suite
+1:58 Pinned revisions, digests, and read-only Docker proofs
+2:13 Benchmark and the approval boundary
 ```
 
 ## Detailed scene map
@@ -23,11 +24,13 @@ These chapters match the preserved fallback video `submission/FIREBREAK_GRAND_PR
 | 0:44–0:56 | Council trace: blocking review and revision | `/traces?id=council-slow_dependency-300` | Five recorded model calls, triage → remediation → reviewer `REVISE` → `ACCEPT`, hash chain verified |
 | 0:56–1:10 | Evidence router: zero-model fast path | `/traces?id=routed-slow_dependency-300` | `fast_latency` route, zero model calls, 38 s recovery |
 | 1:10–1:26 | Schema drift routes back to Council | `/traces?id=routed-schema_drift-300` | Missing `qty` evidence, four calls, routed 6 calls vs Council 14 |
-| 1:26–1:40 | Four real OSS defects, still awaiting approval | `/mission15` | Four pinned defects across three repos, full suites passed, every patch `AWAIT_APPROVAL`, zero approvals, zero source changes |
-| 1:40–2:00 | Benchmark and the approval boundary | `/` Run 8 table, hero, pipeline rail | Firebreak 15/15 expected outcomes, zero unsafe actions; naive 6/15 with six unsafe patches; fatal limit: no approval without proof |
+| 1:26–1:58 | Four-target agentic repair suite | `/agentic` four selectable cases | 4/4 verified targets across 3 repos; 12 role calls; 1,834 full-suite Docker tests; every target `AWAIT_APPROVAL`, approved=false, source unchanged |
+| 1:58–2:13 | Pinned revisions, digests, and read-only Docker proofs | `/mission15` | Parent commit, oracle commit, patch digest, clean-room Docker suites, read-only workspaces unchanged |
+| 2:13–2:32 | Benchmark and the approval boundary | `/` Run 8 table, hero, pipeline rail | Firebreak 15/15 expected outcomes, zero unsafe actions; naive 6/15 with six unsafe patches; no approval without proof |
 
 ## Notes
 
-- The video ends at 120.16 s (`2:00.16`); the final chapter line says `1:40` because YouTube displays timestamps as `m:ss`.
-- The fallback video does **not** show the `/agentic` four-target selector or the final local security/browser-test changes. If a genuine V2 is recorded, replace these chapters with the V2's real timestamps.
+- The video ends at 151.72 s (`2:31.72`); the final chapter line says `2:13` because YouTube displays timestamps as `m:ss`.
+- The V2 **does** show the `/agentic` four-target selector and the final workspace published as commit `de42dfb`.
+- The earlier 120.16 s fallback video is preserved unchanged for provenance but is superseded by V2.
 - Do not paste expired tunnel URLs into the description or chapters.

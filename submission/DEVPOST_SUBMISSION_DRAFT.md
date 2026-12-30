@@ -1,8 +1,8 @@
-> **Superseded for final submission:** use [`DEVPOST_FINAL_SUBMISSION.md`](DEVPOST_FINAL_SUBMISSION.md), which has current numbers and the Render/video fields. This draft is retained for history. Final local workspace has **214 tests** (191 non-Docker incl. 3 browser tests + 23 Docker); public commit `5bee2e8` has 200 (177 + 23). Final local changes are uncommitted at handoff.
+> **Superseded for final submission:** use [`DEVPOST_FINAL_SUBMISSION.md`](DEVPOST_FINAL_SUBMISSION.md), which has current numbers, the V2 video, and the htmlpreview static mirror link. This draft is retained for history. `main` (`de42dfb` plus final docs commit) has **214 tests** (191 non-Docker incl. 3 browser tests + 23 Docker). A genuine 151.72 s V2 walkthrough including `/agentic` is in the repo.
 
 # Devpost Submission Draft — Firebreak
 
-> **Status:** copy ready except `[LIVE_URL]` and Devpost-required fields. Public repo, public video, green hosted CI, and a static mirror on `gh-pages` are in place. Replace `[LIVE_URL]` only after enabling GitHub Pages from `gh-pages` (expected URL: https://23092-ctrl.github.io/firebreak/) or deploying the Docker judge with credentials; do not use the expired localhost.run tunnel or placeholders.
+> **Status:** historical draft retained for provenance; superseded by `DEVPOST_FINAL_SUBMISSION.md`. Current public static mirror: https://htmlpreview.github.io/?https://raw.githubusercontent.com/23092-ctrl/firebreak/gh-pages/index.html. Render and YouTube URLs remain user actions.
 
 ## Project name
 
@@ -66,15 +66,15 @@ Python, FastAPI, SQLite, Docker, Ollama (`qwen2.5:3b`), Playwright/Chromium, Web
 
 ## Links
 
-- Live demo: `[LIVE_URL]` (unfilled until GitHub Pages is enabled from `gh-pages` or the Docker judge is deployed; static mirror limitation: API/claim JSON is recomputed at export time)
-- Video: https://github.com/23092-ctrl/firebreak/raw/main/submission/FIREBREAK_GRAND_PRIZE_WALKTHROUGH.mp4 — also in `submission/FIREBREAK_GRAND_PRIZE_WALKTHROUGH.mp4`
+- Live demo: https://htmlpreview.github.io/?https://raw.githubusercontent.com/23092-ctrl/firebreak/gh-pages/index.html (static mirror; API/claim JSON recomputed at export time; Render `[LIVE_URL]` pending)
+- Video: https://github.com/23092-ctrl/firebreak/raw/main/submission/FIREBREAK_FINAL_WALKTHROUGH_V2.mp4 — also in `submission/FIREBREAK_FINAL_WALKTHROUGH_V2.mp4`
 - Source: https://github.com/23092-ctrl/firebreak
 - Technical brief: `submission/FIREBREAK_TECHNICAL_BRIEF.md`
 - Judge guide: `docs/JUDGE_GUIDE.md`
 
 ## Suggested Devpost image order
 
-1. `submission/FIREBREAK_GRAND_PRIZE_WALKTHROUGH_POSTER.png` (silent-409 caught)
+1. `submission/FIREBREAK_FINAL_WALKTHROUGH_V2_POSTER.png` (agentic suite / V2 walkthrough)
 2. `submission/traces_silent_409.png` (preserved trace where V6 catches the silent 409 and the gate rejects)
 3. `submission/traces_routed_fastpath.png` (routed fast path with 0 model calls)
 4. `submission/playground_tamper.png`

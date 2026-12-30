@@ -1,6 +1,6 @@
 # Final Security Status
 
-**Date:** 2026-12-30 (final local sprint verified; changes uncommitted until user publishes)
+**Date:** 2026-12-30 (final sprint verified and pushed to `main` at product/V2 commit `de42dfb`, plus final docs/checksum commit)
 **Scope:** repository working tree, agentic workflow, judge portal, and preserved evidence. This is an internal assessment, not an independent audit.
 
 ## Security properties demonstrated
@@ -26,7 +26,7 @@
 - **No independent validation.** No external red team, third-party audit, or independent execution has been performed.
 - **Optional test dependencies.** Full upstream-suite execution requires the pinned sandbox images and dependencies; do not generalize from collection-blocked runs.
 - **Platform and legal constraints.** Free-tier provider timeouts/quotas are external constraints. Confirm licenses and student/team eligibility before submitting.
-- **Current-vs-public state.** Public `main` (`5bee2e8`) has 200 tests and green hosted CI. The final workspace has 214 collected tests (191 non-Docker incl. 3 real-browser tests + 23 Docker); all passed locally in split runs. Final changes, new docs, and checksums are uncommitted until the user commits and pushes.
+- **Current-vs-public state.** Public `main` includes product/V2 commit `de42dfb`: 214 collected tests (191 non-Docker incl. 3 real-browser tests + 23 Docker), all passed locally in split runs; hosted CI splits them into 188 non-Docker + 3 browser + 23 Docker jobs. Static mirror refreshed on `gh-pages` and publicly usable via htmlpreview; canonical Pages and Render runtime remain pending user actions.
 
 ## Operational checks completed
 
