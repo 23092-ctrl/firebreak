@@ -1,7 +1,7 @@
 # Final Deployment Status
 
 **Date:** 2026-12-29  
-**Current status:** local/trusted deployment ready; no durable public deployment exists.
+**Current status:** local/trusted deployment ready; public source repository published at https://github.com/23092-ctrl/firebreak (`main`); no durable public judge deployment exists.
 
 ## Available deployment artifacts
 
@@ -16,7 +16,7 @@
 - The judge portal was previously built and smoke-tested locally with read-only filesystem, dropped capabilities, and no-new-privileges.
 - A temporary localhost.run tunnel reached `/healthz` and `/api/traces` earlier on 2026-12-29 but expired; it is not a durable submission URL.
 - No Render or Fly deployment was created: no credentials, domain, or deployment authorization was supplied.
-- No commit, push, or public repository publication was performed.
+- Public repository published at https://github.com/23092-ctrl/firebreak (`main`); initial public commits `83f86a9`, `a6c0517`, and `0c3c42e` plus this docs/checksum update. Large vendored `results/**/snapshots/` and `results/**/candidates/` checkouts are excluded via `.gitignore` and from checksums. A fresh clone verified `sha256sum -c docs/SUBMISSION_PACKAGE_SHA256SUMS.txt` (1,153 files). The walkthrough video is public in the repository.
 
 ## Agentic update smoke verification
 
@@ -55,4 +55,4 @@ The `Dockerfile` includes `web/agentic.html`, the minimal canonical `results/age
 
 ## Bottom line
 
-The judge is deployable as a read-only local Docker service and the platform configs are prepared. The submission is **not deployed**, and no public URL or hosted artifact should be claimed until an actual deployment is completed and verified.
+The judge is deployable as a read-only local Docker service and the platform configs are prepared. The submission is **not deployed as a judge service**, and no public judge URL should be claimed until an actual deployment is completed and verified. The source repository and walkthrough video are public on GitHub.

@@ -1,6 +1,6 @@
 # Devpost Submission Draft — Firebreak
 
-> **Status:** copy ready except for the three operator-supplied links and Devpost-required fields. Replace `[LIVE_URL]`, `[REPO_URL]`, and `[VIDEO_URL]` only after the live build is durably reachable, the repo is public, and the video is hosted. The temporary localhost.run tunnel expired on 2026-12-29; do not use it. Do not publish placeholders.
+> **Status:** copy ready except `[LIVE_URL]` and Devpost-required fields. Public repo and repo-hosted video are filled below. Replace `[LIVE_URL]` only if the judge build is durably reachable (its temporary localhost.run tunnel expired on 2026-12-29; do not use it). Do not publish placeholders.
 
 ## Project name
 
@@ -64,9 +64,9 @@ Python, FastAPI, SQLite, Docker, Ollama (`qwen2.5:3b`), Playwright/Chromium, Web
 
 ## Links
 
-- Live demo: `[LIVE_URL]` (start at `/playground`; inspect raw traces at `/traces`)
-- Video: `[VIDEO_URL]` — also included in `submission/FIREBREAK_GRAND_PRIZE_WALKTHROUGH.mp4`
-- Source: `[REPO_URL]`
+- Live demo: `[LIVE_URL]` (unfilled until a durable judge URL exists; start at `/playground`; inspect raw traces at `/traces`)
+- Video: https://github.com/23092-ctrl/firebreak/raw/main/submission/FIREBREAK_GRAND_PRIZE_WALKTHROUGH.mp4 — also in `submission/FIREBREAK_GRAND_PRIZE_WALKTHROUGH.mp4`
+- Source: https://github.com/23092-ctrl/firebreak
 - Technical brief: `submission/FIREBREAK_TECHNICAL_BRIEF.md`
 - Judge guide: `docs/JUDGE_GUIDE.md`
 

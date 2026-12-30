@@ -1,6 +1,6 @@
 # Deploy the Read-Only Judge Portal to a Live HTTPS URL (~2 minutes)
 
-**Status:** configs ready (`render.yaml`, `fly.toml`, `Dockerfile`). **No durable deployment yet** — requires your hosting account/authorization. A temporary localhost.run tunnel (`https://4dcc839b9abaef.app.lhr.life`) was externally verified earlier on 2026-12-29 (`/healthz` 200, `/api/traces` 27 traces / 48 calls / 27 verified chains) and later expired; it is not a durable URL.
+**Status:** public source repo published at https://github.com/23092-ctrl/firebreak (`main`); configs ready (`render.yaml`, `fly.toml`, `Dockerfile`). **No durable judge deployment yet** — requires your hosting account/credentials/authorization. A temporary localhost.run tunnel (`https://4dcc839b9abaef.app.lhr.life`) was externally verified earlier on 2026-12-29 (`/healthz` 200, `/api/traces` 27 traces / 48 calls / 27 verified chains) and later expired; it is not a durable URL.
 
 `firebreak-judge` is safe for public hosting because it is completely isolated from the local privileged console:
 - GET/HEAD only (`POST`/`PUT`/`PATCH`/`DELETE` return `405`)

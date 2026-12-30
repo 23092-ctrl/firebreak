@@ -2,7 +2,7 @@
 
 **Assessment date:** 2026-12-29  
 **Deadline:** 2026-12-31 20:45 IST (15:15 UTC)  
-**Submission state:** technically ready for local demonstration; public deployment and submission mechanics remain open.
+**Submission state:** technically ready for local demonstration; public source repository published; public judge deployment and submission mechanics remain open.
 
 ## Readiness checklist
 
@@ -18,8 +18,8 @@
 | Judge container build/smoke | Passed | `firebreak-judge:m15` digest `sha256:2aff0c0129ec193a60ea05321e434a4fe4febea4d7cffb8daae7c752660f349d` (210 MB); read-only/non-root smoke passed; all 10 pages `200`, 11 claims, canonical + 4/4 suite `VERIFIED` |
 | Checksums refreshed | Done | `docs/SUBMISSION_PACKAGE_SHA256SUMS.txt` regenerated for the tracked package files (excluding large snapshot/candidate checkouts) and verified with `sha256sum -c` |
 | Durable public URL | Blocked | No credentials/deployment authorized; earlier localhost.run tunnel expired |
-| Public repository / commit | Blocked | No commit/push without explicit authorization; no remote exists |
-| Hosted walkthrough video | Blocked | Local `submission/FIREBREAK_GRAND_PRIZE_WALKTHROUGH.mp4` exists; upload/hosting not performed |
+| Public repository / commit | Done | Public repo https://github.com/23092-ctrl/firebreak (`main`); fresh clone verified `sha256sum -c docs/SUBMISSION_PACKAGE_SHA256SUMS.txt` (1,153 files) |
+| Hosted walkthrough video | In repo | `submission/FIREBREAK_GRAND_PRIZE_WALKTHROUGH.mp4` is public in the GitHub repo; no separate video-platform host |
 | External independent validation | Not done | Package and guide exist; no independent tester has executed them |
 | Human approval / upstream disclosure | Not done | G7 remains `PENDING`; no merge or disclosure claimed |
 | Student/team eligibility | Unconfirmed | Verify directly with the official rules before submitting |
@@ -27,7 +27,7 @@
 
 ## Submission package assets
 
-- Primary video: `submission/FIREBREAK_GRAND_PRIZE_WALKTHROUGH.mp4` (120.16 s, local file).
+- Primary video: `submission/FIREBREAK_GRAND_PRIZE_WALKTHROUGH.mp4` (120.16 s, public in the GitHub repo).
 - Technical brief: `submission/FIREBREAK_TECHNICAL_BRIEF.md`.
 - Devpost draft: `submission/DEVPOST_SUBMISSION_DRAFT.md`.
 - Judge guide: `docs/JUDGE_GUIDE.md`.
@@ -36,8 +36,8 @@
 
 ## Hard blockers before submission
 
-1. Confirm whether a live working URL is mandatory and obtain deployment authorization/credentials if so.
-2. Confirm public-repository and hosted-video requirements; publishing is not authorized in the current session.
+1. Confirm whether a live judge URL is mandatory and obtain hosting credentials/authorization if so.
+2. Confirm whether a separate video-platform host is required beyond the public repo-hosted walkthrough video.
 3. Confirm student eligibility and team rules directly from the official source.
 4. Re-run the full test suite and judge-container smoke after final edits, then refresh checksums.
 5. Submit on Devpost before the deadline only with claims that match the preserved artifacts.

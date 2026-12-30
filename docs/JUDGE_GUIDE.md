@@ -68,7 +68,7 @@ The CSP uses `'unsafe-inline'` for scripts and styles because the pages are self
 
 ## Submission status and remaining work
 
-- **Not durably deployed.** No hosting credentials, domain, or deployment was supplied or performed. A temporary localhost.run HTTPS tunnel was reachable earlier on 2026-12-29 (`/healthz` 200, `/api/traces` showed 27/48/27), but it expired; there is no live public URL right now. A durable Render/Fly deployment and the hosted video/repo links remain required for the official submission.
+- **Repository and video are public; portal is not durably deployed.** Public source and video: https://github.com/23092-ctrl/firebreak (`main`); fresh-clone checksums verified (1,153 files). No hosting credentials, domain, or judge deployment was supplied or performed. A temporary localhost.run HTTPS tunnel was reachable earlier on 2026-12-29 (`/healthz` 200, `/api/traces` showed 27/48/27), but it expired; there is no live public judge URL right now. A durable Render/Fly deployment remains required for the official submission.
 - **No human approval or upstream disclosure** exists for any Mission 12/13/agentic patch; `AWAIT_APPROVAL` and `AI_REPAIR_SUCCESS` in this portal mean verified repair evidence only.
 - **No independent external security review** has been performed.
 - The Mission 13 container smoke initially caught a flattened Docker `COPY` collision: two files named `attempt_result.json` copied into one directory overwrote each other. The Dockerfile now copies each attempt into its own target directory, and the rebuilt image was re-smoked (see commands above).

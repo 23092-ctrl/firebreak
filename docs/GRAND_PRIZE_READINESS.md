@@ -1,7 +1,7 @@
 # Grand-Prize Readiness — Judge Experience & Honest Blockers
 
 **Date:** 2026-12-29  
-**Repository:** `/home/cheikh/projects/firebreak` (`HEAD adb64efe73c0bc6dd7818b3f1c0bf8b129af9ee9` plus uncommitted working tree; no commit/push)  
+**Repository:** https://github.com/23092-ctrl/firebreak (public, branch `main`; fresh-clone checksums verified, 1,153 files)  
 **Verdict:** **ROUTED AGENT + COUNCIL + TRACE EXPLORER + RECORDED WALKTHROUGH READY; DURABLE LIVE URL AND EXTERNAL VALIDATION STILL BLOCKED**
 
 ---
@@ -71,8 +71,8 @@ PYTHONPATH=. .venv/bin/python -m pytest -q -m docker          # 15 collected
 1. **No durable live public HTTPS URL.** Deployment credentials, domain, and authorization are absent. The temporary localhost.run tunnel expired; `render.yaml` / `fly.toml` are ready but nothing durable was deployed or is currently reachable.
 2. **No human approvals or upstream disclosure.** All repaired patches remain `AWAIT_APPROVAL`; this is intentional and must not be described as merged/fixed upstream.
 3. **No independent external tester.** Hostile reviews and browser checks are self-run. An external tester should run `docs/MISSION15_REPRODUCIBILITY_GUIDE.md`, `sha256sum -c`, and the Docker smoke.
-4. **No commit/push.** The working tree is intentionally uncommitted; publishing requires operator review and staging, plus a public repository URL for Devpost.
-5. **Hosted video/repository links.** The current walkthrough is a local file; upload it (or link the hosted recording) and replace `[VIDEO_URL]` / `[REPO_URL]` only when live.
+4. **Public repo/video published.** Source and walkthrough video are public at https://github.com/23092-ctrl/firebreak; no separate video-platform host exists yet.
+5. **Durable judge URL still blocked.** The judge app has no durable public host; Render/Fly deployment still requires credentials/authorization.
 6. **Student-only eligibility unconfirmed.** Official hackathon rules restrict participation to students; this was not verified against the user's status.
 
 ---

@@ -1,7 +1,7 @@
 # Mission 15 — Competition Readiness & Hostile Reviews
 
 **Date:** 2026-12-28  
-**Repository:** `/home/cheikh/projects/firebreak` (`HEAD adb64efe73c0bc6dd7818b3f1c0bf8b129af9ee9` plus preserved uncommitted working tree; no commit/push)  
+**Repository:** https://github.com/23092-ctrl/firebreak (public, branch `main`; fresh-clone checksums verified)  
 **Verdict:** **READY FOR LOCAL JUDGE DEMO & SUBMISSION PACKAGE; PUBLIC HOSTING BLOCKED; NO INDEPENDENT EXTERNAL AUDIT YET**
 
 > **Grand-prize follow-up (2026-12-28):** After this Mission 15 review, the repo added the interactive read-only `/playground`, deployment configs, 60 s demo assets, and favicon coverage. Current verification results and remaining blockers are recorded in [`docs/GRAND_PRIZE_READINESS.md`](GRAND_PRIZE_READINESS.md). The gate counts below are the Mission 15-time snapshot.
@@ -67,7 +67,7 @@
 - `itsdangerous` attempt 1 was an orchestration/provider failure (`v1` tool use in wrong directory), so not every attempt generated a patch.
 - Full-suite counts are modest outside the `pypa/packaging` suites (`297`, `767`, `753`, `17`), so they demonstrate real suites but not huge ecosystem coverage.
 - No external/third-party tester has executed the package; all hostile reviews here are internal self-reviews.
-- No live public URL, no commit/push, no human approval, no upstream disclosure/merge.
+- No live public judge URL, no human approval, no upstream disclosure/merge; public repo and repo-hosted video exist.
 
 **Review verdict:** credible bounded evidence for local judge/competition demo and for the claim “bounded multi-repo repair with deterministic verification”; not evidence of universal autonomous repair or production deployment.
 
@@ -76,6 +76,6 @@
 ## 5. Remaining blockers before external submission
 
 1. Operator must decide whether a live hosted URL is mandatory; hosting credentials/domain/authorization are absent.
-2. Operator must review, stage, commit, and push intentionally; no commit/push performed.
+2. Public repo is published; a durable public judge deployment still requires hosting credentials/authorization.
 3. Independent external tester should run `docs/MISSION15_REPRODUCIBILITY_GUIDE.md` and container smoke before submission.
 4. Human approvals/upstream disclosure remain separate future work.
