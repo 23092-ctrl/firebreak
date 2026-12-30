@@ -16,7 +16,7 @@
 | Agentic workflow evidence page | Ready | `/agentic` and `/api/agentic-repair`; `/` overview cards fixed (`renderRepo` + `#agentic-proof`); 11 allowlisted claims (8 verify, 3 refuted; `agentic_suite` checks 72 SHA-256 receipts) |
 | Full repository test run | Passed | **197/197 passed in 590.19 s**; 182 non-Docker in 68.37 s; judge + agentic 36/36; `results/` excluded from collection |
 | Judge container build/smoke | Passed | `firebreak-judge:m15` digest `sha256:2aff0c0129ec193a60ea05321e434a4fe4febea4d7cffb8daae7c752660f349d` (210 MB); read-only/non-root smoke passed; all 10 pages `200`, 11 claims, canonical + 4/4 suite `VERIFIED` |
-| Checksums refreshed | Done | `docs/SUBMISSION_PACKAGE_SHA256SUMS.txt` regenerated for 7,183 files and verified with `sha256sum -c` |
+| Checksums refreshed | Done | `docs/SUBMISSION_PACKAGE_SHA256SUMS.txt` regenerated for the tracked package files (excluding large snapshot/candidate checkouts) and verified with `sha256sum -c` |
 | Durable public URL | Blocked | No credentials/deployment authorized; earlier localhost.run tunnel expired |
 | Public repository / commit | Blocked | No commit/push without explicit authorization; no remote exists |
 | Hosted walkthrough video | Blocked | Local `submission/FIREBREAK_GRAND_PRIZE_WALKTHROUGH.mp4` exists; upload/hosting not performed |

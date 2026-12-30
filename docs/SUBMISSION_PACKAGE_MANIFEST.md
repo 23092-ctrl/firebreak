@@ -185,7 +185,7 @@
 | Tests | `tests/test_agentic_workflow.py` (19 tests), updated `tests/test_judge.py` (16 tests) |
 | Reports | `docs/FINAL_AGENTIC_ARCHITECTURE.md`, `docs/FINAL_COMPETITIVE_SCORECARD.md`, `docs/FINAL_COMPETITION_READINESS.md`, `docs/FINAL_DEPLOYMENT_STATUS.md`, `docs/FINAL_SECURITY_STATUS.md` |
 
-The package-wide checksum file is generated after all document edits; it covers repository files excluding `.git`, `.venv`, `.pytest_cache`, `__pycache__`, `runtime/`, and the checksum file itself. Verify with `sha256sum -c docs/SUBMISSION_PACKAGE_SHA256SUMS.txt`.
+The package-wide checksum file is generated after all document edits; it covers repository files excluding `.git`, `.venv`, `.pytest_cache`, `__pycache__`, `runtime/`, and the checksum file itself. Large vendored agent snapshot/candidate checkouts under `results/**/snapshots/` and `results/**/candidates/` are excluded locally and from the public repository. Verify with `sha256sum -c docs/SUBMISSION_PACKAGE_SHA256SUMS.txt`.
 
 ## 5. Security and deployment boundary
 
