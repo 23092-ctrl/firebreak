@@ -1,0 +1,917 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Firebreak — 7-screen judge workflow</title>
+<meta name="description" content="Interactive read-only walkthrough of how Firebreak takes an AI-proposed repair from pinned bug to isolated sandbox proof, G1-G8 policy gate, live claim verifier, and human approval boundary.">
+<style>
+:root{
+  --ash:#E8ECEF;--paper:#F6F8F9;--white:#fff;--ink:#1B2430;--ink-2:#465466;--rule:#C4CDD5;
+  --breach:#B72A25;--breach-bg:#FBECEB;--contained:#246A43;--contained-bg:#EAF4EE;
+  --pending:#946012;--pending-bg:#FBF4E6;--agent:#234FA8;--agent-bg:#EBF1FC;--hatch:#DCE3E8;
+  --sans:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --cond:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ash);color:var(--ink);font:15px/1.5 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:var(--agent);text-underline-offset:.18em}
+button:focus-visible,a:focus-visible{outline:3px solid var(--agent);outline-offset:2px}
+.wrap{width:min(1200px,calc(100% - 2rem));margin:0 auto}
+
+/* Top bar */
+.top{background:var(--paper);border-bottom:1.5px solid var(--ink)}
+.top-in{display:flex;align-items:center;gap:1rem;min-height:62px;flex-wrap:wrap;padding:.55rem 0}
+.brand{font:700 1.75rem/1 var(--cond);text-transform:uppercase;display:flex;align-items:center;text-decoration:none;color:var(--ink)}
+.brand i{display:inline-block;width:.48rem;height:1.3rem;margin-right:.45rem;background:repeating-linear-gradient(180deg,var(--ink) 0 3px,transparent 3px 6px)}
+.badge{font:700 .66rem/1 var(--sans);letter-spacing:.09em;text-transform:uppercase;color:var(--contained);border:1.5px solid currentColor;border-radius:2rem;padding:.34rem .6rem;white-space:nowrap}
+.top nav{margin-left:auto;display:flex;align-items:center;gap:.95rem;flex-wrap:wrap;font-size:.88rem;font-weight:600}
+.top nav a{color:var(--ink);text-decoration:none;padding:.2rem 0;border-bottom:2px solid transparent}
+.top nav a:hover,.top nav a.active{border-color:var(--ink)}
+
+/* Control deck */
+.deck{background:var(--ink);color:var(--paper);border-bottom:1.5px solid var(--ink);padding:1.35rem 0 1.15rem}
+.deck-head{display:flex;justify-content:space-between;gap:1rem;align-items:flex-end;flex-wrap:wrap;margin-bottom:1rem}
+.eyebrow{font:700 .7rem/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:#B9C3CE;margin:0 0 .35rem}
+.deck h1{font:700 clamp(1.7rem,3.6vw,2.6rem)/.98 var(--cond);text-transform:uppercase;margin:0}
+.thesis{font-size:.88rem;color:#D0D8E0;max-width:62ch;margin:.45rem 0 0}
+.summary-strip{display:flex;gap:.65rem;flex-wrap:wrap}
+.kpi{background:#273241;border:1px solid #415063;border-radius:4px;padding:.45rem .72rem;min-width:105px}
+.kpi small{display:block;font-size:.64rem;letter-spacing:.08em;text-transform:uppercase;color:#B9C3CE}
+.kpi b{font:700 1.25rem/1.15 var(--cond);color:#fff}
+.kpi.good b{color:#8ED4A7}.kpi.wait b{color:#F0C36A}.kpi.bad b{color:#F29B98}
+
+.selectors{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center;padding-top:.85rem;border-top:1px solid #354253}
+.sel-label{font:700 .66rem/1 var(--sans);letter-spacing:.09em;text-transform:uppercase;color:#9BA8B6;margin-right:.2rem}
+.pill{appearance:none;border:1.5px solid #526275;background:#24303E;color:#E5EBF0;border-radius:3px;padding:.46rem .75rem;font:600 .82rem/1.1 var(--sans);cursor:pointer;display:inline-flex;align-items:center;gap:.45rem}
+.pill:hover{border-color:#9FB1C5;color:#fff}
+.pill.active{background:var(--paper);color:var(--ink);border-color:var(--paper)}
+.dot{width:.5rem;height:.5rem;border-radius:50%;display:inline-block}
+.dot.wait{background:#E8A32C}.dot.bad{background:#E35B55}.dot.ok{background:#47B276}
+.attempt-group{margin-left:auto;display:flex;gap:.4rem;align-items:center;flex-wrap:wrap}
+
+/* Lifecycle strip */
+.lifecycle-wrap{background:var(--paper);border-bottom:1.5px solid var(--ink);padding:.8rem 0}
+.lifecycle{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:.45rem}
+.lc{border:1.5px solid var(--rule);border-radius:3px;padding:.45rem .55rem;background:var(--white);font-size:.66rem;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-2)}
+.lc b{display:block;font:700 .78rem/1.1 var(--mono);margin-top:.12rem;color:var(--ink-2)}
+.lc.done{border-color:var(--contained);background:var(--contained-bg);color:var(--contained)}
+.lc.done b{color:var(--contained)}
+.lc.current-wait{border-color:var(--pending);background:var(--pending-bg);color:var(--pending);box-shadow:inset 0 -3px 0 var(--pending)}
+.lc.current-wait b{color:var(--pending)}
+.lc.current-bad{border-color:var(--breach);background:var(--breach-bg);color:var(--breach);box-shadow:inset 0 -3px 0 var(--breach)}
+.lc.current-bad b{color:var(--breach)}
+.lc.unreached{opacity:.65}
+.lc.current-ok{border-color:var(--contained);background:var(--contained-bg);color:var(--contained);box-shadow:inset 0 -3px 0 var(--contained)}
+
+/* Step tabs */
+.steps-bar{background:var(--ash);border-bottom:1px solid var(--rule);padding:.6rem 0;position:sticky;top:0;z-index:20}
+.steps-in{display:flex;align-items:center;gap:.35rem;overflow-x:auto;padding-bottom:.1rem}
+.step-btn{appearance:none;border:1px solid var(--rule);background:var(--paper);color:var(--ink);border-radius:3px;padding:.4rem .68rem;font:600 .78rem/1.1 var(--sans);cursor:pointer;white-space:nowrap}
+.step-btn:hover{border-color:var(--ink)}
+.step-btn.active{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.mode-toggle{margin-left:auto;font-size:.76rem;font-weight:600;white-space:nowrap;border:1px solid var(--ink);background:transparent;color:var(--ink);border-radius:3px;padding:.38rem .65rem;cursor:pointer}
+.mode-toggle:hover{background:var(--white)}
+
+/* Screens */
+main{padding:1.6rem 0 3rem}
+.screen{background:var(--paper);border:1.5px solid var(--ink);border-radius:4px;padding:1.3rem 1.35rem;margin-bottom:1.15rem}
+.screen[hidden]{display:none}
+.screen-head{display:flex;justify-content:space-between;gap:1rem;align-items:flex-start;flex-wrap:wrap;border-bottom:1px solid var(--rule);padding-bottom:.75rem;margin-bottom:1rem}
+.screen-kicker{font:700 .7rem/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--breach);margin:0 0 .25rem}
+.screen h2{font:700 clamp(1.35rem,2.4vw,1.9rem)/1.05 var(--cond);text-transform:uppercase;margin:0}
+.status-chip{font:700 .68rem/1 var(--sans);letter-spacing:.08em;text-transform:uppercase;padding:.35rem .58rem;border-radius:2px;border:1.5px solid currentColor;white-space:nowrap}
+.chip-ok{color:var(--contained);background:var(--contained-bg)}
+.chip-wait{color:var(--pending);background:var(--pending-bg)}
+.chip-bad{color:var(--breach);background:var(--breach-bg)}
+.chip-info{color:var(--agent);background:var(--agent-bg)}
+
+.grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+.grid-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.85rem}
+.card{background:var(--white);border:1px solid var(--rule);border-radius:3px;padding:.85rem .95rem;min-width:0}
+.card h3{font:700 .98rem/1.1 var(--cond);text-transform:uppercase;letter-spacing:.03em;margin:0 0 .5rem}
+.kv{display:flex;justify-content:space-between;gap:.8rem;padding:.34rem 0;border-bottom:1px solid #E4E9EE;font-size:.82rem;align-items:baseline}
+.kv:last-child{border-bottom:0}
+.kv span{color:var(--ink-2)}
+.kv b{font-family:var(--mono);font-size:.74rem;text-align:right;word-break:break-all}
+.kv b.ok{color:var(--contained)}.kv b.bad{color:var(--breach)}.kv b.wait{color:var(--pending)}
+
+/* Diff viewer */
+.diff-box{background:#121820;color:#DCE4EE;border-radius:4px;overflow-x:auto;font:12px/1.55 var(--mono);border:1.5px solid var(--ink);padding:.65rem 0}
+.dl{display:block;padding:.05rem .9rem;white-space:pre}
+.dl.add{background:#163826;color:#9CE6B8}
+.dl.del{background:#3F1A1A;color:#F7A9A6}
+.dl.hunk{background:#1F2E44;color:#9DC0F9}
+.dl.meta{color:#8C9AAB}
+
+/* Tables */
+.tbl-scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:620px;font-size:.82rem}
+th,td{padding:.55rem .7rem;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+th{font-size:.66rem;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-2);background:var(--ash)}
+tbody tr:last-child td{border-bottom:0}
+td.mono{font-family:var(--mono);font-size:.73rem;white-space:nowrap}
+.g-badge{display:inline-block;font:700 .64rem/1 var(--mono);padding:.22rem .42rem;border-radius:2px;border:1px solid currentColor;text-transform:uppercase}
+.g-PASS{color:var(--contained);background:var(--contained-bg)}
+.g-FAIL{color:var(--breach);background:var(--breach-bg)}
+.g-PENDING{color:var(--pending);background:var(--pending-bg)}
+.g-UNVERIFIED{color:var(--ink-2);background:var(--ash)}
+
+/* Notice boxes */
+.callout{border-left:4px solid var(--agent);background:var(--agent-bg);padding:.7rem .9rem;border-radius:0 3px 3px 0;font-size:.84rem;margin-top:.85rem}
+.callout.warn{border-color:var(--pending);background:var(--pending-bg)}
+.callout.bad{border-color:var(--breach);background:var(--breach-bg)}
+.callout.ok{border-color:var(--contained);background:var(--contained-bg)}
+
+/* Verifier buttons */
+.v-btns{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:.85rem}
+.v-btn{appearance:none;border:1.5px solid var(--ink);background:var(--white);color:var(--ink);border-radius:3px;padding:.45rem .75rem;font:600 .8rem/1.1 var(--sans);cursor:pointer}
+.v-btn:hover{background:var(--ash)}
+.v-btn.active{background:var(--ink);color:var(--paper)}
+.v-out{background:var(--white);border:1.5px solid var(--ink);border-radius:3px;padding:.9rem 1rem}
+.receipts{margin-top:.7rem;padding-top:.55rem;border-top:1px solid var(--rule);font:11px/1.45 var(--mono);color:var(--ink-2);word-break:break-all}
+
+.step-footer{display:flex;justify-content:space-between;gap:.75rem;margin-top:1.15rem;padding-top:.85rem;border-top:1px solid var(--rule)}
+.nav-btn{appearance:none;border:1.5px solid var(--ink);background:var(--white);color:var(--ink);border-radius:3px;padding:.5rem .95rem;font:700 .84rem/1 var(--sans);cursor:pointer}
+.nav-btn.primary{background:var(--ink);color:var(--paper)}
+.nav-btn:disabled{opacity:.4;cursor:not-allowed}
+
+.mono-block{font:12px/1.5 var(--mono);background:#121820;color:#DCE4EE;padding:.75rem .9rem;border-radius:3px;overflow-x:auto;margin:.6rem 0 0;white-space:pre}
+.code{font-family:var(--mono);font-size:.76rem;background:#E8ECEF;padding:.1rem .32rem;border-radius:2px;word-break:break-word}
+ul.clean{margin:.35rem 0 0;padding-left:1.15rem;font-size:.84rem}
+ul.clean li{margin-bottom:.3rem}
+footer{border-top:1.5px solid var(--ink);background:var(--paper);padding:1rem 0;font-size:.8rem;color:var(--ink-2)}
+.foot-in{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+.err{background:var(--breach-bg);border:1.5px solid var(--breach);color:var(--breach);padding:.85rem 1rem;border-radius:4px;font-weight:600}
+
+@media(max-width:900px){
+  .lifecycle{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .grid-2,.grid-3{grid-template-columns:1fr}
+  .attempt-group{margin-left:0}
+}
+@media(max-width:600px){
+  .wrap{width:min(100% - 1.25rem,1200px)}
+  .lifecycle{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .top nav{margin-left:0;width:100%;font-size:.82rem;gap:.65rem}
+  .screen{padding:1rem}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="../index.html"><i aria-hidden="true"></i>Firebreak</a>
+    <span class="badge">Read-only workflow</span>
+    <nav aria-label="Primary">
+      <a href="../index.html">Overview</a>
+      <a href="../workflow/index.html" class="active">7-screen workflow</a>
+      <a href="../playground/index.html" style="color:var(--breach,#B72A25)">Try to break it</a>
+      <a href="../agentic/index.html">Agentic repair</a>
+      <a href="../traces/index.html">Agent traces</a>
+      <a href="../mission15/index.html">Mission 15 multi-repo</a>
+      <a href="../ai-repair/index.html">AI repair</a>
+      <a href="../compare/index.html">Compare</a>
+      <a href="../repo-guard/index.html">Repo gate</a>
+    </nav>
+  </div>
+</header>
+
+<section class="deck">
+  <div class="wrap">
+    <div class="deck-head">
+      <div>
+        <p class="eyebrow">Mission 14 · unified judge product experience · pypa/packaging</p>
+        <h1>End-to-end verification workflow</h1>
+        <p class="thesis" id="thesis">Loading workflow metadata from preserved backend records…</p>
+      </div>
+      <div class="summary-strip" id="summary-strip"></div>
+    </div>
+    <div class="selectors">
+      <span class="sel-label">Scenario:</span>
+      <div id="scenario-pills" style="display:flex;gap:.45rem;flex-wrap:wrap"></div>
+      <div class="attempt-group">
+        <span class="sel-label">Attempt:</span>
+        <div id="attempt-pills" style="display:flex;gap:.4rem;flex-wrap:wrap"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="lifecycle-wrap">
+  <div class="wrap">
+    <div class="lifecycle" id="lifecycle" aria-label="Backend-derived lifecycle state"></div>
+  </div>
+</div>
+
+<div class="steps-bar">
+  <div class="wrap steps-in">
+    <button class="step-btn active" data-step="1">01 Problem</button>
+    <button class="step-btn" data-step="2">02 Provenance</button>
+    <button class="step-btn" data-step="3">03 Diff</button>
+    <button class="step-btn" data-step="4">04 Sandbox</button>
+    <button class="step-btn" data-step="5">05 Policy Gate</button>
+    <button class="step-btn" data-step="6">06 Verifier</button>
+    <button class="step-btn" data-step="7">07 Approval</button>
+    <button class="mode-toggle" id="mode-toggle">Show all 7 screens</button>
+  </div>
+</div>
+
+<main>
+  <div class="wrap">
+    <div id="error-box" class="err" hidden></div>
+
+    <!-- Screen 1 -->
+    <section class="screen" id="screen-1" data-screen="1">
+      <div class="screen-head">
+        <div>
+          <p class="screen-kicker">Screen 01 of 07 · Problem &amp; Thesis</p>
+          <h2 id="s1-title">Loading…</h2>
+        </div>
+        <span class="status-chip chip-info" id="s1-mission">—</span>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <h3>Bug statement</h3>
+          <p id="s1-problem" style="margin:.25rem 0 .7rem;font-size:.9rem"></p>
+          <div id="s1-meta"></div>
+        </div>
+        <div class="card">
+          <h3>Baseline failure at pinned commit</h3>
+          <div id="s1-baseline"></div>
+          <h3 style="margin-top:.85rem">Allowed production file scope</h3>
+          <ul class="clean" id="s1-allowed"></ul>
+        </div>
+      </div>
+      <div class="callout" id="s1-thesis-callout"></div>
+      <div class="step-footer">
+        <button class="nav-btn" disabled>← Previous</button>
+        <button class="nav-btn primary" data-goto="2">Next: Target &amp; Provenance →</button>
+      </div>
+    </section>
+
+    <!-- Screen 2 -->
+    <section class="screen" id="screen-2" data-screen="2" hidden>
+      <div class="screen-head">
+        <div>
+          <p class="screen-kicker">Screen 02 of 07 · Target &amp; Provenance</p>
+          <h2>Pinned commits &amp; model identity</h2>
+        </div>
+        <span class="status-chip chip-info" id="s2-model-chip">—</span>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <h3>Repository revision binding</h3>
+          <div id="s2-commits"></div>
+        </div>
+        <div class="card">
+          <h3>Model &amp; generation provenance</h3>
+          <div id="s2-gen"></div>
+        </div>
+      </div>
+      <div class="callout warn" id="s2-note"></div>
+      <div class="step-footer">
+        <button class="nav-btn" data-goto="1">← Problem</button>
+        <button class="nav-btn primary" data-goto="3">Next: Candidate Diff →</button>
+      </div>
+    </section>
+
+    <!-- Screen 3 -->
+    <section class="screen" id="screen-3" data-screen="3" hidden>
+      <div class="screen-head">
+        <div>
+          <p class="screen-kicker">Screen 03 of 07 · Candidate Diff</p>
+          <h2>Exact proposed patch</h2>
+        </div>
+        <span class="status-chip" id="s3-chip">—</span>
+      </div>
+      <div class="grid-2" style="margin-bottom:.85rem">
+        <div class="card">
+          <h3>Patch identity</h3>
+          <div id="s3-meta"></div>
+        </div>
+        <div class="card">
+          <h3>Model rationale</h3>
+          <p id="s3-rationale" style="margin:0;font-size:.86rem;color:var(--ink-2)"></p>
+        </div>
+      </div>
+      <div id="s3-diff-container"></div>
+      <div class="step-footer">
+        <button class="nav-btn" data-goto="2">← Provenance</button>
+        <button class="nav-btn primary" data-goto="4">Next: Isolated Sandbox →</button>
+      </div>
+    </section>
+
+    <!-- Screen 4 -->
+    <section class="screen" id="screen-4" data-screen="4" hidden>
+      <div class="screen-head">
+        <div>
+          <p class="screen-kicker">Screen 04 of 07 · Isolated Sandbox Execution</p>
+          <h2>Targeted, broader &amp; full-suite proof</h2>
+        </div>
+        <span class="status-chip" id="s4-chip">—</span>
+      </div>
+      <div class="grid-3" id="s4-cards"></div>
+      <div class="card" style="margin-top:.85rem">
+        <h3>Container isolation parameters</h3>
+        <div id="s4-isolation"></div>
+      </div>
+      <div id="s4-closure-box" style="margin-top:.85rem"></div>
+      <div class="step-footer">
+        <button class="nav-btn" data-goto="3">← Diff</button>
+        <button class="nav-btn primary" data-goto="5">Next: Policy Gate (G1–G8) →</button>
+      </div>
+    </section>
+
+    <!-- Screen 5 -->
+    <section class="screen" id="screen-5" data-screen="5" hidden>
+      <div class="screen-head">
+        <div>
+          <p class="screen-kicker">Screen 05 of 07 · Deterministic Policy Gate</p>
+          <h2>G1–G8 gate evaluation</h2>
+        </div>
+        <span class="status-chip" id="s5-chip">—</span>
+      </div>
+      <div class="card" style="margin-bottom:.85rem">
+        <div id="s5-meta"></div>
+      </div>
+      <div class="tbl-scroll card" style="padding:0">
+        <table>
+          <thead><tr><th>Check</th><th>Status</th><th>Detail</th></tr></thead>
+          <tbody id="s5-gates"></tbody>
+        </table>
+      </div>
+      <div id="s5-note"></div>
+      <div class="step-footer">
+        <button class="nav-btn" data-goto="4">← Sandbox</button>
+        <button class="nav-btn primary" data-goto="6">Next: Evidence &amp; Verifier →</button>
+      </div>
+    </section>
+
+    <!-- Screen 6 -->
+    <section class="screen" id="screen-6" data-screen="6" hidden>
+      <div class="screen-head">
+        <div>
+          <p class="screen-kicker">Screen 06 of 07 · Evidence &amp; Live Claim Verifier</p>
+          <h2>Recompute SHA-256 receipts (GET-only)</h2>
+        </div>
+        <span class="status-chip chip-ok">No code execution</span>
+      </div>
+      <div class="card" style="margin-bottom:.85rem">
+        <h3>Audit chain &amp; record identity</h3>
+        <div id="s6-chain"></div>
+      </div>
+      <div class="card">
+        <h3>Interactive claim verifier (click any claim to recompute live)</h3>
+        <div class="v-btns" id="s6-claim-btns"></div>
+        <div class="v-out" id="s6-verify-out">Select a claim above to call <span class="code">GET /api/verify?claim=…</span>.</div>
+      </div>
+      <div class="step-footer">
+        <button class="nav-btn" data-goto="5">← Policy Gate</button>
+        <button class="nav-btn primary" data-goto="7">Next: Approval Boundary →</button>
+      </div>
+    </section>
+
+    <!-- Screen 7 -->
+    <section class="screen" id="screen-7" data-screen="7" hidden>
+      <div class="screen-head">
+        <div>
+          <p class="screen-kicker">Screen 07 of 07 · Approval &amp; Promotion Boundary</p>
+          <h2>Why this portal stops here</h2>
+        </div>
+        <span class="status-chip chip-wait" id="s7-chip">No approval recorded</span>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <h3>Current backend state (live record)</h3>
+          <div id="s7-state"></div>
+        </div>
+        <div class="card">
+          <h3>Public portal vs local operator boundary</h3>
+          <div id="s7-boundary"></div>
+        </div>
+      </div>
+      <div class="callout warn" id="s7-callout"></div>
+      <div class="card" style="margin-top:.85rem">
+        <h3>Trusted local approval &amp; promotion contract</h3>
+        <pre class="mono-block" id="s7-contract"></pre>
+      </div>
+      <div class="step-footer">
+        <button class="nav-btn" data-goto="6">← Verifier</button>
+        <a class="nav-btn primary" href="../index.html" style="text-decoration:none;display:inline-flex;align-items:center">Return to Overview</a>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap foot-in">
+    <span>Firebreak · read-only judge workflow. Zero mutating routes, zero Docker socket, zero auto-approval.</span>
+    <span><a href="../api/workflow.json">Workflow JSON</a> · <a href="../api/mission15.json">Mission 15 JSON</a> · <a href="../api/evidence-closure.json">M14 Closure JSON</a> · <a href="../api/healthz.json">Health</a></span>
+  </div>
+</footer>
+
+<script>
+(() => {
+  const LC_ORDER = ["GENERATED", "VALIDATED", "AWAITING_APPROVAL", "REJECTED", "APPROVED", "PROMOTED"];
+  let DATA = null;
+  let scenarioId = null;
+  let attemptNum = null;
+  let activeStep = 1;
+  let showAll = false;
+
+  const $ = s => document.querySelector(s);
+  const el = (tag, cls, text) => {
+    const n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text !== undefined && text !== null) n.textContent = String(text);
+    return n;
+  };
+  const clear = node => { while (node.firstChild) node.removeChild(node.firstChild); };
+
+  function kvRow(label, value, cls = "") {
+    const row = el("div", "kv");
+    row.appendChild(el("span", "", label));
+    row.appendChild(el("b", cls, value === undefined || value === null || value === "" ? "—" : value));
+    return row;
+  }
+
+  function currentScenario() {
+    return DATA.scenarios.find(s => s.id === scenarioId) || DATA.scenarios[0];
+  }
+
+  function currentAttempt(sc) {
+    return sc.attempts.find(a => a.attempt === attemptNum) || sc.attempts[sc.attempts.length - 1];
+  }
+
+  function chipClassForState(state) {
+    if (state === "AWAITING_APPROVAL") return "chip-wait";
+    if (state === "REJECTED" || state === "TIMED_OUT") return "chip-bad";
+    if (state === "APPROVED" || state === "PROMOTED") return "chip-ok";
+    return "chip-info";
+  }
+
+  function renderSummary() {
+    const s = DATA.summary;
+    $("#thesis").textContent = DATA.thesis;
+    const strip = $("#summary-strip");
+    clear(strip);
+    const items = [
+      ["Pinned targets", s.pinned_targets, ""],
+      ["Attempts", s.total_attempts, ""],
+      ["Awaiting approval", s.targets_awaiting_approval, "wait"],
+      ["Rejected / unval.", s.targets_rejected_or_unvalidated, "bad"],
+      ["Approved", s.approved_patches, s.approved_patches ? "good" : ""],
+      ["Source changed", s.source_repos_changed, s.source_repos_changed ? "bad" : "good"],
+    ];
+    for (const [k, v, cls] of items) {
+      const box = el("div", `kpi ${cls}`);
+      box.appendChild(el("small", "", k));
+      box.appendChild(el("b", "", v));
+      strip.appendChild(box);
+    }
+  }
+
+  function renderSelectors() {
+    const sc = currentScenario();
+    const sWrap = $("#scenario-pills");
+    clear(sWrap);
+    for (const item of DATA.scenarios) {
+      const latest = item.attempts[item.attempts.length - 1];
+      const st = latest.lifecycle.current;
+      const dotCls = st === "AWAITING_APPROVAL" ? "wait" : (st === "REJECTED" || st === "TIMED_OUT" ? "bad" : "ok");
+      const btn = el("button", `pill${item.id === sc.id ? " active" : ""}`);
+      btn.appendChild(el("span", `dot ${dotCls}`));
+      btn.appendChild(el("span", "", `${item.short_title} (${item.mission})`));
+      btn.addEventListener("click", () => {
+        scenarioId = item.id;
+        attemptNum = item.default_attempt;
+        renderAll();
+      });
+      sWrap.appendChild(btn);
+    }
+
+    const aWrap = $("#attempt-pills");
+    clear(aWrap);
+    const att = currentAttempt(sc);
+    for (const item of sc.attempts) {
+      const btn = el("button", `pill${item.attempt === att.attempt ? " active" : ""}`, `Attempt ${item.attempt}`);
+      btn.addEventListener("click", () => {
+        attemptNum = item.attempt;
+        renderAll();
+      });
+      aWrap.appendChild(btn);
+    }
+  }
+
+  function renderLifecycle(att) {
+    const lc = $("#lifecycle");
+    clear(lc);
+    for (const name of LC_ORDER) {
+      const reached = Boolean(att.lifecycle.steps[name]);
+      const isCurrent = att.lifecycle.current === name;
+      let cls = "lc";
+      if (isCurrent && name === "AWAITING_APPROVAL") cls += " current-wait";
+      else if (isCurrent && name === "REJECTED") cls += " current-bad";
+      else if (isCurrent && (name === "APPROVED" || name === "PROMOTED")) cls += " current-ok";
+      else if (reached) cls += " done";
+      else cls += " unreached";
+      const box = el("div", cls);
+      box.appendChild(el("span", "", isCurrent ? "Current state" : (reached ? "Reached" : "Not reached")));
+      box.appendChild(el("b", "", name));
+      lc.appendChild(box);
+    }
+  }
+
+  function renderScreen1(sc, att) {
+    $("#s1-title").textContent = sc.title;
+    $("#s1-mission").textContent = `${sc.mission} · ${sc.pr}`;
+    $("#s1-problem").textContent = sc.problem;
+    const m = $("#s1-meta");
+    clear(m);
+    m.appendChild(kvRow("Repository", sc.repository));
+    m.appendChild(kvRow("License", sc.license));
+    m.appendChild(kvRow("Target ID", sc.id));
+    m.appendChild(kvRow("Selected attempt", `Attempt ${att.attempt} (${att.lifecycle.current})`));
+
+    const bl = $("#s1-baseline");
+    clear(bl);
+    if (att.baseline_summary) {
+      bl.appendChild(kvRow("Passed at base", `${att.baseline_summary.passed}/${att.baseline_summary.total}`));
+      bl.appendChild(kvRow("Failed at base", att.baseline_summary.failed, att.baseline_summary.failed ? "bad" : ""));
+    } else {
+      bl.appendChild(kvRow("Baseline summary", "Recorded in mission artifacts"));
+    }
+    for (const node of (att.baseline_failing_tests || []).slice(0, 4)) {
+      bl.appendChild(kvRow("Failing node", node, "bad"));
+    }
+
+    const allowed = $("#s1-allowed");
+    clear(allowed);
+    for (const f of sc.allowed_files) {
+      const li = el("li");
+      li.appendChild(el("span", "code", f));
+      allowed.appendChild(li);
+    }
+    $("#s1-thesis-callout").textContent =
+      "Why Firebreak exists: an AI model may diagnose a bug and propose a patch, but production changes require bound provenance, isolated test execution, deterministic policy checks (G1–G8), and explicit human authorization.";
+  }
+
+  function renderScreen2(sc, att) {
+    $("#s2-model-chip").textContent = `${DATA.model.identifier} · OpenCode ${DATA.model.opencode_version}`;
+    const c = $("#s2-commits");
+    clear(c);
+    const tm = att.target_meta || {};
+    c.appendChild(kvRow("Parent commit", tm.parent || "—"));
+    c.appendChild(kvRow("Oracle commit", tm.oracle_commit || (att.target_tests || {}).base_commit || "—"));
+    c.appendChild(kvRow("Upstream fix (oracle only)", tm.fix || "—"));
+    c.appendChild(kvRow("Source repo modified", String(att.source_repo_changed), att.source_repo_changed ? "bad" : "ok"));
+
+    const g = $("#s2-gen");
+    clear(g);
+    g.appendChild(kvRow("Model", att.model));
+    g.appendChild(kvRow("Manual rewrite by human", att.manual_rewrite === null ? "N/A (no patch)" : String(att.manual_rewrite), att.manual_rewrite === false ? "ok" : ""));
+    g.appendChild(kvRow("Generated at", att.generated_at || att.completed_at || "—"));
+    g.appendChild(kvRow("Timed out", String(att.timed_out), att.timed_out ? "bad" : "ok"));
+    g.appendChild(kvRow("Raw response chars", att.model_response_chars ?? "—"));
+    g.appendChild(kvRow("Resumed deterministic gate", String(att.resumed_deterministic_validation)));
+    g.appendChild(kvRow("Raw response SHA-256", att.raw_response_sha256 ? att.raw_response_sha256.slice(0, 24) + "…" : "—"));
+
+    $("#s2-note").textContent =
+      "Disclosure: OpenCode ran read-only shell exploration in the local workspace despite the temporary working directory. This harness-isolation limitation is disclosed verbatim in Missions 12 & 13, not hidden.";
+  }
+
+  function renderScreen3(sc, att) {
+    const chip = $("#s3-chip");
+    chip.className = `status-chip ${chipClassForState(att.lifecycle.current)}`;
+    chip.textContent = att.lifecycle.current;
+
+    const meta = $("#s3-meta");
+    clear(meta);
+    meta.appendChild(kvRow("Generated patch SHA-256", att.generated_patch_sha256 || "None (no patch generated)"));
+    meta.appendChild(kvRow("Gate patch hash (16 hex)", att.patch_hash || "—"));
+    meta.appendChild(kvRow("Action hash", att.action_hash || "—"));
+    meta.appendChild(kvRow("Changed files", (att.changed_files || []).join(", ") || "—"));
+
+    $("#s3-rationale").textContent = att.rationale || (
+      att.timed_out
+        ? "Attempt timed out after 300 s during model tool exploration before returning a patch."
+        : "No rationale recorded."
+    );
+
+    const dc = $("#s3-diff-container");
+    clear(dc);
+    if (!att.patch_text) {
+      const box = el("div", "callout warn");
+      box.textContent = att.timed_out
+        ? "No patch artifact was generated because this attempt timed out before producing final JSON edits."
+        : "Patch text is empty because the candidate was rejected before application in the disposable clone.";
+      dc.appendChild(box);
+      return;
+    }
+    const diffBox = el("div", "diff-box");
+    for (const line of att.patch_text.split("\n")) {
+      let cls = "dl";
+      if (line.startsWith("+++") || line.startsWith("---") || line.startsWith("diff ") || line.startsWith("index ")) cls += " meta";
+      else if (line.startsWith("@@")) cls += " hunk";
+      else if (line.startsWith("+")) cls += " add";
+      else if (line.startsWith("-")) cls += " del";
+      diffBox.appendChild(el("span", cls, line || " "));
+    }
+    dc.appendChild(diffBox);
+  }
+
+  function renderScreen4(sc, att) {
+    const chip = $("#s4-chip");
+    const tt = att.target_tests || {};
+    const tSum = tt.summary || {};
+    if (att.mission14_full_suite && att.mission14_full_suite.exit_code === 0) {
+      chip.className = "status-chip chip-ok";
+      chip.textContent = "Targeted + broader + M14 closure passed";
+    } else if (tSum.total > 0 && tSum.failed === 0) {
+      chip.className = "status-chip chip-ok";
+      chip.textContent = `Targeted ${tSum.passed}/${tSum.total} passed`;
+    } else if (tSum.total > 0) {
+      chip.className = "status-chip chip-bad";
+      chip.textContent = `Targeted ${tSum.passed}/${tSum.total} (${tSum.failed} failed)`;
+    } else {
+      chip.className = "status-chip chip-bad";
+      chip.textContent = "Not executed (gated before apply)";
+    }
+
+    const cards = $("#s4-cards");
+    clear(cards);
+
+    const c1 = el("div", "card");
+    c1.appendChild(el("h3", "", "Targeted regression suite"));
+    c1.appendChild(kvRow("Total", tSum.total ?? 0));
+    c1.appendChild(kvRow("Passed", tSum.passed ?? 0, tSum.total > 0 && tSum.failed === 0 ? "ok" : ""));
+    c1.appendChild(kvRow("Failed", tSum.failed ?? 0, tSum.failed ? "bad" : ""));
+    c1.appendChild(kvRow("Duration", tt.duration_s ? `${tt.duration_s} s` : "—"));
+    cards.appendChild(c1);
+
+    const c2 = el("div", "card");
+    c2.appendChild(el("h3", "", "Broader test file(s)"));
+    if (att.broader_tests && att.broader_tests.summary) {
+      const b = att.broader_tests.summary;
+      c2.appendChild(kvRow("Files", (att.broader_tests.tests || []).join(", ")));
+      c2.appendChild(kvRow("Passed", `${b.passed}/${b.total}`, b.failed === 0 ? "ok" : "bad"));
+      c2.appendChild(kvRow("Exit code", att.broader_tests.exit_code));
+    } else {
+      c2.appendChild(kvRow("Status", "Not run"));
+    }
+    cards.appendChild(c2);
+
+    const c3 = el("div", "card");
+    c3.appendChild(el("h3", "", "Original M12/M13 full suite"));
+    if (att.original_full_suite) {
+      const o = att.original_full_suite;
+      c3.appendChild(kvRow("Collection failures", `${o.failed_modules} modules`, "bad"));
+      c3.appendChild(kvRow("Exit code", o.exit_code, "bad"));
+      c3.appendChild(kvRow("Reason", "Missing hypothesis / pretend"));
+    } else {
+      c3.appendChild(kvRow("Status", "Not run"));
+    }
+    cards.appendChild(c3);
+
+    const iso = $("#s4-isolation");
+    clear(iso);
+    const isoObj = tt.isolation || {};
+    if (Object.keys(isoObj).length) {
+      iso.appendChild(kvRow("Backend / image", `${isoObj.backend} (${isoObj.image})`));
+      iso.appendChild(kvRow("Network", isoObj.network, "ok"));
+      iso.appendChild(kvRow("Root & workspace FS", `${isoObj.root_filesystem} / ${isoObj.workspace_mount}`, "ok"));
+      iso.appendChild(kvRow("User", isoObj.user, "ok"));
+      iso.appendChild(kvRow("Capabilities / NNP", `${isoObj.capabilities} / no_new_privileges=${isoObj.no_new_privileges}`, "ok"));
+      iso.appendChild(kvRow("Limits", `pids=${isoObj.pids_limit}, mem=${isoObj.memory_limit_mb}MB, cpu=${isoObj.cpu_limit}`));
+    } else {
+      iso.appendChild(kvRow("Execution", "Skipped before container execution because structural gate failed or attempt timed out."));
+    }
+
+    const clBox = $("#s4-closure-box");
+    clear(clBox);
+    if (att.mission14_full_suite) {
+      const cl = att.mission14_full_suite;
+      const cs = cl.summary || {};
+      const box = el("div", "callout ok");
+      box.appendChild(el("strong", "", "Mission 14 Full-Suite Closure (separate pinned sandbox): "));
+      box.appendChild(document.createTextNode(
+        `${cs.passed.toLocaleString()} / ${cs.total.toLocaleString()} default-selected pypa/packaging tests passed ` +
+        `(0 failed, 0 errors, 0 skipped, ${cl.duration_s} s) in ${cl.isolation.image} ` +
+        `with candidate code verified at /workspace/src/. ` +
+        `Honesty note: 427 upstream opt-in Hypothesis property tests are deselected by pypa/packaging's pyproject.toml (-m "not property").`
+      ));
+      clBox.appendChild(box);
+    } else if (sc.id === "specifier_arbitrary_spaced" && att.attempt === 2) {
+      const box = el("div", "callout bad");
+      box.textContent = "Not executed in Mission 14 closure: G3_patch_content rejected this patch before application. Firebreak never bypasses its policy gate to run a rejected patch.";
+      clBox.appendChild(box);
+    }
+  }
+
+  function renderScreen5(sc, att) {
+    const g = att.gate || {};
+    const chip = $("#s5-chip");
+    chip.className = `status-chip ${chipClassForState(att.lifecycle.current)}`;
+    chip.textContent = g.decision || att.lifecycle.current;
+
+    const meta = $("#s5-meta");
+    clear(meta);
+    meta.appendChild(kvRow("Gate decision", g.decision || "—"));
+    meta.appendChild(kvRow("Policy version", g.policy_version || "—"));
+    meta.appendChild(kvRow("Policy hash", g.policy_hash || "—"));
+
+    const tbody = $("#s5-gates");
+    clear(tbody);
+    const checks = g.checks || [];
+    if (!checks.length) {
+      const tr = el("tr");
+      const td = el("td", "", "No gate evaluation recorded (attempt ended before gate invocation).");
+      td.colSpan = 3;
+      tr.appendChild(td);
+      tbody.appendChild(tr);
+    } else {
+      for (const ch of checks) {
+        const tr = el("tr");
+        tr.appendChild(el("td", "mono", ch.id));
+        const stTd = el("td");
+        stTd.appendChild(el("span", `g-badge g-${ch.status}`, ch.status));
+        tr.appendChild(stTd);
+        tr.appendChild(el("td", "", ch.detail));
+        tbody.appendChild(tr);
+      }
+    }
+
+    const note = $("#s5-note");
+    clear(note);
+    if (sc.id === "specifier_arbitrary_spaced" && att.attempt === 2) {
+      const b = el("div", "callout warn");
+      b.textContent = "Conservative policy finding: G3_patch_content flagged the Python identifier 'token' against the secret-scanning regex (?i)auth|password|secret|token. This rule was intentionally NOT weakened in Mission 14.";
+      note.appendChild(b);
+    }
+  }
+
+  async function runVerify(claimId, btnNode) {
+    for (const b of document.querySelectorAll("#s6-claim-btns .v-btn")) {
+      b.classList.remove("active");
+    }
+    if (btnNode) btnNode.classList.add("active");
+    const out = $("#s6-verify-out");
+    clear(out);
+    out.textContent = `Recomputing ${claimId} from preserved artifacts…`;
+    try {
+      const resp = await fetch(`../api/verify/${encodeURIComponent(claimId)}.json`);
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+      const res = await resp.json();
+      clear(out);
+      const head = el("div", "");
+      head.style.display = "flex";
+      head.style.justifyContent = "space-between";
+      head.style.gap = ".6rem";
+      head.style.alignItems = "center";
+      head.style.flexWrap = "wrap";
+      head.appendChild(el("strong", "", `${res.label} (${res.id})`));
+      head.appendChild(el("span", `status-chip ${res.supported ? "chip-ok" : "chip-bad"}`, res.outcome));
+      out.appendChild(head);
+      out.appendChild(el("p", "", res.assertion));
+      for (const [k, v] of Object.entries(res.measured || {})) {
+        out.appendChild(kvRow(k, typeof v === "object" ? JSON.stringify(v) : String(v)));
+      }
+      const rec = el("div", "receipts");
+      rec.appendChild(el("div", "", "SHA-256 receipts:"));
+      for (const r of res.receipts || []) {
+        rec.appendChild(el("div", "", `${r.sha256}  ${r.artifact}`));
+      }
+      out.appendChild(rec);
+    } catch (err) {
+      out.textContent = `Verification request failed: ${err.message}`;
+    }
+  }
+
+  function renderScreen6(sc, att) {
+    const ch = $("#s6-chain");
+    clear(ch);
+    ch.appendChild(kvRow("Incident ID", att.incident || "—"));
+    const hc = att.hash_chain || {};
+    ch.appendChild(kvRow("Hash chain verified", hc.ok === undefined ? "—" : String(hc.ok), hc.ok ? "ok" : ""));
+    ch.appendChild(kvRow("Events recorded", hc.events ?? "—"));
+    ch.appendChild(kvRow("Chain head", hc.head || "—"));
+
+    const wrap = $("#s6-claim-btns");
+    clear(wrap);
+    const ordered = [
+      ...DATA.claims.filter(c => sc.verifier_claims.includes(c.id)),
+      ...DATA.claims.filter(c => !sc.verifier_claims.includes(c.id)),
+    ];
+    for (const c of ordered) {
+      const btn = el("button", "v-btn", c.label);
+      btn.dataset.claim = c.id;
+      btn.addEventListener("click", () => runVerify(c.id, btn));
+      wrap.appendChild(btn);
+    }
+  }
+
+  function renderScreen7(sc, att) {
+    const chip = $("#s7-chip");
+    if (att.lifecycle.current === "REJECTED") {
+      chip.className = "status-chip chip-bad";
+      chip.textContent = "Rejected by gate";
+    } else if (att.lifecycle.current === "TIMED_OUT") {
+      chip.className = "status-chip chip-bad";
+      chip.textContent = "Timed out · no candidate";
+    } else {
+      chip.className = "status-chip chip-wait";
+      chip.textContent = "Awaiting real human approval";
+    }
+
+    const st = $("#s7-state");
+    clear(st);
+    st.appendChild(kvRow("Lifecycle state", att.lifecycle.current, att.lifecycle.current === "AWAITING_APPROVAL" ? "wait" : "bad"));
+    st.appendChild(kvRow("approval_required", String(att.approval_required ?? true)));
+    st.appendChild(kvRow("approved", String(att.approved), att.approved ? "ok" : "wait"));
+    st.appendChild(kvRow("promoted", String(att.promoted), att.promoted ? "ok" : "wait"));
+    st.appendChild(kvRow("source_repo_changed", String(att.source_repo_changed), att.source_repo_changed ? "bad" : "ok"));
+
+    const b = $("#s7-boundary");
+    clear(b);
+    const ab = DATA.approval_boundary;
+    b.appendChild(kvRow("Public portal read-only", String(ab.public_portal_read_only), "ok"));
+    b.appendChild(kvRow("Human approval available here", String(ab.human_approval_available), "wait"));
+    b.appendChild(kvRow("Auto-approval enabled", String(ab.auto_approval_enabled), "ok"));
+    b.appendChild(kvRow("Total approved across all targets", String(ab.approved_patches)));
+    b.appendChild(kvRow("Total promoted across all targets", String(ab.promoted_patches)));
+
+    $("#s7-callout").textContent = ab.note;
+    $("#s7-contract").textContent = ab.local_operator_contract.join("\n");
+  }
+
+  function applyStepVisibility() {
+    for (const sec of document.querySelectorAll(".screen")) {
+      const n = Number(sec.dataset.screen);
+      sec.hidden = !showAll && n !== activeStep;
+    }
+    for (const btn of document.querySelectorAll(".step-btn")) {
+      const n = Number(btn.dataset.step);
+      btn.classList.toggle("active", !showAll && n === activeStep);
+    }
+    $("#mode-toggle").textContent = showAll ? "Step-by-step mode" : "Show all 7 screens";
+  }
+
+  function renderAll() {
+    const sc = currentScenario();
+    const att = currentAttempt(sc);
+    renderSummary();
+    renderSelectors();
+    renderLifecycle(att);
+    renderScreen1(sc, att);
+    renderScreen2(sc, att);
+    renderScreen3(sc, att);
+    renderScreen4(sc, att);
+    renderScreen5(sc, att);
+    renderScreen6(sc, att);
+    renderScreen7(sc, att);
+    applyStepVisibility();
+  }
+
+  document.addEventListener("click", ev => {
+    const stepBtn = ev.target.closest(".step-btn");
+    if (stepBtn) {
+      showAll = false;
+      activeStep = Number(stepBtn.dataset.step);
+      applyStepVisibility();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      return;
+    }
+    const gotoBtn = ev.target.closest("[data-goto]");
+    if (gotoBtn) {
+      showAll = false;
+      activeStep = Number(gotoBtn.dataset.goto);
+      applyStepVisibility();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  });
+
+  $("#mode-toggle").addEventListener("click", () => {
+    showAll = !showAll;
+    applyStepVisibility();
+  });
+
+  async function init() {
+    try {
+      const resp = await fetch("../api/workflow.json");
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+      DATA = await resp.json();
+      scenarioId = DATA.scenarios[0].id;
+      attemptNum = DATA.scenarios[0].default_attempt;
+      renderAll();
+    } catch (err) {
+      const box = $("#error-box");
+      box.hidden = false;
+      box.textContent = `Could not load workflow data from /api/workflow: ${err.message}`;
+    }
+  }
+  init();
+})();
+</script>
+</body>
+</html>

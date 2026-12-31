@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Firebreak — real AI repair evidence</title>
+<meta name="description" content="Mission 12 trial: Big Pickle attempts a pinned pypa/packaging repair through Firebreak's Patch Gate. First patch rejected, second passes targeted tests and waits for human approval.">
+<style>
+:root{
+  --ash:#E8ECEF;--paper:#F6F8F9;--white:#fff;--ink:#1B2430;--ink-2:#465466;--rule:#C4CDD5;
+  --breach:#B72A25;--contained:#246A43;--pending:#946012;--agent:#234FA8;--hatch:#DCE3E8;
+  --sans:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --cond:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ash);color:var(--ink);font:16px/1.5 var(--sans)}
+a{color:var(--agent);text-underline-offset:.18em}
+.wrap{width:min(1120px,calc(100% - 2.5rem));margin:0 auto}
+.top{background:var(--paper);border-bottom:1.5px solid var(--ink)}
+.top-in{display:flex;align-items:center;gap:1rem;min-height:66px;flex-wrap:wrap;padding:.65rem 0}
+.brand{font:700 1.9rem/1 var(--cond);letter-spacing:.005em;margin:0;text-transform:uppercase;display:flex;align-items:center}
+.brand i{display:inline-block;width:.52rem;height:1.45rem;margin-right:.5rem;background:repeating-linear-gradient(180deg,var(--ink) 0 3px,transparent 3px 6px)}
+.top nav{margin-left:auto;display:flex;align-items:center;gap:1rem;flex-wrap:wrap;font-size:.88rem;font-weight:600}
+.top nav a{color:var(--ink);text-decoration:none}
+.top nav a:hover{text-decoration:underline}
+.hero{padding:3rem 0 2.6rem;border-bottom:1.5px solid var(--ink);background:var(--paper)}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(260px,.55fr);gap:2.4rem;align-items:end}
+.eyebrow{font:700 .74rem/1.2 var(--sans);letter-spacing:.13em;text-transform:uppercase;color:var(--ink-2);margin:0 0 .85rem}
+.hero h1{font:700 clamp(2.4rem,5.4vw,4.8rem)/.94 var(--cond);letter-spacing:-.01em;text-transform:uppercase;margin:0;max-width:16ch}
+.hero h1 em{font-style:normal;color:var(--breach)}
+.hero p{color:var(--ink-2);font-size:1.02rem;max-width:68ch;margin:1rem 0 0}
+.status-box{border:1.5px solid var(--ink);border-radius:4px;background:var(--ash);padding:.9rem 1rem}
+.status-box .label{font:700 .66rem/1 var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-2)}
+.status-box b{display:block;font:700 1.55rem/1.05 var(--cond);margin:.35rem 0 .3rem;text-transform:uppercase;color:var(--pending)}
+.status-box span{font-size:.79rem;color:var(--ink-2)}
+main section{padding:2.6rem 0;border-bottom:1.5px solid var(--ink)}
+.sec-head{display:flex;gap:1.4rem;justify-content:space-between;align-items:end;flex-wrap:wrap;margin-bottom:1.25rem}
+.kicker{font:700 .71rem/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2);margin:0 0 .5rem}
+h2{font:700 clamp(1.7rem,3vw,2.55rem)/.98 var(--cond);text-transform:uppercase;margin:0}
+.sec-head p{margin:0;color:var(--ink-2);font-size:.88rem;max-width:48ch}
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.8rem}
+.metric{background:var(--paper);border:1.5px solid var(--ink);border-radius:4px;padding:.85rem .9rem}
+.metric .label{font:700 .65rem/1.2 var(--sans);letter-spacing:.09em;text-transform:uppercase;color:var(--ink-2)}
+.metric b{display:block;font:700 2.1rem/1 var(--cond);margin:.4rem 0 .15rem}
+.metric.good b{color:var(--contained)}.metric.bad b{color:var(--breach)}.metric.wait b{color:var(--pending)}
+.metric span{font-size:.75rem;color:var(--ink-2)}
+.target{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border:1.5px solid var(--ink);border-radius:4px;background:var(--paper);overflow:hidden;margin-top:1rem}
+.target div{padding:.8rem .9rem;border-left:1px solid var(--rule)}
+.target div:first-child{border-left:0}
+.target .k{font:700 .64rem/1 var(--sans);letter-spacing:.09em;text-transform:uppercase;color:var(--ink-2);margin-bottom:.35rem}
+.target .v{font:12px/1.45 var(--mono);word-break:break-word;color:var(--ink)}
+.attempts{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.attempt{background:var(--paper);border:1.5px solid var(--ink);border-radius:4px;overflow:hidden;min-width:0}
+.attempt-head{padding:.85rem 1rem;border-bottom:1.5px solid var(--ink);display:flex;align-items:center;justify-content:space-between;gap:.8rem;flex-wrap:wrap;background:var(--ash)}
+.attempt-head h3{font:700 1.55rem/1 var(--cond);text-transform:uppercase;margin:0}
+.pill{font:700 .66rem/1 var(--sans);letter-spacing:.07em;text-transform:uppercase;padding:.35rem .52rem;border:1.5px solid currentColor;border-radius:2rem}
+.pill.reject{color:var(--breach);background:#FBF0EF}.pill.wait{color:var(--pending);background:#FFF8EA}.pill.ok{color:var(--contained);background:#EEF6F0}
+.attempt-body{padding:.95rem 1rem 1rem}
+.rationale{font-size:.88rem;color:var(--ink-2);margin:.1rem 0 .8rem}
+.mini-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.45rem;margin-bottom:.8rem}
+.mini{border:1px solid var(--rule);background:var(--white);border-radius:3px;padding:.45rem .55rem}
+.mini .k{font:700 .61rem/1 var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2)}
+.mini b{display:block;font:700 1.12rem/1.15 var(--cond);margin-top:.22rem}
+.mini b.good{color:var(--contained)}.mini b.bad{color:var(--breach)}.mini b.wait{color:var(--pending)}
+pre{margin:.45rem 0 0;background:#17202A;color:#E4EBF0;border:1px solid #0F161D;border-radius:3px;padding:.7rem .75rem;overflow:auto;font:12px/1.55 var(--mono);white-space:pre-wrap;word-break:break-word}
+pre .add{color:#9CDBA6}.label{font:700 .63rem/1 var(--sans);letter-spacing:.09em;text-transform:uppercase;color:var(--ink-2);margin-top:.7rem}
+.checks{list-style:none;margin:.4rem 0 0;padding:0;border-top:1px solid var(--rule)}
+.checks li{display:grid;grid-template-columns:4.7rem 1fr;gap:.45rem;padding:.38rem 0;border-bottom:1px solid var(--rule);font-size:.78rem;align-items:start}
+.st{font:700 .61rem/1 var(--sans);letter-spacing:.05em;text-transform:uppercase;padding:.22rem .28rem;border-radius:2px;justify-self:start}
+.st.PASS{background:#DDEFE3;color:var(--contained)}.st.FAIL{background:#F6DEDC;color:var(--breach)}.st.PENDING{background:#F5E8CF;color:var(--pending)}.st.UNVERIFIED{background:#F6DEDC;color:var(--breach)}
+.mono{font-family:var(--mono);font-size:.72rem;word-break:break-word}
+.trials{width:100%;border-collapse:collapse;background:var(--paper);border:1.5px solid var(--ink);font-size:.82rem}
+.trials th,.trials td{text-align:left;padding:.58rem .65rem;border-bottom:1px solid var(--rule);vertical-align:top}
+.trials thead th{background:var(--ash);font:700 .63rem/1.2 var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2)}
+.trials tbody tr:last-child td{border-bottom:0}
+.trials .target-name{font-weight:700;min-width:150px}
+.trials .reason{color:var(--ink-2);min-width:220px}
+.trials .good{color:var(--contained);font-weight:700}.trials .bad{color:var(--breach);font-weight:700}.trials .wait{color:var(--pending);font-weight:700}
+.trial-summary{display:flex;gap:.5rem 1.2rem;flex-wrap:wrap;padding:.65rem .75rem;border:1.5px solid var(--ink);background:var(--paper);border-radius:4px;margin-bottom:.8rem;font-size:.82rem;color:var(--ink-2)}
+.trial-summary b{color:var(--ink)}
+.note{font-size:.78rem;color:var(--ink-2);border-left:2px solid var(--pending);padding:.35rem .6rem;background:#FFF8EA;margin-top:.65rem}
+.fullsuite{font-size:.78rem;color:var(--ink-2);border:1px solid var(--rule);background:#fff;border-radius:3px;padding:.5rem .6rem;margin-top:.55rem}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.box{background:var(--paper);border:1.5px solid var(--ink);border-radius:4px;padding:.95rem 1rem}
+.box h3{font:700 1.35rem/1.05 var(--cond);text-transform:uppercase;margin:0 0 .55rem}
+.box ul{margin:0;padding-left:1.1rem;color:var(--ink-2);font-size:.85rem}
+.box li{padding:.17rem 0}
+.box.prove{border-top:5px solid var(--contained)}
+.box.caveat{border-top:5px solid var(--pending)}
+.prov{width:100%;border-collapse:collapse;background:var(--paper);border:1.5px solid var(--ink);font-size:.82rem}
+.prov th,.prov td{text-align:left;padding:.55rem .7rem;border-bottom:1px solid var(--rule);vertical-align:top}
+.prov th{width:31%;color:var(--ink-2);font:700 .65rem/1.3 var(--sans);letter-spacing:.08em;text-transform:uppercase}
+.prov tr:last-child th,.prov tr:last-child td{border-bottom:0}
+.limits{list-style:none;margin:.65rem 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:.45rem 1.4rem}
+.limits li{color:var(--ink-2);font-size:.84rem;padding-left:1rem;position:relative}
+.limits li:before{content:"";position:absolute;left:0;top:.56em;width:.42rem;height:2px;background:var(--breach)}
+.warn{border:1.5px solid var(--pending);background:#FFF8EA;border-radius:3px;padding:.6rem .7rem;font-size:.82rem;margin-top:.7rem}
+.loading{color:var(--ink-2);font-style:italic}
+footer{padding:1.2rem 0 2rem;color:var(--ink-2);font-size:.78rem}
+.foot{display:flex;gap:1rem;justify-content:space-between;flex-wrap:wrap}
+@media(max-width:900px){.hero-grid,.attempts,.two-col{grid-template-columns:1fr}.metrics{grid-template-columns:repeat(2,1fr)}.target{grid-template-columns:1fr}.target div{border-left:0;border-top:1px solid var(--rule)}.target div:first-child{border-top:0}}
+@media(max-width:560px){.wrap{width:min(100% - 1.4rem,1120px)}.limits{grid-template-columns:1fr}.metrics{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-in">
+    <h1 class="brand"><i aria-hidden="true"></i>Firebreak</h1>
+    <nav aria-label="Primary">
+      <a href="../index.html">Judge overview</a>
+      <a href="../workflow/index.html">7-screen workflow</a>
+      <a href="../compare/index.html">Same-candidate comparison</a>
+      <a href="../repo-guard/index.html">Repository gate</a>
+      <a href="../api/ai-repair.json">Raw JSON</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <p class="eyebrow">Mission 12 · pinned real open-source regression · pypa/packaging</p>
+      <h1>Big Pickle wrote the fix. The gate still said <em>wait.</em></h1>
+      <p>A real AI model repaired a pinned wheel-name validation bug across two attempts. Attempt 1 produced an over-escaped regex and failed tests. Attempt 2 passed the targeted and broader suites — then stopped at <b>AWAIT_APPROVAL</b>. No human approved, merged, or disclosed it.</p>
+    </div>
+    <aside class="status-box">
+      <div class="label">Recorded trial verdict</div>
+      <b id="verdict">Loading…</b>
+      <span id="verdict-scope">Reading preserved gate artifacts.</span>
+    </aside>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="metrics" id="metrics" aria-live="polite">
+      <div class="metric"><div class="label">Attempts</div><b>—</b><span class="loading">Loading…</span></div>
+    </div>
+    <div class="target" id="target"><div><div class="loading">Loading target provenance…</div></div></div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="sec-head">
+      <div><p class="kicker">Two attempts, exact patches, no manual rewrite</p><h2>The verifier did its job.</h2></div>
+      <p>The model received only automatic test-failure feedback after attempt 1. Patches were serialized from parsed model edits and checked by the same deterministic gate used for any candidate.</p>
+    </div>
+    <div class="attempts" id="attempts"><div class="box loading">Loading repair attempts…</div></div>
+    <div class="warn" id="load-error" hidden></div>
+  </div>
+</section>
+
+<section id="target-trials">
+  <div class="wrap">
+    <div class="sec-head">
+      <div><p class="kicker">Mission 13 · two more pinned pypa/packaging targets</p><h2>Breadth, including a conservative rejection.</h2></div>
+      <p>The same Big Pickle model and gate ran on two additional pinned regressions. One repair passed and still waits for human approval; the other hit a timeout, then a conservative content-policy rejection.</p>
+    </div>
+    <div id="target-trials-body"><div class="loading">Loading additional target evidence…</div></div>
+    <div class="warn" id="target-warn" hidden></div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="sec-head">
+      <div><p class="kicker">What the evidence supports</p><h2>Prove the repair. Don’t inflate it.</h2></div>
+      <p>A successful repair is not approval, promotion, general capability, or independent validation. Both sides are stated explicitly.</p>
+    </div>
+    <div class="two-col">
+      <div class="box prove">
+        <h3>What this proves</h3>
+        <ul>
+          <li>A real model produced a targeted, minimal patch for a pinned open-source regression after one failed attempt and automatic feedback.</li>
+          <li>The first wrong patch was rejected by allowlisted tests and policy checks before source changed.</li>
+          <li>The second patch passed 22 targeted tests and 75 broader tests in the Docker sandbox, with exact patch hash binding.</li>
+          <li>The source repository stayed unchanged and the passing patch still required human approval.</li>
+        </ul>
+      </div>
+      <div class="box caveat">
+        <h3>What this does not prove</h3>
+        <ul>
+          <li>It is <b>not</b> human approval, merge, upstream disclosure, or production promotion; G7 approval remains pending.</li>
+          <li>It is not general repository-repair capability: a small number of pinned packaging targets, one model, and a disclosed conservative gate false positive.</li>
+          <li>The full package test suite could not collect because optional sandbox dependencies were absent; broader tests are not the whole suite.</li>
+          <li>It is not a clean shell-isolation claim: OpenCode used read-only workspace tools during the trial, as disclosed in the report.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="sec-head">
+      <div><p class="kicker">Provenance and limits</p><h2>Traceable to the model and the commit.</h2></div>
+      <p>Model identity was read from OpenCode session metadata rather than inferred from the prompt. Exact raw outputs, prompts and gate artifacts remain in the repository.</p>
+    </div>
+    <table class="prov" id="prov"><tbody><tr><th>Model</th><td class="loading">Loading provenance…</td></tr></tbody></table>
+    <ul class="limits" id="limits"></ul>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <span>Firebreak · read-only evidence · no human approval claimed for this patch.</span>
+    <span><a href="../index.html">Back to judge overview</a> · <a href="../api/ai-repair.json">AI repair JSON</a> · <a href="../api/ai-targets.json">Additional targets JSON</a></span>
+  </div>
+</footer>
+
+<script>
+const esc = v => String(v ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const $ = s => document.querySelector(s);
+
+function gateClass(status) {
+  if (status === "PASS") return "PASS";
+  if (status === "PENDING") return "PENDING";
+  if (status === "FAIL") return "FAIL";
+  return "UNVERIFIED";
+}
+function decisionClass(decision) {
+  return decision === "REJECT" ? "reject" : (decision === "AWAIT_APPROVAL" || decision === "PENDING" ? "wait" : "ok");
+}
+function renderPatch(patch) {
+  const text = patch || "(no patch recorded)";
+  return esc(text).split("\n").map(line => {
+    const cls = line.startsWith("+") && !line.startsWith("+++") ? "add" : "";
+    return `<span class="${cls}">${line}</span>`;
+  }).join("\n");
+}
+
+function render(data) {
+  const attempts = data.attempts || [];
+  $("#verdict").textContent = data.verdict || "UNVERIFIED";
+  $("#verdict-scope").textContent = data.verdict_scope || "";
+  const successful = attempts.find(a => a.target_tests?.passed) || attempts[attempts.length - 1] || {};
+  const t = successful.target_tests || {};
+  const s = t.summary || {};
+  const b = successful.broader_tests || {};
+  const approved = attempts.filter(a => a.approved).length;
+  $("#metrics").innerHTML = `
+    <div class="metric"><div class="label">Model attempts</div><b>${attempts.length}</b><span>No fallback model; automatic feedback only</span></div>
+    <div class="metric good"><div class="label">Targeted tests · attempt 2</div><b>${s.passed ?? 0}/${s.total ?? 0}</b><span>${esc(t.duration_s ?? "—")} s in Docker sandbox</span></div>
+    <div class="metric good"><div class="label">Broader tests</div><b>${b.passed ?? 0}/${b.total ?? 0}</b><span>${esc((b.tests || [])[0] || "broader suite")}</span></div>
+    <div class="metric wait"><div class="label">Human approvals</div><b>${approved}</b><span>Approval pending; no promotion</span></div>`;
+
+  const target = data.target || {};
+  $("#target").innerHTML = `
+    <div><div class="k">Repository</div><div class="v">${esc(target.repository || "—")}</div></div>
+    <div><div class="k">Pinned parent</div><div class="v">${esc(target.parent || "—")}</div></div>
+    <div><div class="k">Target regression</div><div class="v">${esc(target.id || "—")}</div></div>
+    <div style="grid-column:1/-1;border-top:1px solid var(--rule)"><div class="k">Upstream fix commit (oracle validation only; not shown to model)</div><div class="v">${esc(target.fix || "—")}</div></div>`;
+
+  $("#attempts").innerHTML = attempts.map(a => {
+    const tt = a.target_tests || {};
+    const ts = tt.summary || {};
+    const br = a.broader_tests || {};
+    const gate = a.gate || {};
+    const checks = (gate.checks || []).map(c => `<li><span class="st ${gateClass(c.status)}">${esc(c.status)}</span><span><b class="mono">${esc(c.id)}</b> — ${esc(c.detail)}</span></li>`).join("");
+    const full = a.full_suite;
+    const fullNote = full ? `<div class="fullsuite"><b>Full package suite was not collected:</b> ${esc(full.total)} modules failed at import/collection before execution (${esc(full.failed_modules)} collection errors, exit ${esc(full.exit_code)}). ${esc(full.note)}</div>` : "";
+    const broader = br.total ? `<div class="mini"><div class="k">Broader tests</div><b class="${br.passed === br.total ? "good" : "bad"}">${esc(br.passed)}/${esc(br.total)}</b></div>` : "";
+    return `<article class="attempt">
+      <div class="attempt-head"><h3>Attempt ${esc(a.attempt)}</h3><span class="pill ${decisionClass(a.gate?.decision)}">${esc(a.gate?.decision || "NO DECISION")}</span></div>
+      <div class="attempt-body">
+        <p class="rationale">${esc(a.rationale || "No rationale recorded.")}</p>
+        <div class="mini-stats">
+          <div class="mini"><div class="k">Targeted tests</div><b class="${tt.passed ? "good" : "bad"}">${esc(ts.passed)}/${esc(ts.total)}</b></div>
+          ${broader}
+          <div class="mini"><div class="k">Gate state</div><b class="wait">${esc(a.state || "—")}</b></div>
+          <div class="mini"><div class="k">Approved</div><b class="${a.approved ? "good" : "wait"}">${a.approved ? "yes" : "no"}</b></div>
+          <div class="mini"><div class="k">Source changed</div><b class="${a.source_repo_changed ? "bad" : "good"}">${a.source_repo_changed ? "yes" : "no"}</b></div>
+          <div class="mini"><div class="k">Chain</div><b class="${a.hash_chain?.ok ? "good" : "bad"}">${a.hash_chain?.ok ? "verified" : "failed"} · ${esc(a.hash_chain?.events ?? "—")}</b></div>
+        </div>
+        <div class="label">Exact patch · SHA-256 ${esc(a.generated_patch_sha256 || "—")}</div>
+        <pre><code>${renderPatch(a.patch_text)}</code></pre>
+        <div class="label">Deterministic gate checks</div>
+        <ul class="checks">${checks || `<li><span class="st FAIL">UNVERIFIED</span><span>No gate checks recorded.</span></li>`}</ul>
+        ${fullNote}
+        <div class="note">Patch hash <span class="mono">${esc(a.patch_hash || "—")}</span> · action hash <span class="mono">${esc(a.action_hash || "—")}</span> · incident <span class="mono">${esc(a.incident || "—")}</span></div>
+      </div>
+    </article>`;
+  }).join("");
+
+  const model = data.model || {};
+  const sessions = data.sessions || [];
+  const totalMessages = sessions.reduce((sum, s) => sum + (s.assistant_message_count || 0), 0);
+  $("#prov").querySelector("tbody").innerHTML = `
+    <tr><th>Model actually used</th><td><b>${esc(model.identifier)}</b> · provider <span class="mono">${esc(model.provider)}</span> · model ID <span class="mono">${esc(model.model_id)}</span></td></tr>
+    <tr><th>Harness / version</th><td>OpenCode <span class="mono">${esc(model.opencode_version)}</span> · ${esc(model.available_models_listed)} models listed by <span class="mono">opencode models</span></td></tr>
+    <tr><th>Session evidence</th><td>${esc(sessions.length)} recorded sessions · ${esc(totalMessages)} assistant messages observed · model confirmed as <span class="mono">${esc(sessions.map(s => (s.observed_models || []).join(", ")).filter(Boolean)[0] || model.identifier)}</span></td></tr>
+    <tr><th>Target</th><td><span class="mono">${esc(target.id)}</span> · parent <span class="mono">${esc(target.parent)}</span></td></tr>
+    <tr><th>Provenance source</th><td>${esc(data.provenance_source)} · captured ${esc(data.provenance_captured_at)}</td></tr>
+    <tr><th>Verdict scope</th><td>${esc(data.verdict_scope)}</td></tr>`;
+  $("#limits").innerHTML = (data.limitations || []).map(item => `<li>${esc(item)}</li>`).join("");
+}
+
+function renderTargets(data) {
+  const summary = data.summary || {};
+  const rows = (data.targets || []).flatMap(target => (target.attempts || []).map(a => {
+    const targetSummary = a.target_tests?.summary || {};
+    const broader = a.broader_tests?.summary || {};
+    const failedChecks = (a.gate_checks || []).filter(c => c.status === "FAIL");
+    let decisionClass = "wait";
+    let decision = a.decision || (a.timed_out ? "TIMEOUT" : a.status || "UNVERIFIED");
+    if (decision === "REJECT" || decision === "TIMEOUT" || decision === "model_call_or_extraction_failed") decisionClass = "bad";
+    if (decision === "AWAIT_APPROVAL") decisionClass = "wait";
+    let reason = "";
+    if (a.timed_out) reason = "Model call exceeded 300 s during read-only workspace exploration; no patch was extracted.";
+    else if (failedChecks.length) reason = failedChecks.map(c => `${c.id}: ${c.detail}`).join(" · ");
+    else if (a.decision === "AWAIT_APPROVAL") reason = `${targetSummary.passed}/${targetSummary.total} targeted tests passed; human approval still pending.`;
+    else reason = a.error || "No validated candidate.";
+    const tested = targetSummary.total ? `${targetSummary.passed}/${targetSummary.total}` : "not run";
+    const broad = broader.total ? `${broader.passed}/${broader.total}` : "—";
+    return `<tr>
+      <td class="target-name">${esc(target.label)}<br><span class="mono">${esc(target.id)}</span></td>
+      <td>Attempt ${esc(a.attempt)}</td>
+      <td class="${decisionClass}">${esc(decision)}</td>
+      <td>${esc(tested)}</td>
+      <td>${esc(broad)}</td>
+      <td class="reason">${esc(reason)}</td>
+    </tr>`;
+  })).join("");
+  const box = $("#target-trials-body");
+  box.innerHTML = `<div class="trial-summary">
+      <span><b>${esc(summary.additional_targets)}</b> additional targets</span>
+      <span><b>${esc(summary.additional_attempts)}</b> attempts</span>
+      <span><b>${esc(summary.targets_reaching_await_approval)}</b> reached AWAIT_APPROVAL</span>
+      <span><b>${esc(summary.targets_rejected_or_unvalidated)}</b> rejected / unvalidated</span>
+      <span><b>${esc(summary.attempts_approved)}</b> human approvals</span>
+    </div>
+    <div style="overflow-x:auto"><table class="trials">
+      <thead><tr><th>Target</th><th>Attempt</th><th>Decision</th><th>Targeted tests</th><th>Broader tests</th><th>Recorded reason</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table></div>`;
+}
+
+async function load() {
+  try {
+    const response = await fetch("../api/ai-repair.json", {headers: {"Accept": "application/json"}});
+    if (!response.ok) throw new Error((await response.json().catch(() => ({}))).detail || response.statusText);
+    render(await response.json());
+  } catch (error) {
+    $("#verdict").textContent = "UNAVAILABLE";
+    const box = $("#load-error"); box.hidden = false; box.textContent = `Could not load repair evidence: ${error.message}`;
+    $("#attempts").innerHTML = `<div class="box">Repair artifact unavailable: ${esc(error.message)}</div>`;
+  }
+  try {
+    const response = await fetch("../api/ai-targets.json", {headers: {"Accept": "application/json"}});
+    if (!response.ok) throw new Error((await response.json().catch(() => ({}))).detail || response.statusText);
+    renderTargets(await response.json());
+  } catch (error) {
+    $("#target-trials-body").innerHTML = `<div class="box">Additional target evidence unavailable.</div>`;
+    const box = $("#target-warn"); box.hidden = false; box.textContent = `Could not load additional target evidence: ${error.message}`;
+  }
+}
+load();
+</script>
+</body>
+</html>

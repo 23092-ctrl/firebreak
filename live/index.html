@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Firebreak — Live agent run</title>
+<style>
+:root{--ash:#E8ECEF;--paper:#F6F8F9;--white:#fff;--ink:#1B2430;--ink2:#465466;--rule:#C4CDD5;--ok:#246A43;--okbg:#EAF4EE;--wait:#946012;--waitbg:#FBF4E6;--bad:#B72A25;--badbg:#FBECEB;--link:#234FA8;--mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--ash);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+a{color:var(--link)}.wrap{width:min(1200px,calc(100% - 2rem));margin:0 auto}
+.top{background:var(--paper);border-bottom:1.5px solid var(--ink)}.top-in{display:flex;gap:1rem;align-items:center;min-height:62px;flex-wrap:wrap}
+.brand{font-weight:800;text-transform:uppercase;text-decoration:none;color:var(--ink)}.badge{font-size:.68rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--wait);border:1.5px solid currentColor;border-radius:2rem;padding:.3rem .6rem}
+nav{margin-left:auto;display:flex;gap:.9rem;flex-wrap:wrap;font-size:.86rem;font-weight:600}nav a{color:var(--ink);text-decoration:none}
+.deck{background:var(--ink);color:var(--paper);padding:1.4rem 0}.deck h1{font-size:clamp(1.6rem,3.5vw,2.5rem);margin:0;text-transform:uppercase}.deck p{color:#D0D8E0;max-width:80ch;margin:.5rem 0 0}
+main{padding:1.5rem 0 3rem}.card{background:var(--paper);border:1.5px solid var(--ink);border-radius:4px;padding:1rem 1.15rem;margin-bottom:1rem;min-width:0}
+.card h2{margin:0 0 .55rem;font-size:1.15rem;text-transform:uppercase}.card h3{margin:.65rem 0 .35rem;font-size:.92rem;text-transform:uppercase;color:var(--ink2)}
+.note{font-size:.85rem;color:var(--ink2);overflow-wrap:anywhere}ul{font-size:.86rem}
+.kpis{display:flex;gap:.6rem;flex-wrap:wrap;margin-bottom:1rem}.kpi{background:var(--white);border:1.5px solid var(--ink);border-radius:4px;padding:.65rem .8rem;min-width:130px}.kpi small{display:block;font-size:.64rem;text-transform:uppercase;letter-spacing:.08em;color:var(--ink2)}.kpi b{font-size:1.3rem;font-family:var(--mono)}
+.tag{display:inline-block;font:700 .64rem/1 var(--mono);border:1px solid currentColor;border-radius:2px;padding:.22rem .4rem;text-transform:uppercase;max-width:100%;overflow-wrap:anywhere}.ok{color:var(--ok);background:var(--okbg)}.wait{color:var(--wait);background:var(--waitbg)}.bad{color:var(--bad);background:var(--badbg)}
+table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:.78rem}th,td{border-bottom:1px solid var(--rule);padding:.5rem .55rem;text-align:left;vertical-align:top;overflow-wrap:anywhere}th{background:var(--ash);font-size:.66rem;text-transform:uppercase;letter-spacing:.07em;color:var(--ink2)}td.mono{font-family:var(--mono);font-size:.70rem;word-break:break-all}
+pre{background:#121820;color:#DCE4EE;padding:.8rem 1rem;border-radius:4px;overflow-x:auto;font:12px/1.5 var(--mono);white-space:pre-wrap;word-break:break-word;max-width:100%}
+.diff-box{background:#121820;color:#DCE4EE;border-radius:4px;overflow-x:auto;font:12px/1.55 var(--mono);border:1.5px solid var(--ink);padding:.6rem 0;max-width:100%}
+.dl{display:block;padding:.04rem .9rem;white-space:pre-wrap;word-break:break-word}.dl.add{background:#163826;color:#9CE6B8}.dl.del{background:#3F1A1A;color:#F7A9A6}.dl.hunk{background:#1F2E44;color:#9DC0F9}.dl.meta{color:#8C9AAB}
+.btn{font:700 .78rem/1.2 system-ui,sans-serif;text-transform:uppercase;letter-spacing:.04em;background:var(--ink);color:var(--paper);border:1.5px solid var(--ink);border-radius:3px;padding:.6rem .9rem;cursor:pointer}
+.btn:hover{background:#2C3A4D}.btn:disabled{opacity:.45;cursor:not-allowed}.btn:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+.alert{border:1.5px solid var(--wait);background:var(--waitbg);border-radius:4px;padding:.75rem .9rem;margin-bottom:1rem;font-size:.86rem;overflow-wrap:anywhere}
+.alert.bad{border-color:var(--bad);background:var(--badbg);color:var(--bad)}.alert.ok{border-color:var(--ok);background:var(--okbg)}
+.ev{font:12px/1.55 var(--mono);border-bottom:1px solid var(--rule);padding:.3rem 0;overflow-wrap:anywhere}
+.kv-list{display:grid;gap:.32rem;margin-bottom:.6rem}.kv-row{display:flex;justify-content:space-between;gap:.8rem;padding:.3rem 0;border-bottom:1px solid var(--rule);font-size:.82rem;align-items:baseline}.kv-row span{color:var(--ink2)}.kv-row b{font-family:var(--mono);font-size:.73rem;text-align:right;word-break:break-all}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap top-in">
+  <a class="brand" href="../index.html">Firebreak</a><span class="badge">Live bounded run · opt-in</span>
+  <nav aria-label="Primary">
+    <a href="../index.html">Overview</a><a href="../playground/index.html">Try to break it</a><a href="../traces/index.html">Agent traces</a><a href="../agentic/index.html">Agentic repair</a><a href="../live/index.html" style="font-weight:800">Live run</a><a href="../workflow/index.html">Workflow</a><a href="../mission15/index.html">Mission 15</a>
+  </nav>
+</div></header>
+<section class="deck"><div class="wrap">
+  <h1>Run the agent gate live</h1>
+  <p>This page starts a real, bounded run of the three-role repair workflow on one pinned open-source defect: a diagnosis agent inspects the read-only snapshot, a repair agent proposes scoped edits, an adversarial reviewer accepts or blocks, then the deterministic Patch Gate runs the allowlisted tests and stops at <b>AWAIT_APPROVAL</b>. The agents call hosted models over HTTPS now, not recorded artifacts.</p>
+</div></section>
+<main class="wrap">
+  <div id="status" class="alert" role="status">Loading live configuration…</div>
+  <div class="card" id="quota-note">
+    <h2>Low quota or shared free-tier key?</h2>
+    <p class="note">A free-tier Gemini key has a small quota and can return 429, 503, or timeouts during a live run. The last successful run is cached below, so you can still inspect a real result.</p>
+    <p class="note">For reliable live runs, set <code>FIREBREAK_LIVE_API_KEY</code> to a paid key or a higher-quota key from Google AI Studio (with billing enabled), then restart the server. You can also change the fallback chain with <code>FIREBREAK_LIVE_MODEL_FALLBACKS</code>. The key stays on the server and never reaches the browser.</p>
+  </div>
+  <div id="config"></div>
+  <div class="card">
+    <h2>Start a run</h2>
+    <p class="note" id="run-note">One run at a time. A run makes at most the listed number of model calls and runs allowlisted tests in a bounded child process. Nothing is approved, merged, or written to any source repository.</p>
+    <button class="btn" id="run-btn" type="button" disabled>Run live repair now</button>
+    <span class="note" id="run-hint" style="margin-left:.6rem"></span>
+  </div>
+  <div id="progress"></div>
+  <div id="last-success"></div>
+  <div id="result"></div>
+</main>
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+function el(tag, cls, text){ const n = document.createElement(tag); if(cls) n.className = cls; if(text !== undefined && text !== null) n.textContent = String(text); return n; }
+function tag(text, cls){ return el("span", "tag " + cls, text); }
+function diffBox(patch){
+  const box = el("div", "diff-box");
+  for(const line of String(patch || "").split("\n")){
+    let cls = "dl";
+    if(line.startsWith("@@")) cls += " hunk";
+    else if(line.startsWith("+++") || line.startsWith("---") || line.startsWith("diff --git") || line.startsWith("index ")) cls += " meta";
+    else if(line.startsWith("+")) cls += " add";
+    else if(line.startsWith("-")) cls += " del";
+    box.append(el("span", cls, line || " "));
+  }
+  return box;
+}
+function kvList(rows){
+  const box = el("div", "kv-list");
+  for(const [k, v] of rows){
+    const row = el("div", "kv-row");
+    row.append(el("span", "", k), el("b", "", v));
+    box.append(row);
+  }
+  return box;
+}
+let pollTimer = null;
+let currentRun = null;
+const LIVE_API = "../api/live.json";
+
+function renderConfig(info){
+  const cfg = $("config"); cfg.innerHTML = "";
+  const card = el("div", "card");
+  card.append(el("h2", "", "Configuration & limits"));
+  if(!info.enabled){
+    $("status").className = "alert";
+    $("status").textContent = "Live runs are disabled on this deployment. Use the preserved evidence pages instead. The archived run below is history, not a new live run.";
+    card.append(el("p", "note", "Live mode is off on this deployment. No live run endpoint or model key is active here. The archived result below is preserved history."));
+    cfg.append(card);
+    return;
+  }
+  const t = info.target || {};
+  card.append(kvList([
+    ["Target", t.id || "?"],
+    ["Repository", (t.repo_name || "?") + " (" + (t.license || "?") + ")"],
+    ["Parent commit", t.parent_commit || "?"],
+    ["Allowed production file(s)", (t.allowed_files || []).join(", ") || "?"],
+    ["Diagnosis model", (info.limits.role_models || {}).diagnosis || "?"],
+    ["Repair model", (info.limits.role_models || {}).repair || "?"],
+    ["Review model", (info.limits.role_models || {}).review || "?"],
+    ["Max model calls", info.limits.max_model_calls],
+    ["Role timeout (s)", info.limits.role_timeout_s],
+    ["Runs per IP per hour", info.limits.runs_per_ip_per_hour],
+    ["Daily run cap", info.limits.daily_runs],
+    ["Concurrent runs", info.limits.concurrent_runs],
+    ["Test isolation", info.isolation || "process"],
+  ]));
+  const defect = el("p", "note");
+  defect.append(el("strong", "", "Pinned defect: "), el("span", "", t.bug_description || "—"));
+  card.append(defect);
+  const ul = el("ul");
+  for(const item of (info.limitations || [])) ul.append(el("li", "", item));
+  card.append(el("h3", "", "Honest limits of live mode"), ul);
+  cfg.append(card);
+  $("status").className = "alert ok";
+  $("status").textContent = "Live mode is enabled. This deployment can run the real three-role workflow on one pinned target with bounded quotas.";
+  $("run-btn").disabled = false;
+  $("run-hint").textContent = info.active_run_id ? ("A run is already active: " + info.active_run_id) : ("Target: " + (t.id || "?"));
+}
+
+function renderProgress(run){
+  const box = $("progress"); box.innerHTML = "";
+  const card = el("div", "card");
+  card.append(el("h2", "", "Progress"));
+  card.append(kvList([
+    ["Run ID", run.run_id || "?"],
+    ["Status", run.status || "?"],
+    ["Stage", run.stage || "?"],
+    ["Model calls", run.model_calls ?? "?"],
+    ["Started", run.started_at || "?"],
+    ["Elapsed (s)", run.elapsed_s ?? "—"],
+  ]));
+  const evBox = el("div");
+  for(const ev of (run.events || []).slice().reverse()){
+    const line = el("div", "ev");
+    let label = ev.event || "event";
+    if(ev.event === "model_call") label += " role=" + ev.role + " model=" + ev.model + " elapsed=" + ev.elapsed_s + "s tools=" + (ev.tool_calls ?? 0) + " rounds=" + (ev.tool_rounds ?? 0);
+    else if(ev.event === "handoff_accepted") label += " role=" + ev.role;
+    else if(ev.event === "handoff_rejected") label += " role=" + ev.role + " error=" + (ev.error || "").slice(0, 120);
+    else if(ev.event === "adversarial_review") label += " round=" + ev.round + " decision=" + ev.decision;
+    else if(ev.event === "repair_apply_rejected") label += " round=" + ev.round + " " + (ev.error || "").slice(0, 120);
+    else if(ev.event === "model_call") label += " role=" + ev.role;
+    line.textContent = (ev.ts || "") + "  " + label;
+    evBox.append(line);
+  }
+  card.append(el("h3", "", "Trace events (newest first)"), evBox);
+  box.append(card);
+}
+
+function renderResult(run, target, opts){
+  const box = target || $("result"); box.innerHTML = "";
+  const historical = !!(opts && opts.historical);
+  if(run.error){
+    const alert = el("div", "alert bad");
+    alert.textContent = "Run failed: " + run.error;
+    box.append(alert);
+    if(/quota|rate limit|429|timed out|timeout|503|high demand|unavailable/i.test(run.error)){
+      const note = el("div", "alert");
+      note.textContent = "The shared free-tier model quota is slow or exhausted right now. No patch was created or approved. Retry later, use a paid or higher-quota key (see the note at the top of this page), or inspect the cached last successful run and the preserved agentic evidence.";
+      box.append(note);
+    }
+  }
+  const res = run.result;
+  if(!res) return;
+  const gate = res.gate || {};
+  const state = res.state || (run.error ? "FAILED" : "?");
+  const alert = el("div", "alert " + (state === "AWAITING_APPROVAL" ? "ok" : ""));
+  if(historical){
+    alert.append(el("strong", "", "Archived run (historical): " + state + ". "),
+      el("span", "", "Gate decision: " + (gate.decision || "—") + ". approved=false, source repository unchanged. Recorded " + (res.finished_at || "earlier") + " with " + (res.model_calls ?? "?") + " model call(s) in " + (run.elapsed_s != null ? run.elapsed_s + "s" : "—") + ". This is a saved earlier result, not a new execution."));
+  }else{
+    alert.append(el("strong", "", "Live run finished: " + state + ". "),
+      el("span", "", "Gate decision: " + (gate.decision || "—") + ". approved=false, source repository unchanged. " + (res.model_calls ?? "?") + " model call(s) in " + (run.elapsed_s != null ? run.elapsed_s + "s" : "—") + "."));
+  }
+  box.append(alert);
+
+  const kpis = el("div", "kpis");
+  const fs = res.full_suite || {};
+  for(const [k, v] of [
+    ["Run type", res.stub ? "stub (no model)" : (historical ? "archived real-model run" : "new real-model run")],
+    ["State", state],
+    ["Gate", gate.decision || "?"],
+    ["Model calls", res.model_calls ?? "?"],
+    ["Full suite", (fs.summary ? (fs.summary.passed + "../index.html" + fs.summary.total) : "—")],
+    ["Approved", String(res.approved)],
+    ["Source changed", String(res.source_repo_changed)],
+  ]){
+    const kp = el("div", "kpi"); kp.append(el("small", "", k), el("b", "", v)); kpis.append(kp);
+  }
+  box.append(kpis);
+
+  const card = el("div", "card");
+  card.append(el("h2", "", "Deterministic gate checks"));
+  const table = el("table");
+  const thead = el("thead"); const hr = el("tr");
+  for(const h of ["Check", "Status", "Detail"]) hr.append(el("th", "", h));
+  thead.append(hr); table.append(thead);
+  const tbody = el("tbody");
+  for(const chk of (gate.checks || [])){
+    const tr = el("tr");
+    const cls = chk.status === "PASS" ? "ok" : (chk.status === "PENDING" ? "wait" : "bad");
+    tr.append(el("td", "mono", chk.id));
+    const td = el("td"); td.append(tag(chk.status, cls)); tr.append(td);
+    tr.append(el("td", "", chk.detail || ""));
+    tbody.append(tr);
+  }
+  table.append(tbody); card.append(table);
+  box.append(card);
+
+  const patch = (res.accepted || {}).patch;
+  if(patch){
+    const pcard = el("div", "card");
+    pcard.append(el("h2", "", "Accepted patch (reviewed, hash-bound, not applied)"));
+    pcard.append(kvList([
+      ["Patch SHA-256", (res.accepted || {}).patch_sha256 || "?"],
+      ["Changed files", ((res.accepted || {}).changed_files || []).join(", ")],
+      ["Repair rationale", (res.accepted || {}).repair_rationale || "—"],
+      ["Review decision", ((res.accepted || {}).review || {}).decision || "—"],
+    ]));
+    pcard.append(el("h3", "", "Unified diff"), diffBox(patch));
+    box.append(pcard);
+  }
+
+  const diag = res.diagnosis || {};
+  if(diag.handoff){
+    const dcard = el("div", "card");
+    dcard.append(el("h2", "", "Role handoffs"));
+    dcard.append(el("h3", "", "Diagnosis"), el("pre", "", JSON.stringify(diag.handoff, null, 2)));
+    for(const r of (res.repair_rounds || [])){
+      dcard.append(el("h3", "", "Repair round " + r.round));
+      if(r.apply_error) dcard.append(el("p", "note", "Edit handoff rejected at apply: " + r.apply_error));
+      if(r.targeted) dcard.append(el("p", "note", "Targeted tests: " + JSON.stringify(r.targeted.summary) + " exit=" + r.targeted.exit_code));
+      if(r.review) dcard.append(el("p", "note", "Adversarial review: " + JSON.stringify(r.review)));
+    }
+    box.append(dcard);
+  }
+
+  const mcard = el("div", "card");
+  mcard.append(el("h2", "", "Models & disclosure"));
+  const models = res.models || {};
+  mcard.append(kvList([
+    ["Execution", (res.execution || {}).mode || (res.stub ? "stub-deterministic" : "hosted-model")],
+    ["Stub run (no real model calls)", res.stub ? "YES — not a real model run" : "no"],
+    ["Configured role models", JSON.stringify(models.role_models || {})],
+    ["Models that actually served each role", JSON.stringify(models.effective_models || {})],
+    ["Models tried per role (in order)", JSON.stringify(models.models_used_by_role || {})],
+    ["Provider fallbacks (quota/503 guardrail)", models.fallbacks_used ?? 0],
+    ["Bounded retries (backoff / Retry-After)", models.retry_events ?? 0],
+    ["Full suite", fs.summary ? JSON.stringify(fs.summary) + " exit=" + fs.exit_code + " (" + fs.duration_s + "s)" : "—"],
+    ["Test isolation used", (fs.isolation || {}).backend || "see limitations above"],
+  ]));
+  const ul = el("ul");
+  for(const item of (res.limitations || [])) ul.append(el("li", "", item));
+  mcard.append(ul);
+  box.append(mcard);
+}
+
+function renderLastSuccess(info){
+  const box = $("last-success"); if(!box) return;
+  box.innerHTML = "";
+  const ls = info && info.last_success;
+  if(!ls || !ls.result) return;
+  const res = ls.result;
+  res.finished_at = res.finished_at || ls.finished_at || null;
+  res.started_at = res.started_at || ls.started_at || null;
+  const models = res.models || {};
+  const used = models.models_used_by_role || models.effective_models || {};
+  const stepList = [];
+  for(const [role, names] of Object.entries(used || {})){
+    const text = Array.isArray(names) ? names.join(" -> ") : String(names);
+    stepList.push(role + ": " + (text || "—"));
+  }
+  const wrap = el("div");
+  const head = el("div", "card");
+  head.append(el("h2", "", "Last successful run — archived history, not a new live run"));
+  head.append(el("p", "note", "This result was recorded earlier and is read from the archive. It is shown for reference when quota is low or live mode is off. It was not executed now, and nothing here is approved or merged."));
+  head.append(kvList([
+    ["Run ID", ls.run_id || "?"],
+    ["Finished at (UTC)", res.finished_at || ls.finished_at || "unknown"],
+    ["Started at (UTC)", res.started_at || ls.started_at || "unknown"],
+    ["Final status", (res.state || "?") + (res.approved === false ? " (not approved)" : "")],
+    ["Gate decision", ((res.gate || {}).decision) || "—"],
+    ["Real model run", res.stub ? "NO — deterministic stub" : "yes"],
+    ["Models used per role", stepList.join("; ") || "—"],
+    ["Model calls", res.model_calls ?? "—"],
+    ["Archive source", ls.source === "archive" ? "saved archive on disk" : "this server process (saved run)"],
+  ]));
+  wrap.append(head);
+  const detail = el("div");
+  renderResult({
+    run_id: ls.run_id, status: "completed", error: null,
+    elapsed_s: ls.elapsed_s ?? null, result: res,
+  }, detail, {historical: true});
+  wrap.append(detail);
+  box.append(wrap);
+}
+
+async function refreshLastSuccess(){
+  try{
+    const resp = await fetch(LIVE_API, {headers: {"Accept": "application/json"}});
+    if(resp.ok){ renderLastSuccess(await resp.json()); }
+  }catch(err){ /* keep any existing cached view */ }
+}
+
+async function poll(){
+  if(!currentRun) return;
+  try{
+    const resp = await fetch(LIVE_API + "/run/" + encodeURIComponent(currentRun), {headers: {"Accept": "application/json"}});
+    if(!resp.ok){ throw new Error("status " + resp.status); }
+    const run = await resp.json();
+    renderProgress(run);
+    if(run.status === "completed" || run.status === "failed"){
+      renderResult(run);
+      if(run.status === "completed"){ refreshLastSuccess(); }
+      $("run-btn").disabled = false;
+      $("run-hint").textContent = "Finished run " + run.run_id + ".";
+      currentRun = null;
+      return;
+    }
+    pollTimer = setTimeout(poll, 2000);
+  }catch(err){
+    $("run-hint").textContent = "Polling error: " + err.message + ". Retrying…";
+    pollTimer = setTimeout(poll, 3000);
+  }
+}
+
+$("run-btn").addEventListener("click", async () => {
+  $("run-btn").disabled = true;
+  $("run-hint").textContent = "Requesting a live run…";
+  $("result").innerHTML = "";
+  try{
+    const resp = await fetch(LIVE_API + "/run", {method: "POST", headers: {"Content-Type": "application/json", "Accept": "application/json"}, body: "{}"});
+    const data = await resp.json().catch(() => ({}));
+    if(!resp.ok){ throw new Error(data.detail || ("status " + resp.status)); }
+    currentRun = data.run_id;
+    $("run-hint").textContent = "Run started: " + currentRun + ". Real model calls are running now.";
+    poll();
+  }catch(err){
+    const alert = el("div", "alert bad");
+    alert.textContent = "Could not start a live run: " + err.message;
+    $("progress").innerHTML = ""; $("progress").append(alert);
+    $("run-btn").disabled = false;
+  }
+});
+
+(async function init(){
+  try{
+    const resp = await fetch(LIVE_API, {headers: {"Accept": "application/json"}});
+    const info = await resp.json();
+    renderConfig(info);
+    renderLastSuccess(info);
+  }catch(err){
+    $("status").className = "alert bad";
+    $("status").textContent = "Could not load live configuration: " + err.message;
+  }
+})();
+</script>
+</body>
+</html>

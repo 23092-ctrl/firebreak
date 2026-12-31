@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Firebreak — Role-separated agentic repair</title>
+<style>
+:root{--ash:#E8ECEF;--paper:#F6F8F9;--white:#fff;--ink:#1B2430;--ink2:#465466;--rule:#C4CDD5;--ok:#246A43;--okbg:#EAF4EE;--wait:#946012;--waitbg:#FBF4E6;--bad:#B72A25;--badbg:#FBECEB;--link:#234FA8;--mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--ash);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+a{color:var(--link)}.wrap{width:min(1200px,calc(100% - 2rem));margin:0 auto}
+.top{background:var(--paper);border-bottom:1.5px solid var(--ink)}.top-in{display:flex;gap:1rem;align-items:center;min-height:62px;flex-wrap:wrap}
+.brand{font-weight:800;text-transform:uppercase;text-decoration:none;color:var(--ink)}.badge{font-size:.68rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--ok);border:1.5px solid currentColor;border-radius:2rem;padding:.3rem .6rem}
+nav{margin-left:auto;display:flex;gap:.9rem;flex-wrap:wrap;font-size:.86rem;font-weight:600}nav a{color:var(--ink);text-decoration:none}
+.deck{background:var(--ink);color:var(--paper);padding:1.4rem 0}.deck h1{font-size:clamp(1.6rem,3.5vw,2.5rem);margin:0;text-transform:uppercase}.deck p{color:#D0D8E0;max-width:78ch;margin:.5rem 0 0}
+.thesis-bar{margin-top:.85rem;padding:.55rem .8rem;border:1px solid #4A5869;border-radius:3px;background:#121820;font-size:.84rem;color:#DCE4EE}
+.thesis-bar b{color:#8ED4A7}
+main{padding:1.5rem 0 3rem}.kpis{display:flex;gap:.6rem;flex-wrap:wrap;margin-bottom:1rem}.kpi{background:var(--white);border:1.5px solid var(--ink);border-radius:4px;padding:.65rem .8rem;min-width:130px}.kpi small{display:block;font-size:.64rem;text-transform:uppercase;letter-spacing:.08em;color:var(--ink2)}.kpi b{font-size:1.45rem;font-family:var(--mono)}
+.card{background:var(--paper);border:1.5px solid var(--ink);border-radius:4px;padding:1rem 1.15rem;margin-bottom:1rem;min-width:0}.card h2{margin:0 0 .55rem;font-size:1.22rem;text-transform:uppercase}
+.card h3{margin:.5rem 0 .35rem;font-size:.95rem;text-transform:uppercase;color:var(--ink2)}
+table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:.78rem}th,td{border-bottom:1px solid var(--rule);padding:.5rem .55rem;text-align:left;vertical-align:top;overflow-wrap:anywhere}th{background:var(--ash);font-size:.66rem;text-transform:uppercase;letter-spacing:.07em;color:var(--ink2)}td.mono,span.mono{font-family:var(--mono);font-size:.70rem;word-break:break-all}.scroll{overflow-x:auto;max-width:100%}
+.tag{display:inline-block;font:700 .64rem/1 var(--mono);border:1px solid currentColor;border-radius:2px;padding:.22rem .4rem;text-transform:uppercase;max-width:100%;overflow-wrap:anywhere}.ok{color:var(--ok);background:var(--okbg)}.wait{color:var(--wait);background:var(--waitbg)}.bad{color:var(--bad);background:var(--badbg)}
+.case-btn{font:700 .68rem/1.3 var(--mono);border:1.5px solid var(--link);background:var(--white);color:var(--link);border-radius:2px;padding:.32rem .45rem;cursor:pointer;text-align:left;max-width:100%;overflow-wrap:anywhere}.case-btn:hover{background:#E6ECF8}.case-btn[aria-pressed="true"]{background:var(--link);color:var(--white)}.case-btn:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+pre{background:#121820;color:#DCE4EE;padding:.8rem 1rem;border-radius:4px;overflow-x:auto;font:12px/1.5 var(--mono);white-space:pre-wrap;word-break:break-word;max-width:100%}.note{font-size:.85rem;color:var(--ink2);overflow-wrap:anywhere}ul{font-size:.86rem}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}.grid>*{min-width:0}@media(max-width:800px){.grid{grid-template-columns:1fr}}
+.kv-list{display:grid;gap:.32rem;margin-bottom:.6rem;min-width:0}
+.kv-row{display:flex;justify-content:space-between;gap:.8rem;padding:.3rem 0;border-bottom:1px solid var(--rule);font-size:.82rem;align-items:baseline;min-width:0}
+.kv-row span{color:var(--ink2);flex:0 1 auto}.kv-row b{font-family:var(--mono);font-size:.73rem;text-align:right;word-break:break-all;min-width:0}
+@media(max-width:620px){.kv-row{flex-direction:column;align-items:flex-start;gap:.15rem}.kv-row b{text-align:left}}
+.defect-box{background:var(--white);border:1px solid var(--rule);border-left:4px solid var(--bad);border-radius:3px;padding:.65rem .8rem;margin-bottom:.7rem;font-size:.87rem;overflow-wrap:anywhere}
+.handoff-box{background:var(--white);border:1px solid var(--rule);border-radius:3px;padding:.75rem .85rem;font-size:.85rem;margin-bottom:.5rem;min-width:0;overflow-wrap:anywhere}
+.diff-box{background:#121820;color:#DCE4EE;border-radius:4px;overflow-x:auto;font:12px/1.55 var(--mono);border:1.5px solid var(--ink);padding:.6rem 0;max-width:100%}
+.dl{display:block;padding:.04rem .9rem;white-space:pre-wrap;word-break:break-word}
+.dl.add{background:#163826;color:#9CE6B8}.dl.del{background:#3F1A1A;color:#F7A9A6}.dl.hunk{background:#1F2E44;color:#9DC0F9}.dl.meta{color:#8C9AAB}
+.approval-box{border:1.5px solid var(--wait);background:var(--waitbg);border-radius:4px;padding:.85rem 1rem;margin-bottom:1rem}
+details{margin-top:.45rem}summary{cursor:pointer;font-size:.8rem;font-weight:700;color:var(--link)}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap top-in">
+  <a class="brand" href="../index.html">Firebreak</a><span class="badge">Read-only evidence</span>
+  <nav aria-label="Primary">
+    <a href="../index.html">Overview</a><a href="../playground/index.html" style="color:var(--bad)">Try to break it</a><a href="../traces/index.html">Agent traces</a><a href="../mission15/index.html">Mission 15 multi-repo</a><a href="../agentic/index.html">Agentic repair</a><a href="../live/index.html">Live run</a><a href="../ai-repair/index.html">AI repair</a><a href="../workflow/index.html">7-screen workflow</a>
+  </nav>
+</div></header>
+<section class="deck"><div class="wrap">
+  <h1>Agentic repair — three roles, one bounded workflow</h1>
+  <p>AI proposes the repair. Agent roles challenge it. Firebreak verifies it. Humans retain control. Diagnosis, repair, and adversarial review ran as three separate model invocations with typed JSON handoffs and read-only snapshots. The orchestrator applied only allowlisted edits, validated them in Docker, and stopped at the deterministic Patch Gate.</p>
+  <div class="thesis-bar"><b>PRESERVED EVIDENCE DISCLOSURE:</b> This read-only portal displays stored, SHA-256 verified artifacts from prior runs — four targets with <code>opencode/big-pickle</code> for all roles, and two targets with three distinct models per role (<code>google/gemini-3.1-flash-lite</code> diagnosis, <code>github-copilot/auto</code> repair, <code>opencode/big-pickle</code> review) — and recomputes digests live from disk. It executes no live model calls, runs no candidate code, and grants no approvals.</div>
+</div></section>
+<main><div class="wrap">
+  <div id="error" class="card" hidden></div>
+  <div class="kpis" id="kpis"></div>
+
+  <section class="card">
+    <h2>Six-target verified OSS suite</h2>
+    <div id="suite-totals" class="note"></div>
+    <p class="note">Select any of the six pinned OSS defects below to inspect its original defect, pinned revision, per-role models, diagnosis, exact patch diff, adversarial review, G1–G8 checks, test proof, execution trace, hash verification, and final human-approval state.</p>
+    <div class="scroll"><table><thead><tr>
+      <th style="width:15%">Target</th><th style="width:11%">Repository</th><th style="width:20%">Role models (D / R / V)</th><th style="width:6%">Calls</th><th style="width:8%">Targeted</th><th style="width:8%">Full suite</th><th style="width:11%">Gate</th><th style="width:7%">Approved</th><th style="width:7%">Source changed</th><th style="width:7%">Verified</th>
+    </tr></thead><tbody id="suite"></tbody></table></div>
+    <p class="note" id="selected-label"></p>
+    <p class="note">Full-suite verification uses a 128-PID cap to accommodate upstream thread tests; targeted tests use 64. The earlier 64-PID attempt is preserved separately and is not counted in the verified suite.</p>
+  </section>
+
+  <div class="approval-box" id="approval-boundary"></div>
+
+  <div class="grid">
+    <section class="card">
+      <h2>Original defect &amp; pinned source revision</h2>
+      <div id="target"></div>
+    </section>
+    <section class="card">
+      <h2>Deterministic G1–G8 gate checks</h2>
+      <div class="scroll"><table><thead><tr><th style="width:26%">Check</th><th style="width:14%">Status</th><th>Detail</th></tr></thead><tbody id="checks"></tbody></table></div>
+    </section>
+  </div>
+
+  <section class="card">
+    <h2>Typed role handoffs — diagnosis &amp; adversarial review</h2>
+    <div class="grid">
+      <div>
+        <h3>01 · Diagnosis handoff</h3>
+        <div id="diagnosis-summary" class="handoff-box"></div>
+        <details><summary>Raw diagnosis handoff JSON</summary><pre id="diagnosis"></pre></details>
+      </div>
+      <div>
+        <h3>03 · Adversarial review handoff</h3>
+        <div id="review-summary" class="handoff-box"></div>
+        <details><summary>Raw review handoff JSON</summary><pre id="review"></pre></details>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>02 · Actual generated patch &amp; exact diff</h2>
+    <div id="patch-meta" class="note" style="margin-bottom:.5rem"></div>
+    <div id="patch-diff" class="diff-box"></div>
+    <details><summary>Plain unified diff text</summary><pre id="patch"></pre></details>
+  </section>
+
+  <div class="grid">
+    <section class="card">
+      <h2>Test evidence (Docker isolated)</h2>
+      <div id="tests"></div>
+    </section>
+    <section class="card">
+      <h2>Hash verification &amp; artifact integrity</h2>
+      <div id="hash-verify"></div>
+    </section>
+  </div>
+
+  <section class="card">
+    <h2>Execution trace — role-separated invocations</h2>
+    <p class="note">Recorded OpenCode role invocations (stored artifacts, not live execution). Each role ran against a read-only workspace snapshot verified unchanged by pre/post tree SHA-256. Extra calls appear only when a typed schema check or edit-application check rejected a reply and the workflow retried.</p>
+    <div class="scroll"><table><thead><tr>
+      <th style="width:11%">Role</th><th style="width:22%">Call artifact</th><th style="width:14%">Model</th><th style="width:9%">Elapsed</th><th style="width:7%">Exit</th><th style="width:10%">Read-only unchanged</th><th style="width:10%">Tokens in/out</th><th style="width:17%">Response SHA-256</th>
+    </tr></thead><tbody id="calls"></tbody></table></div>
+    <h3>Runner trace events</h3>
+    <div class="scroll"><table><thead><tr>
+      <th style="width:20%">Timestamp</th><th style="width:18%">Event</th><th style="width:12%">Role</th><th style="width:14%">Outcome / detail</th><th>Digest / SHA-256</th>
+    </tr></thead><tbody id="runner-trace"></tbody></table></div>
+    <p class="note">See also <a href="../traces/index.html">Agent traces</a> for the 27 hash-chained benchmark, Council, and routed SQLite traces.</p>
+  </section>
+
+  <section class="card">
+    <h2>Backend claim verifier</h2>
+    <p class="note">The backend re-hashes the workflow state, trace, handoffs, patch bytes, test results, gate result, and role responses before reporting these claims.</p>
+    <div id="claim"></div>
+    <p class="note"><a href="../api/verify/agentic_repair.json">/api/verify?claim=agentic_repair</a> · <a href="../api/verify/agentic_suite.json">/api/verify?claim=agentic_suite</a> · <a href="../api/verify/agentic_self_approval.json">/api/verify?claim=agentic_self_approval</a></p>
+  </section>
+
+  <section class="card">
+    <h2>Disclosed limits</h2>
+    <ul id="limits"></ul>
+    <p class="note" id="prior"></p>
+    <p class="note"><a href="../api/agentic-repair.json">/api/agentic-repair</a> · <a href="../api/mission15.json">/api/mission15</a> · <a href="../mission15/index.html">Mission 15</a> · <a href="../traces/index.html">Agent traces</a> · <a href="../index.html">Overview</a></p>
+  </section>
+</div></main>
+<script>
+const $ = id => document.getElementById(id);
+function el(tag, cls, text){const e=document.createElement(tag); if(cls)e.className=cls; if(text!==undefined)e.textContent=String(text??""); return e;}
+function tagTd(text, cls){const td=el("td"); td.append(el("span","tag "+cls,text)); return td;}
+function kv(k,v,cls){const d=el("div","kv-row"); d.append(el("span","",k),el("b",cls||"",v)); return d;}
+function renderDiff(diffText){
+  const box=$("patch-diff"); box.innerHTML="";
+  if(!diffText){box.append(el("span","dl meta","(no diff recorded)")); return;}
+  for(const line of diffText.split("\n")){
+    let cls="dl";
+    if(line.startsWith("+++")||line.startsWith("---")||line.startsWith("diff ")||line.startsWith("index ")) cls+=" meta";
+    else if(line.startsWith("@@")) cls+=" hunk";
+    else if(line.startsWith("+")) cls+=" add";
+    else if(line.startsWith("-")) cls+=" del";
+    box.append(el("span",cls,line||" "));
+  }
+}
+function renderCase(item, updateUrl){
+  if(!item) return;
+  if(updateUrl){
+    const url=new URL(window.location.href);
+    url.searchParams.set("target",item.id||"");
+    window.history.replaceState(null,"",url);
+  }
+  for(const btn of document.querySelectorAll(".case-btn")) btn.setAttribute("aria-pressed", String(btn.dataset.caseId===item.id));
+  const target=item.target||{}, baseline=item.baseline||{}, targeted=item.targeted||{}, full=item.full_suite||{}, gateChecks=item.gate_checks||[];
+  const bs=baseline.summary||{}, ts=targeted.summary||{}, fs=full.summary||{};
+  const diag=item.diagnosis||{}, rev=item.review||{}, hc=item.hash_chain||{};
+  $("selected-label").textContent=`Viewing selected target: ${item.id||"?"} · ${item.repository||target.repo_name||""} · backend verified=${item.verified}`;
+  $("kpis").innerHTML="";
+  const kpis=[["Model calls",item.model_calls],["Baseline failed",bs.failed],["Targeted",`${ts.passed??0}/${ts.total??0}`],["Full suite",`${fs.passed??0}/${fs.total??0}`],["Gate",item.gate_decision||"?"],["Approved",item.approved],["Source changed",item.source_repo_changed]];
+  for(const [k,v] of kpis){const box=el("div","kpi"); box.append(el("small","",k),el("b","",v)); $("kpis").append(box);}
+
+  const ab=$("approval-boundary"); ab.innerHTML="";
+  const abHead=el("div",""); abHead.style.cssText="display:flex;justify-content:space-between;gap:.6rem;flex-wrap:wrap;align-items:center";
+  abHead.append(el("strong","","Final human-approval state: "+(item.state||item.gate_decision||"?")), el("span","tag wait",`gate ${item.gate_decision||"?"} · approved=${item.approved} · source_repo_changed=${item.source_repo_changed}`));
+  ab.append(abHead, el("p","note","G7_approval remains PENDING. No agent can approve or merge its own patch, and the source repository remains completely unmodified."));
+
+  const tBox=$("target"); tBox.innerHTML="";
+  const dBox=el("div","defect-box"); dBox.append(el("strong","","Original defect: "), el("span","",target.bug_description||"—"));
+  const kvList=el("div","kv-list");
+  kvList.append(
+    kv("Target ID", item.id||"?"),
+    kv("Repository & license", `${target.repo_name||item.repository||"?"} (${target.license||item.license||"?"})`),
+    kv("Parent commit", target.parent_commit||item.parent_commit||"—"),
+    kv("Oracle test commit", target.oracle_commit||item.oracle_commit||"—"),
+    kv("Upstream fix (oracle only)", target.fix_commit||item.fix_commit||"—"),
+    kv("Allowed production file(s)", (target.allowed_files||item.allowed_files||[]).join(", ")||"—"),
+    kv("Diagnosis model", (item.role_models||{}).diagnosis||item.model||"?"),
+    kv("Repair model", (item.role_models||{}).repair||item.model||"?"),
+    kv("Review model", (item.role_models||{}).review||item.model||"?"),
+    kv("Distinct models", `${(item.distinct_models||[item.model]).filter(Boolean).join(", ")||"?"} · accepted round ${item.accepted_round??1} · ${item.model_calls??"?"} call(s) · ${item.runtime_s??"?"}s`),
+  );
+  const rawDetails=el("details",""); rawDetails.append(el("summary","","Raw target provenance JSON"), el("pre","",JSON.stringify({target,model:item.model,role_models:item.role_models,distinct_models:item.distinct_models,status:item.status,state:item.state,runtime_s:item.runtime_s},null,2)));
+  tBox.append(dBox, kvList, rawDetails);
+
+  $("checks").innerHTML="";
+  for(const chk of gateChecks){
+    const tr=el("tr"); tr.append(el("td","mono",chk.id)); const cls=chk.status==="PASS"?"ok":(chk.status==="PENDING"?"wait":"bad"); tr.append(tagTd(chk.status,cls)); tr.append(el("td","",chk.detail)); $("checks").append(tr);
+  }
+
+  const ds=$("diagnosis-summary"); ds.innerHTML="";
+  ds.append(
+    kv("Outcome", diag.outcome||"—", diag.outcome==="ROOT_CAUSE_IDENTIFIED"?"ok":"bad"),
+    kv("Confidence", diag.confidence||"—"),
+    kv("Suspect files", (diag.suspect_files||[]).join(", ")||"—"),
+    el("p","",diag.root_cause||"—"),
+  );
+  const evUl=el("ul",""); for(const ev of (diag.evidence||[])) evUl.append(el("li","",ev));
+  if(evUl.children.length) ds.append(evUl);
+  $("diagnosis").textContent=JSON.stringify(diag,null,2);
+
+  const rs=$("review-summary"); rs.innerHTML="";
+  const findings=rev.findings||[];
+  rs.append(
+    kv("Decision", rev.decision||"—", rev.decision==="ACCEPT"?"ok":"bad"),
+    kv("High-severity findings", String(item.high_severity_findings??findings.filter(f=>f.severity==="high").length), "ok"),
+    kv("Total findings", String(findings.length)),
+    el("p","",rev.summary||"—"),
+  );
+  if(findings.length){
+    const fUl=el("ul","");
+    for(const f of findings) fUl.append(el("li","",`[${f.severity}/${f.code}] ${f.detail}`));
+    rs.append(fUl);
+  }
+  $("review").textContent=JSON.stringify(rev,null,2);
+
+  $("patch-meta").textContent=`changed: ${(item.changed_files||target.allowed_files||[]).join(", ")} · sha256: ${item.patch_sha256||"—"} · rationale: ${item.repair_rationale||"—"}`;
+  renderDiff(item.patch_text||"");
+  $("patch").textContent=item.patch_text||"";
+
+  const testsBox=$("tests"); testsBox.innerHTML="";
+  const testList=el("div","kv-list");
+  testList.append(
+    kv("Baseline at parent/oracle", `${bs.passed??0}/${bs.total??0} passed, ${bs.failed??0} failed (exit ${baseline.exit_code})`, "bad"),
+    kv("Expected failing node", (baseline.failing_tests||[]).join(", ")||"—"),
+    kv("Targeted allowlisted tests", `${ts.passed??0}/${ts.total??0} passed, ${ts.failed??0} failed (exit ${targeted.exit_code})`, "ok"),
+    kv("Full upstream suite", `${fs.passed??0}/${fs.total??0} passed, ${fs.failed??0} failed, ${fs.skipped??0} skipped (exit ${full.exit_code})`, "ok"),
+    kv("Docker sandbox isolation", full.isolation?`${full.isolation.image} · network=${full.isolation.network} · ro=${full.isolation.root_filesystem} · user=${full.isolation.user} · pids=${full.isolation.pids_limit}`:"docker sandbox"),
+  );
+  const testRaw=el("details",""); testRaw.append(el("summary","","Raw test result JSON"), el("pre","",JSON.stringify({baseline,targeted,full_suite:full},null,2)));
+  testsBox.append(testList, testRaw);
+
+  const hvBox=$("hash-verify"); hvBox.innerHTML="";
+  const hvList=el("div","kv-list");
+  hvList.append(
+    kv("Patch SHA-256", item.patch_sha256||"—", "ok"),
+    kv("Gate hash chain", `${hc.ok===true?"VERIFIED":"FAILED"} · ${hc.events??"?"} events`, hc.ok===true?"ok":"bad"),
+    kv("Chain head", hc.head||"—"),
+    kv("Read-only workspaces unchanged", String(item.read_only_workspaces_unchanged), item.read_only_workspaces_unchanged?"ok":"bad"),
+  );
+  for(const [k,v] of Object.entries(item.checks||{})){
+    hvList.append(kv(k, String(v), v===true?"ok":"bad"));
+  }
+  hvBox.append(hvList);
+
+  $("calls").innerHTML="";
+  for(const call of (item.calls||[])){
+    const tr=el("tr"); tr.append(el("td","",call.role)); tr.append(el("td","mono",call.artifact)); tr.append(el("td","",call.model)); tr.append(el("td","",`${call.elapsed_s??"?"}s`));
+    const okExit=call.exit_code===0&&!call.timed_out; tr.append(tagTd(call.exit_code===0?"0":String(call.exit_code),okExit?"ok":"bad"));
+    const ro=call.workspace_readonly===true&&call.workspace_unchanged===true; tr.append(tagTd(ro?"yes":"no",ro?"ok":"bad"));
+    const u=call.usage||{}; tr.append(el("td","",`${u.input_tokens||0}/${u.output_tokens||0}`)); tr.append(el("td","mono",(call.response_sha256||"").slice(0,24))); $("calls").append(tr);
+  }
+
+  $("runner-trace").innerHTML="";
+  const rtRows=item.runner_trace||[];
+  for(const ev of rtRows){
+    const tr=el("tr");
+    tr.append(el("td","mono",ev.ts||"—"), el("td","mono",ev.event||"—"), el("td","",ev.role||"—"));
+    const detail=ev.call_id||(ev.decision?`${ev.decision} (blocking=${ev.blocking})`:(ev.schema_attempt?`attempt ${ev.schema_attempt}`:"—"));
+    const digest=ev.response_sha256||ev.handoff_sha256||"—";
+    tr.append(el("td","",detail), el("td","mono",digest));
+    $("runner-trace").append(tr);
+  }
+}
+async function main(){
+  let d;
+  try{const r=await fetch("../api/agentic-repair.json"); if(!r.ok) throw new Error("HTTP "+r.status); d=await r.json();}
+  catch(e){const box=$("error"); box.hidden=false; box.textContent="Could not load agentic repair evidence: "+e.message; return;}
+  const o=d.outcome||{}, r=d.repair||{}, g=d.gate||{}, f=d.full_suite||{}, c=d.claim||{};
+  const tagCls = c.supported ? "ok" : "bad";
+  $("claim").append(el("span","tag "+tagCls,c.outcome||"?")," ",el("strong","",c.label||""),el("p","note",c.assertion||""));
+  $("claim").append(el("pre","",JSON.stringify(c.measured||{},null,2)));
+  const t=d.target||{}, roles=(d.workflow||{}).roles||[];
+  const suite=d.suite||{}, totals=suite.totals||{}, sc=suite.claim||{};
+  $("suite-totals").textContent = `claim: ${sc.outcome||"?"} · verified ${totals.verified_targets??0}/${totals.targets??0} targets across ${totals.independent_repos??0} repositories · ${totals.model_calls??0} read-only role calls · ${totals.awaiting_approval??0} awaiting approval · ${totals.approved??0} approved · ${totals.source_repos_changed??0} source repositories changed`;
+  const cases=suite.cases||[];
+  for(const item of cases){
+    const tr=el("tr");
+    const btn=el("button","case-btn",item.id||""); btn.type="button"; btn.dataset.caseId=item.id||""; btn.setAttribute("aria-pressed","false"); btn.setAttribute("aria-label","Inspect repair for "+(item.id||"")); btn.addEventListener("click",()=>renderCase(item,true));
+    const td=el("td",""); td.append(btn); tr.append(td,el("td","",item.repository||""));
+    const rm=item.role_models||{};
+    const modelsCell=el("td","mono",`${rm.diagnosis||item.model||"?"} / ${rm.repair||item.model||"?"} / ${rm.review||item.model||"?"}`);
+    tr.append(modelsCell,el("td","",String(item.model_calls??"")));
+    const ts=item.targeted?.summary||{}, fs=item.full_suite?.summary||{};
+    tr.append(el("td","",`${ts.passed??0}/${ts.total??0}`),el("td","",`${fs.passed??0}/${fs.total??0}`));
+    const gd=item.gate_decision||"?"; tr.append(tagTd(gd,gd==="AWAIT_APPROVAL"?"wait":"bad"));
+    tr.append(tagTd(String(item.approved),item.approved===false?"ok":"bad"));
+    tr.append(tagTd(String(item.source_repo_changed),item.source_repo_changed===false?"ok":"bad"));
+    tr.append(tagTd(item.verified?"yes":"no",item.verified?"ok":"bad"));
+    $("suite").append(tr);
+  }
+  const fallback={id:t.id,target:t,repository:t.repo_name,license:t.license,parent_commit:t.parent_commit,fix_commit:t.fix_commit,oracle_commit:t.oracle_commit,allowed_files:t.allowed_files,changed_files:r.changed_files,model:d.model?.used,role_models:d.model?.role_models,distinct_models:d.model?.distinct_models,status:d.outcome?.status,state:d.outcome?.state,runtime_s:d.total_runtime_s,verified:c.supported,checks:c.measured,baseline:d.baseline,targeted:r.targeted,full_suite:f,diagnosis:(roles.find(x=>x.role==="diagnosis")||{}).handoff,review:(roles.find(x=>x.role==="review")||{}).handoff,repair_rationale:r.rationale,patch_text:r.patch_text,patch_sha256:r.patch_sha256,calls:(d.workflow||{}).calls||[],gate_decision:g.decision,gate_checks:g.checks||[],hash_chain:g.hash_chain,approved:d.outcome?.approved,source_repo_changed:d.outcome?.source_repo_changed,model_calls:d.outcome?.model_calls,review_decision:(roles.find(x=>x.role==="review")||{}).handoff?.decision,high_severity_findings:((roles.find(x=>x.role==="review")||{}).handoff?.findings||[]).filter(f=>f.severity==="high").length};
+  const requested = new URLSearchParams(window.location.search).get("target");
+  renderCase(cases.find(x=>x.id===requested)||cases.find(x=>x.id===t.id)||cases[0]||fallback, false);
+  for(const lim of (d.limits||[])) $("limits").append(el("li","",lim));
+  $("prior").textContent=d.prior_attempt_note||"";
+}
+main();
+</script>
+</body>
+</html>

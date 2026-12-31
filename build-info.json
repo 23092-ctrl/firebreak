@@ -1,0 +1,13 @@
+{
+  "mode": "static-read-only-mirror",
+  "source_commit": "29c4d966d523d086a479f8587d7b3fef0981e09f",
+  "generated_at": "2026-12-31T15:43:10.208422+00:00",
+  "recomputation": "API JSON values were recomputed from preserved artifacts at export time; the local/Docker judge recomputes per request.",
+  "counts": {
+    "pages": 10,
+    "api": 13,
+    "verify": 11,
+    "traces": 27,
+    "bundle_files": 7
+  }
+}

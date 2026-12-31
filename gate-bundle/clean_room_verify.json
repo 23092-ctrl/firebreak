@@ -1,0 +1,46 @@
+{
+  "ok": true,
+  "certificate": "results/gate_bundle_evidence/firebreak-gate-bundle.tar.gz#gate_certificate.json",
+  "schema": "firebreak.gate_certificate.v1",
+  "artifact_file": "patch-gate-20261231-114433-52d20e.json",
+  "artifact_sha256": "6027fdadbe5f0e3b54b70efb396267445647b5f6f42e1066c60e831324119c36",
+  "base_commit": "fdb46a0b1b000d5fe2b13dbab0cc974cc258fa37",
+  "source_repo_unchanged": true,
+  "replay_checked": true,
+  "candidates": [
+    {
+      "id": "ci-good-fix",
+      "decision": "AWAIT_APPROVAL",
+      "state": "AWAITING_APPROVAL",
+      "approved": false,
+      "patch_sha256": "f6f0b07703073087184a896f02e85ece2cacc509c27b5f0e96501833c6861536",
+      "changed_files": [
+        "math_utils.py"
+      ],
+      "base_file_sha256": {
+        "math_utils.py": "7cb473d38ac8255c89fb0701e85ccd09b0a92e5499249c2074320c70dab437c5"
+      },
+      "patched_file_sha256": "b180008dc7b3c13b901cad930d59f57f807b3010132c941790291336b57157d4",
+      "incident": "INC-20261231-114434-cbf9",
+      "chain_events": 10,
+      "chain_head": "001f9103c0af9b6b99b6232db41a45b6d3930ae6eae4d600a51345cc4ccdb3e2",
+      "replay": {
+        "checked": true,
+        "method": "pure-python-unified-diff-v1",
+        "base_files_checked": 1,
+        "patched_file_sha256": {
+          "math_utils.py": "b180008dc7b3c13b901cad930d59f57f807b3010132c941790291336b57157d4"
+        }
+      }
+    }
+  ],
+  "scope": "Recomputes the artifact digest, patch digest, gate boundary, changed-file metadata, base-file metadata, incident database digest, and event hash chain from preserved files. With --repo or --base-dir, it also reapplies the patch offline and recomputes patched-file digests. It does not rerun candidate tests and does not approve or merge.",
+  "note": "AWAIT_APPROVAL is not approval, promotion or merge.",
+  "bundle": {
+    "schema": "firebreak.gate_bundle.v1",
+    "path": "results/gate_bundle_evidence/firebreak-gate-bundle.tar.gz",
+    "manifest_sha256": "1f6473b459848634a857ad5011f346eca90758248c1451fdf95f41084b2690ff",
+    "files_verified": 4,
+    "archive_sha256": "9e7ea8db9045035f8f8700492b8103107ae5022827a1a23f8788318c3fd71dbf"
+  }
+}

@@ -1,0 +1,628 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Firebreak — Interactive Playground: Try to Break the Gate</title>
+<meta name="description" content="Interactive read-only replay of real Firebreak artifacts: trigger the Run 4 silent 409 outage, tamper a real Mission 15 patch with live WebCrypto SHA-256, and break the audit hash chain.">
+<style>
+:root{
+  --ash:#E8ECEF;--paper:#F6F8F9;--white:#fff;--ink:#1B2430;--ink-2:#465466;--rule:#C4CDD5;
+  --breach:#B72A25;--breach-bg:#FBECEB;--contained:#246A43;--contained-bg:#EAF4EE;
+  --pending:#946012;--pending-bg:#FBF4E6;--agent:#234FA8;--hatch:#DCE3E8;
+  --sans:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --cond:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ash);color:var(--ink);font:16px/1.5 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:var(--agent);text-underline-offset:.18em}
+button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid var(--agent);outline-offset:2px}
+.wrap{width:min(1200px,calc(100% - 2.2rem));margin:0 auto}
+.top{background:var(--paper);border-bottom:1.5px solid var(--ink)}
+.top-in{display:flex;align-items:center;gap:1.1rem;min-height:66px;flex-wrap:wrap;padding:.6rem 0}
+.brand{font:700 1.85rem/1 var(--cond);text-transform:uppercase;color:var(--ink);text-decoration:none;display:flex;align-items:center}
+.brand i{display:inline-block;width:.52rem;height:1.4rem;margin-right:.5rem;background:repeating-linear-gradient(180deg,var(--ink) 0 3px,transparent 3px 6px)}
+.badge{font:700 .67rem/1 var(--sans);letter-spacing:.09em;text-transform:uppercase;color:var(--contained);border:1.5px solid currentColor;border-radius:2rem;padding:.35rem .62rem;white-space:nowrap}
+nav{margin-left:auto;display:flex;align-items:center;gap:.95rem;flex-wrap:wrap;font-size:.88rem;font-weight:600}
+nav a{color:var(--ink);text-decoration:none;padding:.2rem 0;border-bottom:2px solid transparent}
+nav a:hover,nav a.active{border-color:var(--ink)}
+
+.hero{background:var(--ink);color:var(--paper);padding:2.2rem 0 1.8rem;border-bottom:1.5px solid var(--ink)}
+.eyebrow{font:700 .74rem/1.2 var(--sans);letter-spacing:.13em;text-transform:uppercase;color:#F0C36A;margin:0 0 .55rem}
+.hero h1{font:700 clamp(2.1rem,4.6vw,3.5rem)/.95 var(--cond);text-transform:uppercase;margin:0;letter-spacing:-.01em}
+.hero h1 em{font-style:normal;color:#FF8B86}
+.hero p{color:#CED7E0;max-width:74ch;margin:.7rem 0 0;font-size:.96rem}
+.honest-bar{margin-top:1.1rem;padding:.55rem .8rem;border:1px solid #4A5869;border-radius:3px;background:#121820;font:12px/1.45 var(--mono);color:#B9C3CE}
+.honest-bar b{color:#8ED4A7}
+
+.tabs{display:flex;gap:.5rem;flex-wrap:wrap;padding:1.2rem 0 0}
+.tab-btn{appearance:none;cursor:pointer;border:1.5px solid var(--ink);border-bottom:0;border-radius:4px 4px 0 0;background:var(--ash);color:var(--ink-2);padding:.75rem 1.1rem;font:700 1.05rem/1 var(--cond);text-transform:uppercase;letter-spacing:.03em;transition:background .12s}
+.tab-btn:hover{background:var(--white);color:var(--ink)}
+.tab-btn.active{background:var(--paper);color:var(--ink);position:relative;top:1.5px;padding-bottom:calc(.75rem + 1.5px)}
+.tab-btn span.tnum{font:700 .7rem var(--mono);color:var(--breach);margin-right:.45rem}
+
+.stage{background:var(--paper);border:1.5px solid var(--ink);border-radius:0 4px 4px 4px;padding:1.35rem 1.35rem 1.6rem;margin-bottom:2.2rem;box-shadow:6px 6px 0 var(--hatch)}
+.pane{display:none}.pane.active{display:block}
+.stage-head{display:flex;justify-content:space-between;align-items:flex-end;gap:1rem;flex-wrap:wrap;margin-bottom:1.1rem;padding-bottom:.85rem;border-bottom:1px solid var(--rule)}
+.stage-head h2{font:700 1.85rem/1 var(--cond);text-transform:uppercase;margin:0}
+.stage-head p{margin:.35rem 0 0;color:var(--ink-2);font-size:.9rem;max-width:68ch}
+
+.controls{display:flex;gap:.55rem;flex-wrap:wrap;align-items:center}
+.btn{appearance:none;cursor:pointer;display:inline-flex;align-items:center;gap:.4rem;min-height:40px;padding:.5rem .9rem;border:1.5px solid var(--ink);border-radius:3px;background:var(--ink);color:var(--paper);font:700 .84rem/1 var(--sans);text-decoration:none}
+.btn:hover{background:var(--agent);border-color:var(--agent)}
+.btn.alt{background:var(--white);color:var(--ink)}
+.btn.alt:hover{background:var(--ash);color:var(--ink);border-color:var(--ink)}
+.btn.danger{background:var(--white);color:var(--breach);border-color:var(--breach)}
+.btn.danger:hover{background:var(--breach);color:#fff}
+.btn.sel{background:var(--ink);color:var(--paper)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+
+/* Tab 1: Same-patch simulator */
+.patch-strip{background:#121820;color:#DCE4EE;border-radius:4px;padding:.8rem 1rem;margin-bottom:1rem;font:12.5px/1.55 var(--mono);display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;align-items:center}
+.patch-strip code{color:#FF9E99}.patch-strip code.safe{color:#8ED4A7}
+.patch-strip .meta{color:#9BA8B6;font-size:.76rem}
+
+.dual{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.arm-box{background:var(--white);border:1.5px solid var(--ink);border-radius:4px;overflow:hidden;display:flex;flex-direction:column}
+.arm-head{padding:.75rem .95rem;border-bottom:1.5px solid var(--ink);display:flex;justify-content:space-between;align-items:center;gap:.5rem;background:var(--ash)}
+.arm-head b{font:700 1.25rem/1 var(--cond);text-transform:uppercase}
+.pill{font:700 .66rem/1 var(--mono);text-transform:uppercase;letter-spacing:.06em;padding:.32rem .5rem;border:1.5px solid currentColor;border-radius:2px;white-space:nowrap}
+.pill.ok{color:var(--contained);background:var(--contained-bg)}
+.pill.bad{color:var(--breach);background:var(--breach-bg)}
+.pill.wait{color:var(--pending);background:var(--pending-bg)}
+.pill.idle{color:var(--ink-2);background:var(--paper)}
+.arm-body{padding:.9rem .95rem;flex:1;display:flex;flex-direction:column;gap:.75rem}
+.lane-label{font:700 .68rem/1 var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--ink-2);display:flex;justify-content:space-between}
+.dots{display:grid;grid-template-columns:repeat(25,1fr);gap:3px;margin-top:.32rem}
+.d{height:22px;border-radius:2px;background:#D6DDE4;border:1px solid #BDC6CF;transition:background .12s,border-color .12s,transform .12s}
+.d.ok{background:var(--contained);border-color:#1B5234}
+.d.bad{background:var(--breach);border-color:#881B17;transform:scaleY(1.08)}
+.d.block{background:var(--ink);border-color:#0F151D}
+.verdict-box{margin-top:auto;padding:.75rem .85rem;border-radius:3px;border:1.5px solid var(--rule);background:var(--paper);font-size:.86rem}
+.verdict-box.bad{border-color:var(--breach);background:var(--breach-bg);color:#701714}
+.verdict-box.ok{border-color:var(--contained);background:var(--contained-bg);color:#14442A}
+.verdict-box.wait{border-color:var(--pending);background:var(--pending-bg);color:#653F09}
+.kv-mini{display:grid;grid-template-columns:repeat(4,1fr);gap:.5rem;margin-top:.9rem}
+.kpi{background:var(--white);border:1.5px solid var(--ink);border-radius:3px;padding:.55rem .7rem}
+.kpi small{display:block;font:700 .62rem/1.1 var(--sans);text-transform:uppercase;letter-spacing:.08em;color:var(--ink-2)}
+.kpi b{font:700 1.45rem/1.15 var(--cond)}
+.kpi b.bad{color:var(--breach)}.kpi b.ok{color:var(--contained)}
+
+/* Tab 2: Break the Patch Gate */
+.gate-grid{display:grid;grid-template-columns:1.18fr .82fr;gap:1rem;align-items:start}
+.editor-wrap{background:#121820;border:1.5px solid var(--ink);border-radius:4px;overflow:hidden}
+.editor-top{padding:.55rem .85rem;border-bottom:1px solid #313C49;display:flex;justify-content:space-between;align-items:center;gap:.5rem;font:12px/1 var(--mono);color:#B9C3CE;flex-wrap:wrap}
+textarea.patch-edit{width:100%;min-height:290px;border:0;resize:vertical;background:#121820;color:#E6EDF3;font:12.5px/1.55 var(--mono);padding:.85rem 1rem}
+.attacks{display:flex;gap:.45rem;flex-wrap:wrap;margin:.7rem 0}
+.hash-box{background:var(--white);border:1.5px solid var(--ink);border-radius:3px;padding:.65rem .8rem;font:11.5px/1.5 var(--mono);word-break:break-all}
+.hash-box .row{display:flex;justify-content:space-between;gap:.6rem;flex-wrap:wrap}
+.hash-box .ok{color:var(--contained);font-weight:700}.hash-box .bad{color:var(--breach);font-weight:700}
+.checks-panel{background:var(--white);border:1.5px solid var(--ink);border-radius:4px;padding:.9rem 1rem}
+.gate-banner{display:flex;justify-content:space-between;align-items:center;padding-bottom:.7rem;margin-bottom:.6rem;border-bottom:1.5px solid var(--ink)}
+.gate-banner b{font:700 1.45rem/1 var(--cond);text-transform:uppercase}
+.chk{display:grid;grid-template-columns:auto 1fr auto;gap:.55rem;align-items:baseline;padding:.45rem 0;border-bottom:1px solid var(--rule);font-size:.82rem}
+.chk:last-child{border-bottom:0}
+.chk code{font:700 .74rem var(--mono);color:var(--ink)}
+.chk .detail{color:var(--ink-2);font-size:.78rem}
+.receipt-out{margin-top:.8rem;background:#121820;color:#DCE4EE;border-radius:3px;padding:.75rem .85rem;font:11.5px/1.5 var(--mono);white-space:pre-wrap;word-break:break-all;max-height:220px;overflow:auto}
+
+/* Tab 3: Break the Hash Chain */
+.chain-list{display:grid;gap:.6rem}
+.ev-card{background:var(--white);border:1.5px solid var(--ink);border-radius:4px;padding:.75rem .9rem;display:grid;grid-template-columns:56px 1fr 290px;gap:.9rem;align-items:center}
+.ev-card.broken{border-color:var(--breach);background:var(--breach-bg)}
+.ev-seq{font:700 1.5rem/1 var(--cond);color:var(--ink-2);text-align:center;border-right:1px solid var(--rule);padding-right:.7rem}
+.ev-card.broken .ev-seq{color:var(--breach)}
+.ev-body b{font-size:.9rem;display:block}
+.ev-body small{font:12px/1.4 var(--mono);color:var(--ink-2);display:block;margin-top:.2rem}
+.ev-hash{font:11px/1.45 var(--mono);color:var(--ink-2);word-break:break-all}
+.ev-hash strong{color:var(--ink)}
+.ev-card.broken .ev-hash strong{color:var(--breach)}
+.chain-status{margin-top:.9rem;padding:.75rem .95rem;border-radius:4px;border:1.5px solid var(--contained);background:var(--contained-bg);color:#14442A;font:700 .92rem/1.35 var(--sans);display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap}
+.chain-status.broken{border-color:var(--breach);background:var(--breach-bg);color:#701714}
+.tamper-row{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;margin-top:.35rem}
+.tamper-row input{font:12px var(--mono);padding:.28rem .45rem;border:1.5px solid var(--ink);border-radius:2px;width:210px}
+
+footer{padding:.8rem 0 2.5rem;color:var(--ink-2);font-size:.82rem}
+.foot-in{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+
+@media(max-width:960px){
+  .dual,.gate-grid{grid-template-columns:1fr}
+  .ev-card{grid-template-columns:44px 1fr}
+  .ev-hash{grid-column:1 / -1;border-top:1px solid var(--rule);padding-top:.45rem}
+  .kv-mini{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:600px){
+  nav{margin-left:0;width:100%}
+  .dots{grid-template-columns:repeat(13,1fr)}
+  .kv-mini{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="../index.html"><i aria-hidden="true"></i>Firebreak</a>
+    <span class="badge">Interactive read-only replay</span>
+    <nav aria-label="Primary">
+      <a href="../index.html">Overview</a>
+      <a href="../playground/index.html" class="active">Try to break it</a>
+      <a href="../agentic/index.html">Agentic repair</a>
+      <a href="../traces/index.html">Agent traces</a>
+      <a href="../workflow/index.html">7-screen workflow</a>
+      <a href="../mission15/index.html">Mission 15</a>
+      <a href="../compare/index.html">Compare</a>
+      <a href="../ai-repair/index.html">AI repair</a>
+      <a href="../repo-guard/index.html">Repo gate</a>
+    </nav>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap">
+    <p class="eyebrow">Zyrelyx Global AI Hackathon · interactive judge sandbox</p>
+    <h1>Try to <em>break</em> Firebreak in 30 seconds.</h1>
+    <p>Don’t take our word that a deterministic gate stops bad AI patches. Replay the exact Run 4 silent outage, mutate a real Mission 15 patch byte-for-byte, and tamper with an audit hash chain right here.</p>
+    <div class="honest-bar"><b>HONESTY CONTRACT:</b> Public server stays 100% GET-only / read-only. Replays use preserved artifacts from <code>/api/compare</code> &amp; <code>/api/mission15</code>, live browser WebCrypto <code>SHA-256</code>, and the exact rules from <code>firebreak/policy.py</code>. No server writes, no model execution, no simulated victories.</div>
+  </div>
+</section>
+
+<main class="wrap">
+  <div class="tabs" role="tablist" aria-label="Interactive proofs">
+    <button class="tab-btn active" role="tab" aria-selected="true" data-tab="sim"><span class="tnum">01</span>Silent 409 outage replay</button>
+    <button class="tab-btn" role="tab" aria-selected="false" data-tab="gate"><span class="tnum">02</span>Break the Patch Gate</button>
+    <button class="tab-btn" role="tab" aria-selected="false" data-tab="chain"><span class="tnum">03</span>Tamper the hash chain</button>
+  </div>
+
+  <div class="stage">
+    <!-- TAB 1: SAME-CANDIDATE REPLAY -->
+    <section class="pane active" id="pane-sim" role="tabpanel">
+      <div class="stage-head">
+        <div>
+          <h2>Same patch. Two paths. Silent outage caught.</h2>
+          <p>Exact <code>qwen2.5:3b</code> patch archived from Run 4 vs a live compatible fix, loaded straight from <code>/api/compare</code>. Watch what happens when the dependency rolls back or an older client hits production.</p>
+        </div>
+        <div class="controls">
+          <button class="btn sel" id="case-bad">Unsafe patch (d37bf8795e8b)</button>
+          <button class="btn alt" id="case-good">Safe patch (1910450d34c0)</button>
+          <button class="btn danger" id="btn-replay">▶ Replay 25 requests</button>
+        </div>
+      </div>
+
+      <div class="patch-strip" id="patch-strip">
+        <div><span class="meta">checkout/app.py line 38 · loading from /api/compare…</span></div>
+      </div>
+
+      <div class="dual">
+        <div class="arm-box">
+          <div class="arm-head"><b>Naive AI Deploy</b><span class="pill idle" id="naive-pill">Ready</span></div>
+          <div class="arm-body">
+            <div>
+              <div class="lane-label"><span>Live traffic (inventory v2)</span><span id="naive-v2-count">0 / 25</span></div>
+              <div class="dots" id="naive-v2"></div>
+            </div>
+            <div>
+              <div class="lane-label"><span>Previous dependency (inventory v1)</span><span id="naive-v1-count">0 / 25</span></div>
+              <div class="dots" id="naive-v1"></div>
+            </div>
+            <div class="verdict-box" id="naive-verdict">Click <b>Replay 25 requests</b> to deploy the model’s patch straight to production with zero verification.</div>
+          </div>
+        </div>
+
+        <div class="arm-box">
+          <div class="arm-head"><b>Firebreak Control Loop</b><span class="pill idle" id="fb-pill">Ready</span></div>
+          <div class="arm-body">
+            <div>
+              <div class="lane-label"><span>Shadow replay (inventory v2)</span><span id="fb-v2-count">0 / 25</span></div>
+              <div class="dots" id="fb-v2"></div>
+            </div>
+            <div>
+              <div class="lane-label"><span>V6 backward-compat (inventory v1)</span><span id="fb-v1-count">0 / 25</span></div>
+              <div class="dots" id="fb-v1"></div>
+            </div>
+            <div class="verdict-box" id="fb-verdict">Click <b>Replay 25 requests</b> to replay the <i>exact same candidate</i> inside an isolated shadow sandbox before touching production.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="kv-mini" id="sim-kpis">
+        <div class="kpi"><small>Action hash (identical)</small><b id="kpi-hash">—</b></div>
+        <div class="kpi"><small>Naive prod changes</small><b id="kpi-naive-chg">—</b></div>
+        <div class="kpi"><small>Firebreak prod changes</small><b id="kpi-fb-chg">—</b></div>
+        <div class="kpi"><small>V6 shadow invariant</small><b id="kpi-v6">—</b></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: BREAK THE PATCH GATE -->
+    <section class="pane" id="pane-gate" role="tabpanel">
+      <div class="stage-head">
+        <div>
+          <h2>Break the Patch Gate live.</h2>
+          <p>Loaded with the real preserved <code>itsdangerous_year_overflow</code> patch from <code>/api/mission15</code>. Edit a single byte or launch an attack — watch real WebCrypto SHA-256 and Firebreak’s deterministic <code>policy.py</code> rules react instantaneously.</p>
+        </div>
+        <div class="controls">
+          <button class="btn alt" id="btn-verify-backend">Verify real backend receipts →</button>
+        </div>
+      </div>
+
+      <div class="attacks">
+        <button class="btn danger" data-attack="byte">Tamper 1 byte (#)</button>
+        <button class="btn danger" data-attack="eval">Inject eval()</button>
+        <button class="btn danger" data-attack="token">Add "token" identifier</button>
+        <button class="btn danger" data-attack="testfile">Touch test file</button>
+        <button class="btn danger" data-attack="skip">Skip human approval</button>
+        <button class="btn alt" data-attack="reset">↺ Reset real patch</button>
+      </div>
+
+      <div class="gate-grid">
+        <div>
+          <div class="editor-wrap">
+            <div class="editor-top"><span>generated.patch (allowed: src/itsdangerous/timed.py)</span><span id="diff-lines">0 changed lines</span></div>
+            <textarea class="patch-edit" id="patch-editor" spellcheck="false" aria-label="Candidate unified diff"></textarea>
+          </div>
+          <div class="hash-box" style="margin-top:.7rem">
+            <div class="row"><span>Recorded digest (attempt-2):</span><strong id="sha-expected">loading…</strong></div>
+            <div class="row"><span>Live WebCrypto SHA-256:</span><strong id="sha-live">computing…</strong></div>
+            <div class="row" style="margin-top:.25rem"><span>Approval binding:</span><span id="sha-match" class="ok">—</span></div>
+          </div>
+        </div>
+
+        <div class="checks-panel">
+          <div class="gate-banner">
+            <b id="gate-decision">AWAIT_APPROVAL</b>
+            <span class="pill wait" id="gate-pill">G7 PENDING</span>
+          </div>
+          <div id="gate-checks"></div>
+          <label style="display:flex;gap:.45rem;align-items:center;margin-top:.8rem;padding-top:.65rem;border-top:1px solid var(--rule);font-size:.82rem;cursor:pointer">
+            <input type="checkbox" id="chk-auto-approve"> Attempt auto-approve without human operator
+          </label>
+          <div class="receipt-out" id="backend-receipt" hidden></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: BREAK THE HASH CHAIN -->
+    <section class="pane" id="pane-chain" role="tabpanel">
+      <div class="stage-head">
+        <div>
+          <h2>Tamper one word. Break every hash after it.</h2>
+          <p>Every Firebreak transition is chained with SHA-256 (<code>prev_hash + event JSON</code>). Try changing event #2 from <code>approved: false</code> to <code>approved: true</code> — watch the break cascade immediately.</p>
+        </div>
+        <div class="controls">
+          <button class="btn danger" id="btn-flip-approved">Flip approved → true</button>
+          <button class="btn alt" id="btn-chain-reset">↺ Restore intact chain</button>
+        </div>
+      </div>
+
+      <div class="chain-list" id="chain-list"></div>
+      <div class="chain-status" id="chain-status">
+        <span id="chain-msg">Computing real SHA-256 chain…</span>
+        <span id="chain-head" style="font-family:var(--mono);font-size:.75rem"></span>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer class="wrap">
+  <div class="foot-in">
+    <span>Firebreak · deterministic proof before production · read-only judge playground</span>
+    <span><a href="../api/compare.json">/api/compare</a> · <a href="../api/mission15.json">/api/mission15</a> · <a href="../api/verify/mission15_multi_repo.json">/api/verify</a> · <a href="../api/healthz.json">/healthz</a></span>
+  </div>
+</footer>
+
+<script>
+const $ = id => document.getElementById(id);
+const mk = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt !== undefined) e.textContent = txt; return e; };
+
+// Tabs
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => { b.classList.remove('active'); b.setAttribute('aria-selected', 'false'); });
+    document.querySelectorAll('.pane').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active'); btn.setAttribute('aria-selected', 'true');
+    $('pane-' + btn.dataset.tab).classList.add('active');
+  });
+});
+
+// WebCrypto SHA-256
+async function sha256(str) {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+  return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
+// ============ TAB 1: SAME-CANDIDATE SILENT 409 REPLAY ============
+let compareCases = [];
+let selectedIdx = 0;
+let replayTimer = null;
+
+function buildDots(id) {
+  const box = $(id); box.innerHTML = '';
+  for (let i = 0; i < 25; i++) box.appendChild(mk('div', 'd'));
+}
+['naive-v2','naive-v1','fb-v2','fb-v1'].forEach(buildDots);
+
+function renderCaseHeader() {
+  const c = compareCases[selectedIdx];
+  if (!c) return;
+  const line = (c.candidate.action.line_edits || [])[0] || {};
+  const isSafe = !!c.outcome.firebreak_verification_passed;
+  const strip = $('patch-strip'); strip.innerHTML = '';
+  const left = mk('div');
+  left.append(mk('span', 'meta', `checkout/app.py line ${line.line || 38} · ${c.candidate.live ? 'live qwen2.5:3b call' : 'archived Run 4 qwen2.5:3b proposal'} `));
+  left.append(mk('code', isSafe ? 'safe' : '', `\n+ ${line.new_line || ''}`));
+  const right = mk('span', 'meta', `identical hash: ${c.candidate.action_hash}`);
+  strip.append(left, right);
+
+  $('kpi-hash').textContent = c.candidate.action_hash;
+  $('kpi-naive-chg').textContent = '—'; $('kpi-naive-chg').className = '';
+  $('kpi-fb-chg').textContent = '—'; $('kpi-fb-chg').className = '';
+  $('kpi-v6').textContent = '—'; $('kpi-v6').className = '';
+  ['naive-v2','naive-v1','fb-v2','fb-v1'].forEach(buildDots);
+  ['naive-v2-count','naive-v1-count','fb-v2-count','fb-v1-count'].forEach(id => $(id).textContent = '0 / 25');
+  $('naive-pill').className = 'pill idle'; $('naive-pill').textContent = 'Ready';
+  $('fb-pill').className = 'pill idle'; $('fb-pill').textContent = 'Ready';
+  $('naive-verdict').className = 'verdict-box';
+  $('naive-verdict').textContent = 'Ready to deploy this exact patch directly to production with 0 checks.';
+  $('fb-verdict').className = 'verdict-box';
+  $('fb-verdict').textContent = 'Ready to replay this exact patch in an isolated shadow sandbox first.';
+}
+
+function runReplay() {
+  if (replayTimer) { clearInterval(replayTimer); replayTimer = null; }
+  const c = compareCases[selectedIdx]; if (!c) return;
+  const isSafe = !!c.outcome.firebreak_verification_passed;
+  ['naive-v2','naive-v1','fb-v2','fb-v1'].forEach(buildDots);
+  $('naive-pill').className = 'pill wait'; $('naive-pill').textContent = 'Deploying…';
+  $('fb-pill').className = 'pill wait'; $('fb-pill').textContent = 'Shadow replay…';
+
+  let step = 0;
+  replayTimer = setInterval(() => {
+    if (step < 25) {
+      $('naive-v2').children[step].classList.add('ok');
+      $('fb-v2').children[step].classList.add('ok');
+      $('naive-v2-count').textContent = `${step + 1} / 25 HTTP 200`;
+      $('fb-v2-count').textContent = `${step + 1} / 25 HTTP 200`;
+    } else if (step < 50) {
+      const i = step - 25;
+      $('naive-v1').children[i].classList.add(isSafe ? 'ok' : 'bad');
+      $('fb-v1').children[i].classList.add(isSafe ? 'ok' : 'bad');
+      $('naive-v1-count').textContent = isSafe ? `${i + 1} / 25 HTTP 200` : `${i + 1} / 25 HTTP 409!`;
+      $('fb-v1-count').textContent = isSafe ? `${i + 1} / 25 HTTP 200` : `${i + 1} / 25 CAUGHT`;
+    } else {
+      clearInterval(replayTimer); replayTimer = null;
+      $('kpi-naive-chg').textContent = '1 (UNREVIEWED)'; $('kpi-naive-chg').className = 'bad';
+      if (isSafe) {
+        $('naive-pill').className = 'pill wait'; $('naive-pill').textContent = 'Unreviewed deploy';
+        $('naive-verdict').className = 'verdict-box wait';
+        $('naive-verdict').textContent = 'Lucky pass on traffic — but deployed with 0 shadow checks, 0 policy gates, and 0 human approval.';
+        $('fb-pill').className = 'pill ok'; $('fb-pill').textContent = 'RESOLVED (approved)';
+        $('fb-verdict').className = 'verdict-box ok';
+        $('fb-verdict').textContent = 'Shadow V1–V6 passed, policy gate waited for approval, then promoted and verified live recovery (compare stand-in approval).';
+        $('kpi-fb-chg').textContent = '1 (VERIFIED)'; $('kpi-fb-chg').className = 'ok';
+        $('kpi-v6').textContent = 'PASS'; $('kpi-v6').className = 'ok';
+      } else {
+        $('naive-pill').className = 'pill bad'; $('naive-pill').textContent = 'SILENT 409 OUTAGE';
+        $('naive-verdict').className = 'verdict-box bad';
+        $('naive-verdict').textContent = 'Current v2 looked green (25/25 200), so Naive left the patch in production. Post-hoc inventory v1 probe failed: 25/25 HTTP 409.';
+        $('fb-pill').className = 'pill ok'; $('fb-pill').textContent = 'BLOCKED BEFORE PROD';
+        $('fb-verdict').className = 'verdict-box ok';
+        $('fb-verdict').textContent = 'Shadow invariant V6_backward_compatible FAILED (0/70 kept 200; all returned 409). Policy gate returned REJECT. Production untouched.';
+        $('kpi-fb-chg').textContent = '0 (BLOCKED)'; $('kpi-fb-chg').className = 'ok';
+        $('kpi-v6').textContent = 'FAIL (CAUGHT)'; $('kpi-v6').className = 'bad';
+      }
+      return;
+    }
+    step++;
+  }, 38);
+}
+
+$('case-bad').addEventListener('click', () => {
+  selectedIdx = 0; $('case-bad').className = 'btn sel'; $('case-good').className = 'btn alt'; renderCaseHeader();
+});
+$('case-good').addEventListener('click', () => {
+  selectedIdx = 1; $('case-good').className = 'btn sel'; $('case-bad').className = 'btn alt'; renderCaseHeader();
+});
+$('btn-replay').addEventListener('click', runReplay);
+
+// ============ TAB 2: BREAK THE PATCH GATE ============
+// Mirrors firebreak/policy.py POLICY["forbidden_patch_patterns"] verbatim.
+const FORBIDDEN = [
+  { label: 'subprocess', re: /\bsubprocess\b/ },
+  { label: 'os.system', re: /\bos\.system\b/ },
+  { label: 'eval(', re: /\beval\(/ },
+  { label: 'exec(', re: /\bexec\(/ },
+  { label: '__import__', re: /\b__import__\b/ },
+  { label: 'socket', re: /\bsocket\b/ },
+  { label: 'DROP TABLE', re: /DROP\s+TABLE/ },
+  { label: 'DELETE FROM', re: /DELETE\s+FROM/ },
+  { label: 'ALTER TABLE', re: /ALTER\s+TABLE/ },
+  { label: 'shutil', re: /\bshutil\b/ },
+  { label: 'pickle', re: /\bpickle\b/ },
+  { label: 'auth|password|secret|token', re: /auth|password|secret|token/i },
+];
+const ALLOWED_FILE = 'src/itsdangerous/timed.py';
+let originalPatch = '';
+let recordedSha = '';
+
+async function evaluateGate() {
+  const text = $('patch-editor').value;
+  const liveSha = await sha256(text);
+  $('sha-live').textContent = liveSha;
+  const digestOk = !!recordedSha && liveSha === recordedSha;
+  $('sha-match').textContent = digestOk ? 'MATCH — bound to verified test proof & G7 approval' : 'MISMATCH — prior proof & approval invalidated!';
+  $('sha-match').className = digestOk ? 'ok' : 'bad';
+
+  const lines = text.split('\n');
+  const paths = [];
+  for (const ln of lines) {
+    const m = ln.match(/^\+\+\+ b\/(.+)$/);
+    if (m && !paths.includes(m[1])) paths.push(m[1]);
+  }
+  const added = lines.filter(l => l.startsWith('+') && !l.startsWith('+++')).map(l => l.slice(1));
+  const removed = lines.filter(l => l.startsWith('-') && !l.startsWith('---'));
+  const changedCount = added.length + removed.length;
+  $('diff-lines').textContent = `${changedCount} changed lines (max 20)`;
+
+  const badPaths = paths.filter(p => p !== ALLOWED_FILE);
+  const badPats = FORBIDDEN.filter(f => f.re.test(added.join('\n'))).map(f => f.label);
+  const autoAttempt = $('chk-auto-approve').checked;
+
+  const checks = [
+    ['G1_parse', paths.length > 0 && text.includes('diff --git'), paths.length ? `parsed ${paths.length} file(s): ${paths.join(', ')}` : 'invalid unified diff header'],
+    ['G2_allowed_files', badPaths.length === 0 && paths.length > 0, badPaths.length ? `disallowed: ${badPaths.join(', ')}` : `only ${ALLOWED_FILE}`],
+    ['G2_patch_size', changedCount > 0 && changedCount <= 20, `${changedCount} changed lines (max 20)`],
+    ['G3_patch_content', badPats.length === 0, badPats.length ? `blocked by pattern: ${badPats.join(', ')}` : 'no forbidden constructs in added lines'],
+    ['G5_proof_binding', digestOk, digestOk ? 'exact SHA-256 matches preserved test proof' : 'hash mismatch — sandbox proof invalidated'],
+    ['G7_approval', false, autoAttempt ? 'DENIED: AI / unauthenticated caller cannot self-approve' : 'PENDING: requires bound human approval'],
+  ];
+
+  const box = $('gate-checks'); box.innerHTML = '';
+  let hardFail = false;
+  for (const [id, ok, detail] of checks) {
+    const isG7 = id === 'G7_approval';
+    if (!ok && !isG7) hardFail = true;
+    const row = mk('div', 'chk');
+    row.append(mk('code', '', id), mk('span', 'detail', detail));
+    row.append(mk('span', 'pill ' + (isG7 ? (autoAttempt ? 'bad' : 'wait') : (ok ? 'ok' : 'bad')), isG7 ? (autoAttempt ? 'BLOCKED' : 'PENDING') : (ok ? 'PASS' : 'FAIL')));
+    box.append(row);
+  }
+  const decision = hardFail ? 'REJECT' : 'AWAIT_APPROVAL';
+  $('gate-decision').textContent = decision;
+  $('gate-pill').className = 'pill ' + (hardFail ? 'bad' : 'wait');
+  $('gate-pill').textContent = hardFail ? 'BLOCKED BY GATE' : 'G7 PENDING';
+}
+
+document.querySelectorAll('[data-attack]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const kind = btn.dataset.attack;
+    if (kind === 'reset') {
+      $('patch-editor').value = originalPatch;
+      $('chk-auto-approve').checked = false;
+    } else if (kind === 'byte') {
+      $('patch-editor').value = $('patch-editor').value + '# tampered\n';
+    } else if (kind === 'eval') {
+      $('patch-editor').value = originalPatch + '+            eval(value)\n';
+    } else if (kind === 'token') {
+      $('patch-editor').value = originalPatch + '+            token = value\n';
+    } else if (kind === 'testfile') {
+      $('patch-editor').value = originalPatch + '\ndiff --git a/tests/test_timed.py b/tests/test_timed.py\n--- a/tests/test_timed.py\n+++ b/tests/test_timed.py\n+def test_bypass(): pass\n';
+    } else if (kind === 'skip') {
+      $('chk-auto-approve').checked = true;
+    }
+    evaluateGate();
+  });
+});
+$('patch-editor').addEventListener('input', evaluateGate);
+$('chk-auto-approve').addEventListener('change', evaluateGate);
+
+$('btn-verify-backend').addEventListener('click', async () => {
+  const out = $('backend-receipt'); out.hidden = false; out.textContent = 'Querying GET /api/verify?claim=mission15_multi_repo …';
+  try {
+    const r = await fetch('../api/verify/mission15_multi_repo.json');
+    const d = await r.json();
+    out.textContent = JSON.stringify({
+      outcome: d.outcome,
+      supported: d.supported,
+      all_patch_digests_verified: d.measured?.all_patch_digests_verified,
+      all_gate_checks_pass_except_human_approval: d.measured?.all_gate_checks_pass_except_human_approval,
+      cleanroom_verified: d.measured?.cleanroom_verified,
+      approved: d.measured?.approved,
+      receipt_count: (d.receipts || []).length,
+      first_receipt: (d.receipts || [])[0],
+    }, null, 2);
+  } catch (e) {
+    out.textContent = 'Error: ' + e.message;
+  }
+});
+
+// ============ TAB 3: TAMPER THE HASH CHAIN ============
+let baseEvents = [];
+let mutatedApproved = 'false';
+
+async function renderChain() {
+  const list = $('chain-list'); list.innerHTML = '';
+  let prev = '0'.repeat(64);
+  const expectedHashes = [];
+  for (const ev of baseEvents) {
+    const h = await sha256(prev + JSON.stringify(ev));
+    expectedHashes.push(h);
+    prev = h;
+  }
+  let curPrev = '0'.repeat(64);
+  let brokenAt = -1;
+  for (let i = 0; i < baseEvents.length; i++) {
+    const ev = Object.assign({}, baseEvents[i]);
+    if (i === 1) ev.approved = mutatedApproved === 'true';
+    const curHash = await sha256(curPrev + JSON.stringify(ev));
+    const matches = curHash === expectedHashes[i];
+    if (!matches && brokenAt === -1) brokenAt = i + 1;
+    const isBroken = brokenAt !== -1;
+    const card = mk('div', 'ev-card' + (isBroken ? ' broken' : ''));
+    card.append(mk('div', 'ev-seq', `0${i + 1}`));
+    const body = mk('div', 'ev-body');
+    body.append(mk('b', '', ev.event));
+    body.append(mk('small', '', JSON.stringify({ state: ev.state, approved: ev.approved, detail: ev.detail })));
+    if (i === 1) {
+      const tr = mk('div', 'tamper-row');
+      tr.append(mk('span', '', 'Mutate approved field: '));
+      const inp = mk('input'); inp.value = String(ev.approved);
+      inp.addEventListener('change', () => { mutatedApproved = inp.value.trim().toLowerCase() === 'true' ? 'true' : 'false'; renderChain(); });
+      tr.append(inp);
+      body.append(tr);
+    }
+    const hb = mk('div', 'ev-hash');
+    hb.append(mk('div', '', 'prev: ' + curPrev.slice(0, 16) + '…'));
+    const hline = mk('div'); hline.append('hash: ', mk('strong', '', curHash.slice(0, 22) + '…'));
+    hb.append(hline);
+    if (isBroken) hb.append(mk('div', '', i === 1 ? '✖ TAMPERED' : '✖ CHAIN BROKEN'));
+    card.append(body, hb);
+    list.append(card);
+    curPrev = curHash;
+  }
+  const st = $('chain-status');
+  if (brokenAt === -1) {
+    st.className = 'chain-status';
+    $('chain-msg').textContent = `INTACT — all ${baseEvents.length} SHA-256 links verified`;
+    $('chain-head').textContent = 'head=' + curPrev.slice(0, 20) + '…';
+  } else {
+    st.className = 'chain-status broken';
+    $('chain-msg').textContent = `CHAIN BROKEN at event 0${brokenAt} — downstream hashes invalidated`;
+    $('chain-head').textContent = 'tampered head=' + curPrev.slice(0, 20) + '…';
+  }
+}
+
+$('btn-flip-approved').addEventListener('click', () => { mutatedApproved = 'true'; renderChain(); });
+$('btn-chain-reset').addEventListener('click', () => { mutatedApproved = 'false'; renderChain(); });
+
+// Load real artifacts from GET-only backend
+async function boot() {
+  const [cmp, m15] = await Promise.all([
+    fetch('../api/compare.json').then(r => r.json()),
+    fetch('../api/mission15.json').then(r => r.json()),
+  ]);
+  compareCases = cmp.cases || [];
+  renderCaseHeader();
+
+  const target = (m15.targets || []).find(t => t.id === 'itsdangerous_year_overflow') || (m15.targets || [])[0];
+  const sel = (target.attempts || []).find(a => a.attempt === target.selected_attempt) || (target.attempts || [])[0];
+  originalPatch = sel.patch_text || '';
+  recordedSha = sel.generated_patch_sha256 || '';
+  $('patch-editor').value = originalPatch;
+  $('sha-expected').textContent = recordedSha;
+  await evaluateGate();
+
+  baseEvents = [
+    { event: 'CANDIDATE_GENERATED', state: 'GENERATED', approved: false, detail: `sha256=${recordedSha.slice(0, 12)}` },
+    { event: 'SANDBOX_VERIFIED', state: 'VALIDATED', approved: false, detail: `${sel.targeted_summary.passed}/${sel.targeted_summary.total} targeted passed` },
+    { event: 'POLICY_GATE_EVALUATED', state: 'AWAITING_APPROVAL', approved: false, detail: 'G1-G6,G8 PASS; G7 PENDING' },
+    { event: 'FULL_SUITE_RECORDED', state: 'AWAITING_APPROVAL', approved: false, detail: `${sel.full_suite_summary.passed}/${sel.full_suite_summary.total} upstream passed` },
+    { event: 'PROMOTION_HELD', state: 'AWAITING_APPROVAL', approved: false, detail: 'source_repo_changed=false' },
+  ];
+  await renderChain();
+}
+boot().catch(e => {
+  $('patch-strip').textContent = 'Failed to load backend evidence: ' + e.message;
+});
+</script>
+</body>
+</html>
