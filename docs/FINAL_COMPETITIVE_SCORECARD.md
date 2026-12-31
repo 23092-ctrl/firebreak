@@ -1,5 +1,7 @@
 # Final Competitive Scorecard
 
+> **Gate Bundle update (2026-12-31):** See [`docs/GATE_BUNDLE_REASSESSMENT.md`](GATE_BUNDLE_REASSESSMENT.md) for the current local-candidate reassessment (~77/100 local; ~80-81 after publish). Public `main` `7244bf6` has green hosted CI; the Gate Bundle candidate is in `runtime/exp_next` and is not yet committed or pushed. The tables below are retained as an audit trail.
+
 **Assessment date:** 2026-12-31
 **Submission deadline:** 2026-12-31 20:45 IST (15:15 UTC)
 **Status:** internal, non-official self-assessment; no judge or organizer has scored this project.

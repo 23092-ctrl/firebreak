@@ -1,8 +1,12 @@
-# Firebreak Gate Certificate
+# Firebreak Gate Certificate and Gate Bundle
 
 A Gate Certificate is a portable proof card for one Firebreak Patch Gate run.
-It lets a reviewer or CI job verify the gate artifact offline without trusting
-the Judge Portal or an AI model.
+A Gate Bundle packages that certificate with the gate artifact, incident
+databases, and a standalone verifier into one `.tar.gz` file.
+
+A reviewer or CI job can verify a bundle offline in a clean environment. It
+does not need to install Firebreak, call a model, or trust the Judge Portal.
+The bundled verifier uses only the Python standard library.
 
 ## What it proves
 
@@ -13,6 +17,7 @@ Verification recomputes and checks:
 - the tested base commit and the source-repository-unchanged flags;
 - each candidate's patch SHA-256 and short patch hash;
 - changed-file lists and changed-file digest metadata;
+- base-file SHA-256 digests for the files changed by the patch;
 - every gate check status, including `G7_approval: PENDING`;
 - that every candidate has `approved: false` and `source_repo_changed: false`;
 - the incident database digest and the full event hash chain from the
@@ -28,18 +33,71 @@ A `PROMOTE` decision is rejected because the gate never approves a patch.
 Any change to the artifact, patch text, or incident database makes
 verification fail.
 
-## Verify offline
+## Gate Bundle format
+
+The action and `build_certificate` workflow write
+`firebreak-gate-bundle.tar.gz` beside the artifact. The bundle contains:
+
+- `gate_certificate.json`;
+- the exact Patch Gate artifact JSON;
+- each candidate's preserved incident SQLite database under `incidents/`;
+- `verify_gate.py`, a standalone copy of the verifier;
+- `bundle_manifest.json`, which binds every member path, byte count, and
+  SHA-256 digest, plus the certificate and artifact digests.
+
+Bundle creation is deterministic for the same input files: fixed member order,
+fixed modes, zero mtimes, and gzip mtime 0. The action exposes `bundle` and
+`bundle_sha256` outputs. The bundle digest detects edits inside the bundle. It
+is **not** a digital signature and does not prove who created the bundle.
+
+## Offline verification and independent replay
+
+With Firebreak installed:
 
 ```bash
-# From the repository root
-PYTHONPATH=. .venv/bin/python scripts/verify_gate.py path/to/gate_certificate.json
+firebreak-verify-gate path/to/firebreak-gate-bundle.tar.gz
+```
 
-# If Firebreak is installed
-firebreak-verify-gate path/to/gate_certificate.json
+With no Firebreak install, extract the bundle and run its verifier with an
+isolated Python process:
+
+```bash
+mkdir -p /tmp/fb-bundle
+tar -xzf firebreak-gate-bundle.tar.gz -C /tmp/fb-bundle
+
+# Verify the preserved evidence and hash chains.
+python3 -I -S /tmp/fb-bundle/verify_gate.py firebreak-gate-bundle.tar.gz
+
+# Also replay the patch against the exact base commit and recompute patched
+# file digests. This uses git show and does not execute candidate code.
+python3 -I -S /tmp/fb-bundle/verify_gate.py firebreak-gate-bundle.tar.gz \
+  --repo /path/to/base-repository
+
+# Or supply unmodified base files without git.
+python3 -I -S /tmp/fb-bundle/verify_gate.py firebreak-gate-bundle.tar.gz \
+  --base-dir /path/to/base-files
 ```
 
 Exit code `0` means every check passed. Exit code `1` prints a JSON object with
-`"ok": false` and the failed check.
+`"ok": false` and the failed check. The JSON result includes `replay_checked`
+and, for each candidate, the replay method and recomputed patched-file digests.
+
+Replay is a pure-Python strict unified-diff application. It checks the base
+files against the certificate's `base_file_sha256`, applies the patch without
+executing code, and recomputes the patched-file digests. A forged artifact that
+changes a patched-file digest and is then re-wrapped in a matching certificate
+and bundle still fails when verified with `--repo` or `--base-dir`.
+
+Example results on the local fixture:
+
+- Standalone verifier with `python3 -I -S`, no Firebreak install, no
+  `PYTHONPATH`, and a clean environment: `ok: true`, `replay_checked: true`.
+- Tampered artifact inside a bundle: `bundle file digest mismatch`.
+- Forged patched-file digest with a rebuilt certificate and bundle: fails with
+  `recomputed patched digest mismatch`.
+- Clean read-only Docker container (`python:3.14-slim`, `--network none`,
+  `--read-only`, non-root UID 65534, `--base-dir` mounted read-only):
+  `ok: true`, `replay_checked: true`.
 
 ## Use in GitHub Actions
 
@@ -52,18 +110,24 @@ Exit code `0` means every check passed. Exit code `1` prints a JSON object with
     out-dir: firebreak-patch-gate
     isolation: docker
 
-- name: Verify the Gate Certificate offline
-  run: firebreak-verify-gate "${{ steps.gate.outputs.certificate }}"
+- name: Verify the Gate Bundle offline
+  run: |
+    firebreak-verify-gate "${{ steps.gate.outputs.bundle }}"
 ```
 
-The action also exposes `certificate` and `certificate_sha256` outputs.
-The CI self-test in this repository runs the verifier on the fixture
-certificate and then confirms that a tampered copy fails.
+The action exposes `certificate`, `certificate_sha256`, `bundle`, and
+`bundle_sha256` outputs. The action summary includes the bundle path. The CI
+self-test in this repository runs the standalone verifier from the bundle with
+`python3 -I -S --repo` and confirms that a tampered bundle copy fails.
 
 ## What it does not prove
 
 - It does not rerun candidate tests. It proves that the preserved test proof,
-  gate checks, patch digests, and event chain are internally consistent.
+  gate checks, patch digests, base-file digests, incident database, and event
+  chain are internally consistent, and that the patch maps the base files to
+  the claimed patched digests. Test re-execution is a separate action.
+- It does not prove who created the bundle. The certificate and bundle use
+  SHA-256 digests, not a digital signature or trusted external timestamp.
 - It does not prove the Docker daemon or host was trusted. Docker isolation is
   the boundary recorded in the artifact, not a kernel-level multi-tenant
   sandbox.
@@ -72,7 +136,6 @@ certificate and then confirms that a tampered copy fails.
   hashes by `firebreak.patch_gate.validate_approval`.
 - It does not call a model or trust a model's claim. Model output is an input
   to the gate, not proof.
-- The certificate digest is not a digital signature. It detects accidental or
-  unauthorized edits to the evidence bundle; it does not prove who created the
-  bundle. Publish the `certificate_sha256` output in CI logs or a signed
-  release record if you need an external trust anchor.
+- Replay requires the exact base commit files through `--repo` or `--base-dir`.
+  Without them, the verifier checks the certificate, artifact, manifest,
+  incident database, and hash chain but reports `replay_checked: false`.

@@ -358,7 +358,7 @@ def patch_candidate_result(repo: Path, base_commit: str, baseline: dict, tests: 
         base_commit=base_commit, patch_hash=None, patched_file_sha256=None,
     )
     patch_info = dict(patch_text="", patch_hash=None, changed_files=[],
-                      changed_file_sha256={}, patched_file_sha256=None)
+                      changed_file_sha256={}, base_file_sha256={}, patched_file_sha256=None)
     try:
         parsed = parse_patch(candidate.patch)
         structural = structural_checks(candidate, parsed, allowed_paths)
@@ -370,6 +370,10 @@ def patch_candidate_result(repo: Path, base_commit: str, baseline: dict, tests: 
                     rg._assert_safe_target(clone, rel, allowed_paths)
                 before_texts = {rel: (clone / rel).read_text() for rel in parsed["paths"]}
                 patch_info = _apply_patch(clone, candidate.patch, parsed, allowed_paths)
+                patch_info["base_file_sha256"] = {
+                    rel: hashlib.sha256(before_texts[rel].encode()).hexdigest()
+                    for rel in parsed["paths"]
+                }
                 after_texts = {rel: (clone / rel).read_text() for rel in parsed["paths"]}
                 relevance = relevance_checks(parsed, before_texts, after_texts)
                 structural.append(relevance)
@@ -419,6 +423,7 @@ def patch_candidate_result(repo: Path, base_commit: str, baseline: dict, tests: 
         patch_text=redact(patch_info["patch_text"]),
         changed_files=patch_info["changed_files"],
         changed_file_sha256=patch_info["changed_file_sha256"],
+        base_file_sha256=patch_info["base_file_sha256"],
         patched_file_sha256=patch_info["patched_file_sha256"],
         structural_checks=structural, diagnosis=diagnosis, test_proof=proof, gate=gate,
         state=final_state, decision=gate["decision"], approval_required=True, approved=False,

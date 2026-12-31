@@ -1,7 +1,7 @@
 # Final Deployment Status
 
 **Date:** 2026-12-31 (UTC)
-**Current public state:** product/public commits through `64c6c1ac9dc2e0fe62aefccf82561ace793ac94b` are pushed to https://github.com/23092-ctrl/firebreak (`main`). Hosted CI and `Publish static judge mirror` were green on that prior four-target / 214-test state (`Firebreak checks` run `52738713799`). The current **six-target agentic suite, live bounded run with quota resilience and archived history, per-role model separation, parametrized-node-ID fix, `action.yml` CI fixture and Gate Certificate, and V3 walkthrough are in the uncommitted working tree** (241 tests). Canonical GitHub Pages is still disabled and no Render/Fly runtime deployment was performed (needs user credentials/authorization). The genuine 216.32 s V3 walkthrough is in the repository (`submission/FIREBREAK_FINAL_WALKTHROUGH_V3.mp4`) and has not been uploaded to YouTube.
+**Current public state:** `main` is `7244bf6b1353cd955aecc6a49a57470b35b4ca34` at https://github.com/23092-ctrl/firebreak. `Publish static judge mirror` succeeded (`gh-pages` `00238ef566a41ceef99c5d984a2dbbd15ebe9aa9`; build-info source commit `7244bf6`). Hosted `Firebreak checks` run `52969897767` passed all four jobs. The **portable Gate Bundle, standalone stdlib verifier with offline replay, clean-room/container evidence, and updated docs are in the local candidate `runtime/exp_next`** (246 tests; not yet committed or pushed).
 
 ## Available deployment artifacts
 
@@ -36,7 +36,7 @@ The final image was built from the current working tree as `firebreak-judge:fina
 
 ## Required deployment steps (user authorization needed)
 
-1. Commit and push the current working tree to `main`. Confirm hosted `Firebreak checks` (including `action-self-test`, certificate verification, and tamper rejection) and `Publish static judge mirror` succeed for the 241-test/six-target state.
+1. Review, then commit and push the local candidate (`runtime/exp_next`, 246 tests) to `main`. Confirm hosted `Firebreak checks` (non-Docker, browser, `action-self-test` with standalone bundle verification/replay, Docker) and `Publish static judge mirror` succeed.
 2. Re-export/confirm `gh-pages` shows six targets, 20 calls, 1,886 full-suite tests, ten pages, `/live`, and the archived `df2c0b485061` run. Optionally enable GitHub Pages from `gh-pages`; verify https://23092-ctrl.github.io/firebreak/ opens, otherwise omit that URL.
 3. On Render (or Fly), deploy the Dockerfile. Set `PORT=7860`, `FIREBREAK_JUDGE_HOST=0.0.0.0`, `FIREBREAK_JUDGE_RATE_LIMIT=120`, and `FIREBREAK_JUDGE_ALLOWED_HOSTS=<assigned hostname>`. For live clicks add `FIREBREAK_LIVE_ENABLED=1` and a server-side `FIREBREAK_LIVE_API_KEY` with reliable quota; optionally set quota/fallback env vars from `docs/LIVE_MODE.md`. The hosted container should keep the default `FIREBREAK_LIVE_TEST_ISOLATION=process` (no Docker socket exposed).
 4. Run `deployment/RENDER_POST_DEPLOYMENT_SMOKE_TEST.sh https://<assigned-hostname>` and confirm **PASS**.

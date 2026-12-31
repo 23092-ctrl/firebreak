@@ -18,7 +18,8 @@ from firebreak import patch_gate as pg
 from firebreak import repo_guard as rg
 
 
-def render_summary(artifact: dict, *, failed: bool, certificate: str | None = None) -> str:
+def render_summary(artifact: dict, *, failed: bool, certificate: str | None = None,
+                   bundle: str | None = None) -> str:
     source = artifact.get("source") or {}
     lines = [
         "## Firebreak Patch Gate",
@@ -29,6 +30,8 @@ def render_summary(artifact: dict, *, failed: bool, certificate: str | None = No
     ]
     if certificate:
         lines.append(f"- Gate certificate: `{certificate}` (verify offline with `python scripts/verify_gate.py <path>`)")
+    if bundle:
+        lines.append(f"- Gate bundle: `{bundle}` (verify offline with the bundled `verify_gate.py`, no Firebreak install required)")
     lines += [
         "",
         "| Candidate | Decision | State | Tests | Changed files |",
@@ -87,6 +90,9 @@ def main(argv=None) -> int:
             certificate_path.write_text(json.dumps(cert, indent=2) + "\n", encoding="utf-8")
             summary["certificate"] = str(certificate_path)
             summary["certificate_sha256"] = cert_mod.sha256_file(certificate_path)
+            bundle = cert_mod.build_bundle(artifact_path, certificate_path)
+            summary["bundle"] = bundle["bundle"]
+            summary["bundle_sha256"] = bundle["bundle_sha256"]
         except Exception as cert_error:
             failed = True
             summary["passed"] = False
@@ -94,7 +100,8 @@ def main(argv=None) -> int:
     except Exception as e:
         summary = dict(passed=False, error=f"{type(e).__name__}: {e}"[:500])
         artifact = None
-    text = (render_summary(artifact, failed=failed, certificate=summary.get("certificate"))
+    text = (render_summary(artifact, failed=failed, certificate=summary.get("certificate"),
+                           bundle=summary.get("bundle"))
             if artifact else f"## Firebreak Patch Gate\n\n**Result: failed** — {summary['error']}\n")
     if artifact and summary.get("certificate_error"):
         text += f"\n**Certificate error:** {summary['certificate_error']}\n"
@@ -108,6 +115,9 @@ def main(argv=None) -> int:
             if summary.get("certificate"):
                 out.write(f"certificate={clean(summary.get('certificate'))}\n")
                 out.write(f"certificate_sha256={clean(summary.get('certificate_sha256'))}\n")
+            if summary.get("bundle"):
+                out.write(f"bundle={clean(summary.get('bundle'))}\n")
+                out.write(f"bundle_sha256={clean(summary.get('bundle_sha256'))}\n")
     if os.environ.get("GITHUB_STEP_SUMMARY"):
         with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as out:
             out.write(text)

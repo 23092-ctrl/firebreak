@@ -19,7 +19,9 @@ human approval boundary — no agent self-approval, no source repository changes
 
 The privileged live console (`firebreak.server`) is local and loopback-oriented. The public surface is the separate Judge Portal (`firebreak.judge`), which is read-only (GET/HEAD only, no model client, no Docker access, no secrets) unless the deployment explicitly sets the live-mode env vars; see [Live bounded run](#live-bounded-run).
 
-Every Patch Gate run can emit a **portable Gate Certificate** (`gate_certificate.json`) beside its artifact. Verify it offline with `python scripts/verify_gate.py <path>` or `firebreak-verify-gate <path>`. It recomputes the artifact digest, patch digests, gate boundary, incident database digest, and event hash chain, and it fails on tamper. It does not rerun tests or approve a patch. See [`docs/GATE_CERTIFICATE.md`](docs/GATE_CERTIFICATE.md).
+Every Patch Gate run can emit a **portable Gate Certificate** (`gate_certificate.json`) and a **Gate Bundle** (`firebreak-gate-bundle.tar.gz`) beside its artifact. The bundle contains the certificate, artifact, incident databases, a manifest, and a standalone standard-library verifier (`verify_gate.py`). Verify it offline with `firebreak-verify-gate <bundle>`, or extract the bundle and run `python3 -I -S verify_gate.py <bundle> --repo <base-repo>`. With `--repo` or `--base-dir`, the verifier also reapplies the patch offline and recomputes patched-file digests. It does not rerun tests, digitally sign the bundle, or approve a patch. See [`docs/GATE_CERTIFICATE.md`](docs/GATE_CERTIFICATE.md).
+
+A preserved sample Gate Bundle, its base file, and judge reproduction commands are in [`results/gate_bundle_evidence/`](results/gate_bundle_evidence/). After release, download it from `https://raw.githubusercontent.com/23092-ctrl/firebreak/main/results/gate_bundle_evidence/firebreak-gate-bundle.tar.gz` and verify it with the bundled `verify_gate.py`.
 
 ## Live bounded run
 
@@ -32,12 +34,12 @@ When a deployment sets `FIREBREAK_LIVE_ENABLED=1` and a server-side model key (`
 
 ## Current evidence
 
-- **Agentic repair suite (current uncommitted working tree):** **6/6** pinned OSS defects verified across **4 repositories** (`pallets/itsdangerous`, `more-itertools/more-itertools`, `hukkin/tomli`, `pallets/markupsafe`), using **20 recorded role calls** (diagnosis → repair → adversarial review). Four targets used one shared model (`opencode/big-pickle`); two targets (`tomli_hex_escape`, `markupsafe_striptags_spacing`) used three distinct models per role (`google/gemini-3.1-flash-lite` diagnosis, `github-copilot/auto` repair, `opencode/big-pickle` review). `tomli_hex_escape` took five calls because one repair apply and one review handoff were rejected and retried. All six allowlisted patches passed targeted and full-suite Docker tests — **297 + 767 + 753 + 17 + 36 + 16 = 1,886 passing** — and stopped at `AWAIT_APPROVAL` with `approved=false` and zero source-repository changes. The `markupsafe` full suite deselected 17 speedup-parametrized variants because the sandbox image has no C compiler; the pure-Python implementation passed 36/36. Per-role distinct models reduce single-model bias but are not an independent audit.
+- **Agentic repair suite (included in public `main` `7244bf6`; Gate Bundle candidate in `runtime/exp_next`):** **6/6** pinned OSS defects verified across **4 repositories** (`pallets/itsdangerous`, `more-itertools/more-itertools`, `hukkin/tomli`, `pallets/markupsafe`), using **20 recorded role calls** (diagnosis → repair → adversarial review). Four targets used one shared model (`opencode/big-pickle`); two targets (`tomli_hex_escape`, `markupsafe_striptags_spacing`) used three distinct models per role (`google/gemini-3.1-flash-lite` diagnosis, `github-copilot/auto` repair, `opencode/big-pickle` review). `tomli_hex_escape` took five calls because one repair apply and one review handoff were rejected and retried. All six allowlisted patches passed targeted and full-suite Docker tests — **297 + 767 + 753 + 17 + 36 + 16 = 1,886 passing** — and stopped at `AWAIT_APPROVAL` with `approved=false` and zero source-repository changes. The `markupsafe` full suite deselected 17 speedup-parametrized variants because the sandbox image has no C compiler; the pure-Python implementation passed 36/36. Per-role distinct models reduce single-model bias but are not an independent audit.
 - **Claims:** 11 allowlisted claims recomputed from preserved artifacts — **8 VERIFIED, 3 CONTRADICTED** (`bigpickle_autonomous`, `bigpickle_full_suite`, `agentic_self_approval`). `agentic_suite` now verifies 112 SHA-256 receipts. Refuted claims stay visible rather than hidden.
 - **Traces:** 27 preserved incident traces, 48 recorded model calls, 27/27 hash chains valid.
-- **Tests:** current workspace collects **241 tests** = **218 non-Docker** (including 3 real Chromium/Playwright browser tests, 19 live-mode tests with a deterministic stub, and 3 gate-certificate tests) + **23 Docker**. Final local runs on 2026-12-31: non-Docker **218 passed** (153.83 s); Docker **23 passed** (597.25 s). Public `main` (`64c6c1a`) remains at **214 tests** (191 non-Docker incl. 3 browser + 23 Docker), with hosted `Firebreak checks` green on 188 non-Docker + 3 browser + 23 Docker.
+- **Tests:** current local Gate Bundle candidate collects **246 tests** = **222 non-Docker** (including 3 real Chromium/Playwright browser tests, 19 live-mode tests, 10 action/gate-certificate tests, and 5 gate-bundle tests) + **24 Docker** (including 1 clean-container Gate Bundle test). Candidate local runs on 2026-12-31: non-browser non-Docker **219 passed** (138.98 s); browser **3 passed** (41.07 s); Docker **24 passed** (651.93 s); clean Python 3.12 venv non-browser non-Docker **219 passed** (137.65 s); post-CI-fix focused action + bundle tests **14 passed** (33.14 s); clean-room sample bundle `ok=true`, `replay_checked=true`. Public `main` is `7244bf6`; hosted `Firebreak checks` run `52969897767` passed all four jobs. The Gate Bundle candidate is verified locally but is **not yet pushed**.
 - **Container:** final image rebuilt from this tree as `firebreak-judge:final-20261231` = `sha256:e16df927c4e036aacdc38ef9b4ee3b9ca9f49affd491d28a56003deff188758b` (377,772,320 bytes), smoke-tested read-only/non-root (`user=65534:65534`, read-only `/app`, caps dropped, no-new-privileges; all 10 pages `200`, archived live run present, `POST` `405`, no host-path leaks in API JSON) and live-enabled with an invalid key (`/api/live` enabled with archived `df2c0b485061`; non-JSON `415`, cross-origin `403`, run failed cleanly on `400 API key invalid`, archive preserved, 0 key leaks). Image scan found 0 secret patterns; host paths remain only in two checksummed internal provenance files identical to the public repo and absent from all HTTP responses. Public `main` is still `64c6c1a`; Render will build the tree you commit/push.
-- **Public state:** pushed to `main` at `64c6c1ac9dc2e0fe62aefccf82561ace793ac94b`; `Publish static judge mirror` last refreshed `gh-pages` for the prior four-target state. Current six-target/live changes are **uncommitted** until the owner commits/pushes and the mirror is re-exported. The existing static mirror is usable through htmlpreview: https://htmlpreview.github.io/?https://raw.githubusercontent.com/23092-ctrl/firebreak/gh-pages/index.html. Canonical GitHub Pages (https://23092-ctrl.github.io/firebreak/) is still disabled and Render is not deployed.
+- **Public state:** pushed to `main` at `7244bf6b1353cd955aecc6a49a57470b35b4ca34`; hosted `Firebreak checks` run `52969897767` passed `non-docker-tests`, `browser-tests`, `action-self-test`, and `docker-tests`; `Publish static judge mirror` run `52969897893` succeeded (`gh-pages` `00238ef566a41ceef99c5d984a2dbbd15ebe9aa9`; build-info source commit `7244bf6`). The Gate Bundle candidate in `runtime/exp_next` is not yet public. The static mirror is usable through htmlpreview: https://htmlpreview.github.io/?https://raw.githubusercontent.com/23092-ctrl/firebreak/gh-pages/index.html. Canonical GitHub Pages (https://23092-ctrl.github.io/firebreak/) is still disabled and Render is not deployed.
 
 ## Judge Portal
 
@@ -58,9 +60,10 @@ Pages: `/` (also `/judge`), `/workflow`, `/mission15`, `/agentic`, `/playground`
 ## Tests and checks
 
 ```bash
-# Current workspace: 241 tests (Docker required for the 23 Docker-marked tests)
-PYTHONPATH=. .venv/bin/python -m pytest -q -m "not docker"   # 218 passed (incl. 3 browser + 19 live-mode + 3 certificate tests)
-PYTHONPATH=. .venv/bin/python -m pytest -q -m docker         # 23 passed
+# Current local candidate: 246 tests (Docker required for the 24 Docker-marked tests)
+PYTHONPATH=. .venv/bin/python -m pytest -q -m "not docker and not browser"   # 219 passed
+PYTHONPATH=. .venv/bin/python -m pytest -q -m browser                        # 3 passed
+PYTHONPATH=. .venv/bin/python -m pytest -q -m docker                         # 24 passed
 
 # Focused
 PYTHONPATH=. .venv/bin/python -m pytest -q \
@@ -87,7 +90,7 @@ docker run --rm --read-only --tmpfs /tmp:rw,noexec,nosuid,size=128m \
 
 Follow [`deployment/RENDER_FINAL_DEPLOYMENT_GUIDE.md`](deployment/RENDER_FINAL_DEPLOYMENT_GUIDE.md):
 
-1. Commit and push the current six-target/live working tree to `main` (public `main` is still at `64c6c1a`, the four-target/214-test state), so Render builds the current tree and hosted CI runs the 241-test suite plus the new `action-self-test` job.
+1. Review and authorize commit/push of the Gate Bundle candidate (246 tests) to `main`, then verify hosted CI and re-export the mirror. Public `main` is `7244bf6` with green hosted CI.
 2. Deploy `render.yaml` on Render (Docker service, free plan, `/healthz`) or configure the service manually with `PORT=7860`, `FIREBREAK_JUDGE_HOST=0.0.0.0`, `FIREBREAK_JUDGE_RATE_LIMIT=120`.
 3. Set `FIREBREAK_JUDGE_ALLOWED_HOSTS` to the assigned Render hostname (comma-separate any custom domain).
 4. Verify the deployment:
@@ -109,7 +112,8 @@ The static mirror is exported by `scripts/export_static_judge.py` (10 pages, 13 
 - `submission/FIREBREAK_FINAL_WALKTHROUGH_V3.mp4` — genuine 216.32 s browser-captured walkthrough (H.264 1440×900 25 fps, AAC stereo, English `.srt` sidecar) showing the six-target `/agentic` suite, G1–G8 gate, approval boundary, archived historical live run with quota fallbacks, and a fresh live run; poster and `.srt` alongside.
 - `submission/FIREBREAK_FINAL_WALKTHROUGH_V2.mp4` (151.72 s, four-target view) and `FIREBREAK_GRAND_PRIZE_WALKTHROUGH.mp4` (120.16 s) are preserved unchanged for provenance.
 - [`submission/FINAL_USER_HANDOFF.md`](submission/FINAL_USER_HANDOFF.md) — exact remaining user actions for Render, optional Pages, YouTube, and Devpost.
-- [`docs/FINAL_COMPETITIVE_ASSESSMENT.md`](docs/FINAL_COMPETITIVE_ASSESSMENT.md) — internal rubric estimate and remaining gaps (not judge feedback).
+- [`docs/GATE_BUNDLE_REASSESSMENT.md`](docs/GATE_BUNDLE_REASSESSMENT.md) — current rubric reassessment for the Gate Bundle candidate: options assessed, eliminated and remaining weaknesses, local/clean-room/container evidence, honest ~77/100 estimate.
+- [`docs/FINAL_COMPETITIVE_ASSESSMENT.md`](docs/FINAL_COMPETITIVE_ASSESSMENT.md) — prior internal rubric estimate and remaining gaps (not judge feedback).
 - [`docs/FINAL_RELEASE_VERIFICATION.md`](docs/FINAL_RELEASE_VERIFICATION.md) — final validation commands, results, and container digest.
 - [`docs/FINAL_EVIDENCE_INDEX.md`](docs/FINAL_EVIDENCE_INDEX.md) — claim-to-artifact map and verification commands.
 - [`docs/FINAL_SECURITY_STATUS.md`](docs/FINAL_SECURITY_STATUS.md) — security properties, disclosures, and residual risk.
@@ -124,6 +128,6 @@ The static mirror is exported by `scripts/export_static_judge.py` (10 pages, 13 
 - The V3 walkthrough shows the six-target `/agentic` selector and live `/live` page; V2 (four-target view) and the 120.16 s fallback are preserved for provenance only.
 - Render free tier may spin down and has no SLA. Deploy only the Judge Portal, never the privileged local console.
 - Live-mode model calls depend on hosted free-tier quota; runs can fail on quota/503. The fallback chain and quotas are guardrails, not a guarantee that every live click succeeds. Live test execution uses process isolation (scrubbed env, rlimits, timeout, disposable clone), not the Docker sandbox.
-- The 241-test count includes the live-mode and gate-certificate tests; the public `main` branch and static mirror still reflect the earlier state until the current tree is committed, pushed, deployed, and re-exported.
+- The 246-test Gate Bundle candidate includes the live-mode, action/gate-certificate, and gate-bundle tests; public `main` is at `7244bf6` and hosted CI is green. The Gate Bundle is local until the owner authorizes commit/push, deployment, and mirror re-export.
 
 Third-party components and licenses: [`THIRD_PARTY.md`](THIRD_PARTY.md).

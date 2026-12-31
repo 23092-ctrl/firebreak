@@ -2,16 +2,18 @@
 
 **Date:** 2026-12-31 (UTC)
 **Submission deadline:** 2026-12-31 15:15 UTC (20:45 IST)
-**Working tree:** uncommitted six-target agentic suite + live bounded run + portable Gate Certificate + documentation (**241 tests**).
-**Public `main`:** `64c6c1ac9dc2e0fe62aefccf82561ace793ac94b` (prior four-target / 214-test state).
-**No commit, push, deploy, upload, or Devpost submission was performed by this session.**
+**Local candidate:** `runtime/exp_next` (ignored copy; **not committed or pushed**): portable Gate Bundle + standalone replay verifier + updated docs and evidence (**246 tests**); public `main` already includes the six-target suite, live run, and CI fixes.
+**Public `main`:** `7244bf6b1353cd955aecc6a49a57470b35b4ca34`. Hosted `Firebreak checks` run `52969897767` passed all four jobs; `Publish static judge mirror` succeeded (`gh-pages` `00238ef5`; build-info source commit `7244bf6`).
+**Protection:** main Git index, staged release, `runtime/release_baseline_20261231/`, and `runtime/release_candidate_20261231/` were not modified. No commit, push, deploy, upload, or Devpost submission was performed for the candidate.
 
 ## What is verified and ready
 
-- Non-Docker tests: **218 passed, 23 deselected in 153.83 s** (includes 3 Playwright/Chromium browser tests, 19 live-mode tests, and 3 gate-certificate tests).
-- Docker-marked tests: **23 passed, 218 deselected in 597.25 s**.
-- Portable Gate Certificate: action writes `gate_certificate.json`; `scripts/verify_gate.py <path>` or `firebreak-verify-gate <path>` verifies it offline. Tests cover valid output, tampered artifact rejection, tampered incident database rejection, and workflow output usage. The workflow's stale `gate_result.json` check was fixed to use the action artifact output.
-- Final judge image built from this tree: `firebreak-judge:final-20261231`, digest `sha256:e16df927c4e036aacdc38ef9b4ee3b9ca9f49affd491d28a56003deff188758b`, **377,772,320 bytes**.
+- Non-browser non-Docker tests: **219 passed, 27 deselected in 138.98 s**.
+- Browser tests: **3 passed in 41.07 s**.
+- Docker-marked tests: **24 passed, 222 deselected in 651.93 s** (includes one `python:3.14-slim` network-off read-only clean-container Gate Bundle test).
+- Fresh Python 3.12 environment non-browser non-Docker tests: **219 passed, 27 deselected in 137.65 s**.
+- Portable Gate Certificate and Gate Bundle: action writes `gate_certificate.json` and `firebreak-gate-bundle.tar.gz` and exposes `bundle`/`bundle_sha256`. The bundle contains the certificate, artifact, incident databases, manifest, and a stdlib-only `verify_gate.py`. Clean `python3 -I -S` verification and read-only container verification both pass with `ok=true` and `replay_checked=true`; tampering and forged patched digests fail. Evidence is in `results/gate_bundle_evidence/`. The verifier does not rerun tests, digitally sign the bundle, or approve a patch.
+- Prior judge image (not rebuilt for the Gate Bundle candidate): `firebreak-judge:final-20261231`, digest `sha256:e16df927c4e036aacdc38ef9b4ee3b9ca9f49affd491d28a56003deff188758b`, **377,772,320 bytes**.
 - Read-only container smoke passed (`deployment/RENDER_POST_DEPLOYMENT_SMOKE_TEST.sh`): 10 pages including `/live`, 11 claims, 6/6 agentic targets (20 calls, 112 receipts), 27 traces, archived live run `df2c0b485061`, POST `405`, host-path scan clean. Container: non-root `65534:65534`, read-only `/app`, caps dropped, `no-new-privileges`, health `healthy`.
 - Live-enabled container smoke passed with invalid key: `/api/live` enabled, archive `df2c0b485061` preserved, non-JSON `415`, cross-origin `403`, run failed cleanly on `400 API key invalid`, 0 key leaks.
 - Real fresh live run `results/live_runs/df2c0b485061`: 2026-12-31T07:15:07Z → 07:15:30Z (23.27 s), 5 calls, 2 real quota-exhausted fallbacks, 0 same-model retries, full suite 36/36, `AWAITING_APPROVAL`, `approved=false`, source unchanged.
@@ -21,19 +23,11 @@
 
 ## Exact remaining user actions (in order)
 
-### 1. Commit and push the current tree
+### 1. Review, commit, and push the local candidate (needs explicit authorization)
 
-```bash
-cd /home/cheikh/projects/firebreak
-git status --short
-git add -A
-git commit -m "Add six-target agentic suite, bounded live run, quota resilience, and V3 walkthrough"
-git push origin main
-```
+The Gate Bundle candidate is in ignored `runtime/exp_next`; the main tree/index and release backups are untouched. Review the changed and new files against `7244bf6`, copy only the reviewed candidate files into the main tree, run checksums and tests, then commit and push **without amend, rebase, or force-push**. Do not overwrite `runtime/release_baseline_20261231/`, `runtime/release_candidate_20261231/`, or `runtime/release_gate_bundle_candidate_20261231/`.
 
-This adds large untracked evidence directories under `results/agentic_repair_suite/`, `results/agentic_repair_suite_attempts/`, `results/agentic_targets/`, `results/live_runs/`, and `results/live_targets/`. Confirm they are included; no single file is near GitHub's 100 MB limit.
-
-After the push, verify on GitHub Actions that `Firebreak checks` passes all jobs (non-Docker, browser, `action-self-test`, Docker) and that `Publish static judge mirror` refreshes `gh-pages` with six targets, ten pages, `/live`, and the archived live run.
+After the push, verify on GitHub Actions that `Firebreak checks` passes all four jobs (non-Docker, browser, `action-self-test`, Docker) and that `Publish static judge mirror` refreshes `gh-pages`. Re-verify `gh-pages` shows six targets, ten pages, `/live`, and the archived live run.
 
 ### 2. Deploy the read-only judge on Render (needs your Render account)
 
@@ -83,9 +77,9 @@ In repository settings, enable Pages from the `gh-pages` branch. Verify `https:/
 ## Last verified commands
 
 ```bash
-.venv/bin/python -m pytest -q -m "not docker"   # 218 passed, 23 deselected in 153.83 s
-.venv/bin/python -m pytest -q -m docker         # 23 passed, 218 deselected
-docker build -t firebreak-judge:final-20261231 .
-deployment/RENDER_POST_DEPLOYMENT_SMOKE_TEST.sh http://127.0.0.1:18085
+# Run inside runtime/exp_next
+PYTHONPATH=. ../../.venv/bin/python -m pytest -q -m "not docker and not browser"   # 219 passed, 27 deselected in 138.98 s
+PYTHONPATH=. ../../.venv/bin/python -m pytest -q -m browser                        # 3 passed in 41.07 s
+PYTHONPATH=. ../../.venv/bin/python -m pytest -q -m docker                         # 24 passed, 222 deselected in 651.93 s
 sha256sum -c docs/SUBMISSION_PACKAGE_SHA256SUMS.txt
 ```

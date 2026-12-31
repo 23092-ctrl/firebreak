@@ -77,6 +77,8 @@ jobs:
         env:
           GATE_ARTIFACT: ${{ steps.gate.outputs.artifact }}
           GATE_CERTIFICATE: ${{ steps.gate.outputs.certificate }}
+          GATE_BUNDLE: ${{ steps.gate.outputs.bundle }}
+          GATE_BUNDLE_SHA256: ${{ steps.gate.outputs.bundle_sha256 }}
         run: |
           set -euo pipefail
           test "${{ steps.gate.outputs.passed }}" = "true"
@@ -111,6 +113,40 @@ jobs:
             exit 1
           fi
           grep -q '"ok": false' /tmp/firebreak-tamper-check.json
+          # Standalone Gate Bundle verification in a clean Python process (no Firebreak install).
+          test -f "$GATE_BUNDLE"
+          test "$(sha256sum "$GATE_BUNDLE" | awk '{print $1}')" = "$GATE_BUNDLE_SHA256"
+          bundle_dir="$(mktemp -d)"
+          tar -xzf "$GATE_BUNDLE" -C "$bundle_dir"
+          env -i PATH="$PATH" HOME="$bundle_dir" python3 -I -S "$bundle_dir/verify_gate.py" \
+            "$GATE_BUNDLE" --repo "$PWD/action-fixture/repo" > /tmp/firebreak-bundle-check.json
+          python3 - <<'PY'
+          import json
+          d = json.load(open("/tmp/firebreak-bundle-check.json"))
+          assert d["ok"] is True
+          assert d["replay_checked"] is True
+          assert d["candidates"][0]["replay"]["checked"] is True
+          assert d["bundle"]["files_verified"] == 4
+          assert d["bundle"]["archive_sha256"]
+          PY
+          # Tamper check: edit the artifact inside an extracted bundle copy.
+          bundle_copy="$(mktemp -d)"
+          tar -xzf "$GATE_BUNDLE" -C "$bundle_copy"
+          python3 - "$bundle_copy" <<'PY'
+          import glob, json, os, sys
+          root = sys.argv[1]
+          artifact = [p for p in glob.glob(os.path.join(root, "patch-gate-*.json"))]
+          assert len(artifact) == 1
+          d = json.load(open(artifact[0]))
+          d["candidates"][0]["decision"] = "PROMOTE"
+          open(artifact[0], "w").write(json.dumps(d))
+          PY
+          if env -i PATH="$PATH" HOME="$bundle_dir" python3 -I -S "$bundle_dir/verify_gate.py" \
+            "$bundle_copy" --repo "$PWD/action-fixture/repo" > /tmp/firebreak-bundle-tamper-check.json 2>&1; then
+            echo "Tampered bundle unexpectedly verified"
+            exit 1
+          fi
+          grep -q '"ok": false' /tmp/firebreak-bundle-tamper-check.json
           grep -q "AWAIT_APPROVAL is not approval, promotion or merge." /tmp/firebreak-certificate-check.json
           git -C action-fixture/repo status --porcelain | (! grep .)
 

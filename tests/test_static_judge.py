@@ -22,12 +22,14 @@ def _load_exporter():
 def test_export_static_judge_writes_pages_and_recomputed_api(tmp_path):
     exporter = _load_exporter()
     counts = exporter.export_static(tmp_path / "site")
-    assert counts == {"pages": 10, "api": 13, "verify": 11, "traces": 27}
+    assert counts == {"pages": 10, "api": 13, "verify": 11, "traces": 27, "bundle_files": 6}
 
     site = tmp_path / "site"
     assert (site / "index.html").is_file()
     assert (site / "agentic" / "index.html").is_file()
     assert (site / ".nojekyll").is_file()
+    assert (site / "gate-bundle" / "firebreak-gate-bundle.tar.gz").is_file()
+    assert (site / "gate-bundle" / "base" / "math_utils.py").is_file()
 
     judge = json.loads((site / "api" / "judge.json").read_text())
     assert len(judge["claims"]) == 11
@@ -118,4 +120,5 @@ def test_export_static_judge_build_info(tmp_path):
     info = json.loads((tmp_path / "site" / "build-info.json").read_text())
     assert info["mode"] == "static-read-only-mirror"
     assert info["counts"]["verify"] == 11
+    assert info["counts"]["bundle_files"] == 6
     assert "recomputed from preserved artifacts" in info["recomputation"]

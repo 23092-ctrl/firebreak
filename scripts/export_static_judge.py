@@ -181,6 +181,13 @@ def export_static(out_dir: str | Path) -> dict[str, int]:
         _write_json(out / "api" / "trace" / f"{filename}.json", resp.content)
         counts["traces"] += 1
 
+    bundle_evidence = ROOT / "results" / "gate_bundle_evidence"
+    if bundle_evidence.is_dir():
+        shutil.copytree(bundle_evidence, out / "gate-bundle")
+        counts["bundle_files"] = sum(
+            1 for item in (out / "gate-bundle").rglob("*") if item.is_file()
+        )
+
     build_info = {
         "mode": "static-read-only-mirror",
         "source_commit": _source_commit(),

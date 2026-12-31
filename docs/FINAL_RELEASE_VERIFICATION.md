@@ -2,9 +2,9 @@
 
 **Verification date:** 2026-12-31 (UTC)
 
-**Workspace:** `/home/cheikh/projects/firebreak` (six-target agentic suite + live bounded run are **uncommitted** in the working tree)
+**Workspace:** isolated candidate `runtime/exp_next` (Gate Bundle plus the public CI fixes; **not committed or pushed**; main index untouched)
 
-**Public `main`:** `64c6c1ac9dc2e0fe62aefccf82561ace793ac94b` (pushed to https://github.com/23092-ctrl/firebreak; prior four-target / 214-test state). Commit and push the current working tree before claiming the six-target/live state as public.
+**Public `main`:** `7244bf6b1353cd955aecc6a49a57470b35b4ca34` (pushed to https://github.com/23092-ctrl/firebreak). Hosted `Firebreak checks` run `52969897767` passed `non-docker-tests`, `browser-tests`, `action-self-test`, and `docker-tests`. `Publish static judge mirror` run `52969897893` succeeded (`gh-pages` `00238ef566a41ceef99c5d984a2dbbd15ebe9aa9`; build-info source commit `7244bf6`). The Gate Bundle candidate in `runtime/exp_next` is local until explicitly authorized and pushed.
 
 **Environment:** Python 3.12.16 in `.venv`; system Python 3.14.10 with Playwright; Docker 29.10.1; Node v26.14.0; Chromium 158.0.8127.107; Linux.
 
@@ -12,13 +12,18 @@
 
 | Check | Command | Result |
 |---|---|---|
-| Test collection | `.venv/bin/python -m pytest tests --collect-only -q` | **241 tests collected**: 218 non-Docker (including 3 browser, 19 live-mode, and 3 gate-certificate tests) + 23 Docker |
-| Non-Docker tests (local) | `.venv/bin/python -m pytest -q -m "not docker"` | **218 passed, 23 deselected in 153.83 s** |
-| Docker-marked tests (local) | `.venv/bin/python -m pytest -q -m docker` | **23 passed, 218 deselected in 597.25 s** |
+| Test collection | `.venv/bin/python -m pytest tests --collect-only -q` | **246 tests collected**: 222 non-Docker (including 3 browser, 19 live-mode, 10 action/gate-certificate, and 5 gate-bundle tests) + 24 Docker |
+| Non-Docker non-browser tests (local candidate) | `.venv/bin/python -m pytest -q -m "not docker and not browser"` | **219 passed, 27 deselected in 138.98 s** |
+| Browser tests (local candidate) | `.venv/bin/python -m pytest -q -m browser tests/test_browser_judge.py` | **3 passed in 41.07 s** |
+| Docker-marked tests (local candidate) | `.venv/bin/python -m pytest -q -m docker` | **24 passed, 222 deselected in 651.93 s** |
+| Clean Python 3.12 environment | fresh venv, `pip install -e . pytest httpx freezegun==1.5.5`, `pytest -q -m "not docker and not browser"` | **219 passed, 27 deselected in 137.65 s** |
+| Gate Bundle sample evidence | `results/gate_bundle_evidence/` | Clean `python3 -I -S` and read-only network-off container both `ok=true`, `replay_checked=true`; tampered bundle `ok=false`; bundle SHA-256 `9e7ea8db...71dbf` |
+| Gate Bundle adversarial tests | `.venv/bin/python -m pytest -q tests/test_gate_bundle.py -m "not docker"` | **4 passed in 9.88 s**: bundle emission, standalone `-I -S` verifier with replay, base-dir replay, tampered base/artifact/member/manifest/extra file/tar traversal rejection, forged digest rejection even with rebuilt certificate |
+| Gate Bundle clean-container test | `.venv/bin/python -m pytest -q tests/test_gate_bundle.py -m docker` | **1 passed in 6.31 s**: `python:3.14-slim`, `--network none`, `--read-only`, UID 65534, read-only base-dir; `ok=true`, `replay_checked=true` |
 | Focused live/static tests after quota/timestamp fixes | `.venv/bin/python -m pytest -q tests/test_static_judge.py tests/test_live_run.py` | **23 passed in 50.15 s** (19 live + 4 static/export) |
 | Transient live-test timestamp flake | `.venv/bin/python -m pytest -q tests/test_live_run.py::test_real_runner_live_run_provenance_and_quota_recovery` | **1 passed 3/3 runs** after fixing one shared completion timestamp in `firebreak/live_run.py` |
 | Agentic workflow / action gate | included in the 218 non-Docker run | Passed |
-| Gate Certificate and action workflow | `.venv/bin/python -m pytest -q tests/test_action_gate.py tests/test_patch_gate.py` | **20 passed in 30.85 s**; action emits `gate_certificate.json`, offline verifier accepts it, tampered artifact and incident DB fail, and the workflow now uses `steps.gate.outputs.artifact` instead of the missing `gate_result.json` |
+| Action, certificate, bundle, and Patch Gate tests | `.venv/bin/python -m pytest -q tests/test_action_gate.py tests/test_gate_bundle.py tests/test_patch_gate.py -m "not docker"` | **24 passed, 1 deselected in 41.03 s**; action emits `gate_certificate.json` and `firebreak-gate-bundle.tar.gz`; standalone `-I -S` verifier replays the patch; tampered evidence fails |
 | Static export | `.venv/bin/python scripts/export_static_judge.py --out /tmp/fb-static-scan` | Exit 0; **10 pages**, **13 API JSON**, **11 verify JSON**, **27 trace JSON**, plus `build-info.json`; **63 files total** |
 | Static site privacy scan | regex scan of exported site | 0 secret/key/host-path/temp-path hits; `/api/live.json` is disabled/read-only with the archived `df2c0b485061` run |
 | Python compile | `.venv/bin/python -m compileall -q firebreak tests scripts` | Passed |
@@ -28,8 +33,9 @@
 | Container security | `docker inspect` + `docker exec` | `user=65534:65534`, `read_only=true`, `cap_drop=[ALL]`, `security-opt=no-new-privileges:true`, `CapPrm/CapEff=0`, `NoNewPrivs=1`, `/app` write denied, `/tmp` tmpfs only |
 | Container live-enabled smoke | second read-only container with invalid key, `FIREBREAK_LIVE_ENABLED=1` | `/api/live` `enabled=true`, mode `live-bounded`, archive `df2c0b485061`; non-JSON `415`, cross-origin `403`, run `7fbf61c1ee43` failed cleanly on `400 API key invalid`; prior archive preserved; 0 key leaks in response or logs |
 | Image secret/host-path scan | offline `docker run --network none` grep over `/app` | 0 secret patterns (`AIza…` key, `sk-…`, `Bearer …`, key assignments); host path remains only in two checksummed internal provenance files (`results/mission12_big_pickle_trial/opencode_model_provenance.json`, `results/run8/manifest.json`), which are identical to the public repository and are not served in any HTTP response (smoke path scan passes) |
-| Checksums | `sha256sum -c docs/SUBMISSION_PACKAGE_SHA256SUMS.txt` | Regenerated after final edits and verified; entry count in `docs/SUBMISSION_PACKAGE_MANIFEST.md` |
-| Prior hosted CI on `64c6c1a` | GitHub Actions run `52738713799` | Green for the prior **four-target / 214-test** state (188 non-Docker, 3 browser, 23 Docker); current working tree not yet pushed |
+| Checksums | `sha256sum -c docs/SUBMISSION_PACKAGE_SHA256SUMS.txt` | Regenerated after final candidate edits and verified (1,576 entries OK) |
+| Hosted CI on `7244bf6` | GitHub Actions run `52969897767` | **success** for `non-docker-tests`, `browser-tests`, `action-self-test`, and `docker-tests`; the action self-test passed step 7 after the separate-step summary fix |
+| Static mirror on `7244bf6` | GitHub Actions run `52969897893` | **success**; `gh-pages` `00238ef566a41ceef99c5d984a2dbbd15ebe9aa9`; build-info source commit `7244bf6`; raw `api/agentic-repair.json` HTTP 200 (115,376 bytes, valid JSON) |
 
 ## Container smoke details
 
@@ -76,7 +82,7 @@ The updated smoke script confirmed:
 
 ## Not verified / pending user
 
-- Commit and push the current six-target/live working tree; confirm hosted `Firebreak checks` (including the corrected `action-self-test` job and Gate Certificate verification) and `Publish static judge mirror` succeed, and re-verify the `gh-pages` mirror shows six targets and `/live`.
+- Review and authorize commit/push of the isolated Gate Bundle candidate; then confirm hosted `Firebreak checks` succeeds with Gate Bundle generation, SHA-256, standalone verification, and tamper rejection, and re-verify the `gh-pages` mirror. Public `main` `7244bf6` already has green hosted CI.
 - Render deployment and post-deployment smoke against a public URL (needs the user's Render account and a server-side Gemini key with quota).
 - YouTube upload of the V3 walkthrough (needs the user's Google/YouTube account).
 - Canonical GitHub Pages enablement; `https://23092-ctrl.github.io/firebreak/` remains 404 until repository settings change.

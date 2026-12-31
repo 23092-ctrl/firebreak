@@ -179,10 +179,13 @@ def test_github_workflows_and_action_least_privilege_permissions():
     assert "secrets." not in action_yml
     assert 'python "$GITHUB_ACTION_PATH/scripts/action_gate.py"' in action_yml
     assert "certificate:" in action_yml and "certificate_sha256:" in action_yml
+    assert "bundle:" in action_yml and "bundle_sha256:" in action_yml
     assert "gate_result.json" not in checks_yml
     assert "steps.gate.outputs.artifact" in checks_yml
     assert "steps.gate.outputs.certificate" in checks_yml
+    assert "steps.gate.outputs.bundle" in checks_yml
     assert "scripts/verify_gate.py" in checks_yml
+    assert "replay_checked" in checks_yml
     assert "freezegun==1.5.5" in checks_yml
 
 
@@ -269,7 +272,9 @@ def test_action_emits_portable_certificate_that_verifies_offline(tmp_path):
     assert "certificate=" in outputs
     assert payload["certificate_sha256"] == hashlib.sha256(cert_path.read_bytes()).hexdigest()
     assert f"certificate_sha256={payload['certificate_sha256']}" in outputs
-    assert "Gate certificate:" in summary
+    assert "bundle=" in outputs and "bundle_sha256=" in outputs
+    assert Path(payload["bundle"]).is_file()
+    assert "Gate certificate:" in summary and "Gate bundle:" in summary
 
     verified = _verify_cert(cert_path)
     assert verified.returncode == 0, verified.stderr + verified.stdout
