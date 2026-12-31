@@ -16,7 +16,6 @@ from pathlib import Path
 from firebreak import certificate as cert_mod
 from firebreak import patch_gate as pg
 from firebreak import repo_guard as rg
-from firebreak.runtime import ROOT
 
 
 def render_summary(artifact: dict, *, failed: bool, certificate: str | None = None) -> str:
@@ -81,7 +80,7 @@ def main(argv=None) -> int:
         try:
             artifact_path = Path(str(summary["artifact"]))
             if not artifact_path.is_absolute():
-                artifact_path = ROOT / artifact_path
+                artifact_path = Path.cwd() / artifact_path
             artifact_path = artifact_path.resolve()
             cert = cert_mod.build_certificate(artifact_path)
             certificate_path = artifact_path.parent / cert_mod.CERT_FILE

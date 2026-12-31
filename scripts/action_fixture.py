@@ -49,6 +49,7 @@ def _git(repo: Path, *args: str) -> str:
 
 
 def build_fixture(root: Path) -> Path:
+    root = root.expanduser().resolve()
     root.mkdir(parents=True, exist_ok=True)
     repo = root / "repo"
     repo.mkdir(parents=True, exist_ok=True)

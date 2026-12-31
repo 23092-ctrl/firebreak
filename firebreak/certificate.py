@@ -49,7 +49,8 @@ def sha256_file(path: str | Path) -> str:
 
 def _resolve_incident_db(incident_db: str, artifact_path: Path) -> Path:
     raw = Path(incident_db)
-    candidates = [raw] if raw.is_absolute() else [ROOT / raw, artifact_path.parent / raw]
+    candidates = ([raw] if raw.is_absolute()
+                  else [Path.cwd() / raw, ROOT / raw, artifact_path.parent / raw])
     for path in candidates:
         if path.is_file():
             return path.resolve()

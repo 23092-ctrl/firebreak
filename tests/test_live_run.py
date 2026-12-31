@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import io
 import json
+import os
 import time
 import urllib.error
 from pathlib import Path
@@ -410,6 +411,15 @@ def test_live_last_success_is_cached_from_archive(tmp_path):
     assert cached["started_at"] == "2026-12-31T04:34:52Z"
     assert cached["result"]["state"] == "AWAITING_APPROVAL"
     assert cached["result"]["approved"] is False
+    # Fresh checkouts have equal file mtimes; newest finished_at must still win.
+    older = tmp_path / "aaaaaaaaaaaa"
+    older.mkdir()
+    older_public = dict(public, started_at="2026-12-31T03:00:00Z",
+                        finished_at="2026-12-31T03:01:00Z", total_runtime_s=60.0)
+    (older / "public.json").write_text(json.dumps(older_public), encoding="utf-8")
+    os.utime(older / "public.json", (1000000000, 1000000000))
+    os.utime(tmp_path / submitted["run_id"] / "public.json", (1000000000, 1000000000))
+    assert live_run.read_last_success(tmp_path)["run_id"] == submitted["run_id"]
 
 
 def test_live_failed_run_does_not_replace_last_success(tmp_path):

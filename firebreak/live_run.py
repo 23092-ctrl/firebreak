@@ -287,7 +287,7 @@ def read_last_success(archive_dir: str | Path | None) -> dict | None:
     base = Path(archive_dir) if archive_dir else ROOT / "results" / "live_runs"
     if not base.is_dir():
         return None
-    best: tuple[float, str, dict] | None = None
+    best: tuple[tuple[str, float, str], str, dict] | None = None
     for child in base.iterdir():
         if not child.is_dir() or not RUN_ID_RE.fullmatch(child.name):
             continue
@@ -303,11 +303,19 @@ def read_last_success(archive_dir: str | Path | None) -> dict | None:
             continue
         if public.get("stub") or (public.get("execution") or {}).get("mode") == "stub-deterministic":
             continue
-        if best is None or mtime > best[0]:
-            best = (mtime, child.name, public, child)
+        timestamp = public.get("finished_at") or public.get("started_at")
+        if not isinstance(timestamp, str) or not timestamp:
+            try:
+                case_data = json.loads((child / "case.json").read_text(encoding="utf-8"))
+                timestamp = case_data.get("finished_at") or case_data.get("started_at") or ""
+            except (OSError, ValueError, AttributeError):
+                timestamp = ""
+        key = (timestamp, mtime, child.name)
+        if best is None or key > best[0]:
+            best = (key, child.name, public, child)
     if best is None:
         return None
-    _mtime, run_id, public, child = best
+    _key, run_id, public, child = best
     started_at = public.get("started_at")
     finished_at = public.get("finished_at")
     total_runtime_s = public.get("total_runtime_s")

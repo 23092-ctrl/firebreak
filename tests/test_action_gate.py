@@ -183,17 +183,25 @@ def test_github_workflows_and_action_least_privilege_permissions():
     assert "steps.gate.outputs.artifact" in checks_yml
     assert "steps.gate.outputs.certificate" in checks_yml
     assert "scripts/verify_gate.py" in checks_yml
+    assert "freezegun==1.5.5" in checks_yml
 
 
-def test_ci_action_fixture_runs_through_action_gate(tmp_path):
-    fixture = tmp_path / "fixture"
+def test_ci_action_fixture_runs_through_action_gate(tmp_path, monkeypatch):
+    # Mirror the CI workflow: the fixture root and spec path are relative, while
+    # the repo path inside the spec must resolve correctly for the gate.
+    monkeypatch.chdir(tmp_path)
+    fixture = Path("fixture")
     build = subprocess.run(
         [sys.executable, str(ROOT / "scripts" / "action_fixture.py"), "--root", str(fixture)],
-        capture_output=True, text=True, check=True,
+        cwd=tmp_path, capture_output=True, text=True, check=True,
     )
     spec_path = Path(build.stdout.strip())
-    assert spec_path.is_file() and (fixture / "repo" / "test_pricing.py").is_file()
-    before = subprocess.run(["git", "-C", str(fixture / "repo"), "status", "--porcelain"],
+    assert spec_path.is_absolute() and spec_path.is_file()
+    spec = json.loads((tmp_path / "fixture" / "spec.json").read_text())
+    assert Path(spec["repo"]).is_absolute()
+    fixture_abs = tmp_path / "fixture"
+    assert (fixture_abs / "repo" / "test_pricing.py").is_file()
+    before = subprocess.run(["git", "-C", str(fixture_abs / "repo"), "status", "--porcelain"],
                             capture_output=True, text=True, check=True).stdout
     out = tmp_path / "github-output.txt"
     summary = tmp_path / "github-summary.md"
@@ -201,11 +209,11 @@ def test_ci_action_fixture_runs_through_action_gate(tmp_path):
                GITHUB_STEP_SUMMARY=str(summary))
     p = subprocess.run(
         [sys.executable, str(ROOT / "scripts" / "action_gate.py"),
-         "--spec", str(spec_path), "--out-dir", str(tmp_path / "gate"),
+         "--spec", str(Path("fixture") / "spec.json"), "--out-dir", "gate",
          "--isolation", "host", "--timeout", "20"],
-        capture_output=True, text=True, env=env,
+        cwd=tmp_path, capture_output=True, text=True, env=env,
     )
-    assert p.returncode == 0, p.stderr
+    assert p.returncode == 0, p.stderr + p.stdout
     payload = json.loads(p.stdout)
     assert payload["passed"] is True
     assert payload["decisions"] == ["AWAIT_APPROVAL"]
@@ -213,7 +221,7 @@ def test_ci_action_fixture_runs_through_action_gate(tmp_path):
     assert "passed=true" in out.read_text()
     assert "AWAIT_APPROVAL" in summary.read_text()
     assert "not approved or merged" in summary.read_text()
-    after = subprocess.run(["git", "-C", str(fixture / "repo"), "status", "--porcelain"],
+    after = subprocess.run(["git", "-C", str(fixture_abs / "repo"), "status", "--porcelain"],
                            capture_output=True, text=True, check=True).stdout
     assert after == before == ""
     workflow = (ROOT / ".github" / "workflows" / "firebreak-checks.yml").read_text()
