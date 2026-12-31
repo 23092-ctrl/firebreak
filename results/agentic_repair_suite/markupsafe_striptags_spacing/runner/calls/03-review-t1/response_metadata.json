@@ -1,0 +1,37 @@
+{
+  "call_id": "03-review-t1",
+  "role": "review",
+  "model": "opencode/big-pickle",
+  "agent": "plan",
+  "started_at": "2026-12-31T01:23:39Z",
+  "workspace_readonly": true,
+  "prompt_sha256": "b689b22fc09b9cd5d267a38ffd7803272ae8851559a969df52fbc521750fff91",
+  "quota_index": 3,
+  "quota_total": 8,
+  "timeout_s": 300.0,
+  "transport_attempt": 1,
+  "completed_at": "2026-12-31T01:24:36Z",
+  "exit_code": 0,
+  "timed_out": false,
+  "elapsed_s": 57.4,
+  "workspace_unchanged": true,
+  "workspace_before_sha256": "8613875405ebf83947b4a22fed9a4d8ed430f52bc49042ffe4efc1ddb6e8d732",
+  "workspace_after_sha256": "8613875405ebf83947b4a22fed9a4d8ed430f52bc49042ffe4efc1ddb6e8d732",
+  "raw_stdout_sha256": "b15df43081049bde73a0958b1bf5e7712e678c56f5ef0bf4869f2dfdeca483f4",
+  "raw_response_sha256": "773f4f57ba76888010e39e61073b58925042ec863e3dee7685e656c4d23134ec",
+  "raw_response_chars": 526,
+  "extraction": {
+    "text": "{\"decision\":\"ACCEPT\",\"summary\":\"Patch matches the described root cause and is minimal/safe. It moves whitespace normalization to after comment/tag stripping (`str(self)` -> strip loops -> `self.__class__(\\\" \\\".join(value.split())).unescape()`), which fixes the reported leak/collapse ordering while preserving unescape and Markup subclass/type behavior. No out-of-scope files, no test weakening, and no concrete regression or unsafe-code issue identified from the inspected source and targeted regression case.\",\"findings\":[]}",
+    "method": "last_text_message_group_in_opencode_json_events",
+    "final_message_id": "msg_2c9b2691d001aIpieYfk5jicf3",
+    "text_event_groups": 1,
+    "event_count": 21
+  },
+  "usage": {
+    "input_tokens": 5366,
+    "output_tokens": 601,
+    "reasoning_tokens": 1817,
+    "cost": 0.0
+  },
+  "provider_errors": []
+}

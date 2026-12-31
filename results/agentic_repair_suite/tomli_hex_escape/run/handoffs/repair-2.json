@@ -1,0 +1,10 @@
+{
+  "edits": [
+    {
+      "file": "src/tomli/_parser.py",
+      "old": "    if escape_id == \"\\\\u\":\n        return parse_hex_char(src, pos, 4)\n",
+      "new": "    if escape_id == \"\\\\x\":\n        return parse_hex_char(src, pos, 2)\n    if escape_id == \"\\\\u\":\n        return parse_hex_char(src, pos, 4)\n"
+    }
+  ],
+  "rationale": "Adds TOML 1.1 \\xHH handling through the existing parse_hex_char helper while leaving all existing escape and multiline paths unchanged."
+}

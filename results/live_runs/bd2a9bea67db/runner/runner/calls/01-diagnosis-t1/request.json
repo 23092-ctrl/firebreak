@@ -1,0 +1,13 @@
+{
+  "call_id": "01-diagnosis-t1",
+  "role": "diagnosis",
+  "model": "gemini-3.1-flash-lite",
+  "runner": "gemini-http",
+  "started_at": "2026-12-31T05:11:55Z",
+  "workspace_readonly": true,
+  "prompt_sha256": "ee3de3c81b7c8176b8f212024dbda2a953b8637f6a843a8c323638540a0dc43d",
+  "quota_index": 1,
+  "quota_total": 8,
+  "timeout_s": 75.0,
+  "transport_attempt": 1
+}

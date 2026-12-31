@@ -1,0 +1,38 @@
+{
+  "call_id": "08-review-t5",
+  "role": "review",
+  "model": "gemini-flash-latest",
+  "runner": "gemini-http",
+  "started_at": "2026-12-31T05:13:44Z",
+  "workspace_readonly": true,
+  "prompt_sha256": "5817ee07ca15b94912f04703288ff06f8c355e9753178795c2e097d5eec654c8",
+  "quota_index": 8,
+  "quota_total": 8,
+  "timeout_s": 75.0,
+  "transport_attempt": 5,
+  "completed_at": "2026-12-31T05:15:00Z",
+  "exit_code": null,
+  "timed_out": true,
+  "elapsed_s": 75.75,
+  "workspace_unchanged": true,
+  "workspace_before_sha256": "98594dd6ee31b4a8b10387f201b6520469b0f83b4bb8de8be3ebec8d410f0ebb",
+  "workspace_after_sha256": "98594dd6ee31b4a8b10387f201b6520469b0f83b4bb8de8be3ebec8d410f0ebb",
+  "raw_response_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "raw_response_chars": 0,
+  "extraction": {
+    "method": "gemini_generate_content_text_parts",
+    "parts": 1
+  },
+  "tool_rounds": 0,
+  "tool_calls": [],
+  "usage": {
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "reasoning_tokens": 0,
+    "total_tokens": 0,
+    "cost": 0.0
+  },
+  "provider_errors": [
+    "transport error: The read operation timed out"
+  ]
+}

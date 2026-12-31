@@ -38,6 +38,7 @@ PAGES = {
     "agentic.html": "agentic",
     "playground.html": "playground",
     "traces.html": "traces",
+    "live.html": "live",
 }
 
 API_PATHS = [
@@ -52,6 +53,7 @@ API_PATHS = [
     "compare",
     "repo-guard",
     "repo-guard-llm",
+    "live",
 ]
 
 _PAGE_NAMES = {name for name in PAGES.values() if name}

@@ -1,0 +1,108 @@
+{
+  "id": "markupsafe_striptags_spacing",
+  "repo_name": "pallets/markupsafe",
+  "repo_url": "https://github.com/pallets/markupsafe",
+  "license": "BSD-3-Clause",
+  "category": "html_whitespace_normalization",
+  "reference": "https://github.com/pallets/markupsafe/commit/0b6bee071fbd8d3171fb1ac4fb669baace808438",
+  "parent_commit": "73e6a4886564a554c4a19983d29c97f9fc95457d",
+  "fix_commit": "0b6bee071fbd8d3171fb1ac4fb669baace808438",
+  "oracle_commit": "33baa7cb11fabeb7658993e07cbc965577521ce2",
+  "overlay_diff_sha256": "e9f5326c3ab70361cd67fe0aa16dce282aa5c2fee94bd640395b782903abc085",
+  "allowed_files": [
+    "src/markupsafe/__init__.py"
+  ],
+  "test_files": [
+    "tests/test_markupsafe.py"
+  ],
+  "test_nodes": [
+    "tests/test_markupsafe.py::test_escaping[markupsafe._native]",
+    "tests/test_markupsafe.py::test_unescape",
+    "tests/test_markupsafe.py::test_splitting",
+    "tests/test_markupsafe.py::test_format",
+    "tests/test_markupsafe.py::test_escape_silent[markupsafe._native]"
+  ],
+  "full_suite_targets": [
+    "tests",
+    "-k",
+    "not None and not test_markup_leaks"
+  ],
+  "pythonpath": "src",
+  "bug_description": "Markup.striptags() normalizes whitespace too early: it runs ' '.join(self.split()) before removing HTML comments and tags, so whitespace inside stripped comments/tags leaks into the result and whitespace around removed tags is not collapsed after stripping. The upstream regression test feeds an HTML string with a comment containing '<em>', surrounding spaces and a newline inside the comment/tag, and expects striptags() to return 'Foo & Bar'. Fix striptags() to strip comments and tags from the original string first, then collapse whitespace, then call unescape(), preserving existing behavior.",
+  "baseline": {
+    "tests": [
+      "tests/test_markupsafe.py::test_escaping[markupsafe._native]",
+      "tests/test_markupsafe.py::test_unescape",
+      "tests/test_markupsafe.py::test_splitting",
+      "tests/test_markupsafe.py::test_format",
+      "tests/test_markupsafe.py::test_escape_silent[markupsafe._native]"
+    ],
+    "exit_code": 1,
+    "timed_out": false,
+    "duration_s": 4.03,
+    "summary": {
+      "total": 5,
+      "passed": 4,
+      "failed": 1,
+      "errors": 0,
+      "skipped": 0
+    },
+    "failing_tests": [
+      "tests.test_markupsafe::test_escaping[markupsafe._native]"
+    ],
+    "stdout_tail": "F....                                                                    [100%]\n=================================== FAILURES ===================================\n______________________ test_escaping[markupsafe._native] _______________________\ntests/test_markupsafe.py:72: in test_escaping\n    assert (\nE   AssertionError: assert 'Foo & Bar  ' == 'Foo & Bar'\nE     \nE     - Foo & Bar\nE     + Foo & Bar  \nE     ?          ++\n=========================== short test summary info ============================\nFAILED tests/test_markupsafe.py::test_escaping[markupsafe._native] - Assertio...\n1 failed, 4 passed in 0.17s\n\n",
+    "stderr_tail": "",
+    "isolation": {
+      "backend": "docker",
+      "image": "firebreak-sandbox:m15-multi",
+      "image_id": "sha256:f3425e2c4dfc7e013d6354bffdf0cd7cc955897bc8669ae58b4db461c3c155e9",
+      "network": "none",
+      "root_filesystem": "read-only",
+      "workspace_mount": "read-only",
+      "user": "65534:65534",
+      "capabilities": "ALL dropped",
+      "no_new_privileges": true,
+      "pids_limit": 64,
+      "memory_limit_mb": 512,
+      "cpu_limit": 1.0
+    }
+  },
+  "upstream_fix_check": {
+    "tests": [
+      "tests/test_markupsafe.py::test_escaping[markupsafe._native]",
+      "tests/test_markupsafe.py::test_unescape",
+      "tests/test_markupsafe.py::test_splitting",
+      "tests/test_markupsafe.py::test_format",
+      "tests/test_markupsafe.py::test_escape_silent[markupsafe._native]"
+    ],
+    "exit_code": 0,
+    "timed_out": false,
+    "duration_s": 2.49,
+    "summary": {
+      "total": 5,
+      "passed": 5,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "failing_tests": [],
+    "stdout_tail": ".....                                                                    [100%]\n5 passed in 0.16s\n\n",
+    "stderr_tail": "",
+    "isolation": {
+      "backend": "docker",
+      "image": "firebreak-sandbox:m15-multi",
+      "image_id": "sha256:f3425e2c4dfc7e013d6354bffdf0cd7cc955897bc8669ae58b4db461c3c155e9",
+      "network": "none",
+      "root_filesystem": "read-only",
+      "workspace_mount": "read-only",
+      "user": "65534:65534",
+      "capabilities": "ALL dropped",
+      "no_new_privileges": true,
+      "pids_limit": 64,
+      "memory_limit_mb": 512,
+      "cpu_limit": 1.0
+    }
+  },
+  "baseline_fails_as_expected": true,
+  "upstream_fix_passes_as_expected": true
+}

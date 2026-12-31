@@ -1,0 +1,31 @@
+{
+  "id": "markupsafe_striptags_spacing",
+  "repo_name": "pallets/markupsafe",
+  "repo_url": "https://github.com/pallets/markupsafe",
+  "license": "BSD-3-Clause",
+  "category": "html_whitespace_normalization",
+  "reference": "https://github.com/pallets/markupsafe/commit/0b6bee071fbd8d3171fb1ac4fb669baace808438",
+  "parent": "73e6a4886564a554c4a19983d29c97f9fc95457d",
+  "fix": "0b6bee071fbd8d3171fb1ac4fb669baace808438",
+  "test_overlay_commit": "0b6bee071fbd8d3171fb1ac4fb669baace808438",
+  "allowed": [
+    "src/markupsafe/__init__.py"
+  ],
+  "test_files": [
+    "tests/test_markupsafe.py"
+  ],
+  "test_nodes": [
+    "tests/test_markupsafe.py::test_escaping[markupsafe._native]",
+    "tests/test_markupsafe.py::test_unescape",
+    "tests/test_markupsafe.py::test_splitting",
+    "tests/test_markupsafe.py::test_format",
+    "tests/test_markupsafe.py::test_escape_silent[markupsafe._native]"
+  ],
+  "full_suite_targets": [
+    "tests",
+    "-k",
+    "not None and not test_markup_leaks"
+  ],
+  "pythonpath": "src",
+  "bug_description": "Markup.striptags() normalizes whitespace too early: it runs ' '.join(self.split()) before removing HTML comments and tags, so whitespace inside stripped comments/tags leaks into the result and whitespace around removed tags is not collapsed after stripping. The upstream regression test feeds an HTML string with a comment containing '<em>', surrounding spaces and a newline inside the comment/tag, and expects striptags() to return 'Foo & Bar'. Fix striptags() to strip comments and tags from the original string first, then collapse whitespace, then call unescape(), preserving existing behavior."
+}

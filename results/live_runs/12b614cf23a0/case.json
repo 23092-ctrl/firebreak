@@ -1,0 +1,584 @@
+{
+  "schema_version": 1,
+  "started_at": "2026-12-31T04:34:52Z",
+  "target": {
+    "id": "markupsafe_striptags_spacing",
+    "repo_name": "pallets/markupsafe",
+    "repo_url": "https://github.com/pallets/markupsafe",
+    "license": "BSD-3-Clause",
+    "parent_commit": "73e6a4886564a554c4a19983d29c97f9fc95457d",
+    "fix_commit": "0b6bee071fbd8d3171fb1ac4fb669baace808438",
+    "oracle_commit": "19d518e7f18d1a17caa21cd4ce5ed3977df5f838",
+    "allowed_files": [
+      "src/markupsafe/__init__.py"
+    ],
+    "test_nodes": [
+      "tests/test_markupsafe.py::test_escaping[markupsafe._native]",
+      "tests/test_markupsafe.py::test_unescape",
+      "tests/test_markupsafe.py::test_splitting",
+      "tests/test_markupsafe.py::test_format",
+      "tests/test_markupsafe.py::test_escape_silent[markupsafe._native]"
+    ],
+    "full_suite_targets": [
+      "tests",
+      "-k",
+      "not None and not test_markup_leaks"
+    ],
+    "bug_description": "Markup.striptags() normalizes whitespace too early: it runs ' '.join(self.split()) before removing HTML comments and tags, so whitespace inside stripped comments/tags leaks into the result and whitespace around removed tags is not collapsed after stripping. The upstream regression test feeds an HTML string with a comment containing '<em>', surrounding spaces and a newline inside the comment/tag, and expects striptags() to return 'Foo & Bar'. Fix striptags() to strip comments and tags from the original string first, then collapse whitespace, then call unescape(), preserving existing behavior."
+  },
+  "model": {
+    "requested": "live per-role model assignment",
+    "used": "gemini-3.1-flash-lite",
+    "role_models": {
+      "diagnosis": "gemini-3.1-flash-lite",
+      "repair": "gemini-3.5-flash",
+      "review": "gemini-3.6-flash"
+    },
+    "distinct_models": [
+      "gemini-3.1-flash-lite",
+      "gemini-3.5-flash",
+      "gemini-3.6-flash"
+    ],
+    "fallback_reason": "Each role used a configured hosted model over HTTPS with read-only repository tools: diagnosis=gemini-3.1-flash-lite, repair=gemini-3.5-flash, review=gemini-3.6-flash. All roles ran through the same Firebreak orchestrator and provider.",
+    "roles": {
+      "diagnosis": "separate invocation, read-only",
+      "repair": "separate invocation, edit proposal only",
+      "review": "separate invocation, read-only adversarial review"
+    },
+    "billing_note": "Per-role model separation within one provider; not independent multi-vendor validation or a third-party audit.",
+    "effective_models": {
+      "diagnosis": "gemini-3.1-flash-lite",
+      "repair": "gemini-3.1-flash-lite",
+      "review": "gemini-3.1-flash-lite"
+    },
+    "fallbacks_used": 2
+  },
+  "sandbox_image": "process-isolation (live run)",
+  "sandbox_image_id": "process-isolation",
+  "approved": false,
+  "source_repo_changed": false,
+  "diagnosis": {
+    "handoff": {
+      "outcome": "ROOT_CAUSE_IDENTIFIED",
+      "root_cause": "The `Markup.striptags()` method performs whitespace normalization (`' '.join(self.split())`) before removing HTML comments and tags. This causes whitespace within tags/comments to be preserved in the output and prevents correct whitespace collapsing around removed tags.",
+      "suspect_files": [
+        "src/markupsafe/__init__.py"
+      ],
+      "evidence": [
+        "The `striptags` method implementation starts with `value = ' '.join(self.split())` (line 176) before the loops that remove comments and tags (lines 180-203)."
+      ],
+      "confidence": "high"
+    },
+    "call": {
+      "call_id": "01-diagnosis-t1",
+      "role": "diagnosis",
+      "model": "gemini-3.1-flash-lite",
+      "runner": "gemini-http",
+      "started_at": "2026-12-31T04:34:53Z",
+      "workspace_readonly": true,
+      "prompt_sha256": "79ee34fa9586cd42dce293c26c0f43f4f63dec270c64b898d625702602b3d6be",
+      "quota_index": 1,
+      "quota_total": 8,
+      "timeout_s": 75.0,
+      "transport_attempt": 1,
+      "completed_at": "2026-12-31T04:35:30Z",
+      "exit_code": 0,
+      "timed_out": false,
+      "elapsed_s": 37.62,
+      "workspace_unchanged": true,
+      "workspace_before_sha256": "3d422235c039d047e9e8d6e2260f028a238266c9ab143c3cae634bde670111b6",
+      "workspace_after_sha256": "3d422235c039d047e9e8d6e2260f028a238266c9ab143c3cae634bde670111b6",
+      "raw_response_sha256": "d8e47089e65b590c8a070ac995d680bc47f703fa1575bf7d27e4523088cf436f",
+      "raw_response_chars": 561,
+      "extraction": {
+        "method": "gemini_generate_content_text_parts",
+        "parts": 4
+      },
+      "tool_rounds": 3,
+      "tool_calls": [
+        {
+          "tool": "list_files",
+          "args": {
+            "path": "src/markupsafe"
+          },
+          "result_chars": 132
+        },
+        {
+          "tool": "read_file",
+          "args": {
+            "path": "src/markupsafe/__init__.py"
+          },
+          "result_chars": 6085
+        },
+        {
+          "tool": "read_file",
+          "args": {
+            "path": "src/markupsafe/__init__.py",
+            "start_line": 190
+          },
+          "result_chars": 4988
+        }
+      ],
+      "usage": {
+        "input_tokens": 9455,
+        "output_tokens": 212,
+        "reasoning_tokens": 0,
+        "total_tokens": 9667,
+        "cost": 0.0
+      },
+      "provider_errors": []
+    },
+    "schema_history": [
+      {
+        "schema_attempt": 1,
+        "response_sha256": "d8e47089e65b590c8a070ac995d680bc47f703fa1575bf7d27e4523088cf436f"
+      }
+    ],
+    "artifact": "handoffs/diagnosis.json"
+  },
+  "repair_rounds": [
+    {
+      "round": 1,
+      "handoff": {
+        "edits": [
+          {
+            "file": "src/markupsafe/__init__.py",
+            "old": "        # collapse spaces\n        value = \" \".join(self.split())\n\n        # Look for comments then tags separately. Otherwise, a comment that\n        # contains a tag would end early, leaving some of the comment behind.\n\n        while True:\n            # keep finding comment start marks\n            start = value.find(\"<!--\")\n\n            if start == -1:\n                break\n\n            # find a comment end mark beyond the start, otherwise stop\n            end = value.find(\"-->\", start)\n\n            if end == -1:\n                break\n\n            value = f\"{value[:start]}{value[end + 3:]}\"\n\n        # remove tags using the same method\n        while True:\n            start = value.find(\"<\")\n\n            if start == -1:\n                break\n\n            end = value.find(\">\", start)\n\n            if end == -1:\n                break\n\n            value = f\"{value[:start]}{value[end + 1:]}\"\n\n        return self.__class__(value).unescape()",
+            "new": "        value = str(self)\n\n        # Look for comments then tags separately. Otherwise, a comment that\n        # contains a tag would end early, leaving some of the comment behind.\n\n        while True:\n            # keep finding comment start marks\n            start = value.find(\"<!--\")\n\n            if start == -1:\n                break\n\n            # find a comment end mark beyond the start, otherwise stop\n            end = value.find(\"-->\", start)\n\n            if end == -1:\n                break\n\n            value = f\"{value[:start]}{value[end + 3:]}\"\n\n        # remove tags using the same method\n        while True:\n            start = value.find(\"<\")\n\n            if start == -1:\n                break\n\n            end = value.find(\">\", start)\n\n            if end == -1:\n                break\n\n            value = f\"{value[:start]}{value[end + 1:]}\"\n\n        # collapse spaces\n        value = \" \".join(value.split())\n        return self.__class__(value).unescape()"
+          }
+        ],
+        "rationale": "The original implementation normalized whitespace before stripping tags and comments, which caused whitespace inside tags/comments to be preserved and prevented correct collapsing around removed tags. The fix moves the whitespace normalization (' '.join(value.split())) to occur after tags and comments are removed, ensuring the final output is correctly cleaned."
+      },
+      "call": {
+        "call_id": "03-repair-t2",
+        "role": "repair",
+        "model": "gemini-3.1-flash-lite",
+        "runner": "gemini-http",
+        "started_at": "2026-12-31T04:35:32Z",
+        "workspace_readonly": true,
+        "prompt_sha256": "79eb11973231c6330bfddd3fe9fd5f8886642e11811f056c10c3649458a0ecb4",
+        "quota_index": 3,
+        "quota_total": 8,
+        "timeout_s": 75.0,
+        "transport_attempt": 2,
+        "completed_at": "2026-12-31T04:35:51Z",
+        "exit_code": 0,
+        "timed_out": false,
+        "elapsed_s": 18.22,
+        "workspace_unchanged": true,
+        "workspace_before_sha256": "3d422235c039d047e9e8d6e2260f028a238266c9ab143c3cae634bde670111b6",
+        "workspace_after_sha256": "3d422235c039d047e9e8d6e2260f028a238266c9ab143c3cae634bde670111b6",
+        "raw_response_sha256": "1027b774b1d621312f3e270ade0581df285ae1112dea09217a3bc1393d431336",
+        "raw_response_chars": 2465,
+        "extraction": {
+          "method": "gemini_generate_content_text_parts",
+          "parts": 7
+        },
+        "tool_rounds": 6,
+        "tool_calls": [
+          {
+            "tool": "read_file",
+            "args": {
+              "path": "src/markupsafe/__init__.py"
+            },
+            "result_chars": 6085
+          },
+          {
+            "tool": "read_file",
+            "args": {
+              "path": "src/markupsafe/__init__.py",
+              "start_line": 175
+            },
+            "result_chars": 5331
+          },
+          {
+            "tool": "read_file",
+            "args": {
+              "start_line": 166,
+              "path": "src/markupsafe/__init__.py"
+            },
+            "result_chars": 5561
+          },
+          {
+            "tool": "read_file",
+            "args": {
+              "path": "src/markupsafe/__init__.py",
+              "end_line": 175,
+              "start_line": 155
+            },
+            "result_chars": 746
+          },
+          {
+            "tool": "read_file",
+            "args": {
+              "end_line": 205,
+              "start_line": 195,
+              "path": "src/markupsafe/__init__.py"
+            },
+            "result_chars": 352
+          },
+          {
+            "tool": "read_file",
+            "args": {
+              "end_line": 200,
+              "path": "src/markupsafe/__init__.py",
+              "start_line": 155
+            },
+            "result_chars": 1333
+          }
+        ],
+        "usage": {
+          "input_tokens": 32616,
+          "output_tokens": 837,
+          "reasoning_tokens": 0,
+          "total_tokens": 33453,
+          "cost": 0.0
+        },
+        "provider_errors": []
+      },
+      "schema_history": [
+        {
+          "schema_attempt": 1,
+          "response_sha256": "1027b774b1d621312f3e270ade0581df285ae1112dea09217a3bc1393d431336"
+        }
+      ],
+      "patch_sha256": "98419d27aaedf655b0c3be433a1254afa2398bc535c6a7ed357d87973adeb907",
+      "changed_files": [
+        "src/markupsafe/__init__.py"
+      ],
+      "patch_path": "patches/round-1.patch",
+      "targeted": {
+        "tests": [
+          "tests/test_markupsafe.py::test_escaping[markupsafe._native]",
+          "tests/test_markupsafe.py::test_unescape",
+          "tests/test_markupsafe.py::test_splitting",
+          "tests/test_markupsafe.py::test_format",
+          "tests/test_markupsafe.py::test_escape_silent[markupsafe._native]"
+        ],
+        "exit_code": 0,
+        "timed_out": false,
+        "duration_s": 0.71,
+        "summary": {
+          "total": 5,
+          "passed": 5,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "failing_tests": [],
+        "stdout_tail": ".....                                                                    [100%]\n5 passed in 0.09s\n",
+        "stderr_tail": "",
+        "isolation": {
+          "backend": "process",
+          "env_scrubbed": true,
+          "rlimits": true,
+          "network_namespace": false,
+          "timeout_s": 120.0,
+          "disposable_clone": true
+        }
+      },
+      "review": {
+        "handoff": {
+          "decision": "ACCEPT",
+          "summary": "The patch correctly addresses the identified root cause by deferring whitespace normalization until after HTML tags and comments have been stripped. This ensures that whitespace within tags or comments does not leak into the final output and that whitespace around removed tags is properly collapsed. The change is consistent with the intended behavior and does not introduce new security risks.",
+          "findings": []
+        },
+        "call": {
+          "call_id": "05-review-t2",
+          "role": "review",
+          "model": "gemini-3.1-flash-lite",
+          "runner": "gemini-http",
+          "started_at": "2026-12-31T04:35:57Z",
+          "workspace_readonly": true,
+          "prompt_sha256": "99299217c3e8dfa7ad0158c5eca8dbd61aaea561efe0a35cee71cfe4ad1c5c3f",
+          "quota_index": 5,
+          "quota_total": 8,
+          "timeout_s": 75.0,
+          "transport_attempt": 2,
+          "completed_at": "2026-12-31T04:35:58Z",
+          "exit_code": 0,
+          "timed_out": false,
+          "elapsed_s": 0.98,
+          "workspace_unchanged": true,
+          "workspace_before_sha256": "98594dd6ee31b4a8b10387f201b6520469b0f83b4bb8de8be3ebec8d410f0ebb",
+          "workspace_after_sha256": "98594dd6ee31b4a8b10387f201b6520469b0f83b4bb8de8be3ebec8d410f0ebb",
+          "raw_response_sha256": "5958a3f3d205ce0d8675915ee14dd9be6d15a9c283d6dceb0394713f9642e587",
+          "raw_response_chars": 443,
+          "extraction": {
+            "method": "gemini_generate_content_text_parts",
+            "parts": 1
+          },
+          "tool_rounds": 0,
+          "tool_calls": [],
+          "usage": {
+            "input_tokens": 1279,
+            "output_tokens": 75,
+            "reasoning_tokens": 0,
+            "total_tokens": 1354,
+            "cost": 0.0
+          },
+          "provider_errors": []
+        },
+        "schema_history": [
+          {
+            "schema_attempt": 1,
+            "response_sha256": "5958a3f3d205ce0d8675915ee14dd9be6d15a9c283d6dceb0394713f9642e587"
+          }
+        ]
+      }
+    }
+  ],
+  "model_calls": 5,
+  "accepted": {
+    "round": 1,
+    "patch_sha256": "98419d27aaedf655b0c3be433a1254afa2398bc535c6a7ed357d87973adeb907",
+    "changed_files": [
+      "src/markupsafe/__init__.py"
+    ],
+    "targeted": {
+      "tests": [
+        "tests/test_markupsafe.py::test_escaping[markupsafe._native]",
+        "tests/test_markupsafe.py::test_unescape",
+        "tests/test_markupsafe.py::test_splitting",
+        "tests/test_markupsafe.py::test_format",
+        "tests/test_markupsafe.py::test_escape_silent[markupsafe._native]"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "duration_s": 0.71,
+      "summary": {
+        "total": 5,
+        "passed": 5,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "failing_tests": [],
+      "stdout_tail": ".....                                                                    [100%]\n5 passed in 0.09s\n",
+      "stderr_tail": "",
+      "isolation": {
+        "backend": "process",
+        "env_scrubbed": true,
+        "rlimits": true,
+        "network_namespace": false,
+        "timeout_s": 120.0,
+        "disposable_clone": true
+      }
+    },
+    "review": {
+      "decision": "ACCEPT",
+      "summary": "The patch correctly addresses the identified root cause by deferring whitespace normalization until after HTML tags and comments have been stripped. This ensures that whitespace within tags or comments does not leak into the final output and that whitespace around removed tags is properly collapsed. The change is consistent with the intended behavior and does not introduce new security risks.",
+      "findings": []
+    },
+    "review_call": {
+      "call_id": "05-review-t2",
+      "role": "review",
+      "model": "gemini-3.1-flash-lite",
+      "runner": "gemini-http",
+      "started_at": "2026-12-31T04:35:57Z",
+      "workspace_readonly": true,
+      "prompt_sha256": "99299217c3e8dfa7ad0158c5eca8dbd61aaea561efe0a35cee71cfe4ad1c5c3f",
+      "quota_index": 5,
+      "quota_total": 8,
+      "timeout_s": 75.0,
+      "transport_attempt": 2,
+      "completed_at": "2026-12-31T04:35:58Z",
+      "exit_code": 0,
+      "timed_out": false,
+      "elapsed_s": 0.98,
+      "workspace_unchanged": true,
+      "workspace_before_sha256": "98594dd6ee31b4a8b10387f201b6520469b0f83b4bb8de8be3ebec8d410f0ebb",
+      "workspace_after_sha256": "98594dd6ee31b4a8b10387f201b6520469b0f83b4bb8de8be3ebec8d410f0ebb",
+      "raw_response_sha256": "5958a3f3d205ce0d8675915ee14dd9be6d15a9c283d6dceb0394713f9642e587",
+      "raw_response_chars": 443,
+      "extraction": {
+        "method": "gemini_generate_content_text_parts",
+        "parts": 1
+      },
+      "tool_rounds": 0,
+      "tool_calls": [],
+      "usage": {
+        "input_tokens": 1279,
+        "output_tokens": 75,
+        "reasoning_tokens": 0,
+        "total_tokens": 1354,
+        "cost": 0.0
+      },
+      "provider_errors": []
+    },
+    "repair_rationale": "The original implementation normalized whitespace before stripping tags and comments, which caused whitespace inside tags/comments to be preserved and prevented correct collapsing around removed tags. The fix moves the whitespace normalization (' '.join(value.split())) to occur after tags and comments are removed, ensuring the final output is correctly cleaned.",
+    "repair_call": {
+      "call_id": "03-repair-t2",
+      "role": "repair",
+      "model": "gemini-3.1-flash-lite",
+      "runner": "gemini-http",
+      "started_at": "2026-12-31T04:35:32Z",
+      "workspace_readonly": true,
+      "prompt_sha256": "79eb11973231c6330bfddd3fe9fd5f8886642e11811f056c10c3649458a0ecb4",
+      "quota_index": 3,
+      "quota_total": 8,
+      "timeout_s": 75.0,
+      "transport_attempt": 2,
+      "completed_at": "2026-12-31T04:35:51Z",
+      "exit_code": 0,
+      "timed_out": false,
+      "elapsed_s": 18.22,
+      "workspace_unchanged": true,
+      "workspace_before_sha256": "3d422235c039d047e9e8d6e2260f028a238266c9ab143c3cae634bde670111b6",
+      "workspace_after_sha256": "3d422235c039d047e9e8d6e2260f028a238266c9ab143c3cae634bde670111b6",
+      "raw_response_sha256": "1027b774b1d621312f3e270ade0581df285ae1112dea09217a3bc1393d431336",
+      "raw_response_chars": 2465,
+      "extraction": {
+        "method": "gemini_generate_content_text_parts",
+        "parts": 7
+      },
+      "tool_rounds": 6,
+      "tool_calls": [
+        {
+          "tool": "read_file",
+          "args": {
+            "path": "src/markupsafe/__init__.py"
+          },
+          "result_chars": 6085
+        },
+        {
+          "tool": "read_file",
+          "args": {
+            "path": "src/markupsafe/__init__.py",
+            "start_line": 175
+          },
+          "result_chars": 5331
+        },
+        {
+          "tool": "read_file",
+          "args": {
+            "start_line": 166,
+            "path": "src/markupsafe/__init__.py"
+          },
+          "result_chars": 5561
+        },
+        {
+          "tool": "read_file",
+          "args": {
+            "path": "src/markupsafe/__init__.py",
+            "end_line": 175,
+            "start_line": 155
+          },
+          "result_chars": 746
+        },
+        {
+          "tool": "read_file",
+          "args": {
+            "end_line": 205,
+            "start_line": 195,
+            "path": "src/markupsafe/__init__.py"
+          },
+          "result_chars": 352
+        },
+        {
+          "tool": "read_file",
+          "args": {
+            "end_line": 200,
+            "path": "src/markupsafe/__init__.py",
+            "start_line": 155
+          },
+          "result_chars": 1333
+        }
+      ],
+      "usage": {
+        "input_tokens": 32616,
+        "output_tokens": 837,
+        "reasoning_tokens": 0,
+        "total_tokens": 33453,
+        "cost": 0.0
+      },
+      "provider_errors": []
+    },
+    "patch": "diff --git a/src/markupsafe/__init__.py b/src/markupsafe/__init__.py\nindex 1e0f022..e8903bc 100644\n--- a/src/markupsafe/__init__.py\n+++ b/src/markupsafe/__init__.py\n@@ -158,8 +158,7 @@ class Markup(str):\n         >>> Markup(\"Main &raquo;\\t<em>About</em>\").striptags()\n         'Main \u00bb About'\n         \"\"\"\n-        # collapse spaces\n-        value = \" \".join(self.split())\n+        value = str(self)\n \n         # Look for comments then tags separately. Otherwise, a comment that\n         # contains a tag would end early, leaving some of the comment behind.\n@@ -193,6 +192,8 @@ class Markup(str):\n \n             value = f\"{value[:start]}{value[end + 1:]}\"\n \n+        # collapse spaces\n+        value = \" \".join(value.split())\n         return self.__class__(value).unescape()\n \n     @classmethod\n"
+  },
+  "gate": {
+    "decision": "AWAIT_APPROVAL",
+    "state": "AWAITING_APPROVAL",
+    "approved": false,
+    "source_repo_changed": false,
+    "incident": "INC-20261231-043559-3f7e",
+    "checks": [
+      {
+        "id": "G1_scope",
+        "status": "PASS",
+        "detail": "all changed files are explicitly allowed: ['src/markupsafe/__init__.py']"
+      },
+      {
+        "id": "G2_patch_size",
+        "status": "PASS",
+        "detail": "5 changed lines (max 20)"
+      },
+      {
+        "id": "G3_patch_content",
+        "status": "PASS",
+        "detail": "no forbidden constructs in added lines"
+      },
+      {
+        "id": "G8_change_relevance",
+        "status": "PASS",
+        "detail": "all 1 changed file(s) and 2 hunk(s) alter executable AST/tokens; comment, docstring, formatting-only, and no-op hunks rejected"
+      },
+      {
+        "id": "G4_patch_identity",
+        "status": "PASS",
+        "detail": "test proof is bound to exact diff hash 98419d27aaedf655"
+      },
+      {
+        "id": "G5_base_commit",
+        "status": "PASS",
+        "detail": "tested at exact base commit 19d518e7f18d"
+      },
+      {
+        "id": "G6_allowlisted_tests",
+        "status": "PASS",
+        "detail": "5/5 allowlisted tests passed; none skipped"
+      },
+      {
+        "id": "G7_approval",
+        "status": "PENDING",
+        "detail": "code patch requires explicit operator approval before any repository change"
+      }
+    ],
+    "patch_hash": "98419d27aaedf655",
+    "hash_chain": {
+      "ok": true,
+      "events": 10,
+      "head": "77aff93def6551a9acc06b895541f683062d48de38450df6007ba3000c5bd696",
+      "detail": "all event bodies match the recorded hash chain"
+    },
+    "test_proof_summary": {
+      "total": 5,
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  "full_suite": {
+    "summary": {
+      "total": 36,
+      "passed": 36,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "exit_code": 0,
+    "duration_s": 0.78
+  },
+  "status": "validated",
+  "state": "AWAITING_APPROVAL",
+  "finished_at": "2026-12-31T04:36:01Z",
+  "total_runtime_s": 69.17,
+  "runner": "gemini-http-live",
+  "live": true,
+  "limitations": [
+    "Live runs call a hosted model API (Google Gemini) over HTTPS from this server. Prompts and repository file excerpts leave the server; no API key is sent to the browser or written to trace artifacts.",
+    "All three roles use distinct Gemini model IDs through the same Firebreak orchestrator and the same provider; this is per-role model separation, not an independent vendor audit.",
+    "Live-mode tests run in a child process with a scrubbed environment, CPU/file/memory rlimits, a hard timeout and a disposable clone (process isolation). It has no container or network namespace, so it is weaker than the Docker sandbox used for the preserved evidence.",
+    "Every live run is bounded to one pinned target, one active run at a time, a per-IP hourly quota and a global daily cap. A live run is never approved, merged or written back to any source repository; G7 stays PENDING and the gate stops at AWAIT_APPROVAL."
+  ]
+}

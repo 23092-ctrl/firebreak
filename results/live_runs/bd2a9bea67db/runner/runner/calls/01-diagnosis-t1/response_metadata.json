@@ -1,0 +1,84 @@
+{
+  "call_id": "01-diagnosis-t1",
+  "role": "diagnosis",
+  "model": "gemini-3.1-flash-lite",
+  "runner": "gemini-http",
+  "started_at": "2026-12-31T05:11:55Z",
+  "workspace_readonly": true,
+  "prompt_sha256": "ee3de3c81b7c8176b8f212024dbda2a953b8637f6a843a8c323638540a0dc43d",
+  "quota_index": 1,
+  "quota_total": 8,
+  "timeout_s": 75.0,
+  "transport_attempt": 1,
+  "completed_at": "2026-12-31T05:12:06Z",
+  "exit_code": 0,
+  "timed_out": false,
+  "elapsed_s": 10.57,
+  "workspace_unchanged": true,
+  "workspace_before_sha256": "3d422235c039d047e9e8d6e2260f028a238266c9ab143c3cae634bde670111b6",
+  "workspace_after_sha256": "3d422235c039d047e9e8d6e2260f028a238266c9ab143c3cae634bde670111b6",
+  "raw_response_sha256": "077e60dabef1dd177565a843efe0c11e7017c12e6404ace1df88a1e8c30d4193",
+  "raw_response_chars": 798,
+  "extraction": {
+    "method": "gemini_generate_content_text_parts",
+    "parts": 7
+  },
+  "tool_rounds": 6,
+  "tool_calls": [
+    {
+      "tool": "list_files",
+      "args": {
+        "path": "src/markupsafe"
+      },
+      "result_chars": 132
+    },
+    {
+      "tool": "read_file",
+      "args": {
+        "path": "src/markupsafe/__init__.py"
+      },
+      "result_chars": 6085
+    },
+    {
+      "tool": "read_file",
+      "args": {
+        "path": "src/markupsafe/__init__.py",
+        "start_line": 260
+      },
+      "result_chars": 2419
+    },
+    {
+      "tool": "read_file",
+      "args": {
+        "path": "src/markupsafe/__init__.py",
+        "end_line": 260,
+        "start_line": 200
+      },
+      "result_chars": 2430
+    },
+    {
+      "tool": "read_file",
+      "args": {
+        "end_line": 200,
+        "start_line": 160,
+        "path": "src/markupsafe/__init__.py"
+      },
+      "result_chars": 1142
+    },
+    {
+      "tool": "read_file",
+      "args": {
+        "path": "tests/test_markupsafe.py"
+      },
+      "result_chars": 5560
+    }
+  ],
+  "usage": {
+    "input_tokens": 24153,
+    "output_tokens": 372,
+    "reasoning_tokens": 0,
+    "total_tokens": 24525,
+    "cost": 0.0
+  },
+  "provider_errors": []
+}

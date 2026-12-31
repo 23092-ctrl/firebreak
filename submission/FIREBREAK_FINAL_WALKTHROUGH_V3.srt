@@ -1,0 +1,35 @@
+1
+00:00:00,000 --> 00:00:19,368
+AI can write a patch that looks perfect on today's traffic. In this preserved replay, the same model patch passes twenty-five current requests, then causes twenty-five silent four-oh-nine outages against the previous dependency. Firebreak turns an AI proposal into proof before any human approves it.
+
+2
+00:00:19,368 --> 00:00:43,464
+Firebreak separates work into three agent roles: diagnosis, repair, and adversarial review. Each role runs as a separate invocation over a read-only snapshot, with typed handoffs. Here, six real open-source defects were repaired; on this target, diagnosis, repair, and review used three different models across two providers. The model proposes edits only.
+
+3
+00:00:43,464 --> 00:01:03,696
+This is the real diagnosis and repair handoff from a preserved run. The diagnosis names the root cause and the exact file. The repair role returns minimal typed edits. The orchestrator applies only allowlisted edits to a disposable clone, then runs the allowlisted tests. The patch is hash-bound to its proof.
+
+4
+00:01:03,696 --> 00:01:23,064
+An adversarial reviewer tries to block the patch. It checks scope, safety, and whether the change matches the stated root cause. It can force another round. On the tomli hex-escape target, the first repair edit and the first review handoff were rejected and retried. Round two passed with five recorded calls.
+
+5
+00:01:23,064 --> 00:01:45,768
+Before anything is promoted, eight deterministic checks run outside the model. G1 scope, G2 size, G3 forbidden content, G8 change relevance, G4 exact patch hash, G5 base commit, G6 allowlisted tests, and G7 human approval. Every patch stops at await approval. No agent can approve its own work.
+
+6
+00:01:45,768 --> 00:02:06,024
+The human approval boundary is absolute. The workflow cannot approve, merge, or write back to the source repository. Across all six verified targets, approved is false, source changed is false, and G7 remains pending. The judge portal is read-only by default, so write methods return method not allowed.
+
+7
+00:02:06,024 --> 00:02:28,152
+On a live-enabled deployment, judges open the live page and start the same three-role workflow on one pinned target. Guardrails are: one run at a time, a bounded number of model calls, per-IP and daily quotas, same-origin JSON only, and the API key stays on the server. A stub run is always labeled and is never shown as a real model run.
+
+8
+00:02:28,152 --> 00:02:55,464
+Quota failures are handled honestly. If a model returns a quota-exhausted four-two-nine, Firebreak records a fallback event and moves to the next model without retrying the same exhausted model. In this archived real run, repair and review both fell back after quota exhaustion, yet the run still reached await approval with thirty-six of thirty-six tests passing. If every model fails, the run fails safely and the last successful archive stays intact.
+
+9
+00:02:55,464 --> 00:03:36,264
+Now a fresh live run against the same pinned target. Hosted models diagnose, repair, and are adversarially reviewed over HTTPS. Again, repair and review fall back after quota exhaustion. The run completes in twenty-eight seconds, with thirty-six of thirty-six tests passing. The result stops at the gate with approved false. Nothing here is merged or auto-approved. Firebreak: proof before approval.

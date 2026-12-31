@@ -1,0 +1,28 @@
+{
+  "tests": [
+    "tests",
+    "-k",
+    "not None and not test_markup_leaks"
+  ],
+  "exit_code": 0,
+  "timed_out": false,
+  "duration_s": 0.81,
+  "summary": {
+    "total": 36,
+    "passed": 36,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "failing_tests": [],
+  "stdout_tail": "....................................                                     [100%]\n36 passed, 17 deselected in 0.16s\n",
+  "stderr_tail": "",
+  "isolation": {
+    "backend": "process",
+    "env_scrubbed": true,
+    "rlimits": true,
+    "network_namespace": false,
+    "timeout_s": 240.0,
+    "disposable_clone": true
+  }
+}

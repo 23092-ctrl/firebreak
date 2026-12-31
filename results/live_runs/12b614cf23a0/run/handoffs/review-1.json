@@ -1,0 +1,5 @@
+{
+  "decision": "ACCEPT",
+  "summary": "The patch correctly addresses the identified root cause by deferring whitespace normalization until after HTML tags and comments have been stripped. This ensures that whitespace within tags or comments does not leak into the final output and that whitespace around removed tags is properly collapsed. The change is consistent with the intended behavior and does not introduce new security risks.",
+  "findings": []
+}

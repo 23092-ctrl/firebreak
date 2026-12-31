@@ -39,9 +39,11 @@ fetch /ai-repair ai-repair.html
 fetch /compare compare.html
 fetch /repo-guard repo-guard.html
 fetch /traces traces.html
+fetch /live live.html
 fetch /api/judge judge.json
 fetch /api/agentic-repair agentic.json
 fetch /api/traces traces.json
+fetch /api/live live.json
 fetch /api/mission15 mission15.json
 fetch "/api/verify?claim=agentic_repair" verify_agentic_repair.json
 fetch "/api/verify?claim=agentic_suite" verify_agentic_suite.json
@@ -73,6 +75,7 @@ pages = {
     "compare.html": "Same incident. Same candidate. Two paths.",
     "repo-guard.html": "Real Git. Real pytest.",
     "traces.html": "Inspect the agent, not just the verdict.",
+    "live.html": "Run the agent gate live",
 }
 for name, marker in pages.items():
     text = (root / name).read_text(encoding="utf-8")
@@ -101,16 +104,17 @@ for name, outcome in expected_outcomes.items():
     assert payload.get("outcome") == outcome, (name, payload.get("outcome"))
 
 suite_verify = load("verify_agentic_suite.json")
-assert len(suite_verify.get("receipts") or []) == 72, len(suite_verify.get("receipts") or [])
+assert len(suite_verify.get("receipts") or []) == 112, len(suite_verify.get("receipts") or [])
 
 agentic = load("agentic.json")
 suite = agentic.get("suite") or {}
 totals = suite.get("totals") or {}
-assert totals.get("targets") == 4
-assert totals.get("verified_targets") == 4
-assert totals.get("independent_repos") == 3
-assert totals.get("model_calls") == 12
-assert totals.get("awaiting_approval") == 4
+assert totals.get("targets") == 6
+assert totals.get("verified_targets") == 6
+assert totals.get("independent_repos") == 4
+assert totals.get("model_calls") == 20
+assert totals.get("multi_model_targets") == 2
+assert totals.get("awaiting_approval") == 6
 assert totals.get("approved") == 0
 assert totals.get("source_repos_changed") == 0
 assert (agentic.get("claim") or {}).get("outcome") == "VERIFIED"
@@ -119,6 +123,7 @@ cases = suite.get("cases") or []
 assert {c.get("id") for c in cases} == {
     "itsdangerous_year_overflow", "more_itertools_replace_empty",
     "more_itertools_falsy_exc", "tomli_key_recursion",
+    "markupsafe_striptags_spacing", "tomli_hex_escape",
 }
 for case in cases:
     assert case.get("verified") is True, case.get("id")
@@ -128,9 +133,9 @@ for case in cases:
     assert case.get("gate_decision") == "AWAIT_APPROVAL"
     assert case.get("approved") is False
     assert case.get("source_repo_changed") is False
-    assert [call.get("role") for call in case.get("calls", [])] == [
-        "diagnosis", "repair", "review"
-    ]
+    roles = [call.get("role") for call in case.get("calls", [])]
+    assert list(dict.fromkeys(roles)) == ["diagnosis", "repair", "review"]
+    assert len(roles) == case.get("model_calls")
     assert len(case.get("gate_checks") or []) >= 8
 
 traces = load("traces.json")
@@ -145,9 +150,25 @@ assert (mission15.get("claim") or {}).get("outcome") == "VERIFIED"
 assert (mission15.get("totals") or {}).get("approved") == 0
 assert (mission15.get("totals") or {}).get("source_repos_changed") == 0
 
+live = load("live.json")
+assert live.get("mode") in ("read-only", "read-only+live-bounded"), live.get("mode")
+if live.get("mode") == "read-only":
+    assert not live.get("enabled"), live.get("enabled")
+    assert "disabled" in str(live.get("reason", "")).lower() or live.get("enabled") is False
+cached = live.get("last_success")
+if cached is not None:
+    assert cached.get("source") == "archive", cached.get("source")
+    assert cached.get("run_id") == "df2c0b485061", cached.get("run_id")
+    result = cached.get("result") or {}
+    assert result.get("state") == "AWAITING_APPROVAL", result.get("state")
+    assert result.get("approved") is False
+    assert result.get("stub") is False
+    assert (result.get("execution") or {}).get("real_model_calls") is True
+
 print("JSON and page assertions: OK")
-print("  claims: 11 | agentic suite: 4/4 verified, 12 calls, 0 approvals/changes")
+print("  claims: 11 | agentic suite: 6/6 verified, 20 calls, 0 approvals/changes")
 print("  traces: 27 | calls: 48 | verified chains: 27")
+print(f"  live: mode={live.get('mode')} | archived last_success={bool(cached)}")
 PY
 
 for path in "/api/judge" "/api/agentic-repair" "/api/verify?claim=agentic_suite"; do

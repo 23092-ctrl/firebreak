@@ -1,0 +1,13 @@
+{
+  "call_id": "04-review-t1",
+  "role": "review",
+  "model": "gemini-3.6-flash",
+  "runner": "gemini-http",
+  "started_at": "2026-12-31T05:12:23Z",
+  "workspace_readonly": true,
+  "prompt_sha256": "5817ee07ca15b94912f04703288ff06f8c355e9753178795c2e097d5eec654c8",
+  "quota_index": 4,
+  "quota_total": 8,
+  "timeout_s": 75.0,
+  "transport_attempt": 1
+}

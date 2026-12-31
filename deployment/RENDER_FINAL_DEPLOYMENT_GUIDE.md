@@ -1,10 +1,10 @@
 # Render final deployment guide — read-only Firebreak Judge Portal
 
-**Deploy only `firebreak-judge` (the read-only Judge Portal). Never deploy the privileged local console (`firebreak.server`) or expose a Docker socket.**
+**Deploy only `firebreak-judge` (the Judge Portal). Never deploy the privileged local console (`firebreak.server`) or expose a Docker socket.**
 
-The Render Blueprint is `render.yaml`; the container is built from `Dockerfile`. The service has no mutating routes, no secrets, no model client, and no Docker access. Write methods return `405`.
+The Render Blueprint is `render.yaml`; the container is built from `Dockerfile`. By default the service is read-only: GET/HEAD only, no secrets, no model client, no Docker access; write methods return `405`. If you explicitly set `FIREBREAK_LIVE_ENABLED=1` and a server-side key, the single `POST /api/live/run` route starts one bounded live run and the service is no longer strictly read-only; all other write methods still return `405`.
 
-> **Critical:** Render deploys from the GitHub branch you select. The final workspace and V2 walkthrough are already pushed to `main` (`de42dfb` plus the final docs/checksum commit). Confirm `Firebreak checks` passes on the latest commit and that Render rebuilt it. Deploying an older commit such as `5bee2e8` would show the older `/agentic` page and fail the post-deployment smoke assertions for the four-target selector.
+> **Critical:** Render deploys from the GitHub branch you select. Public `main` (`64c6c1a`) still has the prior four-target/214-test state; the current six-target agentic suite and live bounded run are **uncommitted** in the working tree. Commit and push the current tree first, confirm `Firebreak checks` (including `action-self-test`) passes on that commit, then let Render rebuild it. The smoke script expects six targets, 20 calls, ten pages including `/live`, and the archived live run `df2c0b485061`.
 
 ## 1. Configuration summary
 
@@ -21,13 +21,15 @@ The Render Blueprint is `render.yaml`; the container is built from `Dockerfile`.
 | Host allowlist | `FIREBREAK_JUDGE_ALLOWED_HOSTS` — set to the assigned Render hostname after first deploy |
 | Runtime user | UID/GID `65534:65534` (non-root) |
 | Local container hardening | `--read-only --tmpfs /tmp:rw,noexec,nosuid,size=16m --cap-drop ALL --security-opt no-new-privileges:true` |
-| Secrets | None needed; do not add Render/GitHub/OpenCode secrets to this service |
+| Secrets | None needed for read-only mode; for live clicks add server-side `FIREBREAK_LIVE_API_KEY` only (never in the repository or browser) |
+| Live mode (optional) | Off by default; `FIREBREAK_LIVE_ENABLED=1` plus `FIREBREAK_LIVE_API_KEY` enables bounded `/live` runs; keep `FIREBREAK_LIVE_TEST_ISOLATION=process` on Render (no Docker socket) |
+| Live limits (optional) | `FIREBREAK_LIVE_DAILY_RUNS`, `FIREBREAK_LIVE_RUNS_PER_IP_HOUR`, `FIREBREAK_LIVE_QUOTA`, `FIREBREAK_LIVE_ROLE_TIMEOUT`, `FIREBREAK_LIVE_MODEL_FALLBACKS`, `FIREBREAK_LIVE_RETRIES_PER_MODEL`, `FIREBREAK_LIVE_RETRY_MAX_WAIT` |
 
 `FIREBREAK_JUDGE_ALLOWED_HOSTS` unset or `*` disables Host allowlisting. `/healthz` explicitly bypasses the allowlist so platform health probes still succeed. If you set the variable to the wrong hostname, normal pages return `400`; fix the value or temporarily clear it in the Render dashboard and redeploy.
 
 ## 2. Preconditions
 
-1. Latest final workspace pushed to `main` (done for `de42dfb` plus docs commit); confirm `Firebreak checks` green on the latest commit.
+1. Current six-target/live workspace committed and pushed to `main` (public `main` is still `64c6c1a`, the prior four-target state); confirm `Firebreak checks` green on the latest commit.
 2. A Render account with access to the GitHub repository.
 3. No local uncommitted changes left behind — for example, run:
 
@@ -52,6 +54,7 @@ Manual service setup alternative (if not using Blueprint): **New + → Web Servi
 - `PORT=7860`
 - `FIREBREAK_JUDGE_HOST=0.0.0.0`
 - `FIREBREAK_JUDGE_RATE_LIMIT=120`
+- For live clicks only: `FIREBREAK_LIVE_ENABLED=1` and `FIREBREAK_LIVE_API_KEY=<server-side key>` (keep `FIREBREAK_LIVE_TEST_ISOLATION=process`)
 
 ## 4. Set the Host allowlist
 
@@ -73,15 +76,16 @@ deployment/RENDER_POST_DEPLOYMENT_SMOKE_TEST.sh https://YOUR-ASSIGNED-HOSTNAME.o
 
 The script is read-only and checks:
 
-- `/healthz` returns `{"ok":true,"mode":"read-only"}`;
-- all 9 judge pages plus `/judge` return `200` and contain expected content;
+- `/healthz` returns `{"ok":true,"mode":"read-only"}` (or `read-only+live-bounded` when live mode is enabled);
+- all 10 pages including `/live` return `200` and contain expected content;
 - `/api/judge` exposes exactly the 11 allowlisted claims;
 - `agentic_repair` and `agentic_suite` are `VERIFIED`; `agentic_self_approval` is `CONTRADICTED`;
-- the agentic suite shows 4/4 targets across 3 repositories, 12 role calls, `AWAIT_APPROVAL`, `approved=false`, and no source changes;
-- each of the four target cases exposes diagnosis, accepted review, patch text, gate checks, and three role calls;
+- the agentic suite shows 6/6 targets across 4 repositories, 20 role calls, 2 multi-model targets, `AWAIT_APPROVAL`, `approved=false`, and no source changes;
+- each of the six target cases exposes diagnosis, accepted review, patch text, gate checks, and recorded role calls;
 - `/traces` reports 27 traces, 48 model calls, and 27 valid hash chains;
 - `/api/mission15` reports zero approvals and zero source changes;
-- `POST` to API paths returns `405`;
+- `/api/live` is disabled/read-only with the archived historical run `df2c0b485061` (`stub=false`, real model calls, `AWAITING_APPROVAL`, `approved=false`);
+- `POST` to API paths returns `405` when live mode is off;
 - API JSON contains no `/home/`, `/Users/`, or `C:\Users` host-local paths.
 
 If the free instance is asleep, the first request can take tens of seconds; retry the smoke script once after the dashboard shows the service live. Do not weaken the test to make it pass.
@@ -98,7 +102,7 @@ curl -fsS "$BASE/api/traces" | python3 -c 'import json,sys; d=json.load(sys.stdi
 curl -sS -o /dev/null -w '%{http_code}\n' -X POST "$BASE/api/judge"   # expect 405
 ```
 
-Open in a browser: `/`, `/workflow`, `/mission15`, `/agentic`, `/playground`, `/traces`, `/ai-repair`, `/repo-guard`, `/compare`. On `/agentic`, click each of the four targets and confirm the selected case, patch, gate checks, and three calls update.
+Open in a browser: `/`, `/workflow`, `/mission15`, `/agentic`, `/playground`, `/traces`, `/ai-repair`, `/repo-guard`, `/compare`, `/live`. On `/agentic`, click each of the six targets and confirm the selected case, patch, gate checks, per-role models, and recorded calls update. On `/live`, confirm the archived historical run is labeled “archived history, not a new live run”; if live mode is enabled, click **Run live repair now** once and confirm it stops at `AWAIT_APPROVAL` with `approved=false` (or fails safely on quota/503 while preserving the archive).
 
 ## 7. Failure diagnosis
 
@@ -109,7 +113,7 @@ Open in a browser: `/`, `/workflow`, `/mission15`, `/agentic`, `/playground`, `/
 | Render health check fails | `/healthz` not reachable on bound port | Check container logs; run `docker run --rm -p 7860:7860 firebreak-judge:m15` then `curl http://127.0.0.1:7860/healthz` |
 | Pages return `400` but `/healthz` is `200` | `FIREBREAK_JUDGE_ALLOWED_HOSTS` does not match the browser hostname | Correct the env var to the exact Render/custom hostname and redeploy, or temporarily clear it |
 | First request slow/502 | Free instance cold start | Wait and retry; check Render events/logs |
-| `429` responses | More than 120 API requests/minute from one client IP | Wait for the window or raise `FIREBREAK_JUDGE_RATE_LIMIT` intentionally; do not remove limits to hide a loop |
+| `429` responses | More than 120 API requests/minute from one client IP, or live per-IP/daily quota reached | Wait for the window or raise the intentional limit; live model 429s are handled inside the runner with bounded retry/fallback and safe failure |
 | Smoke test fails on selector or per-case fields | Render still serves an older commit without the final `/agentic` selector | Commit/push final workspace and trigger a new Render deploy |
 | Smoke test finds host paths | Regression in public evidence sanitization | Do not publish the URL; fix `firebreak/evidence.py`, add a test, rebuild, and re-smoke |
 
@@ -123,6 +127,6 @@ Open in a browser: `/`, `/workflow`, `/mission15`, `/agentic`, `/playground`, `/
 ## 9. What Render does not prove
 
 - No human approval, upstream merge, or production patch promotion.
-- No live model inference: pages and APIs recompute from preserved artifacts.
+- Preserved-evidence pages and APIs recompute from preserved artifacts and do not call models. Live inference happens only when live mode is explicitly enabled and a judge clicks **Run live repair now** on `/live`; live tests use process isolation (weaker than Docker) on Render, and nothing is auto-approved.
 - No external security audit, SLA, or multi-tenant isolation.
 - Free-plan spin-down means the first judge request after idle can be slow.

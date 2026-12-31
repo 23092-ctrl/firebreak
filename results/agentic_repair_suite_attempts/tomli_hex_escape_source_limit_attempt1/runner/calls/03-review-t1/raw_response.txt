@@ -1,0 +1,1 @@
+{"decision":"ACCEPT","summary":"The patch narrowly adds the missing \\xHH basic-string escape by routing escape_id \"\\\\x\" to the existing parse_hex_char(src, pos, 2) helper, matching the established \\u/\\U handling and preserving existing escape/error behavior.","findings":[]}

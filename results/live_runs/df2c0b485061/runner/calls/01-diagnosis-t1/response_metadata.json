@@ -1,0 +1,88 @@
+{
+  "call_id": "01-diagnosis-t1",
+  "role": "diagnosis",
+  "model": "gemini-3.1-flash-lite",
+  "runner": "gemini-http",
+  "started_at": "2026-12-31T07:15:07Z",
+  "workspace_readonly": true,
+  "prompt_sha256": "923d996a5b9337cc8d8b19e663f3b45e3eb130db463d8332cd443a773e336c5f",
+  "quota_index": 1,
+  "quota_total": 8,
+  "timeout_s": 75.0,
+  "transport_attempt": 1,
+  "completed_at": "2026-12-31T07:15:16Z",
+  "exit_code": 0,
+  "timed_out": false,
+  "failure_kind": null,
+  "retry_after_s": null,
+  "elapsed_s": 8.63,
+  "workspace_unchanged": true,
+  "workspace_before_sha256": "3d422235c039d047e9e8d6e2260f028a238266c9ab143c3cae634bde670111b6",
+  "workspace_after_sha256": "3d422235c039d047e9e8d6e2260f028a238266c9ab143c3cae634bde670111b6",
+  "raw_response_sha256": "8481fcdba7c6b4f6093af674021160b354870fdc852854da5447fd667479be65",
+  "raw_response_chars": 660,
+  "extraction": {
+    "method": "gemini_generate_content_text_parts",
+    "parts": 7
+  },
+  "tool_rounds": 6,
+  "tool_calls": [
+    {
+      "tool": "list_files",
+      "args": {
+        "path": "src/markupsafe"
+      },
+      "result_chars": 132
+    },
+    {
+      "tool": "read_file",
+      "args": {
+        "path": "src/markupsafe/__init__.py"
+      },
+      "result_chars": 6085
+    },
+    {
+      "tool": "read_file",
+      "args": {
+        "path": "src/markupsafe/__init__.py",
+        "start_line": 250
+      },
+      "result_chars": 2711
+    },
+    {
+      "tool": "read_file",
+      "args": {
+        "end_line": 250,
+        "start_line": 200,
+        "path": "src/markupsafe/__init__.py"
+      },
+      "result_chars": 2174
+    },
+    {
+      "tool": "read_file",
+      "args": {
+        "path": "src/markupsafe/__init__.py",
+        "end_line": 200,
+        "start_line": 170
+      },
+      "result_chars": 803
+    },
+    {
+      "tool": "read_file",
+      "args": {
+        "end_line": 175,
+        "start_line": 155,
+        "path": "src/markupsafe/__init__.py"
+      },
+      "result_chars": 746
+    }
+  ],
+  "usage": {
+    "input_tokens": 22653,
+    "output_tokens": 352,
+    "reasoning_tokens": 0,
+    "total_tokens": 23005,
+    "cost": 0.0
+  },
+  "provider_errors": []
+}

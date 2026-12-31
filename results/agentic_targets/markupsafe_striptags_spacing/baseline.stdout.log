@@ -1,0 +1,14 @@
+F....                                                                    [100%]
+=================================== FAILURES ===================================
+______________________ test_escaping[markupsafe._native] _______________________
+tests/test_markupsafe.py:72: in test_escaping
+    assert (
+E   AssertionError: assert 'Foo & Bar  ' == 'Foo & Bar'
+E     
+E     - Foo & Bar
+E     + Foo & Bar  
+E     ?          ++
+=========================== short test summary info ============================
+FAILED tests/test_markupsafe.py::test_escaping[markupsafe._native] - Assertio...
+1 failed, 4 passed in 0.17s
+

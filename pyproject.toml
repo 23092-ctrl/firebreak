@@ -14,3 +14,4 @@ norecursedirs = ["results", "runtime", ".git", ".venv", ".pytest_cache"]
 
 [project.scripts]
 firebreak-patch-gate = "firebreak.patch_gate:main"
+firebreak-verify-gate = "firebreak.certificate:cli"

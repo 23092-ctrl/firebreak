@@ -1,0 +1,11 @@
+{
+  "outcome": "ROOT_CAUSE_IDENTIFIED",
+  "root_cause": "The `striptags` method performs whitespace normalization (`' '.join(self.split())`) on the original string before removing HTML comments and tags. This causes whitespace contained within tags or comments to be preserved as part of the content, and prevents proper collapse of whitespace that should have been adjacent to the removed tags.",
+  "suspect_files": [
+    "src/markupsafe/__init__.py"
+  ],
+  "evidence": [
+    "The implementation of `striptags` calls `value = ' '.join(self.split())` at the beginning of the method (line 160), which is before the loops that remove comments and tags (lines 165-188)."
+  ],
+  "confidence": "high"
+}

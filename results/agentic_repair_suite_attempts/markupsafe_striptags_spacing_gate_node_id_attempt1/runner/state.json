@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "updated_at": "2026-12-31T01:21:41Z",
+  "model": "google/gemini-3.1-flash-lite",
+  "role_models": {
+    "diagnosis": "google/gemini-3.1-flash-lite",
+    "repair": "github-copilot/auto",
+    "review": "opencode/big-pickle"
+  },
+  "quota": 8,
+  "calls_started": 4,
+  "events": 8,
+  "last_event": {
+    "event": "adversarial_review",
+    "round": 1,
+    "decision": "ACCEPT",
+    "blocking": false,
+    "findings": 1
+  }
+}

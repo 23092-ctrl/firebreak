@@ -1,0 +1,37 @@
+{
+  "call_id": "04-review-t1",
+  "role": "review",
+  "model": "opencode/big-pickle",
+  "agent": "plan",
+  "started_at": "2026-12-31T01:13:15Z",
+  "workspace_readonly": true,
+  "prompt_sha256": "51ec7525dd244c229ac4fc7053d312fd03fdc6c71d978a8413f3a21bdc24e805",
+  "quota_index": 4,
+  "quota_total": 8,
+  "timeout_s": 180.0,
+  "transport_attempt": 1,
+  "completed_at": "2026-12-31T01:14:04Z",
+  "exit_code": 0,
+  "timed_out": false,
+  "elapsed_s": 48.71,
+  "workspace_unchanged": true,
+  "workspace_before_sha256": "04a6cbcacd54d361c908e70adb3a9f4bfafab760006bd3cff2b7ba0021122344",
+  "workspace_after_sha256": "04a6cbcacd54d361c908e70adb3a9f4bfafab760006bd3cff2b7ba0021122344",
+  "raw_stdout_sha256": "7ae92795b9bd30ae186a6090783f3019ea1afb4930d573e76f9fbf42bf6a9611",
+  "raw_response_sha256": "7e279ece20a39bf8612cb5dcb130b98f8bd49b78be33d5537d8d88d1cc521491",
+  "raw_response_chars": 930,
+  "extraction": {
+    "text": "{\"decision\":\"ACCEPT\",\"summary\":\"The patch adds the missing \\\\xHH branch in parse_basic_str_escape() and delegates to the existing parse_hex_char(src, pos, 2), which matches the required behavior and existing hex-escape validation path. No high-severity regression, scope, or safety issue is demonstrated.\",\"findings\":[{\"severity\":\"low\",\"code\":\"regression_risk\",\"detail\":\"Review was limited to source inspection plus the reported 3/3 targeted tests (no independent test run in this read-only review). The change is narrow and consistent with existing \\\\u/\\\\U handling: it applies only in basic/multiline-basic string escape parsing (literal strings remain unaffected because they do not use parse_basic_str_escape), and invalid \\\\x forms are covered by parse_hex_char's existing length/hex-digit/scalar checks (e.g., tests/data invalid bad-hex-esc-* cases). No concrete incompatibility or unintended side effect was identified.\"}]}",
+    "method": "last_text_message_group_in_opencode_json_events",
+    "final_message_id": "msg_2c9a8ff48001RLt1Roo5cTm0oI",
+    "text_event_groups": 1,
+    "event_count": 19
+  },
+  "usage": {
+    "input_tokens": 11175,
+    "output_tokens": 686,
+    "reasoning_tokens": 1307,
+    "cost": 0.0
+  },
+  "provider_errors": []
+}

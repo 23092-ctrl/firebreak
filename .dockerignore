@@ -16,3 +16,8 @@ results/agentic_repair_suite/*/run/snapshots
 results/agentic_repair_suite/*/run/candidates
 results/agentic_repair_suite_attempt1
 results/agentic_repair_gemini_attempt1
+# Raw model stdout streams are local evidence only; they are not read by the judge
+# and can contain host workspace paths. The served artifacts and receipts are
+# raw_response.txt, response_metadata.json, and the handoffs/patches/traces.
+results/**/raw_stdout.jsonl
+results/**/raw_opencode_stdout.jsonl

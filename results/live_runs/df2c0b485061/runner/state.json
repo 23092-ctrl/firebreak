@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "updated_at": "2026-12-31T07:15:27Z",
+  "model": "gemini-3.1-flash-lite",
+  "runner": "gemini-http",
+  "role_models": {
+    "diagnosis": "gemini-3.1-flash-lite",
+    "repair": "gemini-3.5-flash",
+    "review": "gemini-3.6-flash"
+  },
+  "quota": 8,
+  "calls_started": 5,
+  "events": 11,
+  "last_event": {
+    "event": "adversarial_review",
+    "round": 1,
+    "decision": "ACCEPT",
+    "blocking": false,
+    "findings": 0
+  }
+}

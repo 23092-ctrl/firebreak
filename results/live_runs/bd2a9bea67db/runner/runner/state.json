@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "updated_at": "2026-12-31T05:15:00Z",
+  "model": "gemini-3.1-flash-lite",
+  "runner": "gemini-http",
+  "role_models": {
+    "diagnosis": "gemini-3.1-flash-lite",
+    "repair": "gemini-3.5-flash",
+    "review": "gemini-3.6-flash"
+  },
+  "quota": 8,
+  "calls_started": 8,
+  "events": 14,
+  "last_event": {
+    "ts": "2026-12-31T05:15:00Z",
+    "event": "model_call",
+    "call_id": "08-review-t5",
+    "role": "review",
+    "model": "gemini-flash-latest",
+    "runner": "gemini-http",
+    "exit_code": null,
+    "timed_out": true,
+    "elapsed_s": 75.75,
+    "workspace_readonly": true,
+    "workspace_unchanged": true,
+    "response_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "usage": {
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "reasoning_tokens": 0,
+      "total_tokens": 0,
+      "cost": 0.0
+    },
+    "tool_rounds": 0,
+    "tool_calls": 0,
+    "artifact": "calls/08-review-t5"
+  }
+}

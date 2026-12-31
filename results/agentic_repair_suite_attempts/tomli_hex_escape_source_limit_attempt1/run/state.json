@@ -1,0 +1,51 @@
+{
+  "status": "diagnosing",
+  "schema_version": 1,
+  "started_at": "2026-12-31T01:11:25Z",
+  "target": {
+    "id": "tomli_hex_escape",
+    "repo_name": "hukkin/tomli",
+    "repo_url": "https://github.com/hukkin/tomli",
+    "license": "MIT",
+    "parent_commit": "2a2aa62f1bc71b89b74d41dd2ab67b5dd24bc129",
+    "fix_commit": "12314bde5b89a8bdc32de7403a2a4cf786187bbc",
+    "oracle_commit": "c830f98e5898de490a6056235fe08a3171d49571",
+    "allowed_files": [
+      "src/tomli/_parser.py"
+    ],
+    "test_nodes": [
+      "tests/test_data.py::TestData::test_valid",
+      "tests/test_misc.py::TestMiscellaneous::test_load",
+      "tests/test_misc.py::TestMiscellaneous::test_incorrect_load"
+    ],
+    "full_suite_targets": [
+      "tests"
+    ],
+    "bug_description": "tomli's parse_basic_str_escape() does not implement the TOML 1.1 \\xHH escape for two hexadecimal digits in basic strings. Inputs such as '\\x09', '\\x4a' and '\\x4A' must decode to tab, 'J' and 'J' like the existing \\uHHHH / \\UHHHHHHHH escapes, using the existing parse_hex_char(src, pos, 2) helper. Preserve all existing escape behavior including the \\e shorthand and multi-line strings."
+  },
+  "model": {
+    "requested": "multi-model per-role assignment",
+    "used": "google/gemini-3.1-flash-lite",
+    "role_models": {
+      "diagnosis": "google/gemini-3.1-flash-lite",
+      "repair": "github-copilot/auto",
+      "review": "opencode/big-pickle"
+    },
+    "distinct_models": [
+      "github-copilot/auto",
+      "google/gemini-3.1-flash-lite",
+      "opencode/big-pickle"
+    ],
+    "fallback_reason": "Each role used a configured model: diagnosis=google/gemini-3.1-flash-lite, repair=github-copilot/auto, review=opencode/big-pickle. All were invoked through the same OpenCode runner harness.",
+    "roles": {
+      "diagnosis": "separate invocation, read-only",
+      "repair": "separate invocation, edit proposal only",
+      "review": "separate invocation, read-only adversarial review"
+    },
+    "billing_note": "Diagnosis, repair, and review used distinct models; this is multi-model role separation, not an independent external audit."
+  },
+  "sandbox_image": "firebreak-sandbox:m15-multi",
+  "sandbox_image_id": "sha256:f3425e2c4dfc7e013d6354bffdf0cd7cc955897bc8669ae58b4db461c3c155e9",
+  "approved": false,
+  "source_repo_changed": false
+}

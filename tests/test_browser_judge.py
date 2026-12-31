@@ -163,7 +163,7 @@ from playwright.sync_api import sync_playwright
 
 base = os.environ["FB_JUDGE_URL"]
 chromium = os.environ.get("FB_CHROMIUM") or None
-routes = ["/", "/agentic", "/playground", "/traces", "/workflow", "/mission15", "/ai-repair", "/compare", "/repo-guard"]
+routes = ["/", "/agentic", "/playground", "/traces", "/workflow", "/mission15", "/ai-repair", "/compare", "/repo-guard", "/live"]
 report = {"desktop": {}, "mobile": {}}
 
 with sync_playwright() as p:
@@ -256,7 +256,7 @@ with sync_playwright() as p:
     wait_text(page, '#verify-result', 'CONTRADICTED')
     out["verify_self_approval"] = page.locator("#verify-result").inner_text()
 
-    # Check deep link + interactive switching across all 4 OSS repair cases
+    # Check deep link + interactive switching across all 6 OSS repair cases
     page.goto(base + "/agentic?target=tomli_key_recursion", wait_until="networkidle")
     page.wait_for_selector(".case-btn")
     out["deeplink_label"] = page.locator("#selected-label").inner_text()
@@ -266,6 +266,8 @@ with sync_playwright() as p:
         "more_itertools_replace_empty",
         "more_itertools_falsy_exc",
         "tomli_key_recursion",
+        "markupsafe_striptags_spacing",
+        "tomli_hex_escape",
     ]:
         page.click(f'button.case-btn[data-case-id="{cid}"]')
         wait_text(page, '#selected-label', cid)
@@ -295,7 +297,7 @@ print(json.dumps(out))
     out = _run_playwright(script, judge_url)
     assert out["errors"] == []
     assert "AI proposes the repair. Agent roles challenge it. Firebreak verifies it. Humans retain control." in out["hero_text"]
-    assert "4/4" in out["agentic_card"]
+    assert "6/6" in out["agentic_card"]
     assert "VERIFIED" in out["verify_suite"]
     assert "CONTRADICTED" in out["verify_self_approval"]
     assert "tomli_key_recursion" in out["deeplink_label"]
@@ -305,6 +307,8 @@ print(json.dumps(out))
         "more_itertools_replace_empty": ("more-itertools/more-itertools", "767/767"),
         "more_itertools_falsy_exc": ("more-itertools/more-itertools", "753/753"),
         "tomli_key_recursion": ("hukkin/tomli", "17/17"),
+        "markupsafe_striptags_spacing": ("pallets/markupsafe", "36/36"),
+        "tomli_hex_escape": ("hukkin/tomli", "16/16"),
     }
     for cid, (repo_name, full_count) in expected_suite.items():
         c = out["cases"][cid]
@@ -320,8 +324,10 @@ print(json.dumps(out))
         approval_lower = c["approval_box"].lower()
         assert "approved=false" in approval_lower
         assert "source_repo_changed=false" in approval_lower
-        assert c["calls_rows"] == 3
-        assert c["trace_rows"] == 7
+        assert c["calls_rows"] >= 3
+        assert c["trace_rows"] >= c["calls_rows"] + 4
+        assert "Diagnosis model" in c["target_box"]
+        assert "Review model" in c["target_box"]
         assert c["gate_rows"] >= 8
         assert any(s in ("PASS", "PENDING") for s in c["gate_statuses"])
         assert "AWAIT_APPROVAL" in c["suite_text"]

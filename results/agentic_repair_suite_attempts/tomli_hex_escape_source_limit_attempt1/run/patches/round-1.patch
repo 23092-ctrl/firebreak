@@ -1,0 +1,13 @@
+diff --git a/src/tomli/_parser.py b/src/tomli/_parser.py
+index 11ef453..2619346 100644
+--- a/src/tomli/_parser.py
++++ b/src/tomli/_parser.py
+@@ -584,6 +584,8 @@ def parse_basic_str_escape(
+         return parse_hex_char(src, pos, 4)
+     if escape_id == "\\U":
+         return parse_hex_char(src, pos, 8)
++    if escape_id == "\\x":
++        return parse_hex_char(src, pos, 2)
+     try:
+         return pos, BASIC_STR_ESCAPE_REPLACEMENTS[escape_id]
+     except KeyError:

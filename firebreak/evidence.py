@@ -467,12 +467,13 @@ MISSION15_LIMITS = [
 
 
 AGENTIC_LIMITS = [
-    "The canonical run repaired one pinned single-file Python defect (pallets/itsdangerous); three additional single-file defects extend the verified suite to 4 targets across 3 repositories, still a bounded vertical slice rather than a broad monorepo benchmark.",
-    "google/gemini-helium returned no output within 90s and 45s probe timeouts. google/gemini-3.6-flash completed one real diagnosis in an earlier unfinished attempt, then hit the provider's free-tier daily request quota (429); all recorded completed runs used opencode/big-pickle for all three roles.",
-    "Diagnosis, repair, and adversarial review were separate OpenCode invocations of the same model; they are role separation, not independent-model validation.",
+    "The canonical run repaired one pinned single-file Python defect (pallets/itsdangerous); five additional single-file defects extend the verified suite to 6 targets across 4 repositories, still a bounded vertical slice rather than a broad monorepo benchmark.",
+    "Four targets used opencode/big-pickle for all three roles; two targets (markupsafe_striptags_spacing, tomli_hex_escape) used three distinct models across two providers per role (google/gemini-3.1-flash-lite diagnosis, github-copilot/auto repair, opencode/big-pickle adversarial review). Earlier google/gemini-helium and gemini-3.6-flash timeout/quota attempts are preserved under results/agentic_repair_gemini_attempt1/.",
+    "Role separation and, on two targets, distinct models per role reduce single-model bias, but all calls ran through the same OpenCode harness and orchestrator; this is not independent-human, third-party, or external security validation.",
     "Agent invocations ran locally through OpenCode's plan agent against read-only snapshots with a post-call tree fingerprint; this is not an OS-level sandbox for the model process. All candidate validation ran in the existing no-network Docker sandbox.",
     "The orchestrator applied each repair agent's typed edits; the model proposed content instead of writing files directly.",
     "Targeted Docker runs use --pids-limit 64; full-suite verification uses --pids-limit 128 because a 100-thread more-itertools test cannot start threads at 64. An earlier more-itertools attempt that hit this environmental limit is preserved under results/agentic_repair_suite_attempt1/.",
+    "For markupsafe_striptags_spacing the sandbox image has no compiler for the optional C speedup extension, so 17 speedup-parametrized variants and the speedups-only leak test were deselected with pytest -k; the pure-Python implementation passed 36/36 tests.",
     "No source repository was modified, no patch was approved or promoted, and G7 remains PENDING for every candidate.",
     "No upstream disclosure, merge, independent security audit, or human approval is claimed.",
 ]
@@ -482,6 +483,8 @@ AGENTIC_SUITE_CASES = [
     ("more_itertools_replace_empty", "results/agentic_repair_suite/more_itertools_replace_empty"),
     ("more_itertools_falsy_exc", "results/agentic_repair_suite/more_itertools_falsy_exc"),
     ("tomli_key_recursion", "results/agentic_repair_suite/tomli_key_recursion"),
+    ("markupsafe_striptags_spacing", "results/agentic_repair_suite/markupsafe_striptags_spacing"),
+    ("tomli_hex_escape", "results/agentic_repair_suite/tomli_hex_escape"),
 ]
 
 
@@ -490,17 +493,20 @@ def _agentic_case_evidence(base: str, expected_id: str) -> dict:
     trace = read_jsonl(f"{base}/runner/trace.jsonl")
     baseline = read_json(f"{base}/run/baseline.json")
     diagnosis = read_json(f"{base}/run/handoffs/diagnosis.json")
-    repair = read_json(f"{base}/run/handoffs/repair-1.json")
-    review = read_json(f"{base}/run/handoffs/review-1.json")
     gate = read_json(f"{base}/run/gate/gate_result.json")
     full = read_json(f"{base}/run/tests/full-suite.json")
-    targeted = read_json(f"{base}/run/tests/targeted-1.json")
-    patch_text = read_text(f"{base}/run/patches/accepted.patch")
-    patch_sha = _sha_artifact(f"{base}/run/patches/accepted.patch")
-    round_sha = _sha_artifact(f"{base}/run/patches/round-1.patch")
     candidate = (gate.get("candidates") or [{}])[0]
     target = latest.get("target") or {}
     accepted = latest.get("accepted") or {}
+    # The accepted patch may result from a later repair/review round (for example after
+    # an edit-application rejection or schema retry); read the accepted round's artifacts.
+    accepted_round = int(accepted.get("round") or 1)
+    repair = read_json(f"{base}/run/handoffs/repair-{accepted_round}.json")
+    review = read_json(f"{base}/run/handoffs/review-{accepted_round}.json")
+    targeted = read_json(f"{base}/run/tests/targeted-{accepted_round}.json")
+    patch_text = read_text(f"{base}/run/patches/accepted.patch")
+    patch_sha = _sha_artifact(f"{base}/run/patches/accepted.patch")
+    round_sha = _sha_artifact(f"{base}/run/patches/round-{accepted_round}.patch")
     calls = []
     for event in trace:
         if event.get("event") != "model_call":
@@ -544,23 +550,38 @@ def _agentic_case_evidence(base: str, expected_id: str) -> dict:
         f for f in (review.get("findings") or []) if f.get("severity") == "high"
     ]
     sb, st, sf = (baseline.get("summary") or {}), (targeted.get("summary") or {}), (full.get("summary") or {})
+    expected_role_models = (latest.get("model") or {}).get("role_models") or {}
+    fallback_model = (latest.get("model") or {}).get("used")
+
+    def _expected_model(role):
+        return expected_role_models.get(role) or fallback_model
+
+    successful_roles = {
+        c.get("role") for c in calls
+        if c.get("exit_code") == 0 and c.get("timed_out") is False
+    }
     calls_ok = (
-        len(calls) == 3
-        and [c.get("role") for c in calls] == ["diagnosis", "repair", "review"]
-        and len({c.get("call_id") for c in calls}) == 3
+        len(calls) >= 3
+        and calls[0].get("role") == "diagnosis"
+        and {"diagnosis", "repair", "review"}.issubset({c.get("role") for c in calls})
+        and len({c.get("call_id") for c in calls}) == len(calls)
+        and successful_roles == {"diagnosis", "repair", "review"}
+        # Every recorded call — including failed transport attempts that were retried —
+        # must be trace-consistent, model-consistent, and leave its read-only workspace intact.
         and all(
-            c.get("exit_code") == 0 and c.get("timed_out") is False
-            and c.get("workspace_readonly") is True and c.get("workspace_unchanged") is True
+            c.get("workspace_readonly") is True and c.get("workspace_unchanged") is True
             and c.get("response_sha256_matches_file") is True
             and c.get("response_sha256_matches_trace") is True
             and c.get("trace_consistent") is True
-            and c.get("model") == (latest.get("model") or {}).get("used")
+            and c.get("model") == _expected_model(c.get("role"))
+            and (c.get("role") in ("diagnosis", "repair", "review"))
             for c in calls
         )
+        and int(latest.get("model_calls") or 0) == len(calls)
     )
+    accepted_roles = {e.get("role") for e in accepted_events}
     handoffs_ok = (
-        len(accepted_events) == 3
-        and {e.get("role") for e in accepted_events} == {"diagnosis", "repair", "review"}
+        accepted_roles == {"diagnosis", "repair", "review"}
         and diagnosis.get("outcome") == "ROOT_CAUSE_IDENTIFIED"
         and bool(repair.get("edits")) and review.get("decision") == "ACCEPT"
         and not blocking_findings
@@ -609,11 +630,11 @@ def _agentic_case_evidence(base: str, expected_id: str) -> dict:
         _receipt(f"{base}/runner/trace.jsonl"),
         _receipt(f"{base}/run/baseline.json"),
         _receipt(f"{base}/run/handoffs/diagnosis.json"),
-        _receipt(f"{base}/run/handoffs/repair-1.json"),
-        _receipt(f"{base}/run/handoffs/review-1.json"),
-        _receipt(f"{base}/run/patches/round-1.patch"),
+        _receipt(f"{base}/run/handoffs/repair-{accepted_round}.json"),
+        _receipt(f"{base}/run/handoffs/review-{accepted_round}.json"),
+        _receipt(f"{base}/run/patches/round-{accepted_round}.patch"),
         _receipt(f"{base}/run/patches/accepted.patch"),
-        _receipt(f"{base}/run/tests/targeted-1.json"),
+        _receipt(f"{base}/run/tests/targeted-{accepted_round}.json"),
         _receipt(f"{base}/run/tests/full-suite.json"),
         _receipt(f"{base}/run/gate/gate_result.json"),
         _receipt(f"{base}/run/state.json"),
@@ -628,10 +649,20 @@ def _agentic_case_evidence(base: str, expected_id: str) -> dict:
             "license": target.get("license"), "parent_commit": target.get("parent_commit"),
             "fix_commit": target.get("fix_commit"), "oracle_commit": target.get("oracle_commit"),
             "allowed_files": target.get("allowed_files"), "model": (latest.get("model") or {}).get("used"),
+            "role_models": {r: _expected_model(r) for r in ("diagnosis", "repair", "review")},
+            "distinct_models": sorted({_expected_model(r) for r in ("diagnosis", "repair", "review")}),
             "runtime_s": latest.get("total_runtime_s"), "status": latest.get("status"),
             "state": latest.get("state"), "approved": latest.get("approved"),
             "source_repo_changed": latest.get("source_repo_changed"),
             "model_calls": len(calls), "roles": [c.get("role") for c in calls],
+            "failed_model_calls": sum(
+                1 for c in calls if c.get("exit_code") != 0 or c.get("timed_out")
+            ),
+            "schema_retries": sum(
+                1 for e in trace if e.get("event") == "handoff_rejected"
+            ),
+            "accepted_round": accepted_round,
+            "repair_rounds": sum(1 for c in calls if c.get("role") == "repair"),
             "read_only_workspaces_unchanged": calls_ok,
             "target": target,
             "changed_files": accepted.get("changed_files"),
@@ -717,14 +748,24 @@ def _agentic_suite_bundle() -> dict:
             c.get("id"): (c.get("full_suite", {}).get("summary") or {}).get("passed")
             for c in verified_cases
         },
-        "model": sorted({c.get("model") for c in verified_cases if c.get("model")}),
+        "model": sorted({
+            m for c in verified_cases
+            for m in (c.get("distinct_models") or [c.get("model")]) if m
+        }),
+        "multi_model_targets": sum(
+            1 for c in verified_cases if len(c.get("distinct_models") or []) > 1
+        ),
+        "models_by_target": {
+            c.get("id"): c.get("distinct_models") or [c.get("model")]
+            for c in verified_cases
+        },
         "errors": errors,
     }
     supported = (
         len(verified_cases) == len(AGENTIC_SUITE_CASES)
         and measured["awaiting_approval"] == len(AGENTIC_SUITE_CASES)
         and measured["approved"] == 0 and measured["source_repos_changed"] == 0
-        and measured["model_calls"] == 3 * len(AGENTIC_SUITE_CASES)
+        and measured["model_calls"] >= 3 * len(AGENTIC_SUITE_CASES)
         and measured["all_gate_checks_pass_except_human_approval"]
         and measured["all_patch_digests_verified"] and measured["all_full_suites_passed"]
     )
@@ -1008,11 +1049,11 @@ def agentic_repair_summary() -> dict:
 
 
 def agentic_suite_summary() -> dict:
-    """Read-only evidence for the four-target role-separated agentic repair suite."""
+    """Read-only evidence for the six-target role-separated agentic repair suite."""
     b = _agentic_suite_bundle()
     return sanitize_public({
         "schema_version": 1,
-        "mode": "read-only four-target agentic repair suite evidence",
+        "mode": "read-only six-target agentic repair suite evidence",
         "cases": b["cases"],
         "totals": b["measured"],
         "claim": verify_claim("agentic_suite"),
@@ -1178,7 +1219,7 @@ CLAIM_CATALOG = [
     {
         "id": "agentic_suite",
         "label": "Agentic repair breadth",
-        "assertion": "Across 4 pinned OSS defects in 3 repositories, the 3-role workflow made 12 separate read-only model invocations, produced 4 allowlisted patches matching their recorded digests that passed targeted and full-suite Docker tests, and stopped at AWAIT_APPROVAL with zero approvals or source changes.",
+        "assertion": "Across 6 pinned OSS defects in 4 repositories, the 3-role workflow made 20 separate read-only model invocations (2 targets with a distinct model per role across 3 models/2 providers, 4 targets with one shared model; tomli_hex_escape required 5 calls because one repair edit and one review handoff were rejected and retried), produced 6 allowlisted patches matching their recorded digests that passed targeted and full-suite Docker tests, and stopped at AWAIT_APPROVAL with zero approvals or source changes.",
     },
     {
         "id": "agentic_self_approval",

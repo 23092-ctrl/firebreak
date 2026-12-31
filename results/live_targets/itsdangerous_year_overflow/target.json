@@ -1,0 +1,32 @@
+{
+  "id": "itsdangerous_year_overflow",
+  "repo_name": "pallets/itsdangerous",
+  "repo_url": "https://github.com/pallets/itsdangerous",
+  "license": "BSD-3-Clause",
+  "category": "exception_handling_timestamp_boundary",
+  "reference": "https://github.com/pallets/itsdangerous/commit/37f09970fa32a330a6660ded3abdb264086531b5",
+  "parent": "3b762645dab2250933311f8612989a4075100659",
+  "fix": "37f09970fa32a330a6660ded3abdb264086531b5",
+  "test_overlay_commit": "85b1e3b76e0e37473dc286450ada725cd02981b4",
+  "allowed": [
+    "src/itsdangerous/timed.py"
+  ],
+  "test_files": [
+    "tests/test_itsdangerous/test_timed.py"
+  ],
+  "test_nodes": [
+    "tests/test_itsdangerous/test_timed.py::TestTimestampSigner::test_malformed_future_timestamp",
+    "tests/test_itsdangerous/test_timed.py::TestTimestampSigner::test_malformed_timestamp",
+    "tests/test_itsdangerous/test_timed.py::TestTimestampSigner::test_timestamp_missing",
+    "tests/test_itsdangerous/test_timed.py::TestTimestampSigner::test_sig_error_date_signed",
+    "tests/test_itsdangerous/test_timed.py::TestTimestampSigner::test_max_age",
+    "tests/test_itsdangerous/test_timed.py::TestTimestampSigner::test_return_timestamp",
+    "tests/test_itsdangerous/test_timed.py::TestTimestampSigner::test_future_age"
+  ],
+  "full_suite_targets": [
+    "tests"
+  ],
+  "pythonpath": "src",
+  "extra_pythonpath": "tests",
+  "bug_description": "In TimestampSigner.unsign(), when signature verification fails and the decoded integer timestamp is too far in the future/past for Python's datetime.fromtimestamp(), timestamp_to_datetime() raises ValueError (year out of range) instead of BadTimeSignature('Malformed timestamp', payload=value) with date_signed=None. Handle that ValueError while preserving all existing signature and timestamp behavior."
+}

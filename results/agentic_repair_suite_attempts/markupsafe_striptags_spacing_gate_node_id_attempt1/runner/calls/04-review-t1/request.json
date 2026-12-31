@@ -1,0 +1,13 @@
+{
+  "call_id": "04-review-t1",
+  "role": "review",
+  "model": "opencode/big-pickle",
+  "agent": "plan",
+  "started_at": "2026-12-31T01:19:59Z",
+  "workspace_readonly": true,
+  "prompt_sha256": "7185f0c19b3b7a8d46f2c6bc8c73784bfa2d5f45dc56c06def82e82e8de4be60",
+  "quota_index": 4,
+  "quota_total": 8,
+  "timeout_s": 180.0,
+  "transport_attempt": 1
+}

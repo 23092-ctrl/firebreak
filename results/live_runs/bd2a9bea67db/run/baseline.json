@@ -1,0 +1,32 @@
+{
+  "tests": [
+    "tests/test_markupsafe.py::test_escaping[markupsafe._native]",
+    "tests/test_markupsafe.py::test_unescape",
+    "tests/test_markupsafe.py::test_splitting",
+    "tests/test_markupsafe.py::test_format",
+    "tests/test_markupsafe.py::test_escape_silent[markupsafe._native]"
+  ],
+  "exit_code": 1,
+  "timed_out": false,
+  "duration_s": 0.78,
+  "summary": {
+    "total": 5,
+    "passed": 4,
+    "failed": 1,
+    "errors": 0,
+    "skipped": 0
+  },
+  "failing_tests": [
+    "tests.test_markupsafe::test_escaping[markupsafe._native]"
+  ],
+  "stdout_tail": "F....                                                                    [100%]\n=================================== FAILURES ===================================\n______________________ test_escaping[markupsafe._native] _______________________\ntests/test_markupsafe.py:72: in test_escaping\n    assert (\nE   AssertionError: assert 'Foo & Bar  ' == 'Foo & Bar'\nE     \nE     - Foo & Bar\nE     + Foo & Bar  \nE     ?          ++\n=========================== short test summary info ============================\nFAILED tests/test_markupsafe.py::test_escaping[markupsafe._native] - Assertio...\n1 failed, 4 passed in 0.14s\n",
+  "stderr_tail": "",
+  "isolation": {
+    "backend": "process",
+    "env_scrubbed": true,
+    "rlimits": true,
+    "network_namespace": false,
+    "timeout_s": 120.0,
+    "disposable_clone": true
+  }
+}

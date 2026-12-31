@@ -1,0 +1,38 @@
+{
+  "call_id": "05-review-t2",
+  "role": "review",
+  "model": "gemini-3.1-flash-lite",
+  "runner": "gemini-http",
+  "started_at": "2026-12-31T07:15:26Z",
+  "workspace_readonly": true,
+  "prompt_sha256": "59ced4dc9ec88e17abbd8ff7e70686b8c82f13b5daa618b51bb8e5c5b032b204",
+  "quota_index": 5,
+  "quota_total": 8,
+  "timeout_s": 75.0,
+  "transport_attempt": 2,
+  "completed_at": "2026-12-31T07:15:27Z",
+  "exit_code": 0,
+  "timed_out": false,
+  "failure_kind": null,
+  "retry_after_s": null,
+  "elapsed_s": 0.87,
+  "workspace_unchanged": true,
+  "workspace_before_sha256": "98594dd6ee31b4a8b10387f201b6520469b0f83b4bb8de8be3ebec8d410f0ebb",
+  "workspace_after_sha256": "98594dd6ee31b4a8b10387f201b6520469b0f83b4bb8de8be3ebec8d410f0ebb",
+  "raw_response_sha256": "b3a0e0f027731344e114ee57ee0f2746510755577f0947ed436c16285e56ad3d",
+  "raw_response_chars": 482,
+  "extraction": {
+    "method": "gemini_generate_content_text_parts",
+    "parts": 1
+  },
+  "tool_rounds": 0,
+  "tool_calls": [],
+  "usage": {
+    "input_tokens": 1299,
+    "output_tokens": 83,
+    "reasoning_tokens": 0,
+    "total_tokens": 1382,
+    "cost": 0.0
+  },
+  "provider_errors": []
+}

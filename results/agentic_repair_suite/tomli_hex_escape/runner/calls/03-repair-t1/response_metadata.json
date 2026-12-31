@@ -1,0 +1,37 @@
+{
+  "call_id": "03-repair-t1",
+  "role": "repair",
+  "model": "github-copilot/auto",
+  "agent": "plan",
+  "started_at": "2026-12-31T01:12:58Z",
+  "workspace_readonly": true,
+  "prompt_sha256": "2d43ff9750e1facf18a634b348a58370eb19814cdc4013ffa0a09a6c7a0906e0",
+  "quota_index": 3,
+  "quota_total": 8,
+  "timeout_s": 180.0,
+  "transport_attempt": 1,
+  "completed_at": "2026-12-31T01:13:11Z",
+  "exit_code": 0,
+  "timed_out": false,
+  "elapsed_s": 12.77,
+  "workspace_unchanged": true,
+  "workspace_before_sha256": "6960743cb9d5aa1150d8f396365bedcef665f61b30110b2b3af5f00bbfdf67c8",
+  "workspace_after_sha256": "6960743cb9d5aa1150d8f396365bedcef665f61b30110b2b3af5f00bbfdf67c8",
+  "raw_stdout_sha256": "8f99b94d1d1e8b864f2fb6eb5a70bde6b65d9d75676a3bb16369fdf81278a8c9",
+  "raw_response_sha256": "611a509228ad1d5e4ccb56e5f5a7eceb99476de3bcf118dcf4e6685a958526d6",
+  "raw_response_chars": 440,
+  "extraction": {
+    "text": "{\"edits\":[{\"file\":\"src/tomli/_parser.py\",\"old\":\"    if escape_id == \\\"\\\\\\\\u\\\":\\n        return parse_hex_char(src, pos, 4)\\n\",\"new\":\"    if escape_id == \\\"\\\\\\\\x\\\":\\n        return parse_hex_char(src, pos, 2)\\n    if escape_id == \\\"\\\\\\\\u\\\":\\n        return parse_hex_char(src, pos, 4)\\n\"}],\"rationale\":\"Adds TOML 1.1 \\\\xHH handling through the existing parse_hex_char helper while leaving all existing escape and multiline paths unchanged.\"}",
+    "method": "last_text_message_group_in_opencode_json_events",
+    "final_message_id": "msg_2c9a86e3a001xnp2yqOX1PCAjX",
+    "text_event_groups": 2,
+    "event_count": 12
+  },
+  "usage": {
+    "input_tokens": 14557,
+    "output_tokens": 454,
+    "reasoning_tokens": 0,
+    "cost": 0.001898
+  },
+  "provider_errors": []
+}

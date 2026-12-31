@@ -1,0 +1,13 @@
+{
+  "call_id": "02-repair-t1",
+  "role": "repair",
+  "model": "gemini-3.5-flash",
+  "runner": "gemini-http",
+  "started_at": "2026-12-31T05:12:06Z",
+  "workspace_readonly": true,
+  "prompt_sha256": "63deb9a3ce43647856d33686af7f97862d55d4932cb8e2b455d53cb29a14ecf2",
+  "quota_index": 2,
+  "quota_total": 8,
+  "timeout_s": 75.0,
+  "transport_attempt": 1
+}

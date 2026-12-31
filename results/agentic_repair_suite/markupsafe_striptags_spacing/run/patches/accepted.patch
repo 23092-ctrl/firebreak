@@ -1,0 +1,23 @@
+diff --git a/src/markupsafe/__init__.py b/src/markupsafe/__init__.py
+index 1e0f022..091c020 100644
+--- a/src/markupsafe/__init__.py
++++ b/src/markupsafe/__init__.py
+@@ -158,8 +158,7 @@ class Markup(str):
+         >>> Markup("Main &raquo;\t<em>About</em>").striptags()
+         'Main » About'
+         """
+-        # collapse spaces
+-        value = " ".join(self.split())
++        value = str(self)
+ 
+         # Look for comments then tags separately. Otherwise, a comment that
+         # contains a tag would end early, leaving some of the comment behind.
+@@ -193,7 +192,7 @@ class Markup(str):
+ 
+             value = f"{value[:start]}{value[end + 1:]}"
+ 
+-        return self.__class__(value).unescape()
++        return self.__class__(" ".join(value.split())).unescape()
+ 
+     @classmethod
+     def escape(cls, s: t.Any) -> "te.Self":

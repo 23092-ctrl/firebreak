@@ -1,0 +1,38 @@
+{
+  "call_id": "02-repair-t1",
+  "role": "repair",
+  "model": "gemini-3.5-flash",
+  "runner": "gemini-http",
+  "started_at": "2026-12-31T04:35:31Z",
+  "workspace_readonly": true,
+  "prompt_sha256": "79eb11973231c6330bfddd3fe9fd5f8886642e11811f056c10c3649458a0ecb4",
+  "quota_index": 2,
+  "quota_total": 8,
+  "timeout_s": 75.0,
+  "transport_attempt": 1,
+  "completed_at": "2026-12-31T04:35:32Z",
+  "exit_code": 503,
+  "timed_out": false,
+  "elapsed_s": 1.68,
+  "workspace_unchanged": true,
+  "workspace_before_sha256": "3d422235c039d047e9e8d6e2260f028a238266c9ab143c3cae634bde670111b6",
+  "workspace_after_sha256": "3d422235c039d047e9e8d6e2260f028a238266c9ab143c3cae634bde670111b6",
+  "raw_response_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "raw_response_chars": 0,
+  "extraction": {
+    "method": "gemini_generate_content_text_parts",
+    "parts": 1
+  },
+  "tool_rounds": 0,
+  "tool_calls": [],
+  "usage": {
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "reasoning_tokens": 0,
+    "total_tokens": 0,
+    "cost": 0.0
+  },
+  "provider_errors": [
+    "{ \"error\": { \"code\": 503, \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\", \"status\": \"UNAVAILABLE\" } }"
+  ]
+}

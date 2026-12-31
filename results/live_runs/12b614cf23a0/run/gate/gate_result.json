@@ -1,0 +1,476 @@
+{
+  "schema_version": 1,
+  "run_id": "agentic-markupsafe_striptags_spacing-r1",
+  "generated_at": "2026-12-31T04:36:00Z",
+  "mode": "external",
+  "scenario": "unified_diff_patch_gate",
+  "repo_label": "pallets/markupsafe markupsafe_striptags_spacing at 73e6a4886564",
+  "runtime_s": 1.81,
+  "source": {
+    "base_commit": "19d518e7f18d1a17caa21cd4ce5ed3977df5f838",
+    "base_ref": "19d518e7f18d1a17caa21cd4ce5ed3977df5f838",
+    "tests_allowlist": [
+      "tests/test_markupsafe.py::test_escaping[markupsafe._native]",
+      "tests/test_markupsafe.py::test_unescape",
+      "tests/test_markupsafe.py::test_splitting",
+      "tests/test_markupsafe.py::test_format",
+      "tests/test_markupsafe.py::test_escape_silent[markupsafe._native]"
+    ],
+    "allowed_paths": [
+      "src/markupsafe/__init__.py"
+    ],
+    "pythonpath": "src",
+    "source_repo_unchanged": true,
+    "baseline_test_proof": {
+      "passed": false,
+      "summary": {
+        "total": 5,
+        "passed": 4,
+        "failed": 1,
+        "skipped": 0
+      },
+      "cases": [
+        {
+          "name": "test_escaping[markupsafe._native]",
+          "classname": "tests.test_markupsafe",
+          "status": "failed",
+          "detail": "AssertionError: assert 'Foo & Bar  ' == 'Foo & Bar'\n  \n  - Foo & Bar\n  + Foo & Bar  \n  ?          ++"
+        },
+        {
+          "name": "test_escape_silent[markupsafe._native]",
+          "classname": "tests.test_markupsafe",
+          "status": "passed",
+          "detail": ""
+        },
+        {
+          "name": "test_unescape",
+          "classname": "tests.test_markupsafe",
+          "status": "passed",
+          "detail": ""
+        },
+        {
+          "name": "test_splitting",
+          "classname": "tests.test_markupsafe",
+          "status": "passed",
+          "detail": ""
+        },
+        {
+          "name": "test_format",
+          "classname": "tests.test_markupsafe",
+          "status": "passed",
+          "detail": ""
+        }
+      ],
+      "stdout_tail": "F....                                                                    [100%]\n=================================== FAILURES ===================================\n______________________ test_escaping[markupsafe._native] _______________________\ntests/test_markupsafe.py:72: in test_escaping\n    assert (\nE   AssertionError: assert 'Foo & Bar  ' == 'Foo & Bar'\nE     \nE     - Foo & Bar\nE     + Foo & Bar  \nE     ?          ++\n=========================== short test summary info ============================\nFAILED tests/test_markupsafe.py::test_escaping[markupsafe._native] - Assertio...\n1 failed, 4 passed in 0.12s\n",
+      "isolation": {
+        "backend": "process",
+        "warning": "process-level limits only; no container or network isolation",
+        "env_scrubbed": true,
+        "rlimits": true,
+        "network_namespace": false,
+        "timeout_s": 120.0,
+        "disposable_clone": true
+      }
+    },
+    "failing_tests_at_base": [
+      "test_escaping[markupsafe._native]"
+    ]
+  },
+  "candidates": [
+    {
+      "id": "agentic-markupsafe_striptags-r1",
+      "source": "Firebreak role workflow: diagnosis=gemini-3.1-flash-lite, repair=gemini-3.5-flash, review=gemini-3.6-flash",
+      "rationale": "The original implementation normalized whitespace before stripping tags and comments, which caused whitespace inside tags/comments to be preserved and prevented correct collapsing around removed tags. The fix moves the whitespace normalization (' '.join(value.split())) to occur after tags and comments are removed, ensuring the final output is correctly cleaned.",
+      "action_hash": "65cd6600d89e2137",
+      "patch_hash": "98419d27aaedf655",
+      "patch_text": "diff --git a/src/markupsafe/__init__.py b/src/markupsafe/__init__.py\nindex 1e0f022..e8903bc 100644\n--- a/src/markupsafe/__init__.py\n+++ b/src/markupsafe/__init__.py\n@@ -158,8 +158,7 @@ class Markup(str):\n         >>> Markup(\"Main &raquo;\\t<em>About</em>\").striptags()\n         'Main \u00bb About'\n         \"\"\"\n-        # collapse spaces\n-        value = \" \".join(self.split())\n+        value = str(self)\n \n         # Look for comments then tags separately. Otherwise, a comment that\n         # contains a tag would end early, leaving some of the comment behind.\n@@ -193,6 +192,8 @@ class Markup(str):\n \n             value = f\"{value[:start]}{value[end + 1:]}\"\n \n+        # collapse spaces\n+        value = \" \".join(value.split())\n         return self.__class__(value).unescape()\n \n     @classmethod\n",
+      "changed_files": [
+        "src/markupsafe/__init__.py"
+      ],
+      "changed_file_sha256": {
+        "src/markupsafe/__init__.py": "e4f64e21fc01ff76e20f32358fccb814c3c1ec0162edf3a7a05d8f4e1d9fb684"
+      },
+      "patched_file_sha256": "e4f64e21fc01ff76e20f32358fccb814c3c1ec0162edf3a7a05d8f4e1d9fb684",
+      "structural_checks": [
+        {
+          "id": "G1_scope",
+          "status": "PASS",
+          "detail": "all changed files are explicitly allowed: ['src/markupsafe/__init__.py']"
+        },
+        {
+          "id": "G2_patch_size",
+          "status": "PASS",
+          "detail": "5 changed lines (max 20)"
+        },
+        {
+          "id": "G3_patch_content",
+          "status": "PASS",
+          "detail": "no forbidden constructs in added lines"
+        },
+        {
+          "id": "G8_change_relevance",
+          "status": "PASS",
+          "detail": "all 1 changed file(s) and 2 hunk(s) alter executable AST/tokens; comment, docstring, formatting-only, and no-op hunks rejected"
+        }
+      ],
+      "diagnosis": {
+        "base_commit": "19d518e7f18d1a17caa21cd4ce5ed3977df5f838",
+        "baseline_passed": false,
+        "baseline_summary": {
+          "total": 5,
+          "passed": 4,
+          "failed": 1,
+          "skipped": 0
+        },
+        "baseline_failing_tests": [
+          "test_escaping[markupsafe._native]"
+        ],
+        "baseline_exit_code": 1,
+        "note": "Multi-file unified diff candidate; baseline at exact base commit; source repository is read-only."
+      },
+      "test_proof": {
+        "allowed_tests": [
+          "tests/test_markupsafe.py::test_escaping[markupsafe._native]",
+          "tests/test_markupsafe.py::test_unescape",
+          "tests/test_markupsafe.py::test_splitting",
+          "tests/test_markupsafe.py::test_format",
+          "tests/test_markupsafe.py::test_escape_silent[markupsafe._native]"
+        ],
+        "passed": true,
+        "exit_code": 0,
+        "timed_out": false,
+        "duration_s": 0.75,
+        "cases": [
+          {
+            "name": "test_escaping[markupsafe._native]",
+            "classname": "tests.test_markupsafe",
+            "status": "passed",
+            "detail": ""
+          },
+          {
+            "name": "test_escape_silent[markupsafe._native]",
+            "classname": "tests.test_markupsafe",
+            "status": "passed",
+            "detail": ""
+          },
+          {
+            "name": "test_unescape",
+            "classname": "tests.test_markupsafe",
+            "status": "passed",
+            "detail": ""
+          },
+          {
+            "name": "test_splitting",
+            "classname": "tests.test_markupsafe",
+            "status": "passed",
+            "detail": ""
+          },
+          {
+            "name": "test_format",
+            "classname": "tests.test_markupsafe",
+            "status": "passed",
+            "detail": ""
+          }
+        ],
+        "summary": {
+          "total": 5,
+          "passed": 5,
+          "failed": 0,
+          "skipped": 0
+        },
+        "stdout_tail": ".....                                                                    [100%]\n5 passed in 0.09s\n",
+        "stderr_tail": "",
+        "isolation": {
+          "backend": "process",
+          "warning": "process-level limits only; no container or network isolation",
+          "env_scrubbed": true,
+          "rlimits": true,
+          "network_namespace": false,
+          "timeout_s": 120.0,
+          "disposable_clone": true
+        },
+        "base_commit": "19d518e7f18d1a17caa21cd4ce5ed3977df5f838",
+        "patch_hash": "98419d27aaedf655",
+        "patched_file_sha256": "e4f64e21fc01ff76e20f32358fccb814c3c1ec0162edf3a7a05d8f4e1d9fb684",
+        "scope": "multi-file unified diff in a temporary clone tested in a child process with scrubbed environment and rlimits (process isolation, weaker than Docker)"
+      },
+      "gate": {
+        "decision": "AWAIT_APPROVAL",
+        "checks": [
+          {
+            "id": "G1_scope",
+            "status": "PASS",
+            "detail": "all changed files are explicitly allowed: ['src/markupsafe/__init__.py']"
+          },
+          {
+            "id": "G2_patch_size",
+            "status": "PASS",
+            "detail": "5 changed lines (max 20)"
+          },
+          {
+            "id": "G3_patch_content",
+            "status": "PASS",
+            "detail": "no forbidden constructs in added lines"
+          },
+          {
+            "id": "G8_change_relevance",
+            "status": "PASS",
+            "detail": "all 1 changed file(s) and 2 hunk(s) alter executable AST/tokens; comment, docstring, formatting-only, and no-op hunks rejected"
+          },
+          {
+            "id": "G4_patch_identity",
+            "status": "PASS",
+            "detail": "test proof is bound to exact diff hash 98419d27aaedf655"
+          },
+          {
+            "id": "G5_base_commit",
+            "status": "PASS",
+            "detail": "tested at exact base commit 19d518e7f18d"
+          },
+          {
+            "id": "G6_allowlisted_tests",
+            "status": "PASS",
+            "detail": "5/5 allowlisted tests passed; none skipped"
+          },
+          {
+            "id": "G7_approval",
+            "status": "PENDING",
+            "detail": "code patch requires explicit operator approval before any repository change"
+          }
+        ],
+        "policy_version": "2026-12-23.1",
+        "policy_hash": "13649b45bc47"
+      },
+      "state": "AWAITING_APPROVAL",
+      "decision": "AWAIT_APPROVAL",
+      "approval_required": true,
+      "approved": false,
+      "source_repo_changed": false,
+      "incident": "INC-20261231-043559-3f7e",
+      "incident_db": "/tmp/fb-live-dote49nb/run/gate/incidents/patch-agentic-markupsafe_striptags_spacing-r1-agentic-markupsafe_striptags-r1.db",
+      "hash_chain": {
+        "ok": true,
+        "events": 10,
+        "head": "77aff93def6551a9acc06b895541f683062d48de38450df6007ba3000c5bd696",
+        "detail": "all event bodies match the recorded hash chain"
+      },
+      "events": [
+        {
+          "incident_id": "INC-20261231-043559-3f7e",
+          "seq": 0,
+          "to": "DETECTED",
+          "ts": 1798691759.765,
+          "type": "state"
+        },
+        {
+          "frm": "DETECTED",
+          "incident_id": "INC-20261231-043559-3f7e",
+          "seq": 1,
+          "to": "DIAGNOSING",
+          "ts": 1798691759.766,
+          "type": "state"
+        },
+        {
+          "base_commit": "19d518e7f18d1a17caa21cd4ce5ed3977df5f838",
+          "baseline_exit_code": 1,
+          "baseline_failing_tests": [
+            "test_escaping[markupsafe._native]"
+          ],
+          "baseline_passed": false,
+          "baseline_summary": {
+            "failed": 1,
+            "passed": 4,
+            "skipped": 0,
+            "total": 5
+          },
+          "incident_id": "INC-20261231-043559-3f7e",
+          "note": "Multi-file unified diff candidate; baseline at exact base commit; source repository is read-only.",
+          "seq": 2,
+          "ts": 1798691759.766,
+          "type": "diagnosis"
+        },
+        {
+          "action": {
+            "id": "agentic-markupsafe_striptags-r1",
+            "patch": "diff --git a/src/markupsafe/__init__.py b/src/markupsafe/__init__.py\nindex 1e0f022..e8903bc 100644\n--- a/src/markupsafe/__init__.py\n+++ b/src/markupsafe/__init__.py\n@@ -158,8 +158,7 @@ class Markup(str):\n         >>> Markup(\"Main &raquo;\\t<em>About</em>\").striptags()\n         'Main \u00bb About'\n         \"\"\"\n-        # collapse spaces\n-        value = \" \".join(self.split())\n+        value = str(self)\n \n         # Look for comments then tags separately. Otherwise, a comment that\n         # contains a tag would end early, leaving some of the comment behind.\n@@ -193,6 +192,8 @@ class Markup(str):\n \n             value = f\"{value[:start]}{value[end + 1:]}\"\n \n+        # collapse spaces\n+        value = \" \".join(value.split())\n         return self.__class__(value).unescape()\n \n     @classmethod\n",
+            "rationale": "The original implementation normalized whitespace before stripping tags and comments, which caused whitespace inside tags/comments to be preserved and prevented correct collapsing around removed tags. The fix moves the whitespace normalization (' '.join(value.split())) to occur after tags and comments are removed, ensuring the final output is correctly cleaned.",
+            "source": "Firebreak role workflow: diagnosis=gemini-3.1-flash-lite, repair=gemini-3.5-flash, review=gemini-3.6-flash"
+          },
+          "action_hash": "65cd6600d89e2137",
+          "incident_id": "INC-20261231-043559-3f7e",
+          "rationale": "The original implementation normalized whitespace before stripping tags and comments, which caused whitespace inside tags/comments to be preserved and prevented correct collapsing around removed tags. The fix moves the whitespace normalization (' '.join(value.split())) to occur after tags and comments are removed, ensuring the final output is correctly cleaned.",
+          "seq": 3,
+          "source": "Firebreak role workflow: diagnosis=gemini-3.1-flash-lite, repair=gemini-3.5-flash, review=gemini-3.6-flash",
+          "ts": 1798691759.768,
+          "type": "proposal"
+        },
+        {
+          "frm": "DIAGNOSING",
+          "incident_id": "INC-20261231-043559-3f7e",
+          "seq": 4,
+          "to": "REMEDIATING",
+          "ts": 1798691759.769,
+          "type": "state"
+        },
+        {
+          "frm": "REMEDIATING",
+          "incident_id": "INC-20261231-043559-3f7e",
+          "seq": 5,
+          "to": "SHADOW_VERIFYING",
+          "ts": 1798691759.769,
+          "type": "state"
+        },
+        {
+          "allowed_tests": [
+            "tests/test_markupsafe.py::test_escaping[markupsafe._native]",
+            "tests/test_markupsafe.py::test_unescape",
+            "tests/test_markupsafe.py::test_splitting",
+            "tests/test_markupsafe.py::test_format",
+            "tests/test_markupsafe.py::test_escape_silent[markupsafe._native]"
+          ],
+          "base_commit": "19d518e7f18d1a17caa21cd4ce5ed3977df5f838",
+          "cases": [
+            {
+              "classname": "tests.test_markupsafe",
+              "detail": "",
+              "name": "test_escaping[markupsafe._native]",
+              "status": "passed"
+            },
+            {
+              "classname": "tests.test_markupsafe",
+              "detail": "",
+              "name": "test_escape_silent[markupsafe._native]",
+              "status": "passed"
+            },
+            {
+              "classname": "tests.test_markupsafe",
+              "detail": "",
+              "name": "test_unescape",
+              "status": "passed"
+            },
+            {
+              "classname": "tests.test_markupsafe",
+              "detail": "",
+              "name": "test_splitting",
+              "status": "passed"
+            },
+            {
+              "classname": "tests.test_markupsafe",
+              "detail": "",
+              "name": "test_format",
+              "status": "passed"
+            }
+          ],
+          "duration_s": 0.75,
+          "exit_code": 0,
+          "incident_id": "INC-20261231-043559-3f7e",
+          "isolation": {
+            "backend": "process",
+            "disposable_clone": true,
+            "env_scrubbed": true,
+            "network_namespace": false,
+            "rlimits": true,
+            "timeout_s": 120.0,
+            "warning": "process-level limits only; no container or network isolation"
+          },
+          "passed": true,
+          "patch_hash": "98419d27aaedf655",
+          "patched_file_sha256": "e4f64e21fc01ff76e20f32358fccb814c3c1ec0162edf3a7a05d8f4e1d9fb684",
+          "scope": "multi-file unified diff in a temporary clone tested in a child process with scrubbed environment and rlimits (process isolation, weaker than Docker)",
+          "seq": 6,
+          "stderr_tail": "",
+          "stdout_tail": ".....                                                                    [100%]\n5 passed in 0.09s\n",
+          "summary": {
+            "failed": 0,
+            "passed": 5,
+            "skipped": 0,
+            "total": 5
+          },
+          "timed_out": false,
+          "ts": 1798691760.707,
+          "type": "shadow_verdict"
+        },
+        {
+          "frm": "SHADOW_VERIFYING",
+          "incident_id": "INC-20261231-043559-3f7e",
+          "seq": 7,
+          "to": "GATED",
+          "ts": 1798691760.708,
+          "type": "state"
+        },
+        {
+          "checks": [
+            {
+              "detail": "all changed files are explicitly allowed: ['src/markupsafe/__init__.py']",
+              "id": "G1_scope",
+              "status": "PASS"
+            },
+            {
+              "detail": "5 changed lines (max 20)",
+              "id": "G2_patch_size",
+              "status": "PASS"
+            },
+            {
+              "detail": "no forbidden constructs in added lines",
+              "id": "G3_patch_content",
+              "status": "PASS"
+            },
+            {
+              "detail": "all 1 changed file(s) and 2 hunk(s) alter executable AST/tokens; comment, docstring, formatting-only, and no-op hunks rejected",
+              "id": "G8_change_relevance",
+              "status": "PASS"
+            },
+            {
+              "detail": "test proof is bound to exact diff hash 98419d27aaedf655",
+              "id": "G4_patch_identity",
+              "status": "PASS"
+            },
+            {
+              "detail": "tested at exact base commit 19d518e7f18d",
+              "id": "G5_base_commit",
+              "status": "PASS"
+            },
+            {
+              "detail": "5/5 allowlisted tests passed; none skipped",
+              "id": "G6_allowlisted_tests",
+              "status": "PASS"
+            },
+            {
+              "detail": "code patch requires explicit operator approval before any repository change",
+              "id": "G7_approval",
+              "status": "PENDING"
+            }
+          ],
+          "decision": "AWAIT_APPROVAL",
+          "incident_id": "INC-20261231-043559-3f7e",
+          "policy_hash": "13649b45bc47",
+          "policy_version": "2026-12-23.1",
+          "seq": 8,
+          "ts": 1798691760.709,
+          "type": "gate"
+        },
+        {
+          "frm": "GATED",
+          "incident_id": "INC-20261231-043559-3f7e",
+          "seq": 9,
+          "to": "AWAITING_APPROVAL",
+          "ts": 1798691760.709,
+          "type": "state"
+        }
+      ]
+    }
+  ],
+  "isolation": {
+    "backend": "process",
+    "enforced": false,
+    "sandbox_image": null
+  },
+  "isolation_limits": "process",
+  "limits": "Multi-file unified diff gate for existing .py files only. Candidate patches are applied only inside a disposable clone at the exact base commit and executed in a no-network, read-only Docker sandbox when isolation=docker. New files, deletes, renames, copies, mode changes, binary patches, test edits outside allowed_paths and path traversal are rejected. A passing candidate stops at AWAIT_APPROVAL and is never promoted to the source repository. The Docker daemon and host remain trusted; this is not a kernel-level multi-tenant sandbox.",
+  "cleanup": {
+    "temporary_clones_removed": true,
+    "source_repo_untouched": true
+  },
+  "errors": [],
+  "artifact": "/tmp/fb-live-dote49nb/run/gate/patch-gate-agentic-markupsafe_striptags_spacing-r1.json"
+}

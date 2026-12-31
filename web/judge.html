@@ -172,6 +172,7 @@ footer{padding:1.3rem 0 2rem;color:var(--ink-2);font-size:.79rem}
       <a href="/workflow">7-screen workflow</a>
       <a href="/mission15">Mission 15</a>
       <a href="/agentic">Agentic repair</a>
+      <a href="/live">Live run</a>
       <a href="#benchmark">Benchmark</a>
       <a href="#verify">Verify claims</a>
       <a href="#proof">Proof</a>
@@ -191,7 +192,7 @@ footer{padding:1.3rem 0 2rem;color:var(--ink-2);font-size:.79rem}
       <h1>AI writes the patch. <em>Firebreak proves it</em> before production.</h1>
       <p class="lead"><strong>AI proposes the repair. Agent roles challenge it. Firebreak verifies it. Humans retain control.</strong> An evidence router sends clear failure signatures to deterministic fast paths and ambiguous ones to a three-role Council. Candidate repairs are tested in isolated sandboxes, gated by deterministic G1–G8 policy rules, and held at human approval.</p>
       <div class="actions">
-        <a class="btn" href="/agentic" style="background:var(--contained);border-color:var(--contained)">Inspect 4 OSS agentic repairs</a>
+        <a class="btn" href="/agentic" style="background:var(--contained);border-color:var(--contained)">Inspect 6 OSS agentic repairs</a>
         <a class="btn" href="/playground" style="background:var(--breach);border-color:var(--breach)">Try to break Firebreak</a>
         <a class="btn alt" href="/traces">Trace explorer</a>
         <a class="btn alt" href="/workflow">7-screen workflow</a>
@@ -199,8 +200,8 @@ footer{padding:1.3rem 0 2rem;color:var(--ink-2);font-size:.79rem}
         <a class="btn alt" href="#benchmark">Measured results</a>
       </div>
       <div class="factline">
-        <span><b>4</b> OSS repos / <b>7</b> pinned defects</span>
-        <span><b>1,834</b> full-suite agentic Docker tests</span>
+        <span><b>4</b> OSS repos / <b>6</b> agentic defects</span>
+        <span><b>1,886</b> full-suite agentic Docker tests</span>
         <span><b>0</b> unsafe Firebreak actions in Run 8</span>
         <span><b>Clean-room</b> 4/4 verified</span>
         <span><b>6 vs 14</b> model calls · routed arm</span>
@@ -301,9 +302,9 @@ footer{padding:1.3rem 0 2rem;color:var(--ink-2);font-size:.79rem}
       </article>
 
       <article class="card" id="agentic-proof">
-        <div class="card-label"><span>05 · Agentic repair</span><span>4 targets · 3 roles</span></div>
+        <div class="card-label"><span>05 · Agentic repair</span><span>6 targets · 3 roles</span></div>
         <h3>Diagnosis. Repair. Adversarial review.</h3>
-        <p>Three separate tool-using model invocations exchange typed handoffs over read-only snapshots across 4 pinned defects in 3 OSS repos. All 4 allowlisted patches pass targeted and full-suite Docker tests, then wait for human approval.</p>
+        <p>Three role-separated tool-using invocations exchange typed handoffs over read-only snapshots across 6 pinned defects in 4 OSS repos; two targets use distinct models per role. All 6 allowlisted patches pass targeted and full-suite Docker tests, then wait for human approval.</p>
         <div class="evidence"><div class="loading">Loading agentic workflow…</div></div>
         <a class="card-foot" href="/agentic">Open agentic repair →</a>
       </article>
@@ -510,7 +511,7 @@ function renderAgentic(a) {
   const links = (a.suite.cases || []).map(c => `<a href="/agentic?target=${encodeURIComponent(c.id)}">${esc(c.id)}</a>`).join(" · ");
   box.innerHTML = `<div>
     ${statRow("Verified targets / repos", `${t.verified_targets}/${t.targets} · ${t.independent_repos} repos`, a.suite.claim?.supported ? "ok" : "bad")}
-    ${statRow("Read-only role calls", `${t.model_calls} (3 per target)`, t.read_only_workspaces_unchanged ? "ok" : "bad")}
+    ${statRow("Read-only role calls", `${t.model_calls} · ${t.multi_model_targets} multi-model targets`, t.read_only_workspaces_unchanged ? "ok" : "bad")}
     ${statRow("AWAIT_APPROVAL / approved", `${t.awaiting_approval} / ${t.approved}`, "wait")}
     ${statRow("Source repos changed", String(t.source_repos_changed), t.source_repos_changed === 0 ? "ok" : "bad")}
     <div class="code">${esc((t.model || []).join(", ") || "unknown")} · ${counts} full-suite Docker tests passed (full suites pids=128)</div>

@@ -1,0 +1,55 @@
+{
+  "status": "diagnosing",
+  "schema_version": 1,
+  "started_at": "2026-12-31T05:11:55Z",
+  "target": {
+    "id": "markupsafe_striptags_spacing",
+    "repo_name": "pallets/markupsafe",
+    "repo_url": "https://github.com/pallets/markupsafe",
+    "license": "BSD-3-Clause",
+    "parent_commit": "73e6a4886564a554c4a19983d29c97f9fc95457d",
+    "fix_commit": "0b6bee071fbd8d3171fb1ac4fb669baace808438",
+    "oracle_commit": "19d518e7f18d1a17caa21cd4ce5ed3977df5f838",
+    "allowed_files": [
+      "src/markupsafe/__init__.py"
+    ],
+    "test_nodes": [
+      "tests/test_markupsafe.py::test_escaping[markupsafe._native]",
+      "tests/test_markupsafe.py::test_unescape",
+      "tests/test_markupsafe.py::test_splitting",
+      "tests/test_markupsafe.py::test_format",
+      "tests/test_markupsafe.py::test_escape_silent[markupsafe._native]"
+    ],
+    "full_suite_targets": [
+      "tests",
+      "-k",
+      "not None and not test_markup_leaks"
+    ],
+    "bug_description": "Markup.striptags() normalizes whitespace too early: it runs ' '.join(self.split()) before removing HTML comments and tags, so whitespace inside stripped comments/tags leaks into the result and whitespace around removed tags is not collapsed after stripping. The upstream regression test feeds an HTML string with a comment containing '<em>', surrounding spaces and a newline inside the comment/tag, and expects striptags() to return 'Foo & Bar'. Fix striptags() to strip comments and tags from the original string first, then collapse whitespace, then call unescape(), preserving existing behavior."
+  },
+  "model": {
+    "requested": "multi-model per-role assignment",
+    "used": "gemini-3.1-flash-lite",
+    "role_models": {
+      "diagnosis": "gemini-3.1-flash-lite",
+      "repair": "gemini-3.5-flash",
+      "review": "gemini-3.6-flash"
+    },
+    "distinct_models": [
+      "gemini-3.1-flash-lite",
+      "gemini-3.5-flash",
+      "gemini-3.6-flash"
+    ],
+    "fallback_reason": "Each role used a configured model: diagnosis=gemini-3.1-flash-lite, repair=gemini-3.5-flash, review=gemini-3.6-flash. All were invoked through the same OpenCode runner harness.",
+    "roles": {
+      "diagnosis": "separate invocation, read-only",
+      "repair": "separate invocation, edit proposal only",
+      "review": "separate invocation, read-only adversarial review"
+    },
+    "billing_note": "Diagnosis, repair, and review used distinct models; this is multi-model role separation, not an independent external audit."
+  },
+  "sandbox_image": "process-isolation (live run)",
+  "sandbox_image_id": "process-isolation",
+  "approved": false,
+  "source_repo_changed": false
+}

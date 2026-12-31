@@ -1,0 +1,102 @@
+{
+  "id": "tomli_hex_escape",
+  "repo_name": "hukkin/tomli",
+  "repo_url": "https://github.com/hukkin/tomli",
+  "license": "MIT",
+  "category": "toml_escape_parsing",
+  "reference": "https://github.com/hukkin/tomli/pull/202",
+  "parent_commit": "2a2aa62f1bc71b89b74d41dd2ab67b5dd24bc129",
+  "fix_commit": "12314bde5b89a8bdc32de7403a2a4cf786187bbc",
+  "oracle_commit": "c830f98e5898de490a6056235fe08a3171d49571",
+  "overlay_diff_sha256": "e4df1ee56f32402c6099ddd4018e9fb297ee85f1cb73432360d440dd648f5b09",
+  "allowed_files": [
+    "src/tomli/_parser.py"
+  ],
+  "test_files": [
+    "tests/test_data.py",
+    "tests/data/valid/multiline-basic-str/replacements.toml",
+    "tests/data/valid/multiline-basic-str/replacements.json"
+  ],
+  "test_nodes": [
+    "tests/test_data.py::TestData::test_valid",
+    "tests/test_misc.py::TestMiscellaneous::test_load",
+    "tests/test_misc.py::TestMiscellaneous::test_incorrect_load"
+  ],
+  "full_suite_targets": [
+    "tests"
+  ],
+  "pythonpath": "src",
+  "bug_description": "tomli's parse_basic_str_escape() does not implement the TOML 1.1 \\xHH escape for two hexadecimal digits in basic strings. Inputs such as '\\x09', '\\x4a' and '\\x4A' must decode to tab, 'J' and 'J' like the existing \\uHHHH / \\UHHHHHHHH escapes, using the existing parse_hex_char(src, pos, 2) helper. Preserve all existing escape behavior including the \\e shorthand and multi-line strings.",
+  "baseline": {
+    "tests": [
+      "tests/test_data.py::TestData::test_valid",
+      "tests/test_misc.py::TestMiscellaneous::test_load",
+      "tests/test_misc.py::TestMiscellaneous::test_incorrect_load"
+    ],
+    "exit_code": 1,
+    "timed_out": false,
+    "duration_s": 2.78,
+    "summary": {
+      "total": 3,
+      "passed": 2,
+      "failed": 1,
+      "errors": 0,
+      "skipped": 0
+    },
+    "failing_tests": [
+      "tests.test_data.TestData::test_valid"
+    ],
+    "stdout_tail": "e_value(src, pos, parse_float, nest_lvl)\n                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/tomli/_parser.py:704: in parse_value\n    return parse_one_line_basic_str(src, pos)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/tomli/_parser.py:499: in parse_one_line_basic_str\n    return parse_basic_str(src, pos, multiline=False)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/tomli/_parser.py:673: in parse_basic_str\n    pos, parsed_escape = parse_escapes(src, pos)\n                         ^^^^^^^^^^^^^^^^^^^^^^^\nsrc/tomli/_parser.py:590: in parse_basic_str_escape\n    raise TOMLDecodeError(\"Unescaped '\\\\' in a string\", src, pos) from None\nE   tomli._parser.TOMLDecodeError: Unescaped '\\' in a string (at line 3, column 22)\n_______________________ TestData.test_valid [common-12] ________________________\ntests/test_data.py:57: in test_valid\n    actual = tomllib.loads(toml_str)\n             ^^^^^^^^^^^^^^^^^^^^^^^\nsrc/tomli/_parser.py:187: in loads\n    pos = key_value_rule(src, pos, out, header, parse_float)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/tomli/_parser.py:416: in key_value_rule\n    pos, key, value = parse_key_value_pair(src, pos, parse_float, nest_lvl=0)\n                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/tomli/_parser.py:459: in parse_key_value_pair\n    pos, value = parse_value(src, pos, parse_float, nest_lvl)\n                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/tomli/_parser.py:704: in parse_value\n    return parse_one_line_basic_str(src, pos)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/tomli/_parser.py:499: in parse_one_line_basic_str\n    return parse_basic_str(src, pos, multiline=False)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/tomli/_parser.py:673: in parse_basic_str\n    pos, parsed_escape = parse_escapes(src, pos)\n                         ^^^^^^^^^^^^^^^^^^^^^^^\nsrc/tomli/_parser.py:590: in parse_basic_str_escape\n    raise TOMLDecodeError(\"Unescaped '\\\\' in a string\", src, pos) from None\nE   tomli._parser.TOMLDecodeError: Unescaped '\\' in a string (at line 1, column 55)\n=========================== short test summary info ============================\nSUBFAILED[replacements] tests/test_data.py::TestData::test_valid - tomli._par...\nSUBFAILED[hex-escape] tests/test_data.py::TestData::test_valid - tomli._parse...\nSUBFAILED[common-12] tests/test_data.py::TestData::test_valid - tomli._parser...\n3 failed, 3 passed, 225 subtests passed in 0.42s\n\n",
+    "stderr_tail": "",
+    "isolation": {
+      "backend": "docker",
+      "image": "firebreak-sandbox:m15-multi",
+      "image_id": "sha256:f3425e2c4dfc7e013d6354bffdf0cd7cc955897bc8669ae58b4db461c3c155e9",
+      "network": "none",
+      "root_filesystem": "read-only",
+      "workspace_mount": "read-only",
+      "user": "65534:65534",
+      "capabilities": "ALL dropped",
+      "no_new_privileges": true,
+      "pids_limit": 64,
+      "memory_limit_mb": 512,
+      "cpu_limit": 1.0
+    }
+  },
+  "upstream_fix_check": {
+    "tests": [
+      "tests/test_data.py::TestData::test_valid",
+      "tests/test_misc.py::TestMiscellaneous::test_load",
+      "tests/test_misc.py::TestMiscellaneous::test_incorrect_load"
+    ],
+    "exit_code": 0,
+    "timed_out": false,
+    "duration_s": 2.62,
+    "summary": {
+      "total": 3,
+      "passed": 3,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "failing_tests": [],
+    "stdout_tail": "...                                                          [100%]\n3 passed, 228 subtests passed in 0.24s\n\n",
+    "stderr_tail": "",
+    "isolation": {
+      "backend": "docker",
+      "image": "firebreak-sandbox:m15-multi",
+      "image_id": "sha256:f3425e2c4dfc7e013d6354bffdf0cd7cc955897bc8669ae58b4db461c3c155e9",
+      "network": "none",
+      "root_filesystem": "read-only",
+      "workspace_mount": "read-only",
+      "user": "65534:65534",
+      "capabilities": "ALL dropped",
+      "no_new_privileges": true,
+      "pids_limit": 64,
+      "memory_limit_mb": 512,
+      "cpu_limit": 1.0
+    }
+  },
+  "baseline_fails_as_expected": true,
+  "upstream_fix_passes_as_expected": true
+}

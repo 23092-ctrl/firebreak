@@ -39,24 +39,24 @@ details{margin-top:.45rem}summary{cursor:pointer;font-size:.8rem;font-weight:700
 <header class="top"><div class="wrap top-in">
   <a class="brand" href="/">Firebreak</a><span class="badge">Read-only evidence</span>
   <nav aria-label="Primary">
-    <a href="/">Overview</a><a href="/playground" style="color:var(--bad)">Try to break it</a><a href="/traces">Agent traces</a><a href="/mission15">Mission 15 multi-repo</a><a href="/agentic">Agentic repair</a><a href="/ai-repair">AI repair</a><a href="/workflow">7-screen workflow</a>
+    <a href="/">Overview</a><a href="/playground" style="color:var(--bad)">Try to break it</a><a href="/traces">Agent traces</a><a href="/mission15">Mission 15 multi-repo</a><a href="/agentic">Agentic repair</a><a href="/live">Live run</a><a href="/ai-repair">AI repair</a><a href="/workflow">7-screen workflow</a>
   </nav>
 </div></header>
 <section class="deck"><div class="wrap">
   <h1>Agentic repair — three roles, one bounded workflow</h1>
   <p>AI proposes the repair. Agent roles challenge it. Firebreak verifies it. Humans retain control. Diagnosis, repair, and adversarial review ran as three separate model invocations with typed JSON handoffs and read-only snapshots. The orchestrator applied only allowlisted edits, validated them in Docker, and stopped at the deterministic Patch Gate.</p>
-  <div class="thesis-bar"><b>PRESERVED EVIDENCE DISCLOSURE:</b> This read-only portal displays stored, SHA-256 verified artifacts from prior <code>opencode/big-pickle</code> runs and recomputes digests live from disk. It executes no live model calls, runs no candidate code, and grants no approvals.</div>
+  <div class="thesis-bar"><b>PRESERVED EVIDENCE DISCLOSURE:</b> This read-only portal displays stored, SHA-256 verified artifacts from prior runs — four targets with <code>opencode/big-pickle</code> for all roles, and two targets with three distinct models per role (<code>google/gemini-3.1-flash-lite</code> diagnosis, <code>github-copilot/auto</code> repair, <code>opencode/big-pickle</code> review) — and recomputes digests live from disk. It executes no live model calls, runs no candidate code, and grants no approvals.</div>
 </div></section>
 <main><div class="wrap">
   <div id="error" class="card" hidden></div>
   <div class="kpis" id="kpis"></div>
 
   <section class="card">
-    <h2>Four-target verified OSS suite</h2>
+    <h2>Six-target verified OSS suite</h2>
     <div id="suite-totals" class="note"></div>
-    <p class="note">Select any of the four pinned OSS defects below to inspect its original defect, pinned revision, diagnosis, exact patch diff, adversarial review, G1–G8 checks, test proof, execution trace, hash verification, and final human-approval state.</p>
+    <p class="note">Select any of the six pinned OSS defects below to inspect its original defect, pinned revision, per-role models, diagnosis, exact patch diff, adversarial review, G1–G8 checks, test proof, execution trace, hash verification, and final human-approval state.</p>
     <div class="scroll"><table><thead><tr>
-      <th style="width:24%">Target</th><th style="width:18%">Repository</th><th style="width:8%">Model calls</th><th style="width:10%">Targeted</th><th style="width:10%">Full suite</th><th style="width:10%">Gate</th><th style="width:8%">Approved</th><th style="width:8%">Source changed</th><th style="width:8%">Verified</th>
+      <th style="width:15%">Target</th><th style="width:11%">Repository</th><th style="width:20%">Role models (D / R / V)</th><th style="width:6%">Calls</th><th style="width:8%">Targeted</th><th style="width:8%">Full suite</th><th style="width:11%">Gate</th><th style="width:7%">Approved</th><th style="width:7%">Source changed</th><th style="width:7%">Verified</th>
     </tr></thead><tbody id="suite"></tbody></table></div>
     <p class="note" id="selected-label"></p>
     <p class="note">Full-suite verification uses a 128-PID cap to accommodate upstream thread tests; targeted tests use 64. The earlier 64-PID attempt is preserved separately and is not counted in the verified suite.</p>
@@ -110,8 +110,8 @@ details{margin-top:.45rem}summary{cursor:pointer;font-size:.8rem;font-weight:700
   </div>
 
   <section class="card">
-    <h2>Execution trace — three separate role invocations</h2>
-    <p class="note">Recorded OpenCode role invocations (stored artifacts, not live execution). Each role ran against a read-only workspace snapshot verified unchanged by pre/post tree SHA-256.</p>
+    <h2>Execution trace — role-separated invocations</h2>
+    <p class="note">Recorded OpenCode role invocations (stored artifacts, not live execution). Each role ran against a read-only workspace snapshot verified unchanged by pre/post tree SHA-256. Extra calls appear only when a typed schema check or edit-application check rejected a reply and the workflow retried.</p>
     <div class="scroll"><table><thead><tr>
       <th style="width:11%">Role</th><th style="width:22%">Call artifact</th><th style="width:14%">Model</th><th style="width:9%">Elapsed</th><th style="width:7%">Exit</th><th style="width:10%">Read-only unchanged</th><th style="width:10%">Tokens in/out</th><th style="width:17%">Response SHA-256</th>
     </tr></thead><tbody id="calls"></tbody></table></div>
@@ -184,9 +184,12 @@ function renderCase(item, updateUrl){
     kv("Oracle test commit", target.oracle_commit||item.oracle_commit||"—"),
     kv("Upstream fix (oracle only)", target.fix_commit||item.fix_commit||"—"),
     kv("Allowed production file(s)", (target.allowed_files||item.allowed_files||[]).join(", ")||"—"),
-    kv("Model (all 3 roles)", `${item.model||"?"} · ${item.runtime_s??"?"}s`),
+    kv("Diagnosis model", (item.role_models||{}).diagnosis||item.model||"?"),
+    kv("Repair model", (item.role_models||{}).repair||item.model||"?"),
+    kv("Review model", (item.role_models||{}).review||item.model||"?"),
+    kv("Distinct models", `${(item.distinct_models||[item.model]).filter(Boolean).join(", ")||"?"} · accepted round ${item.accepted_round??1} · ${item.model_calls??"?"} call(s) · ${item.runtime_s??"?"}s`),
   );
-  const rawDetails=el("details",""); rawDetails.append(el("summary","","Raw target provenance JSON"), el("pre","",JSON.stringify({target,model:item.model,status:item.status,state:item.state,runtime_s:item.runtime_s},null,2)));
+  const rawDetails=el("details",""); rawDetails.append(el("summary","","Raw target provenance JSON"), el("pre","",JSON.stringify({target,model:item.model,role_models:item.role_models,distinct_models:item.distinct_models,status:item.status,state:item.state,runtime_s:item.runtime_s},null,2)));
   tBox.append(dBox, kvList, rawDetails);
 
   $("checks").innerHTML="";
@@ -284,7 +287,9 @@ async function main(){
     const tr=el("tr");
     const btn=el("button","case-btn",item.id||""); btn.type="button"; btn.dataset.caseId=item.id||""; btn.setAttribute("aria-pressed","false"); btn.setAttribute("aria-label","Inspect repair for "+(item.id||"")); btn.addEventListener("click",()=>renderCase(item,true));
     const td=el("td",""); td.append(btn); tr.append(td,el("td","",item.repository||""));
-    tr.append(el("td","",String(item.model_calls??"")));
+    const rm=item.role_models||{};
+    const modelsCell=el("td","mono",`${rm.diagnosis||item.model||"?"} / ${rm.repair||item.model||"?"} / ${rm.review||item.model||"?"}`);
+    tr.append(modelsCell,el("td","",String(item.model_calls??"")));
     const ts=item.targeted?.summary||{}, fs=item.full_suite?.summary||{};
     tr.append(el("td","",`${ts.passed??0}/${ts.total??0}`),el("td","",`${fs.passed??0}/${fs.total??0}`));
     const gd=item.gate_decision||"?"; tr.append(tagTd(gd,gd==="AWAIT_APPROVAL"?"wait":"bad"));
@@ -293,7 +298,7 @@ async function main(){
     tr.append(tagTd(item.verified?"yes":"no",item.verified?"ok":"bad"));
     $("suite").append(tr);
   }
-  const fallback={id:t.id,target:t,repository:t.repo_name,license:t.license,parent_commit:t.parent_commit,fix_commit:t.fix_commit,oracle_commit:t.oracle_commit,allowed_files:t.allowed_files,changed_files:r.changed_files,model:d.model?.used,status:d.outcome?.status,state:d.outcome?.state,runtime_s:d.total_runtime_s,verified:c.supported,checks:c.measured,baseline:d.baseline,targeted:r.targeted,full_suite:f,diagnosis:(roles.find(x=>x.role==="diagnosis")||{}).handoff,review:(roles.find(x=>x.role==="review")||{}).handoff,repair_rationale:r.rationale,patch_text:r.patch_text,patch_sha256:r.patch_sha256,calls:(d.workflow||{}).calls||[],gate_decision:g.decision,gate_checks:g.checks||[],hash_chain:g.hash_chain,approved:d.outcome?.approved,source_repo_changed:d.outcome?.source_repo_changed,model_calls:d.outcome?.model_calls,review_decision:(roles.find(x=>x.role==="review")||{}).handoff?.decision,high_severity_findings:((roles.find(x=>x.role==="review")||{}).handoff?.findings||[]).filter(f=>f.severity==="high").length};
+  const fallback={id:t.id,target:t,repository:t.repo_name,license:t.license,parent_commit:t.parent_commit,fix_commit:t.fix_commit,oracle_commit:t.oracle_commit,allowed_files:t.allowed_files,changed_files:r.changed_files,model:d.model?.used,role_models:d.model?.role_models,distinct_models:d.model?.distinct_models,status:d.outcome?.status,state:d.outcome?.state,runtime_s:d.total_runtime_s,verified:c.supported,checks:c.measured,baseline:d.baseline,targeted:r.targeted,full_suite:f,diagnosis:(roles.find(x=>x.role==="diagnosis")||{}).handoff,review:(roles.find(x=>x.role==="review")||{}).handoff,repair_rationale:r.rationale,patch_text:r.patch_text,patch_sha256:r.patch_sha256,calls:(d.workflow||{}).calls||[],gate_decision:g.decision,gate_checks:g.checks||[],hash_chain:g.hash_chain,approved:d.outcome?.approved,source_repo_changed:d.outcome?.source_repo_changed,model_calls:d.outcome?.model_calls,review_decision:(roles.find(x=>x.role==="review")||{}).handoff?.decision,high_severity_findings:((roles.find(x=>x.role==="review")||{}).handoff?.findings||[]).filter(f=>f.severity==="high").length};
   const requested = new URLSearchParams(window.location.search).get("target");
   renderCase(cases.find(x=>x.id===requested)||cases.find(x=>x.id===t.id)||cases[0]||fallback, false);
   for(const lim of (d.limits||[])) $("limits").append(el("li","",lim));

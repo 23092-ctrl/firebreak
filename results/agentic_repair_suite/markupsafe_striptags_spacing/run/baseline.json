@@ -1,0 +1,38 @@
+{
+  "tests": [
+    "tests/test_markupsafe.py::test_escaping[markupsafe._native]",
+    "tests/test_markupsafe.py::test_unescape",
+    "tests/test_markupsafe.py::test_splitting",
+    "tests/test_markupsafe.py::test_format",
+    "tests/test_markupsafe.py::test_escape_silent[markupsafe._native]"
+  ],
+  "exit_code": 1,
+  "timed_out": false,
+  "duration_s": 2.44,
+  "summary": {
+    "total": 5,
+    "passed": 4,
+    "failed": 1,
+    "errors": 0,
+    "skipped": 0
+  },
+  "failing_tests": [
+    "tests.test_markupsafe::test_escaping[markupsafe._native]"
+  ],
+  "stdout_tail": "F....                                                                    [100%]\n=================================== FAILURES ===================================\n______________________ test_escaping[markupsafe._native] _______________________\ntests/test_markupsafe.py:72: in test_escaping\n    assert (\nE   AssertionError: assert 'Foo & Bar  ' == 'Foo & Bar'\nE     \nE     - Foo & Bar\nE     + Foo & Bar  \nE     ?          ++\n=========================== short test summary info ============================\nFAILED tests/test_markupsafe.py::test_escaping[markupsafe._native] - Assertio...\n1 failed, 4 passed in 0.17s\n\n",
+  "stderr_tail": "",
+  "isolation": {
+    "backend": "docker",
+    "image": "firebreak-sandbox:m15-multi",
+    "image_id": "sha256:f3425e2c4dfc7e013d6354bffdf0cd7cc955897bc8669ae58b4db461c3c155e9",
+    "network": "none",
+    "root_filesystem": "read-only",
+    "workspace_mount": "read-only",
+    "user": "65534:65534",
+    "capabilities": "ALL dropped",
+    "no_new_privileges": true,
+    "pids_limit": 64,
+    "memory_limit_mb": 512,
+    "cpu_limit": 1.0
+  }
+}

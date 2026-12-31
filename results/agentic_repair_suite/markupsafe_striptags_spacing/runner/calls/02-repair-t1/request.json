@@ -1,0 +1,13 @@
+{
+  "call_id": "02-repair-t1",
+  "role": "repair",
+  "model": "github-copilot/auto",
+  "agent": "plan",
+  "started_at": "2026-12-31T01:23:24Z",
+  "workspace_readonly": true,
+  "prompt_sha256": "400be429775b3ee8c687b4aacc05bc36cf71cb4079e5c6eaf7f58fb54df663b3",
+  "quota_index": 2,
+  "quota_total": 8,
+  "timeout_s": 300.0,
+  "transport_attempt": 1
+}

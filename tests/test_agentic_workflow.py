@@ -78,18 +78,25 @@ def _review_json(decision="ACCEPT", findings=None):
 
 
 class FakeRunner:
-    def __init__(self, responses, model="fake/model"):
+    def __init__(self, responses, model="fake/model", role_models=None):
         self.responses = {k: list(v) for k, v in responses.items()}
         self.model = model
+        self.role_models = dict(role_models or {})
         self.calls_started = 0
         self.events = []
         self.prompts = []
+        self.model_calls = []
+
+    def model_for(self, role):
+        return self.role_models.get(role) or self.model
 
     def call(self, role, workspace, prompt):
         self.calls_started += 1
         self.prompts.append((role, prompt))
         text = self.responses[role].pop(0)
-        meta = {"raw_response_sha256": aw.sha_text(text), "role": role, "model": self.model}
+        meta = {"raw_response_sha256": aw.sha_text(text), "role": role,
+                "model": self.model_for(role)}
+        self.model_calls.append({"role": role, "model": self.model_for(role)})
         self.events.append({"role": role, "workspace": str(workspace)})
         return text, meta
 
@@ -254,6 +261,11 @@ def test_run_agentic_repair_happy_path(source_repo, tmp_path, monkeypatch):
     assert case["approved"] is False
     assert case["source_repo_changed"] is False
     assert case["model_calls"] == 3
+    assert case["model"]["role_models"] == {
+        "diagnosis": "fake/model", "repair": "fake/model", "review": "fake/model"
+    }
+    assert case["model"]["distinct_models"] == ["fake/model"]
+    assert "same model" in case["model"]["billing_note"]
     assert [e["role"] for e in runner.events if "role" in e and "workspace" in e] == [
         "diagnosis", "repair", "review"
     ]
@@ -275,6 +287,42 @@ def test_run_agentic_repair_happy_path(source_repo, tmp_path, monkeypatch):
     state = json.loads((work / "state.json").read_text(encoding="utf-8"))
     assert state["state"] == "AWAITING_APPROVAL"
     assert _git(source_repo, "status", "--porcelain") == ""
+
+
+def test_run_agentic_repair_records_distinct_role_models(source_repo, tmp_path, monkeypatch):
+    commit = _git(source_repo, "rev-parse", "HEAD")
+    role_models = {"diagnosis": "prov/a", "repair": "prov/b", "review": "prov/c"}
+    runner = FakeRunner(
+        {"diagnosis": [_diag_json()], "repair": [_repair_json()], "review": [_review_json()]},
+        model="prov/a", role_models=role_models,
+    )
+    sandbox = FakeSandbox([
+        {"exit_code": 1, "summary": _fail_summary(), "failing_tests": ["t"], "stdout_tail": "fail"},
+        {"exit_code": 0, "summary": _ok_summary(), "failing_tests": [], "stdout_tail": "ok"},
+        {"exit_code": 0, "summary": _ok_summary(297), "failing_tests": [], "stdout_tail": "ok"},
+    ])
+    def matching_gate(*args, **kwargs):
+        res = _gate_result()
+        res["candidates"][0]["patch_hash"] = aw.sha_text(kwargs["candidates"][0]["patch"])[:16]
+        return res
+    monkeypatch.setattr(pg, "run_patch_gate", matching_gate)
+    case = aw.run_agentic_repair(
+        target=_target(commit), baseline=_baseline(), oracle_repo=source_repo,
+        oracle_commit=commit, work_root=tmp_path / "work", run_sandbox_pytest=sandbox,
+        runner=runner, image_id="sha256:test",
+    )
+    assert case["model"]["requested"] == "multi-model per-role assignment"
+    assert case["model"]["role_models"] == role_models
+    assert case["model"]["distinct_models"] == ["prov/a", "prov/b", "prov/c"]
+    assert "distinct models" in case["model"]["billing_note"]
+    assert case["diagnosis"]["call"]["model"] == "prov/a"
+    assert case["accepted"]["repair_call"]["model"] == "prov/b"
+    assert case["accepted"]["review_call"]["model"] == "prov/c"
+    assert runner.model_calls == [
+        {"role": "diagnosis", "model": "prov/a"},
+        {"role": "repair", "model": "prov/b"},
+        {"role": "review", "model": "prov/c"},
+    ]
 
 
 def test_run_agentic_repair_feedback_and_second_round(source_repo, tmp_path, monkeypatch):
@@ -386,6 +434,48 @@ def test_opencode_runner_with_fake_executable_and_quota(tmp_path):
         runner.call("repair", ws, "again")
 
 
+def test_opencode_runner_uses_role_models_and_v2_flags(tmp_path):
+    script = tmp_path / "fake_opencode.py"
+    argv_log = tmp_path / "argv.jsonl"
+    script.write_text(
+        "#!/usr/bin/env python3\n"
+        "import json, sys\n"
+        f"open({str(argv_log)!r}, 'a').write(json.dumps(sys.argv[1:]) + '\\n')\n"
+        "print(json.dumps({'type':'text','part':{'type':'text','messageID':'m1','text':'{\"ok\": true}'}}))\n",
+        encoding="utf-8",
+    )
+    script.chmod(script.stat().st_mode | stat.S_IXUSR)
+    ws = tmp_path / "ws"
+    ws.mkdir()
+    (ws / "a.py").write_text("x = 1\n", encoding="utf-8")
+    out = tmp_path / "out"
+    runner = aw.OpenCodeRunner(
+        model="fake/default",
+        role_models={"diagnosis": "fake/diagnosis", "repair": "fake/repair"},
+        out_dir=out, executable=str(script), timeout_s=10, quota=5,
+    )
+    assert runner.model_for("diagnosis") == "fake/diagnosis"
+    assert runner.model_for("repair") == "fake/repair"
+    assert runner.model_for("review") == "fake/default"
+    for role in ("diagnosis", "repair", "review"):
+        text, meta = runner.call(role, ws, "hello")
+        assert text == '{"ok": true}'
+        assert meta["model"] == runner.model_for(role)
+    rows = [json.loads(line) for line in argv_log.read_text().splitlines()]
+    assert len(rows) == 3
+    for row in rows:
+        assert "--standalone" in row and "--archived" in row
+        assert "--pure" not in row and "--dir" not in row
+    models = [row[row.index("--model") + 1] for row in rows]
+    assert models == ["fake/diagnosis", "fake/repair", "fake/default"]
+    state = json.loads((out / "state.json").read_text(encoding="utf-8"))
+    assert state["role_models"] == {"diagnosis": "fake/diagnosis", "repair": "fake/repair"}
+    for call_id, role in [("01-diagnosis-t1", "diagnosis"), ("02-repair-t1", "repair"),
+                          ("03-review-t1", "review")]:
+        request = json.loads((out / "calls" / call_id / "request.json").read_text())
+        assert request["model"] == runner.model_for(role)
+
+
 def test_opencode_runner_detects_readonly_mutation(tmp_path, monkeypatch):
     script = tmp_path / "mutate.py"
     script.write_text(
@@ -470,7 +560,7 @@ def test_agentic_suite_claim_detects_suite_tampering(monkeypatch):
     res = evidence.verify_claim("agentic_suite")
     assert res["outcome"] == "CONTRADICTED"
     assert res["supported"] is False
-    assert res["measured"]["verified_targets"] == 3
+    assert res["measured"]["verified_targets"] == len(evidence.AGENTIC_SUITE_CASES) - 1
     monkeypatch.setattr(evidence, "_sha_artifact", original_sha)
     assert evidence.verify_claim("agentic_suite")["outcome"] == "VERIFIED"
 
@@ -562,3 +652,16 @@ def test_run_agentic_repair_detects_gate_patch_hash_mismatch(source_repo, tmp_pa
 def test_run_agentic_repair_happy_path_with_matching_patch_hash_check():
     # Ensure parse_json_object ignores prose braces before JSON object
     assert aw.parse_json_object('Note {not json}: {"ok": true} end') == {"ok": True}
+
+
+def test_agentic_repair_cli_validates_role_model_arguments():
+    script = Path(__file__).resolve().parents[1] / "scripts" / "agentic_repair.py"
+    env = dict(os.environ, PYTHONPATH=str(script.parents[1]))
+    for bad in ["bogus=model", "diagnosis=", "missing_equals"]:
+        p = subprocess.run(
+            [sys.executable, str(script), "--target", "tomli_hex_escape",
+             "--role-model", bad],
+            capture_output=True, text=True, env=env,
+        )
+        assert p.returncode != 0, bad
+    assert "ROLE=MODEL" in p.stderr or "role must be one of" in p.stderr

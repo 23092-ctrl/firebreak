@@ -1,0 +1,30 @@
+{
+  "tests": [
+    "tests/test_markupsafe.py::test_escaping[markupsafe._native]",
+    "tests/test_markupsafe.py::test_unescape",
+    "tests/test_markupsafe.py::test_splitting",
+    "tests/test_markupsafe.py::test_format",
+    "tests/test_markupsafe.py::test_escape_silent[markupsafe._native]"
+  ],
+  "exit_code": 0,
+  "timed_out": false,
+  "duration_s": 0.7,
+  "summary": {
+    "total": 5,
+    "passed": 5,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "failing_tests": [],
+  "stdout_tail": ".....                                                                    [100%]\n5 passed in 0.09s\n",
+  "stderr_tail": "",
+  "isolation": {
+    "backend": "process",
+    "env_scrubbed": true,
+    "rlimits": true,
+    "network_namespace": false,
+    "timeout_s": 120.0,
+    "disposable_clone": true
+  }
+}

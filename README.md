@@ -2,7 +2,7 @@
 
 **AI proposes the patch. Deterministic verifiers prove it. Humans retain approval.**
 
-Firebreak is a proof-before-approval verification gate for AI-written patches and incident fixes. It combines deterministic evidence checks, shadow replay, a multi-file unified-diff Patch Gate, Docker-sandboxed tests, a role-separated agentic repair workflow, and a read-only Judge Portal that recomputes claims from preserved artifacts.
+Firebreak is a proof-before-approval verification gate for AI-written patches and incident fixes. It combines deterministic evidence checks, shadow replay, a multi-file unified-diff Patch Gate, Docker-sandboxed tests, a role-separated agentic repair workflow, a read-only Judge Portal that recomputes claims from preserved artifacts, and an opt-in **live bounded run** that executes the real three-role workflow on demand from the hosted portal.
 
 ```text
 candidate patch / incident fix
@@ -17,16 +17,27 @@ AWAIT_APPROVAL (G7 pending)  or  REJECT
 human approval boundary — no agent self-approval, no source repository changes
 ```
 
-The privileged live console (`firebreak.server`) is local and loopback-oriented. The public surface is the separate read-only Judge Portal (`firebreak.judge`), which has GET/HEAD routes only, no model client, no Docker access, and no secrets.
+The privileged live console (`firebreak.server`) is local and loopback-oriented. The public surface is the separate Judge Portal (`firebreak.judge`), which is read-only (GET/HEAD only, no model client, no Docker access, no secrets) unless the deployment explicitly sets the live-mode env vars; see [Live bounded run](#live-bounded-run).
+
+Every Patch Gate run can emit a **portable Gate Certificate** (`gate_certificate.json`) beside its artifact. Verify it offline with `python scripts/verify_gate.py <path>` or `firebreak-verify-gate <path>`. It recomputes the artifact digest, patch digests, gate boundary, incident database digest, and event hash chain, and it fails on tamper. It does not rerun tests or approve a patch. See [`docs/GATE_CERTIFICATE.md`](docs/GATE_CERTIFICATE.md).
+
+## Live bounded run
+
+When a deployment sets `FIREBREAK_LIVE_ENABLED=1` and a server-side model key (`FIREBREAK_LIVE_API_KEY` or `GEMINI_API_KEY`), the `/live` page can start one real run of the three-role workflow on a bundled pinned target (`pallets/markupsafe` `markupsafe_striptags_spacing` by default). The agents call hosted Gemini models over HTTPS with read-only repository tools (`read_file`, `grep`, `list_files`), apply typed edits only to the allowlisted file, run allowlisted tests in a disposable clone, and stop at the deterministic Patch Gate with `approved=false`. Controls: one target, one concurrent run, 8 model calls per run, 75 s per role, 2 runs per IP per hour, 24 runs per day, 6 tool rounds per call, model-fallback chain on 429/503, `Content-Type: application/json` plus same-origin check on the only POST route, and scrubbed environment/rlimits in the test child process. The model key never reaches the browser, the trace, or the child process. Default live tests use **process isolation** (scrubbed env, rlimits, timeout, disposable clone), which is weaker than the Docker sandbox used for preserved evidence; the page states that next to every result. On a host with Docker, `FIREBREAK_LIVE_TEST_ISOLATION=docker` runs live baseline, targeted, Patch Gate, and full-suite tests in the same network-none, read-only, non-root Docker sandbox (`firebreak-sandbox:m15-multi`); `auto` uses Docker when available and falls back to process isolation. Full details: [`docs/LIVE_MODE.md`](docs/LIVE_MODE.md).
+
+- **Newest preserved real live run:** `results/live_runs/df2c0b485061/` — started `2026-12-31T07:15:07Z`, finished `07:15:30Z` (23.27 s), 5 model calls, typed diagnosis, exact accepted patch, ACCEPT review, gate checks PASS with G7 PENDING, full suite 36/36, state `AWAITING_APPROVAL`, `approved=false`, source unchanged. Repair (`gemini-3.5-flash`) and review (`gemini-3.6-flash`) each returned quota-exhausted 429 and moved directly to `gemini-3.1-flash-lite` (2 fallbacks, 0 same-model retries). The Docker image copies its `public.json`/`case.json` so `/live` shows clearly labeled archived history when live mode is off or quota is low.
+- **Earlier preserved real live run:** `results/live_runs/12b614cf23a0/` — 5 calls, 69.29 s, two primary role models returned 503 and fell back, 36/36, `AWAITING_APPROVAL`. A fresh run during the V3 recording (`924f4c67c889`) also recovered via two quota fallbacks in 28.35 s and reached `AWAITING_APPROVAL` with 36/36 (temporary archive, not committed).
+- **Preserved live failure:** `results/live_runs/bd2a9bea67db/` shows the guardrail path: diagnosis, repair, and targeted tests completed, then the review role timed out at 75 s on every fallback model and the run failed after 8 calls with nothing approved.
+- **Live caveat:** hosted free-tier model quota is small and variable. During development, real runs also failed on quota, 503s, model schema/apply errors, and a wrong model patch (rejected by the targeted tests and full suite). The runner separates quota exhaustion (429 daily quota: move to the next model) from rate limiting (429 per-minute: bounded retry with backoff and `Retry-After`, then fallback), and also retries 503 and timeouts with bounded backoff and cooldowns so retries cannot storm. When every model is unavailable, the run fails clearly, approves nothing, preserves the previous successful archive, and the page shows a clearly marked historical archived run plus paid-key guidance. Deterministic stub runs (`scripts/live_run_local.py --fake`) always reach `AWAITING_APPROVAL` offline and are clearly marked `stub=true`, `live=false`; they are never cached as a real success.
 
 ## Current evidence
 
-- **Agentic repair suite:** 4/4 pinned OSS defects verified across 3 repositories (`pallets/itsdangerous`, `more-itertools/more-itertools`, `hukkin/tomli`), using 12 separate role calls on `opencode/big-pickle` (diagnosis → repair → adversarial review). All four allowlisted patches passed Docker tests — full suites **297 + 767 + 753 + 17 = 1,834 passing** — and stopped at `AWAIT_APPROVAL` with `approved=false` and zero source-repository changes. Roles share one model runtime; this is role separation, not multi-model consensus.
-- **Claims:** 11 allowlisted claims recomputed from preserved artifacts — **8 VERIFIED, 3 CONTRADICTED** (`bigpickle_autonomous`, `bigpickle_full_suite`, `agentic_self_approval`). Refuted claims stay visible rather than hidden.
+- **Agentic repair suite (current uncommitted working tree):** **6/6** pinned OSS defects verified across **4 repositories** (`pallets/itsdangerous`, `more-itertools/more-itertools`, `hukkin/tomli`, `pallets/markupsafe`), using **20 recorded role calls** (diagnosis → repair → adversarial review). Four targets used one shared model (`opencode/big-pickle`); two targets (`tomli_hex_escape`, `markupsafe_striptags_spacing`) used three distinct models per role (`google/gemini-3.1-flash-lite` diagnosis, `github-copilot/auto` repair, `opencode/big-pickle` review). `tomli_hex_escape` took five calls because one repair apply and one review handoff were rejected and retried. All six allowlisted patches passed targeted and full-suite Docker tests — **297 + 767 + 753 + 17 + 36 + 16 = 1,886 passing** — and stopped at `AWAIT_APPROVAL` with `approved=false` and zero source-repository changes. The `markupsafe` full suite deselected 17 speedup-parametrized variants because the sandbox image has no C compiler; the pure-Python implementation passed 36/36. Per-role distinct models reduce single-model bias but are not an independent audit.
+- **Claims:** 11 allowlisted claims recomputed from preserved artifacts — **8 VERIFIED, 3 CONTRADICTED** (`bigpickle_autonomous`, `bigpickle_full_suite`, `agentic_self_approval`). `agentic_suite` now verifies 112 SHA-256 receipts. Refuted claims stay visible rather than hidden.
 - **Traces:** 27 preserved incident traces, 48 recorded model calls, 27/27 hash chains valid.
-- **Tests:** current `main` (`de42dfb`) collects **214 tests** = **191 non-Docker** (including 3 real Chromium/Playwright browser tests) + **23 Docker**. Hosted `Firebreak checks` runs 188 non-Docker, 3 browser (Playwright + Chromium installed on the runner), and 23 Docker tests; local split runs passed 191 non-Docker and 23 Docker.
-- **Container:** final `firebreak-judge:m15` digest `sha256:103841367a3225dd044fa2263eb1c692ccd0ac6841a669a2839cb70b216fa020` (210,094,585 bytes), verified read-only, non-root (`65534:65534`), Host-allowlisted, dynamic-`PORT` smoke-tested.
-- **Public state:** pushed to `main` at `de42dfb002c2dbd7fef43119fdfd7bec190dd9b5`; `Publish static judge mirror` refreshed `gh-pages`. The static judge mirror is publicly usable today through htmlpreview: https://htmlpreview.github.io/?https://raw.githubusercontent.com/23092-ctrl/firebreak/gh-pages/index.html. Canonical GitHub Pages (https://23092-ctrl.github.io/firebreak/) is still disabled and Render is not deployed.
+- **Tests:** current workspace collects **241 tests** = **218 non-Docker** (including 3 real Chromium/Playwright browser tests, 19 live-mode tests with a deterministic stub, and 3 gate-certificate tests) + **23 Docker**. Final local runs on 2026-12-31: non-Docker **218 passed** (153.83 s); Docker **23 passed** (597.25 s). Public `main` (`64c6c1a`) remains at **214 tests** (191 non-Docker incl. 3 browser + 23 Docker), with hosted `Firebreak checks` green on 188 non-Docker + 3 browser + 23 Docker.
+- **Container:** final image rebuilt from this tree as `firebreak-judge:final-20261231` = `sha256:e16df927c4e036aacdc38ef9b4ee3b9ca9f49affd491d28a56003deff188758b` (377,772,320 bytes), smoke-tested read-only/non-root (`user=65534:65534`, read-only `/app`, caps dropped, no-new-privileges; all 10 pages `200`, archived live run present, `POST` `405`, no host-path leaks in API JSON) and live-enabled with an invalid key (`/api/live` enabled with archived `df2c0b485061`; non-JSON `415`, cross-origin `403`, run failed cleanly on `400 API key invalid`, archive preserved, 0 key leaks). Image scan found 0 secret patterns; host paths remain only in two checksummed internal provenance files identical to the public repo and absent from all HTTP responses. Public `main` is still `64c6c1a`; Render will build the tree you commit/push.
+- **Public state:** pushed to `main` at `64c6c1ac9dc2e0fe62aefccf82561ace793ac94b`; `Publish static judge mirror` last refreshed `gh-pages` for the prior four-target state. Current six-target/live changes are **uncommitted** until the owner commits/pushes and the mirror is re-exported. The existing static mirror is usable through htmlpreview: https://htmlpreview.github.io/?https://raw.githubusercontent.com/23092-ctrl/firebreak/gh-pages/index.html. Canonical GitHub Pages (https://23092-ctrl.github.io/firebreak/) is still disabled and Render is not deployed.
 
 ## Judge Portal
 
@@ -36,20 +47,20 @@ Run locally:
 .venv/bin/python -m firebreak.judge          # http://127.0.0.1:7860
 ```
 
-Pages: `/` (also `/judge`), `/workflow`, `/mission15`, `/agentic`, `/playground`, `/traces`, `/ai-repair`, `/compare`, `/repo-guard`.
+Pages: `/` (also `/judge`), `/workflow`, `/mission15`, `/agentic`, `/playground`, `/traces`, `/ai-repair`, `/compare`, `/repo-guard`, `/live`.
 
-- **`/agentic`** has selectable buttons and `?target=<id>` deep links for all four OSS repair targets (shown in the V2 walkthrough). Each selection renders the issue, diagnosis, accepted review, patch diff and SHA-256, gate checks, tests, three role calls, and runner trace from `/api/agentic-repair`.
+- **`/agentic`** has selectable buttons and `?target=<id>` deep links for all six OSS repair targets. Each selection renders the issue, per-role models, diagnosis, accepted review, patch diff and SHA-256, gate checks, tests, recorded role calls (including rejected/retried calls when present), and runner trace from `/api/agentic-repair`. The V3 walkthrough shows all six targets; V2 is preserved for provenance.
 - **`/playground`** replays the silent-409 outage, tampers a real patch byte-for-byte with browser WebCrypto SHA-256, and breaks the audit hash chain — all read-only.
 - **`/traces`** exposes raw model calls, roles, route reasons, reviewer verdicts, gates, approvals, recovery, and recomputed chain verification.
-- APIs are GET/HEAD-only; write methods return `405`. See [`docs/JUDGE_GUIDE.md`](docs/JUDGE_GUIDE.md).
+- **`/live`** starts a real, bounded three-role run when live mode is enabled (one fixed target, quotas, bounded retry/fallback chain); it shows archived history when disabled or quota is low, and when disabled the only POST route returns `405`.
+- APIs are GET/HEAD-only except `POST /api/live/run` when live mode is enabled; all other write methods return `405`. See [`docs/JUDGE_GUIDE.md`](docs/JUDGE_GUIDE.md).
 
 ## Tests and checks
 
 ```bash
-# Current workspace: 214 tests (Docker required for the 23 Docker-marked tests)
-# Hosted CI splits them as: 188 non-Docker + 3 browser + 23 Docker
-PYTHONPATH=. .venv/bin/python -m pytest -q -m "not docker"   # 191 passed
-PYTHONPATH=. .venv/bin/python -m pytest -q -m docker          # 23 passed
+# Current workspace: 241 tests (Docker required for the 23 Docker-marked tests)
+PYTHONPATH=. .venv/bin/python -m pytest -q -m "not docker"   # 218 passed (incl. 3 browser + 19 live-mode + 3 certificate tests)
+PYTHONPATH=. .venv/bin/python -m pytest -q -m docker         # 23 passed
 
 # Focused
 PYTHONPATH=. .venv/bin/python -m pytest -q \
@@ -66,17 +77,17 @@ Browser tests skip automatically when `/usr/bin/chromium` or system Playwright i
 Build and run the read-only judge container:
 
 ```bash
-docker build -t firebreak-judge:m15 .
-docker run --rm --read-only --tmpfs /tmp:rw,noexec,nosuid,size=16m \
+docker build -t firebreak-judge:live .
+docker run --rm --read-only --tmpfs /tmp:rw,noexec,nosuid,size=128m \
   --cap-drop ALL --security-opt no-new-privileges:true \
-  -p 7860:7860 firebreak-judge:m15
+  -p 7860:7860 firebreak-judge:live   # add FIREBREAK_LIVE_ENABLED=1 and FIREBREAK_LIVE_API_KEY for live runs
 ```
 
 ## Deploy the read-only Judge Portal
 
 Follow [`deployment/RENDER_FINAL_DEPLOYMENT_GUIDE.md`](deployment/RENDER_FINAL_DEPLOYMENT_GUIDE.md):
 
-1. The final workspace is already pushed to `main` (`de42dfb`), so Render will build the current tree.
+1. Commit and push the current six-target/live working tree to `main` (public `main` is still at `64c6c1a`, the four-target/214-test state), so Render builds the current tree and hosted CI runs the 241-test suite plus the new `action-self-test` job.
 2. Deploy `render.yaml` on Render (Docker service, free plan, `/healthz`) or configure the service manually with `PORT=7860`, `FIREBREAK_JUDGE_HOST=0.0.0.0`, `FIREBREAK_JUDGE_RATE_LIMIT=120`.
 3. Set `FIREBREAK_JUDGE_ALLOWED_HOSTS` to the assigned Render hostname (comma-separate any custom domain).
 4. Verify the deployment:
@@ -85,18 +96,20 @@ Follow [`deployment/RENDER_FINAL_DEPLOYMENT_GUIDE.md`](deployment/RENDER_FINAL_D
 deployment/RENDER_POST_DEPLOYMENT_SMOKE_TEST.sh https://YOUR-ASSIGNED-HOSTNAME.onrender.com
 ```
 
-The smoke script checks health, all pages, 11 claims, 4/4 agentic evidence, 27 traces/chains, read-only POST rejection, and host-path leakage.
+The smoke script checks health, all pages including `/live`, 11 claims, 6/6 agentic evidence (20 calls), 27 traces/chains, the archived live run, read-only POST rejection, and host-path leakage.
 
-The static mirror is exported by `scripts/export_static_judge.py` (9 pages, 12 API + 11 verify + 27 trace JSON plus build info), published to `gh-pages` on every `main` push, and is publicly usable right now via htmlpreview at https://htmlpreview.github.io/?https://raw.githubusercontent.com/23092-ctrl/firebreak/gh-pages/index.html. Canonical GitHub Pages at https://23092-ctrl.github.io/firebreak/ still requires the repository owner to enable Pages from `gh-pages`. The static mirror recomputes claims at export time, not per request; raw JSON is directly readable under https://raw.githubusercontent.com/23092-ctrl/firebreak/gh-pages/api/.
+For a live-enabled deployment also set `FIREBREAK_LIVE_ENABLED=1`, `FIREBREAK_LIVE_API_KEY` (server-side only), and optional quota/fallback env vars from [`docs/LIVE_MODE.md`](docs/LIVE_MODE.md). The hosted image defaults to process-isolated live tests; Docker live isolation is a host-only option and needs the separately built `firebreak-sandbox:m15-multi` image. Live mode needs `git`, `pytest` and `freezegun` in the judge image, which the Dockerfile installs.
+
+The static mirror is exported by `scripts/export_static_judge.py` (10 pages, 13 API + 11 verify + 27 trace JSON plus build info), published to `gh-pages` on every `main` push, and is publicly usable right now via htmlpreview at https://htmlpreview.github.io/?https://raw.githubusercontent.com/23092-ctrl/firebreak/gh-pages/index.html. Canonical GitHub Pages at https://23092-ctrl.github.io/firebreak/ still requires the repository owner to enable Pages from `gh-pages`. The static mirror recomputes claims at export time, not per request; raw JSON is directly readable under https://raw.githubusercontent.com/23092-ctrl/firebreak/gh-pages/api/.
 
 ## Submission assets
 
 - [`submission/DEVPOST_FINAL_SUBMISSION.md`](submission/DEVPOST_FINAL_SUBMISSION.md) — copy-ready Devpost text with the remaining live-runtime/YouTube placeholders.
-- [`submission/FIREBREAK_VIDEO_SCRIPT.md`](submission/FIREBREAK_VIDEO_SCRIPT.md), [`FIREBREAK_VIDEO_DESCRIPTION.md`](submission/FIREBREAK_VIDEO_DESCRIPTION.md), [`FIREBREAK_VIDEO_CHAPTERS.md`](submission/FIREBREAK_VIDEO_CHAPTERS.md) — metadata for the genuine V2 walkthrough.
-- `submission/FIREBREAK_FINAL_WALKTHROUGH_V2.mp4` — genuine 151.72 s browser-captured walkthrough (H.264 1440×900, AAC mono, 34 embedded English cues) showing the selectable `/agentic` four-target suite; poster and `.srt` alongside.
-- `submission/FIREBREAK_GRAND_PRIZE_WALKTHROUGH.mp4` — preserved 120.16 s fallback from before the `/agentic` selector; superseded by V2 but retained for provenance.
+- [`submission/FIREBREAK_VIDEO_SCRIPT_V3.md`](submission/FIREBREAK_VIDEO_SCRIPT_V3.md), [`FIREBREAK_VIDEO_DESCRIPTION_V3.md`](submission/FIREBREAK_VIDEO_DESCRIPTION_V3.md), [`FIREBREAK_VIDEO_CHAPTERS_V3.md`](submission/FIREBREAK_VIDEO_CHAPTERS_V3.md) — metadata for the genuine V3 walkthrough.
+- `submission/FIREBREAK_FINAL_WALKTHROUGH_V3.mp4` — genuine 216.32 s browser-captured walkthrough (H.264 1440×900 25 fps, AAC stereo, English `.srt` sidecar) showing the six-target `/agentic` suite, G1–G8 gate, approval boundary, archived historical live run with quota fallbacks, and a fresh live run; poster and `.srt` alongside.
+- `submission/FIREBREAK_FINAL_WALKTHROUGH_V2.mp4` (151.72 s, four-target view) and `FIREBREAK_GRAND_PRIZE_WALKTHROUGH.mp4` (120.16 s) are preserved unchanged for provenance.
 - [`submission/FINAL_USER_HANDOFF.md`](submission/FINAL_USER_HANDOFF.md) — exact remaining user actions for Render, optional Pages, YouTube, and Devpost.
-- [`docs/FINAL_COMPETITIVE_ASSESSMENT.md`](docs/FINAL_COMPETITIVE_ASSESSMENT.md) — revised internal rubric estimate (~74/100 current; not judge feedback).
+- [`docs/FINAL_COMPETITIVE_ASSESSMENT.md`](docs/FINAL_COMPETITIVE_ASSESSMENT.md) — internal rubric estimate and remaining gaps (not judge feedback).
 - [`docs/FINAL_RELEASE_VERIFICATION.md`](docs/FINAL_RELEASE_VERIFICATION.md) — final validation commands, results, and container digest.
 - [`docs/FINAL_EVIDENCE_INDEX.md`](docs/FINAL_EVIDENCE_INDEX.md) — claim-to-artifact map and verification commands.
 - [`docs/FINAL_SECURITY_STATUS.md`](docs/FINAL_SECURITY_STATUS.md) — security properties, disclosures, and residual risk.
@@ -106,9 +119,11 @@ The static mirror is exported by `scripts/export_static_judge.py` (9 pages, 12 A
 
 - No Render deployment, canonical GitHub Pages URL, YouTube upload, or Devpost publication exists yet; those are reserved user actions. The public static mirror via htmlpreview works but is a third-party proxy and does not recompute per request.
 - No human approval, upstream merge, independent security audit, third-party reproduction, or production telemetry exists.
-- Agentic roles are separate calls on one model runtime; model calls were not OS-sandboxed, while candidate tests ran in network-disabled Docker with read-only workspaces, non-root users, dropped capabilities, and pids/memory/CPU limits.
+- Agentic roles are separate calls; four targets shared `opencode/big-pickle` and two used three distinct model IDs per role through the same OpenCode harness (not independent-model consensus or third-party audit). Model calls were not OS-sandboxed, while candidate tests ran in network-disabled Docker with read-only workspaces, non-root users, dropped capabilities, and pids/memory/CPU limits. The `markupsafe` full-suite run deselected 17 speedup-parametrized variants because the sandbox has no C compiler (pure-Python 36/36 passed).
 - Judge pages and APIs recompute preserved evidence; they do not call models or execute candidate code.
-- The V2 walkthrough shows the `/agentic` selector; the preserved fallback video does not, and must not be described as if it did.
-- Render free tier may spin down and has no SLA. Deploy only the read-only Judge Portal, never the privileged local console.
+- The V3 walkthrough shows the six-target `/agentic` selector and live `/live` page; V2 (four-target view) and the 120.16 s fallback are preserved for provenance only.
+- Render free tier may spin down and has no SLA. Deploy only the Judge Portal, never the privileged local console.
+- Live-mode model calls depend on hosted free-tier quota; runs can fail on quota/503. The fallback chain and quotas are guardrails, not a guarantee that every live click succeeds. Live test execution uses process isolation (scrubbed env, rlimits, timeout, disposable clone), not the Docker sandbox.
+- The 241-test count includes the live-mode and gate-certificate tests; the public `main` branch and static mirror still reflect the earlier state until the current tree is committed, pushed, deployed, and re-exported.
 
 Third-party components and licenses: [`THIRD_PARTY.md`](THIRD_PARTY.md).

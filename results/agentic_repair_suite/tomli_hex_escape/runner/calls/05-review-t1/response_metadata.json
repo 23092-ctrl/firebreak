@@ -1,0 +1,37 @@
+{
+  "call_id": "05-review-t1",
+  "role": "review",
+  "model": "opencode/big-pickle",
+  "agent": "plan",
+  "started_at": "2026-12-31T01:14:04Z",
+  "workspace_readonly": true,
+  "prompt_sha256": "ee0fdd8714f34408846022805b22a2fdf83977ab64565ef185389c6aa2fd9159",
+  "quota_index": 5,
+  "quota_total": 8,
+  "timeout_s": 180.0,
+  "transport_attempt": 1,
+  "completed_at": "2026-12-31T01:15:18Z",
+  "exit_code": 0,
+  "timed_out": false,
+  "elapsed_s": 73.37,
+  "workspace_unchanged": true,
+  "workspace_before_sha256": "04a6cbcacd54d361c908e70adb3a9f4bfafab760006bd3cff2b7ba0021122344",
+  "workspace_after_sha256": "04a6cbcacd54d361c908e70adb3a9f4bfafab760006bd3cff2b7ba0021122344",
+  "raw_stdout_sha256": "8b7890ef4d7dbde49027dc155b1f73b3a84a8a9989318781ae2587c5fd93a2f1",
+  "raw_response_sha256": "07390e8f0d61f4a695ae3be503d128493489111d19b7a613148f5bc8528dc616",
+  "raw_response_chars": 523,
+  "extraction": {
+    "text": "{\"decision\":\"ACCEPT\",\"summary\":\"Patch adds the TOML 1.1 \\\\xHH branch in parse_basic_str_escape, delegating to parse_hex_char(src, pos, 2) after pos += 2, matching the existing \\\\u and \\\\U branches. Verified against src/tomli on PYTHONPATH=src: full suite passes (16 tests, 744 subtests), \\\\x09/\\\\x4a/\\\\x4A decode to tab/J/J, escaped-escape, \\\\e, \\\\u/\\\\U, literals, and multiline strings are unchanged, and malformed hex raises TOMLDecodeError. Diagnosis and scope are supported; no high-severity flaw found.\",\"findings\":[]}",
+    "method": "last_text_message_group_in_opencode_json_events",
+    "final_message_id": "msg_2c9aa4d22001omXkrX2qk17x42",
+    "text_event_groups": 2,
+    "event_count": 39
+  },
+  "usage": {
+    "input_tokens": 21719,
+    "output_tokens": 1256,
+    "reasoning_tokens": 635,
+    "cost": 0.0
+  },
+  "provider_errors": []
+}

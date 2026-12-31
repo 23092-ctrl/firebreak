@@ -41,15 +41,15 @@ from .store import Store, canonical, redact, verify_chain
 DEMO_DIR = ROOT / "results" / "repo_guard"
 ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]{0,39}$")
 TEST_RE = re.compile(
-    r"^[A-Za-z0-9_][A-Za-z0-9_./-]*::[A-Za-z0-9_][A-Za-z0-9_\[\]-]*"
-    r"(?:::[A-Za-z0-9_][A-Za-z0-9_\[\]-]*)*$"
+    r"^[A-Za-z0-9_][A-Za-z0-9_./-]*::[A-Za-z0-9_][A-Za-z0-9_.\[\]-]*"
+    r"(?:::[A-Za-z0-9_][A-Za-z0-9_.\[\]-]*)*$"
 )
 SECRET_ENV_RE = re.compile(r"(?i)(api[_-]?key|key|token|secret|password|passwd|credential|authorization|auth)")
 MAX_TESTS = 25
 MAX_CANDIDATES = 10
 SANDBOX_IMAGE = os.environ.get("FIREBREAK_SANDBOX_IMAGE", "firebreak-sandbox:pytest-9.2.0")
 SANDBOX_DOCKERFILE = ROOT / "docker" / "sandbox.Dockerfile"
-ISOLATION_MODES = ("docker", "host")
+ISOLATION_MODES = ("docker", "host", "process")
 
 LIMITS_DOCKER = (
     "Narrow local integration only: candidate code is applied and executed inside a disposable "
@@ -66,6 +66,16 @@ LIMITS_HOST = (
     "patches never promote to the source repository; demo candidates are scripted and are not "
     "model output."
 )
+LIMITS_PROCESS = (
+    "PROCESS ISOLATION (live demo): candidate code executes in a child process inside a "
+    "disposable Git clone with a scrubbed environment (no host secrets), CPU/file/memory rlimits, "
+    "a hard timeout, a scrubbed Python path, and no candidate access to the model API key. It has "
+    "no container or network namespace, so it is weaker than Docker. It is used only for the "
+    "bounded, single-target live demo after the static scope/policy checks pass; the preserved "
+    "evidence was verified with isolation=docker. Candidate patches never promote to the source "
+    "repository."
+)
+PROCESS_ENV_ALLOW = ("PATH", "LANG", "LC_ALL", "TZ")
 # Backwards-compatible name used by callers that need the default (Docker) disclosure.
 LIMITS = LIMITS_DOCKER
 
@@ -309,9 +319,11 @@ def _make_tree_readable(root: Path) -> None:
 
 def _bounded_run(cmd: list[str], *, timeout_s: float, container: str | None = None,
                  env: dict | None = None, cwd: Path | None = None,
-                 cleanup_container: bool = True) -> tuple[int | None, str, str, bool]:
-    proc = subprocess.Popen(cmd, cwd=cwd, env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-                            text=True, start_new_session=True)
+                 cleanup_container: bool = True, preexec_fn=None) -> tuple[int | None, str, str, bool]:
+    proc = subprocess.Popen(
+        cmd, cwd=cwd, env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+        text=True, start_new_session=preexec_fn is None, preexec_fn=preexec_fn,
+    )
     timed_out = False
     try:
         out, err = proc.communicate(timeout=timeout_s)
@@ -370,11 +382,18 @@ raise SystemExit(r.returncode)
 
 
 def _run_docker_tests(clone: Path, tests: list[str], timeout_s: float, xml_path: Path,
-                      pythonpath: str | None = None) -> dict:
+                      pythonpath: str | None = None, extra_pythonpath: str | None = None,
+                      pids_limit: int = 64) -> dict:
     image_id = _sandbox_image_id()
     clone = clone.resolve()
     _make_tree_readable(clone)
     container = f"firebreak-sandbox-{uuid.uuid4().hex[:12]}"
+    pids_limit = max(16, min(int(pids_limit or 64), 256))
+    pypath_parts = []
+    if pythonpath:
+        pypath_parts.append(f"/workspace/{pythonpath}")
+    if extra_pythonpath:
+        pypath_parts.append(f"/workspace/{extra_pythonpath}")
     cmd = [
         "docker", "run", "--name", container,
         "--network", "none",
@@ -382,7 +401,7 @@ def _run_docker_tests(clone: Path, tests: list[str], timeout_s: float, xml_path:
         "--user", "65534:65534",
         "--cap-drop", "ALL",
         "--security-opt", "no-new-privileges:true",
-        "--pids-limit", "64",
+        "--pids-limit", str(pids_limit),
         "--memory", "128m", "--memory-swap", "128m",
         "--cpus", "1.0",
         "--ulimit", "nofile=64:64",
@@ -394,7 +413,7 @@ def _run_docker_tests(clone: Path, tests: list[str], timeout_s: float, xml_path:
         "--env", "PYTHONDONTWRITEBYTECODE=1",
         "--env", "PYTHONHASHSEED=0",
         "--env", "PATH=/usr/local/bin:/usr/bin:/bin",
-        *(["--env", f"PYTHONPATH=/workspace/{pythonpath}"] if pythonpath else []),
+        *(["--env", f"PYTHONPATH={':'.join(pypath_parts)}"] if pypath_parts else []),
         image_id,
         "python", "-c", _PYTEST_WRAPPER,
         "-m", "pytest", "-q", "--tb=short", "-p", "no:cacheprovider",
@@ -426,7 +445,7 @@ def _run_docker_tests(clone: Path, tests: list[str], timeout_s: float, xml_path:
             backend="docker", image=SANDBOX_IMAGE, image_id=image_id,
             network="none", root_filesystem="read-only", workspace_mount="read-only",
             user="65534:65534", capabilities="ALL dropped", no_new_privileges=True,
-            pids_limit=64, memory_limit_mb=128, cpu_limit=1.0,
+            pids_limit=pids_limit, memory_limit_mb=128, cpu_limit=1.0,
             tmpfs="/tmp rw,noexec,nosuid,size=16m", host_environment_passed=False,
             host_writable_mounts=False, report_transport="base64 over container stdout from size-limited tmpfs",
             container_name=container, disposable=True,
@@ -434,8 +453,63 @@ def _run_docker_tests(clone: Path, tests: list[str], timeout_s: float, xml_path:
     )
 
 
+def _process_env(clone: Path, pythonpath: str | None) -> dict:
+    env = {k: os.environ[k] for k in PROCESS_ENV_ALLOW if k in os.environ}
+    env.setdefault("PATH", "/usr/local/bin:/usr/bin:/bin")
+    parts = [str((clone / pythonpath).resolve())] if pythonpath else []
+    parts.append(str(clone.resolve()))
+    env.update(
+        HOME="/tmp", TMPDIR="/tmp", PYTHONDONTWRITEBYTECODE="1", PYTHONHASHSEED="0",
+        PYTHONPATH=os.pathsep.join(parts), PYTHONNOUSERSITE="1",
+    )
+    return env
+
+
+def _process_limits(timeout_s: float):
+    def _apply() -> None:
+        import resource
+
+        cpu = max(2, int(timeout_s) + 2)
+        for name, value in (
+            ("RLIMIT_CPU", cpu),
+            ("RLIMIT_NOFILE", 128),
+            ("RLIMIT_FSIZE", 16 * 1024 * 1024),
+            ("RLIMIT_AS", 2048 * 1024 * 1024),
+            ("RLIMIT_CORE", 0),
+        ):
+            limit = getattr(resource, name, None)
+            if limit is not None:
+                try:
+                    soft, hard = resource.getrlimit(limit)
+                    cap = value if hard in (resource.RLIM_INFINITY, -1) else min(value, hard)
+                    resource.setrlimit(limit, (cap, hard))
+                except (ValueError, OSError):
+                    pass
+        os.setsid()
+    return _apply
+
+
+def _run_process_tests(clone: Path, tests: list[str], timeout_s: float, xml_path: Path,
+                       pythonpath: str | None = None) -> dict:
+    cmd = [sys.executable, "-m", "pytest", "-q", "--tb=short", "-p", "no:cacheprovider",
+           f"--junitxml={xml_path}", *tests]
+    env = _process_env(clone, pythonpath)
+    code, out, err, timed_out = _bounded_run(
+        cmd, timeout_s=timeout_s, env=env, cwd=clone, preexec_fn=_process_limits(timeout_s),
+    )
+    return dict(
+        exit_code=code, stdout=out, stderr=err, timed_out=timed_out,
+        isolation=dict(
+            backend="process", warning="process-level limits only; no container or network isolation",
+            env_scrubbed=True, rlimits=True, network_namespace=False, timeout_s=timeout_s,
+            disposable_clone=True,
+        ),
+    )
+
+
 def run_allowlisted_tests(clone: Path, tests: list[str], timeout_s: float = 20.0,
-                          isolation: str = "docker", pythonpath: str | None = None) -> dict:
+                          isolation: str = "docker", pythonpath: str | None = None,
+                          extra_pythonpath: str | None = None, pids_limit: int = 64) -> dict:
     if isolation not in ISOLATION_MODES:
         raise RepoGuardError(f"isolation must be one of {ISOLATION_MODES}")
     if pythonpath is not None:
@@ -443,12 +517,22 @@ def run_allowlisted_tests(clone: Path, tests: list[str], timeout_s: float = 20.0
         pp = clone / pythonpath
         if pp.is_symlink() or not pp.is_dir() or not pp.resolve().is_relative_to(clone.resolve()):
             raise RepoGuardError(f"pythonpath must be an existing directory inside the clone: {pythonpath!r}")
+    if extra_pythonpath is not None:
+        extra_pythonpath = _normalize_rel_path(extra_pythonpath)
+        ep = clone / extra_pythonpath
+        if ep.is_symlink() or not ep.is_dir() or not ep.resolve().is_relative_to(clone.resolve()):
+            raise RepoGuardError(
+                f"extra_pythonpath must be an existing directory inside the clone: {extra_pythonpath!r}"
+            )
     _assert_test_files(clone, tests)
     started = time.time()
     with tempfile.TemporaryDirectory(prefix="firebreak-pytest-report-") as rd:
         xml_path = Path(rd) / "report.xml"
         if isolation == "docker":
-            run = _run_docker_tests(clone, tests, timeout_s, xml_path, pythonpath=pythonpath)
+            run = _run_docker_tests(clone, tests, timeout_s, xml_path, pythonpath=pythonpath,
+                                    extra_pythonpath=extra_pythonpath, pids_limit=pids_limit)
+        elif isolation == "process":
+            run = _run_process_tests(clone, tests, timeout_s, xml_path, pythonpath=pythonpath)
         else:
             run = _run_host_tests(clone, tests, timeout_s, xml_path, pythonpath=pythonpath)
         cases = _parse_junit(xml_path)
@@ -704,7 +788,8 @@ def run_against_repo(repo: str | Path, *, base_ref: str, tests: list[str],
         candidates=results,
         isolation=dict(backend=isolation, enforced=isolation == "docker",
                        sandbox_image=SANDBOX_IMAGE if isolation == "docker" else None),
-        limits=LIMITS_DOCKER if isolation == "docker" else LIMITS_HOST,
+        limits=(LIMITS_DOCKER if isolation == "docker" else
+                LIMITS_PROCESS if isolation == "process" else LIMITS_HOST),
         cleanup=dict(temporary_clones_removed=True, source_repo_untouched=unchanged),
         errors=[],
     )

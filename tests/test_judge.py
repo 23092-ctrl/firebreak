@@ -77,13 +77,21 @@ def test_benchmark_and_repair_summary_endpoints(client):
         "mission14_full_suite_closure", "mission15_multi_repo",
         "agentic_repair", "agentic_suite", "agentic_self_approval",
     ]
-    assert summary["agentic_repair"]["suite"]["totals"]["verified_targets"] == 4
-    assert summary["agentic_repair"]["suite"]["totals"]["model_calls"] == 12
+    totals = summary["agentic_repair"]["suite"]["totals"]
+    assert totals["targets"] == 6
+    assert totals["verified_targets"] == 6
+    assert totals["independent_repos"] == 4
+    assert totals["model_calls"] == 20
+    assert totals["multi_model_targets"] == 2
+    assert totals["model"] == [
+        "github-copilot/auto", "google/gemini-3.1-flash-lite", "opencode/big-pickle",
+    ]
     assert summary["agentic_repair"]["suite"]["claim"]["outcome"] == "VERIFIED"
     cases = {case["id"]: case for case in summary["agentic_repair"]["suite"]["cases"]}
     assert set(cases) == {
         "itsdangerous_year_overflow", "more_itertools_replace_empty",
         "more_itertools_falsy_exc", "tomli_key_recursion",
+        "markupsafe_striptags_spacing", "tomli_hex_escape",
     }
     for case in cases.values():
         assert case["verified"] is True
@@ -96,9 +104,24 @@ def test_benchmark_and_repair_summary_endpoints(client):
         assert case["baseline"]["failing_tests"]
         assert case["gate_decision"] == "AWAIT_APPROVAL"
         assert len(case["gate_checks"]) >= 8
-        assert [call["role"] for call in case["calls"]] == ["diagnosis", "repair", "review"]
+        roles = [call["role"] for call in case["calls"]]
+        first_roles = list(dict.fromkeys(roles))
+        assert first_roles == ["diagnosis", "repair", "review"]
+        assert len(roles) == case["model_calls"]
         assert all(call["workspace_unchanged"] is True for call in case["calls"])
-        assert [ev["event"] for ev in case["runner_trace"]].count("model_call") == 3
+        assert [ev["event"] for ev in case["runner_trace"]].count("model_call") == case["model_calls"]
+        if case["distinct_models"] and len(case["distinct_models"]) > 1:
+            assert case["role_models"]["diagnosis"] != case["role_models"]["repair"]
+            assert case["role_models"]["repair"] != case["role_models"]["review"]
+            for call in case["calls"]:
+                assert call["model"] == case["role_models"][call["role"]]
+        else:
+            assert case["distinct_models"] == ["opencode/big-pickle"]
+            assert all(call["model"] == "opencode/big-pickle" for call in case["calls"])
+    assert cases["tomli_hex_escape"]["model_calls"] == 5
+    assert cases["tomli_hex_escape"]["accepted_round"] == 2
+    assert cases["tomli_hex_escape"]["schema_retries"] == 1
+    assert cases["markupsafe_striptags_spacing"]["model_calls"] == 3
 
     repair = client.get("/api/ai-repair").json()
     assert repair["verdict"] == "AI_REPAIR_SUCCESS"
@@ -282,13 +305,14 @@ def test_interactive_verifier_recomputes_supported_and_refuted_claims(client):
             assert m["model_used"] == "opencode/big-pickle"
         if claim == "agentic_suite":
             m = data["measured"]
-            assert m["targets"] == 4
-            assert m["verified_targets"] == 4
-            assert m["independent_repos"] == 3
-            assert m["awaiting_approval"] == 4
+            assert m["targets"] == 6
+            assert m["verified_targets"] == 6
+            assert m["independent_repos"] == 4
+            assert m["awaiting_approval"] == 6
             assert m["approved"] == 0
             assert m["source_repos_changed"] == 0
-            assert m["model_calls"] == 12
+            assert m["model_calls"] == 20
+            assert m["multi_model_targets"] == 2
             assert m["read_only_workspaces_unchanged"] is True
             assert m["all_gate_checks_pass_except_human_approval"] is True
             assert m["all_patch_digests_verified"] is True
@@ -298,8 +322,21 @@ def test_interactive_verifier_recomputes_supported_and_refuted_claims(client):
                 "more_itertools_replace_empty": 767,
                 "more_itertools_falsy_exc": 753,
                 "tomli_key_recursion": 17,
+                "markupsafe_striptags_spacing": 36,
+                "tomli_hex_escape": 16,
             }
-            assert m["model"] == ["opencode/big-pickle"]
+            assert m["model"] == [
+                "github-copilot/auto", "google/gemini-3.1-flash-lite", "opencode/big-pickle",
+            ]
+            assert set(m["models_by_target"]) == {
+                "itsdangerous_year_overflow", "more_itertools_replace_empty",
+                "more_itertools_falsy_exc", "tomli_key_recursion",
+                "markupsafe_striptags_spacing", "tomli_hex_escape",
+            }
+            assert m["models_by_target"]["tomli_hex_escape"] == [
+                "github-copilot/auto", "google/gemini-3.1-flash-lite", "opencode/big-pickle",
+            ]
+            assert m["models_by_target"]["itsdangerous_year_overflow"] == ["opencode/big-pickle"]
             assert m["errors"] == []
         if claim == "agentic_self_approval":
             m = data["measured"]

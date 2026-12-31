@@ -51,6 +51,69 @@ jobs:
       - name: Run browser tests
         run: PYTHONPATH=. python -m pytest -q tests/test_browser_judge.py --tb=short
 
+  action-self-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install test runner for host-isolated fixture
+        run: python -m pip install --quiet pytest
+      - name: Build fixture repo and spec
+        run: python scripts/action_fixture.py --root action-fixture | tee /tmp/fixture-path
+      - name: Run Firebreak Patch Gate action
+        id: gate
+        uses: ./
+        with:
+          spec-path: action-fixture/spec.json
+          out-dir: firebreak-patch-gate-fixture
+          isolation: host
+          timeout: '20'
+          fail-on-reject: 'true'
+      - name: Verify action outputs, certificate, and human-approval boundary
+        shell: bash
+        env:
+          GATE_ARTIFACT: ${{ steps.gate.outputs.artifact }}
+          GATE_CERTIFICATE: ${{ steps.gate.outputs.certificate }}
+        run: |
+          set -euo pipefail
+          test "${{ steps.gate.outputs.passed }}" = "true"
+          test "${{ steps.gate.outputs.decisions }}" = "AWAIT_APPROVAL"
+          test -f "$GATE_ARTIFACT"
+          grep -q "AWAIT_APPROVAL" "$GATE_ARTIFACT"
+          test -f "$GATE_CERTIFICATE"
+          python scripts/verify_gate.py "$GATE_CERTIFICATE" > /tmp/firebreak-certificate-check.json
+          python - <<'PY'
+          import json
+          d = json.load(open("/tmp/firebreak-certificate-check.json"))
+          assert d["ok"] is True
+          assert d["source_repo_unchanged"] is True
+          assert len(d["candidates"]) == 1
+          assert d["candidates"][0]["decision"] == "AWAIT_APPROVAL"
+          assert d["candidates"][0]["approved"] is False
+          PY
+          # Tamper check: changing the artifact in a copy must fail verification.
+          copy="$(mktemp -d)"
+          cp "$GATE_ARTIFACT" "$copy/"
+          cp "$GATE_CERTIFICATE" "$copy/gate_certificate.json"
+          cp -R "$(dirname "$GATE_ARTIFACT")/incidents" "$copy/incidents"
+          python - "$copy/$(basename "$GATE_ARTIFACT")" <<'PY'
+          import json, sys
+          p = sys.argv[1]
+          d = json.load(open(p))
+          d["candidates"][0]["decision"] = "PROMOTE"
+          open(p, "w").write(json.dumps(d))
+          PY
+          if python scripts/verify_gate.py "$copy/gate_certificate.json" > /tmp/firebreak-tamper-check.json 2>&1; then
+            echo "Tampered certificate unexpectedly verified"
+            exit 1
+          fi
+          grep -q '"ok": false' /tmp/firebreak-tamper-check.json
+          grep -q "not approved or merged" "$GITHUB_STEP_SUMMARY"
+          git -C action-fixture/repo status --porcelain | (! grep .)
+
   docker-tests:
     runs-on: ubuntu-latest
     timeout-minutes: 30

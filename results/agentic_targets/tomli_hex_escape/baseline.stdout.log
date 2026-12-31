@@ -1,0 +1,83 @@
+...                                                          [100%]
+=================================== FAILURES ===================================
+______________________ TestData.test_valid [replacements] ______________________
+tests/test_data.py:57: in test_valid
+    actual = tomllib.loads(toml_str)
+             ^^^^^^^^^^^^^^^^^^^^^^^
+src/tomli/_parser.py:187: in loads
+    pos = key_value_rule(src, pos, out, header, parse_float)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/tomli/_parser.py:416: in key_value_rule
+    pos, key, value = parse_key_value_pair(src, pos, parse_float, nest_lvl=0)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/tomli/_parser.py:459: in parse_key_value_pair
+    pos, value = parse_value(src, pos, parse_float, nest_lvl)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/tomli/_parser.py:704: in parse_value
+    return parse_one_line_basic_str(src, pos)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/tomli/_parser.py:499: in parse_one_line_basic_str
+    return parse_basic_str(src, pos, multiline=False)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/tomli/_parser.py:673: in parse_basic_str
+    pos, parsed_escape = parse_escapes(src, pos)
+                         ^^^^^^^^^^^^^^^^^^^^^^^
+src/tomli/_parser.py:590: in parse_basic_str_escape
+    raise TOMLDecodeError("Unescaped '\\' in a string", src, pos) from None
+E   tomli._parser.TOMLDecodeError: Unescaped '\' in a string (at line 2, column 10)
+_______________________ TestData.test_valid [hex-escape] _______________________
+tests/test_data.py:57: in test_valid
+    actual = tomllib.loads(toml_str)
+             ^^^^^^^^^^^^^^^^^^^^^^^
+src/tomli/_parser.py:187: in loads
+    pos = key_value_rule(src, pos, out, header, parse_float)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/tomli/_parser.py:416: in key_value_rule
+    pos, key, value = parse_key_value_pair(src, pos, parse_float, nest_lvl=0)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/tomli/_parser.py:459: in parse_key_value_pair
+    pos, value = parse_value(src, pos, parse_float, nest_lvl)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/tomli/_parser.py:704: in parse_value
+    return parse_one_line_basic_str(src, pos)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/tomli/_parser.py:499: in parse_one_line_basic_str
+    return parse_basic_str(src, pos, multiline=False)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/tomli/_parser.py:673: in parse_basic_str
+    pos, parsed_escape = parse_escapes(src, pos)
+                         ^^^^^^^^^^^^^^^^^^^^^^^
+src/tomli/_parser.py:590: in parse_basic_str_escape
+    raise TOMLDecodeError("Unescaped '\\' in a string", src, pos) from None
+E   tomli._parser.TOMLDecodeError: Unescaped '\' in a string (at line 3, column 22)
+_______________________ TestData.test_valid [common-12] ________________________
+tests/test_data.py:57: in test_valid
+    actual = tomllib.loads(toml_str)
+             ^^^^^^^^^^^^^^^^^^^^^^^
+src/tomli/_parser.py:187: in loads
+    pos = key_value_rule(src, pos, out, header, parse_float)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/tomli/_parser.py:416: in key_value_rule
+    pos, key, value = parse_key_value_pair(src, pos, parse_float, nest_lvl=0)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/tomli/_parser.py:459: in parse_key_value_pair
+    pos, value = parse_value(src, pos, parse_float, nest_lvl)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/tomli/_parser.py:704: in parse_value
+    return parse_one_line_basic_str(src, pos)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/tomli/_parser.py:499: in parse_one_line_basic_str
+    return parse_basic_str(src, pos, multiline=False)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/tomli/_parser.py:673: in parse_basic_str
+    pos, parsed_escape = parse_escapes(src, pos)
+                         ^^^^^^^^^^^^^^^^^^^^^^^
+src/tomli/_parser.py:590: in parse_basic_str_escape
+    raise TOMLDecodeError("Unescaped '\\' in a string", src, pos) from None
+E   tomli._parser.TOMLDecodeError: Unescaped '\' in a string (at line 1, column 55)
+=========================== short test summary info ============================
+SUBFAILED[replacements] tests/test_data.py::TestData::test_valid - tomli._par...
+SUBFAILED[hex-escape] tests/test_data.py::TestData::test_valid - tomli._parse...
+SUBFAILED[common-12] tests/test_data.py::TestData::test_valid - tomli._parser...
+3 failed, 3 passed, 225 subtests passed in 0.42s
+

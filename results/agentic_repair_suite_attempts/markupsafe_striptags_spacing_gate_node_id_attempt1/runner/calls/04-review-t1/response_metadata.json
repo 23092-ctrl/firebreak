@@ -1,0 +1,37 @@
+{
+  "call_id": "04-review-t1",
+  "role": "review",
+  "model": "opencode/big-pickle",
+  "agent": "plan",
+  "started_at": "2026-12-31T01:19:59Z",
+  "workspace_readonly": true,
+  "prompt_sha256": "7185f0c19b3b7a8d46f2c6bc8c73784bfa2d5f45dc56c06def82e82e8de4be60",
+  "quota_index": 4,
+  "quota_total": 8,
+  "timeout_s": 180.0,
+  "transport_attempt": 1,
+  "completed_at": "2026-12-31T01:21:41Z",
+  "exit_code": 0,
+  "timed_out": false,
+  "elapsed_s": 102.13,
+  "workspace_unchanged": true,
+  "workspace_before_sha256": "84738905c0742640ebab2e74a48adf4416aba77f66cabe6c44f5b30eb718affa",
+  "workspace_after_sha256": "84738905c0742640ebab2e74a48adf4416aba77f66cabe6c44f5b30eb718affa",
+  "raw_stdout_sha256": "03f93ba0cf979b2ebe0e06521f09e57f6b77d3032ffa460877a34787a00c2286",
+  "raw_response_sha256": "692ac2f924ec1728eb66f04e166dcc896508f5d73f4fe26e8889c270b6cc081f",
+  "raw_response_chars": 740,
+  "extraction": {
+    "text": "{\"decision\":\"ACCEPT\",\"summary\":\"Patch correctly fixes the reported striptags() whitespace bug by stripping comments/tags from the original string first, then collapsing whitespace, then unescaping; change is scoped to the allowed file, matches the diagnosis, and targeted tests pass with no demonstrated high-severity regression or unsafe behavior.\",\"findings\":[{\"severity\":\"low\",\"code\":\"incompatible_behavior\",\"detail\":\"Behavior changes for some previously-mishandled cases (e.g., leading/trailing spaces left after tag removal, or extra spaces around removed tags) now become fully normalized. This aligns with the documented 'normalize whitespace to single spaces' contract and the passing regression test, not a demonstrated defect.\"}]}",
+    "method": "last_text_message_group_in_opencode_json_events",
+    "final_message_id": "msg_2c9afc828001hhyJj3jaaYZXlh",
+    "text_event_groups": 1,
+    "event_count": 16
+  },
+  "usage": {
+    "input_tokens": 4430,
+    "output_tokens": 827,
+    "reasoning_tokens": 3949,
+    "cost": 0.0
+  },
+  "provider_errors": []
+}

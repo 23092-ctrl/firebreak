@@ -79,6 +79,12 @@ def test_path_and_allowlist_validation_rejects_injection_and_traversal():
     for bad_id in ("--override-ini=foo", "test.py", "/abs/test.py::test_x", "test.txt::test_x"):
         with pytest.raises(rg.RepoGuardError):
             rg._normalize_tests([bad_id])
+    assert rg._normalize_tests(["tests/test_x.py::test_y[markupsafe._native]"]) == [
+        "tests/test_x.py::test_y[markupsafe._native]"
+    ]
+    for bad_param in ("tests/test_x.py::test_y[a b]", "tests/test_x.py::test_y[a;b]"):
+        with pytest.raises(rg.RepoGuardError):
+            rg._normalize_tests([bad_param])
     with pytest.raises(ValidationError):
         rg.RepoCandidate(id="bad/id", file="pricing.py", edits=[Edit(old="a", new="b")])
     with pytest.raises(ValidationError):

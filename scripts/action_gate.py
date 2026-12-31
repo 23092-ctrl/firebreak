@@ -13,11 +13,13 @@ import os
 import sys
 from pathlib import Path
 
+from firebreak import certificate as cert_mod
 from firebreak import patch_gate as pg
 from firebreak import repo_guard as rg
+from firebreak.runtime import ROOT
 
 
-def render_summary(artifact: dict, *, failed: bool) -> str:
+def render_summary(artifact: dict, *, failed: bool, certificate: str | None = None) -> str:
     source = artifact.get("source") or {}
     lines = [
         "## Firebreak Patch Gate",
@@ -25,6 +27,10 @@ def render_summary(artifact: dict, *, failed: bool) -> str:
         f"- Base commit: `{source.get('base_commit')}`",
         f"- Allowlisted tests: `{len(source.get('tests_allowlist') or [])}` · failing at base: `{len(source.get('failing_tests_at_base') or [])}`",
         f"- Isolation: `{(artifact.get('isolation') or {}).get('backend')}` · source unchanged: `{source.get('source_repo_unchanged')}`",
+    ]
+    if certificate:
+        lines.append(f"- Gate certificate: `{certificate}` (verify offline with `python scripts/verify_gate.py <path>`)")
+    lines += [
         "",
         "| Candidate | Decision | State | Tests | Changed files |",
         "|---|---|---|---|---|",
@@ -72,10 +78,27 @@ def main(argv=None) -> int:
             source_repo_unchanged=artifact.get("source", {}).get("source_repo_unchanged"),
             note="AWAIT_APPROVAL is not approval, promotion or merge.",
         )
+        try:
+            artifact_path = Path(str(summary["artifact"]))
+            if not artifact_path.is_absolute():
+                artifact_path = ROOT / artifact_path
+            artifact_path = artifact_path.resolve()
+            cert = cert_mod.build_certificate(artifact_path)
+            certificate_path = artifact_path.parent / cert_mod.CERT_FILE
+            certificate_path.write_text(json.dumps(cert, indent=2) + "\n", encoding="utf-8")
+            summary["certificate"] = str(certificate_path)
+            summary["certificate_sha256"] = cert_mod.sha256_file(certificate_path)
+        except Exception as cert_error:
+            failed = True
+            summary["passed"] = False
+            summary["certificate_error"] = f"{type(cert_error).__name__}: {cert_error}"[:500]
     except Exception as e:
         summary = dict(passed=False, error=f"{type(e).__name__}: {e}"[:500])
         artifact = None
-    text = render_summary(artifact, failed=failed) if artifact else f"## Firebreak Patch Gate\n\n**Result: failed** — {summary['error']}\n"
+    text = (render_summary(artifact, failed=failed, certificate=summary.get("certificate"))
+            if artifact else f"## Firebreak Patch Gate\n\n**Result: failed** — {summary['error']}\n")
+    if artifact and summary.get("certificate_error"):
+        text += f"\n**Certificate error:** {summary['certificate_error']}\n"
     print(json.dumps(summary, indent=2))
     if os.environ.get("GITHUB_OUTPUT"):
         clean = lambda v: str(v or "").replace("\r", "").replace("\n", "")
@@ -83,6 +106,9 @@ def main(argv=None) -> int:
             out.write(f"passed={'true' if summary.get('passed') else 'false'}\n")
             out.write(f"artifact={clean(summary.get('artifact'))}\n")
             out.write(f"decisions={clean(','.join(summary.get('decisions') or []))}\n")
+            if summary.get("certificate"):
+                out.write(f"certificate={clean(summary.get('certificate'))}\n")
+                out.write(f"certificate_sha256={clean(summary.get('certificate_sha256'))}\n")
     if os.environ.get("GITHUB_STEP_SUMMARY"):
         with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as out:
             out.write(text)

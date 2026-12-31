@@ -388,6 +388,9 @@ def patch_candidate_result(repo: Path, base_commit: str, baseline: dict, tests: 
             proof["scope"] = (
                 "multi-file unified diff in a temporary Git clone tested in a disposable Docker sandbox"
                 if isolation == "docker" else
+                "multi-file unified diff in a temporary clone tested in a child process with scrubbed "
+                "environment and rlimits (process isolation, weaker than Docker)"
+                if isolation == "process" else
                 "UNSAFE host mode: multi-file unified diff in a temporary clone without container isolation"
             )
         else:
@@ -501,6 +504,8 @@ def run_patch_gate(repo: str | Path, *, base_ref: str, tests: list[str],
         candidates=results,
         isolation=dict(backend=isolation, enforced=isolation == "docker",
                        sandbox_image=rg.SANDBOX_IMAGE if isolation == "docker" else None),
+        isolation_limits=("docker" if isolation == "docker" else
+                          "process" if isolation == "process" else "host"),
         limits=LIMITS,
         cleanup=dict(temporary_clones_removed=True, source_repo_untouched=unchanged),
         errors=[],

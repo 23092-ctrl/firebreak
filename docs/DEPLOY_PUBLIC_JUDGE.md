@@ -1,13 +1,13 @@
 # Deploy the Read-Only Judge Portal to a Live HTTPS URL (~2 minutes)
 
-**Status:** public source repo published at https://github.com/23092-ctrl/firebreak (`main`, product/V2 commit `de42dfb`); configs ready (`render.yaml`, `fly.toml`, `Dockerfile`); a static judge mirror is exported and force-pushed to `gh-pages` on every `main` push and is **publicly usable via htmlpreview**: https://htmlpreview.github.io/?https://raw.githubusercontent.com/23092-ctrl/firebreak/gh-pages/index.html. Canonical GitHub Pages (https://23092-ctrl.github.io/firebreak/) is still disabled in repo settings, and no Render/Fly live runtime was deployed (no credentials supplied). A temporary localhost.run tunnel expired and is not a durable URL.
+**Status:** public source repo at https://github.com/23092-ctrl/firebreak (`main` at `64c6c1a`, prior four-target state); the current six-target agentic suite, live bounded run, and V3 video are **uncommitted**. Configs ready (`render.yaml`, `fly.toml`, `Dockerfile`); a static judge mirror is exported and force-pushed to `gh-pages` on every `main` push and is **publicly usable via htmlpreview**: https://htmlpreview.github.io/?https://raw.githubusercontent.com/23092-ctrl/firebreak/gh-pages/index.html. Canonical GitHub Pages (https://23092-ctrl.github.io/firebreak/) is still disabled in repo settings, and no Render/Fly live runtime was deployed (no credentials supplied). A temporary localhost.run tunnel expired, and the prior `firebreak-judge.onrender.com/healthz` probe returned `404` (no service).
 
-`firebreak-judge` is safe for public hosting because it is completely isolated from the local privileged console:
-- GET/HEAD only (`POST`/`PUT`/`PATCH`/`DELETE` return `405`)
-- Zero secrets, zero API keys, zero Docker socket, zero model clients
+`firebreak-judge` is safe for public hosting because it is isolated from the local privileged console:
+- GET/HEAD only by default (`POST`/`PUT`/`PATCH`/`DELETE` return `405`); enabling live mode adds only `POST /api/live/run` plus `GET /api/live/run/{id}`
+- Read-only mode has zero secrets, API keys, Docker socket, or model clients; live mode requires server-side `FIREBREAK_LIVE_API_KEY`, which is never sent to the browser or logs
 - Non-root (`USER 65534:65534`), works with `--read-only` root filesystem
-- Rate-limited (`/api/*`, default 120 rpm/IP) with strict CSP & security headers
-- Serves `/`, `/playground`, `/traces`, `/workflow`, `/mission15`, `/agentic`, `/compare`, `/ai-repair`, `/repo-guard`, `/healthz`
+- Rate-limited (`/api/*`, default 120 rpm/IP) with strict CSP & security headers; live mode adds per-IP and daily caps
+- Serves `/`, `/playground`, `/traces`, `/workflow`, `/mission15`, `/agentic`, `/compare`, `/ai-repair`, `/repo-guard`, `/live`, `/healthz`
 - `/healthz` bypasses `FIREBREAK_JUDGE_ALLOWED_HOSTS` so Docker/platform health checks with an internal `Host` still pass; every other page and API enforces the allowlist.
 
 ## Option 0 — GitHub Pages static mirror (already published; one click to enable)
@@ -38,7 +38,9 @@ curl -sf https://23092-ctrl.github.io/firebreak/api/verify/agentic_suite.json | 
    curl -sf 'https://<your-app>.onrender.com/api/verify?claim=agentic_repair' | head -c 200
    curl -sf https://<your-app>.onrender.com/api/agentic-repair | head -c 200
    curl -sf https://<your-app>.onrender.com/api/traces | head -c 200
+   curl -sf https://<your-app>.onrender.com/api/live | head -c 300
    curl -s -o /dev/null -w '%{http_code}\n' -X POST https://<your-app>.onrender.com/api/mission15  # 405
+   # Or run the full script: deployment/RENDER_POST_DEPLOYMENT_SMOKE_TEST.sh https://<your-app>.onrender.com
    ```
 
 ## Option B — Fly.io

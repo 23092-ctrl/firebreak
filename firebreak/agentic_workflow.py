@@ -17,7 +17,7 @@ import signal
 import subprocess
 import time
 import uuid
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Literal
 
@@ -222,6 +222,7 @@ class OpenCodeRunner:
     timeout_s: float = ROLE_TIMEOUT_S
     quota: int = MAX_MODEL_CALLS
     agent: str = "plan"
+    role_models: dict[str, str] = field(default_factory=dict)
     calls_started: int = 0
 
     def __post_init__(self):
@@ -230,6 +231,10 @@ class OpenCodeRunner:
         self.state_path = self.out_dir / "state.json"
         self.events: list[dict] = []
         self._seq = 0
+        self.role_models = {k: v for k, v in self.role_models.items() if v}
+
+    def model_for(self, role: str) -> str:
+        return self.role_models.get(role) or self.model
 
     def _append_event(self, event: dict) -> None:
         self.events.append(event)
@@ -240,6 +245,7 @@ class OpenCodeRunner:
             "schema_version": 1,
             "updated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
             "model": self.model,
+            "role_models": self.role_models,
             "quota": self.quota,
             "calls_started": self.calls_started,
             "events": len(self.events),
@@ -280,8 +286,9 @@ class OpenCodeRunner:
             call_dir = self.out_dir / "calls" / call_id
             call_dir.mkdir(parents=True, exist_ok=True)
             before = tree_fingerprint(workspace)
+            model = self.model_for(role)
             request = {
-                "call_id": call_id, "role": role, "model": self.model, "agent": self.agent,
+                "call_id": call_id, "role": role, "model": model, "agent": self.agent,
                 "started_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
                 "workspace_readonly": True, "prompt_sha256": sha_text(prompt),
                 "quota_index": self.calls_started, "quota_total": self.quota,
@@ -290,8 +297,8 @@ class OpenCodeRunner:
             (call_dir / "prompt.txt").write_text(prompt, encoding="utf-8")
             write_json(call_dir / "request.json", request)
             cmd = [
-                self.executable, "run", "--pure", "--dir", str(workspace),
-                "--agent", self.agent, "--model", self.model, "--format", "json",
+                self.executable, "run", "--standalone", "--archived",
+                "--agent", self.agent, "--model", model, "--format", "json",
                 "--title", f"Firebreak agentic {role} {uuid.uuid4().hex[:6]}", prompt,
             ]
             t0 = time.time()
@@ -329,7 +336,7 @@ class OpenCodeRunner:
             write_json(call_dir / "response_metadata.json", meta)
             event = {
                 "ts": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-                "event": "model_call", "call_id": call_id, "role": role, "model": self.model,
+                "event": "model_call", "call_id": call_id, "role": role, "model": model,
                 "exit_code": rc, "timed_out": timed_out, "elapsed_s": elapsed,
                 "workspace_readonly": True, "workspace_unchanged": before == after,
                 "response_sha256": meta["raw_response_sha256"], "usage": meta["usage"],
@@ -532,9 +539,36 @@ def summarize_targeted(result: dict) -> str:
 
 def run_agentic_repair(*, target: dict, baseline: dict, oracle_repo: Path, oracle_commit: str,
                        work_root: Path, run_sandbox_pytest, runner: OpenCodeRunner,
-                       image_id: str, full_pids_limit: int = 128) -> dict:
+                       image_id: str, full_pids_limit: int = 128,
+                       gate_isolation: str = "docker") -> dict:
     allowed = list(target["allowed"])
     work_root.mkdir(parents=True, exist_ok=True)
+    role_models = {role: runner.model_for(role) for role in ("diagnosis", "repair", "review")}
+    distinct_models = sorted(set(role_models.values()))
+    multi_model = len(distinct_models) > 1
+    if multi_model:
+        requested = "multi-model per-role assignment"
+        fallback_reason = (
+            "Each role used a configured model: "
+            + ", ".join(f"{r}={m}" for r, m in role_models.items())
+            + ". All were invoked through the same OpenCode runner harness."
+        )
+        billing_note = (
+            "Diagnosis, repair, and review used distinct models; this is multi-model role "
+            "separation, not an independent external audit."
+        )
+    else:
+        requested = "google/gemini-helium"
+        fallback_reason = (
+            "google/gemini-helium did not return output within 90s and 45s opencode probe timeouts. "
+            "google/gemini-3.6-flash was verified working with an initial real diagnosis, then hit the "
+            "provider's free-tier daily request quota (429). opencode/big-pickle was verified working "
+            "and used for every role in this run."
+            if runner.model == "opencode/big-pickle" else
+            "google/gemini-helium did not return output within 90s and 45s probe timeouts in opencode run; "
+            f"{runner.model} was verified working and used for every role invocation."
+        )
+        billing_note = "All supporting roles used the same model in separate invocations; roles are not independent models."
     case = {
         "schema_version": 1,
         "started_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
@@ -547,20 +581,14 @@ def run_agentic_repair(*, target: dict, baseline: dict, oracle_repo: Path, oracl
             "bug_description": target["bug_description"],
         },
         "model": {
-            "requested": "google/gemini-helium",
+            "requested": requested,
             "used": runner.model,
-            "fallback_reason": (
-                "google/gemini-helium did not return output within 90s and 45s opencode probe timeouts. "
-                "google/gemini-3.6-flash was verified working with an initial real diagnosis, then hit the "
-                "provider's free-tier daily request quota (429). opencode/big-pickle was verified working "
-                "and used for every role in this run."
-                if runner.model == "opencode/big-pickle" else
-                "google/gemini-helium did not return output within 90s and 45s probe timeouts in opencode run; "
-                f"{runner.model} was verified working and used for every role invocation."
-            ),
+            "role_models": role_models,
+            "distinct_models": distinct_models,
+            "fallback_reason": fallback_reason,
             "roles": {"diagnosis": "separate invocation, read-only", "repair": "separate invocation, edit proposal only",
                       "review": "separate invocation, read-only adversarial review"},
-            "billing_note": "All supporting roles used the same model in separate invocations; roles are not independent models.",
+            "billing_note": billing_note,
         },
         "sandbox_image": rg.SANDBOX_IMAGE,
         "sandbox_image_id": image_id,
@@ -686,9 +714,12 @@ def run_agentic_repair(*, target: dict, baseline: dict, oracle_repo: Path, oracl
             "id": f"agentic-{target['id'][:20]}-r{accepted['round']}",
             "patch": accepted["patch"]["patch"],
             "rationale": accepted["repair"].rationale,
-            "source": f"Firebreak role workflow ({runner.model}; diagnosis -> repair -> adversarial review)",
+            "source": (
+                "Firebreak role workflow: "
+                + ", ".join(f"{r}={m}" for r, m in role_models.items())
+            )[:160],
         }],
-        out_dir=gate_out, timeout_s=120.0, isolation="docker",
+        out_dir=gate_out, timeout_s=120.0, isolation=gate_isolation,
         repo_label=f"{target['repo_name']} {target['id']} at {target['parent_commit'][:12]}",
         run_id=f"agentic-{target['id']}-r{accepted['round']}",
     )
@@ -731,7 +762,8 @@ def run_agentic_repair(*, target: dict, baseline: dict, oracle_repo: Path, oracl
         "test_proof_summary": (candidate.get("test_proof") or {}).get("summary"),
     }
     case["full_suite"] = ({"summary": full.get("summary"), "exit_code": full.get("exit_code"),
-                           "duration_s": full.get("duration_s")} if full else None)
+                           "duration_s": full.get("duration_s"),
+                           "isolation": full.get("isolation")} if full else None)
     case["model_calls"] = runner.calls_started
     gate_ok = candidate.get("decision") == "AWAIT_APPROVAL" and candidate.get("source_repo_changed") is False
     full_ok = full is not None and full.get("exit_code") == 0 and full.get("summary", {}).get("failed") == 0
