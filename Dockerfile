@@ -47,6 +47,7 @@ COPY results/agentic_repair_suite/ ./results/agentic_repair_suite/
 COPY results/live_targets/ ./results/live_targets/
 # Preserved successful live run (sanitized public archive only; no secrets, no failed runs).
 COPY results/live_runs/df2c0b485061/public.json results/live_runs/df2c0b485061/case.json ./results/live_runs/df2c0b485061/
+COPY results/gate_bundle_evidence/ ./results/gate_bundle_evidence/
 
 # Live mode is opt-in: the image stays read-only and GET/HEAD-only unless the deploy
 # sets FIREBREAK_LIVE_ENABLED=1 plus a model API key and (optionally) tight quotas.

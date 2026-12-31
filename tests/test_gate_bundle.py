@@ -210,6 +210,8 @@ def test_judge_portal_serves_exact_preserved_bundle_and_explains_proof():
     bundle = evidence_dir / "firebreak-gate-bundle.tar.gz"
     expected_sha = "9e7ea8db9045035f8f8700492b8103107ae5022827a1a23f8788318c3fd71dbf"
     assert cert_mod.sha256_file(bundle) == expected_sha
+    dockerfile = (root / "Dockerfile").read_text()
+    assert "COPY results/gate_bundle_evidence/ ./results/gate_bundle_evidence/" in dockerfile
     judge._reset_rate_limits()
     client = TestClient(judge.app)
     try:
