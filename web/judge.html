@@ -110,6 +110,12 @@ tr.highlight td.arm{color:var(--contained)}
 .card-foot{margin-top:.85rem;font-weight:700;font-size:.85rem;text-decoration:none;display:inline-flex;gap:.35rem;align-items:center}
 .card-foot:hover{text-decoration:underline}
 .code{font-family:var(--mono);font-size:.72rem;background:#fff;border:1px solid var(--rule);padding:.25rem .35rem;border-radius:2px;word-break:break-word}
+.six{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.7rem;margin-bottom:1rem}
+.six article{background:var(--paper);border:1.5px solid var(--ink);border-radius:4px;padding:.8rem .9rem}
+.six .n{font:700 .68rem/1 var(--mono);color:var(--breach);letter-spacing:.04em}
+.six h3{font:700 1.18rem/1.05 var(--cond);text-transform:uppercase;margin:.35rem 0 .3rem}
+.six p{margin:0;color:var(--ink-2);font-size:.8rem}
+.sha{font:600 .72rem/1.4 var(--mono);background:#fff;border:1px solid var(--rule);border-radius:2px;padding:.45rem .55rem;word-break:break-all;margin:.6rem 0}
 .flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1.5px solid var(--ink);background:var(--paper);border-radius:4px;overflow:hidden}
 .flow article{padding:1.1rem 1.05rem 1.15rem;border-left:1.5px solid var(--ink)}
 .flow article:first-child{border-left:0}
@@ -142,6 +148,7 @@ footer{padding:1.3rem 0 2rem;color:var(--ink-2);font-size:.79rem}
   .rail{box-shadow:4px 4px 0 var(--hatch)}
   .proof-grid,.verify-grid{grid-template-columns:1fr}
   .flow{grid-template-columns:1fr 1fr}
+  .six{grid-template-columns:1fr 1fr}
   .flow article:nth-child(3){border-left:0;border-top:1.5px solid var(--ink)}
   .flow article:nth-child(4){border-top:1.5px solid var(--ink)}
 }
@@ -151,7 +158,7 @@ footer{padding:1.3rem 0 2rem;color:var(--ink-2);font-size:.79rem}
   .hero{padding:2.5rem 0 2.3rem}
   .top-in{gap:.5rem}
   .top nav{margin-left:0;width:100%;gap:.75rem;font-size:.82rem}
-  .flow,.limits{grid-template-columns:1fr}
+  .flow,.limits,.six{grid-template-columns:1fr}
   .flow article{border-left:0;border-top:1.5px solid var(--ink)}
   .flow article:first-child{border-top:0}
   .quote{grid-template-columns:1fr;gap:.3rem}.quote .mark{height:auto}
@@ -173,6 +180,7 @@ footer{padding:1.3rem 0 2rem;color:var(--ink-2);font-size:.79rem}
       <a href="/mission15">Mission 15</a>
       <a href="/agentic">Agentic repair</a>
       <a href="/live">Live run</a>
+      <a href="#gate-bundle" style="color:var(--contained)">Gate Bundle</a>
       <a href="#benchmark">Benchmark</a>
       <a href="#verify">Verify claims</a>
       <a href="#proof">Proof</a>
@@ -190,8 +198,9 @@ footer{padding:1.3rem 0 2rem;color:var(--ink-2);font-size:.79rem}
     <div>
       <p class="eyebrow"><b>Zyrelyx Global AI Hackathon</b> · autonomous incident remediation</p>
       <h1>AI writes the patch. <em>Firebreak proves it</em> before production.</h1>
-      <p class="lead"><strong>AI proposes the repair. Agent roles challenge it. Firebreak verifies it. Humans retain control.</strong> An evidence router sends clear failure signatures to deterministic fast paths and ambiguous ones to a three-role Council. Candidate repairs are tested in isolated sandboxes, gated by deterministic G1–G8 policy rules, and held at human approval.</p>
+      <p class="lead"><strong>AI proposes the repair. Agent roles challenge it. Firebreak verifies it. Humans retain control.</strong> An evidence router sends clear failure signatures to deterministic fast paths and ambiguous ones to a three-role Council. Candidate repairs are tested in isolated sandboxes, gated by deterministic G1–G8 policy rules, and held at human approval. Every run can emit a portable Gate Bundle that an independent developer can inspect offline with Python’s standard library.</p>
       <div class="actions">
+        <a class="btn" href="#gate-bundle" style="background:var(--ink);border-color:var(--ink)">Download and verify the Gate Bundle</a>
         <a class="btn" href="/agentic" style="background:var(--contained);border-color:var(--contained)">Inspect 6 OSS agentic repairs</a>
         <a class="btn" href="/playground" style="background:var(--breach);border-color:var(--breach)">Try to break Firebreak</a>
         <a class="btn alt" href="/traces">Trace explorer</a>
@@ -204,6 +213,7 @@ footer{padding:1.3rem 0 2rem;color:var(--ink-2);font-size:.79rem}
         <span><b>1,886</b> full-suite agentic Docker tests</span>
         <span><b>0</b> unsafe Firebreak actions in Run 8</span>
         <span><b>Clean-room</b> 4/4 verified</span>
+        <span><b>Portable Gate Bundle</b> · offline proof</span>
         <span><b>6 vs 14</b> model calls · routed arm</span>
         <span><b>27</b> traces · <b>48</b> recorded model calls</span>
       </div>
@@ -240,6 +250,54 @@ footer{padding:1.3rem 0 2rem;color:var(--ink-2);font-size:.79rem}
       <div class="bench-foot" id="bench-foot">Reading preserved results/run8 artifacts.</div>
     </div>
     <div class="warn" id="warnings" hidden></div>
+  </div>
+</section>
+
+<section class="block" id="gate-bundle">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <p class="kicker">Proof-Carrying Autonomous Repair · independent verification</p>
+        <h2>Take the proof with you. Verify it without Firebreak.</h2>
+      </div>
+      <p>Download the preserved sample Gate Bundle, check its SHA-256, and replay the patch offline in a separate directory using only Python’s standard library. No Firebreak install, portal access, model, or API key is needed.</p>
+    </div>
+    <div class="six" aria-label="Six-step repair and proof chain">
+      <article><span class="n">01 / PROPOSE</span><h3>AI proposes a repair</h3><p>A model diagnoses the defect and proposes an exact patch inside a read-only workspace.</p></article>
+      <article><span class="n">02 / CHALLENGE</span><h3>An adversarial reviewer challenges it</h3><p>Role-separated review tries to reject unsupported diagnosis, scope, or patch claims before the gate.</p></article>
+      <article><span class="n">03 / GATE</span><h3>Deterministic gates evaluate it</h3><p>G1–G8 check ownership, patch integrity, base identity, allowlisted tests, approval boundaries, and change relevance. No model override.</p></article>
+      <article><span class="n">04 / BUNDLE</span><h3>A portable proof bundle records evidence</h3><p>The Gate Bundle packages the certificate, artifact, incident databases, manifest, and standalone verifier with hash bindings.</p></article>
+      <article><span class="n">05 / VERIFY</span><h3>An independent verifier inspects the proof</h3><p>Anyone can re-hash every member, check the archive and manifest, replay the patch offline against the base file, and recompute patched-file digests.</p></article>
+      <article><span class="n">06 / APPROVE</span><h3>A human retains final authority</h3><p>The verifier ends at <b>AWAIT_APPROVAL</b> with <b>approved=false</b>. Integrity and replay never approve, merge, or promote code.</p></article>
+    </div>
+    <div class="run-grid">
+      <div class="terminal" role="region" aria-label="External Gate Bundle verification commands" tabindex="0"><span class="c"># Run in a separate directory. No Firebreak install or portal needed.</span>
+<span class="g">mkdir</span> -p ~/firebreak-external-consumer &amp;&amp; <span class="g">cd</span> ~/firebreak-external-consumer
+<span class="g">curl</span> -fsSLO https://raw.githubusercontent.com/23092-ctrl/firebreak/main/results/gate_bundle_evidence/firebreak-gate-bundle.tar.gz
+<span class="g">curl</span> -fsSL -o math_utils.py https://raw.githubusercontent.com/23092-ctrl/firebreak/main/results/gate_bundle_evidence/base/math_utils.py
+<span class="g">echo</span> "9e7ea8db9045035f8f8700492b8103107ae5022827a1a23f8788318c3fd71dbf  firebreak-gate-bundle.tar.gz" | <span class="g">sha256sum</span> -c
+<span class="g">mkdir</span> -p base verifier &amp;&amp; <span class="g">cp</span> math_utils.py base/math_utils.py
+<span class="g">tar</span> -xzf firebreak-gate-bundle.tar.gz -C verifier
+<span class="g">python3</span> -I -S verifier/verify_gate.py firebreak-gate-bundle.tar.gz --base-dir base
+<span class="c"># Expected: ok=true, replay_checked=true, files_verified=4,</span>
+<span class="c"># decision=AWAIT_APPROVAL, approved=false.</span>
+<span class="c"># The standalone script also tells you when a member or digest does not match.</span></div>
+      <div class="links">
+        <h3>Download the preserved artifact</h3>
+        <div class="link-grid">
+          <a href="gate-bundle/firebreak-gate-bundle.tar.gz" download>Gate Bundle (.tar.gz)</a>
+          <a href="gate-bundle/README.md">Bundle README + commands</a>
+          <a href="gate-bundle/base/math_utils.py">Base file for replay</a>
+          <a href="gate-bundle/clean_room_verify.json">Clean-room verification JSON</a>
+          <a href="gate-bundle/docker_verify.json">Network-disabled Docker JSON</a>
+          <a href="gate-bundle/tamper_verify.json">Tamper rejection JSON</a>
+        </div>
+        <div class="sha" aria-label="Gate Bundle SHA-256">SHA-256: 9e7ea8db9045035f8f8700492b8103107ae5022827a1a23f8788318c3fd71dbf</div>
+        <p class="link-note"><b>Exact artifact:</b> this download is the same preserved file verified by the clean-room run, the network-disabled container run, the public HTTP check, and the hosted CI-preserved-artifact check. The mirror exports the same bytes under <span class="code">gate-bundle/</span>.</p>
+        <p class="link-note"><b>What each step proves:</b> <b>Integrity verification</b> re-hashes archive members against the manifest and certificate. <b>Offline patch replay</b> reapplies the patch to the base file and recomputes patched-file digests. <b>Test execution</b> happened earlier in the sandbox; the verifier does not rerun pytest or candidate tests. <b>Human approval</b> remains separate: the decision is <span class="code">AWAIT_APPROVAL</span> and <span class="code">approved=false</span>.</p>
+        <div class="warn"><b>Security boundary:</b> the bundle is <b>hash-bound, not digitally signed</b>. Hashes detect changed content relative to the manifest, but anyone who can replace both the published bundle and its published digest can create a different self-consistent bundle. No signature or trusted external identity is claimed.</div>
+      </div>
+    </div>
   </div>
 </section>
 

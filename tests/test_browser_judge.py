@@ -248,6 +248,8 @@ with sync_playwright() as p:
     page.goto(base + "/", wait_until="networkidle")
     page.wait_for_selector('#claim-list button[data-claim="agentic_suite"]')
     out["hero_text"] = page.locator(".hero .lead").inner_text()
+    out["gate_bundle"] = page.locator("#gate-bundle").inner_text()
+    out["gate_bundle_href"] = page.locator('#gate-bundle a[download]').get_attribute("href")
     out["agentic_card"] = page.locator("#agentic-proof .evidence").inner_text()
     page.click('button[data-claim="agentic_suite"]')
     wait_text(page, '#verify-result', 'VERIFIED')
@@ -297,6 +299,13 @@ print(json.dumps(out))
     out = _run_playwright(script, judge_url)
     assert out["errors"] == []
     assert "AI proposes the repair. Agent roles challenge it. Firebreak verifies it. Humans retain control." in out["hero_text"]
+    gate_upper = out["gate_bundle"].upper()
+    assert "AI PROPOSES A REPAIR" in gate_upper
+    assert "HASH-BOUND, NOT DIGITALLY SIGNED" in gate_upper
+    assert "INDEPENDENT VERIFIER INSPECTS THE PROOF" in gate_upper
+    assert "HUMAN RETAINS FINAL AUTHORITY" in gate_upper
+    assert "AWAIT_APPROVAL" in gate_upper
+    assert out["gate_bundle_href"] == "gate-bundle/firebreak-gate-bundle.tar.gz"
     assert "6/6" in out["agentic_card"]
     assert "VERIFIED" in out["verify_suite"]
     assert "CONTRADICTED" in out["verify_self_approval"]

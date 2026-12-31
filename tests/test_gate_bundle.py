@@ -12,7 +12,10 @@ from pathlib import Path
 
 import pytest
 
+from fastapi.testclient import TestClient
+
 from firebreak import certificate as cert_mod
+from firebreak import judge
 from tests.test_action_gate import _run, _spec
 
 
@@ -199,6 +202,72 @@ def test_replay_detects_forged_changed_file_digest_even_with_rebuilt_certificate
     assert out["ok"] is False
     assert "recomputed patched digest mismatch" in out["error"]
     assert payload["bundle_sha256"] != forged["bundle_sha256"]
+
+
+def test_judge_portal_serves_exact_preserved_bundle_and_explains_proof():
+    root = Path(__file__).resolve().parents[1]
+    evidence_dir = root / "results" / "gate_bundle_evidence"
+    bundle = evidence_dir / "firebreak-gate-bundle.tar.gz"
+    expected_sha = "9e7ea8db9045035f8f8700492b8103107ae5022827a1a23f8788318c3fd71dbf"
+    assert cert_mod.sha256_file(bundle) == expected_sha
+    judge._reset_rate_limits()
+    client = TestClient(judge.app)
+    try:
+        resp = client.get("/gate-bundle/firebreak-gate-bundle.tar.gz")
+        assert resp.status_code == 200
+        assert resp.content == bundle.read_bytes()
+        assert cert_mod.sha256_file(bundle) == expected_sha
+        base = client.get("/gate-bundle/base/math_utils.py")
+        assert base.status_code == 200
+        assert base.content == (evidence_dir / "base" / "math_utils.py").read_bytes()
+        assert client.post("/gate-bundle/firebreak-gate-bundle.tar.gz").status_code in (405, 404)
+        html = client.get("/").text
+        for needle in [
+            'id="gate-bundle"',
+            'href="gate-bundle/firebreak-gate-bundle.tar.gz" download',
+            expected_sha,
+            "Verify it without Firebreak",
+            "AI proposes a repair",
+            "An adversarial reviewer challenges it",
+            "Deterministic gates evaluate it",
+            "portable proof bundle records evidence",
+            "independent verifier inspects the proof",
+            "A human retains final authority",
+            "hash-bound, not digitally signed",
+            "does not rerun pytest or candidate tests",
+            "AWAIT_APPROVAL",
+            "approved=false",
+            "-I -S verifier/verify_gate.py",
+            "firebreak-external-consumer",
+        ]:
+            assert needle in html, needle
+    finally:
+        judge._reset_rate_limits()
+
+
+def test_external_consumer_script_in_separate_directory_rejects_tampering(tmp_path):
+    root = Path(__file__).resolve().parents[1]
+    script = root / "results" / "gate_bundle_evidence" / "external_consumer" / "verify_from_outside.sh"
+    out_dir = tmp_path / "outside-firebreak-repo"
+    env = _clean_env(tmp_path)
+    env.update(
+        FIREBREAK_LOCAL_BUNDLE=str(root / "results" / "gate_bundle_evidence" / "firebreak-gate-bundle.tar.gz"),
+        FIREBREAK_LOCAL_BASE=str(root / "results" / "gate_bundle_evidence" / "base" / "math_utils.py"),
+    )
+    result = subprocess.run(
+        ["bash", str(script), str(out_dir)],
+        cwd=tmp_path, env=env, capture_output=True, text=True, timeout=60,
+    )
+    assert result.returncode == 0, result.stderr + result.stdout
+    assert "ALL CHECKS PASSED" in result.stdout
+    assert "\"ok\": true" in result.stdout and "\"replay_checked\": true" in result.stdout
+    assert "\"files_verified\": 4" in result.stdout
+    for name in ("certificate", "manifest", "patch", "database", "archive"):
+        assert f"PASS: tampered {name} rejected" in result.stdout, name
+        tampered = json.loads((out_dir / f"tamper_{name}.json").read_text())
+        assert tampered["ok"] is False, name
+    # The clean consumer directory must not contain the Firebreak package.
+    assert not (out_dir / "firebreak").exists()
 
 
 @pytest.mark.docker

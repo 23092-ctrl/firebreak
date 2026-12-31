@@ -35,9 +35,9 @@ The verifier uses only the Python standard library. With `--base-dir` or
 SHA-256 digests. It does not execute candidate code, rerun tests, or provide a
 digital signature. `AWAIT_APPROVAL` remains a human decision.
 
-## Public download and verification (after release)
+## Public download and verification
 
-Once the Gate Bundle candidate is on `main`, download the preserved sample bundle and base file from GitHub:
+Download the preserved sample bundle and base file from public `main` (or use the mirror URL below):
 
 ```bash
 curl -L -o firebreak-gate-bundle.tar.gz \
@@ -51,4 +51,24 @@ cp math_utils.py /tmp/firebreak-evidence/base/math_utils.py
 python3 -I -S /tmp/firebreak-verify/verify_gate.py firebreak-gate-bundle.tar.gz --base-dir /tmp/firebreak-evidence/base
 ```
 
-The same preserved sample is exported to the static judge mirror at `https://raw.githubusercontent.com/23092-ctrl/firebreak/gh-pages/gate-bundle/firebreak-gate-bundle.tar.gz` after release. Expected result: `ok=true`, `replay_checked=true`, and `files_verified=4`. The verifier uses Python standard library only. No Firebreak install, portal, model, or API key is needed.
+The same preserved sample is exported to the static judge mirror at `https://raw.githubusercontent.com/23092-ctrl/firebreak/gh-pages/gate-bundle/firebreak-gate-bundle.tar.gz` and served by the live Judge Portal at `/gate-bundle/firebreak-gate-bundle.tar.gz`. Expected result: `ok=true`, `replay_checked=true`, and `files_verified=4`, with `decision=AWAIT_APPROVAL` and `approved=false`. The verifier uses Python standard library only. No Firebreak install, portal, model, or API key is needed.
+
+## External consumer in a separate directory
+
+The script `external_consumer/verify_from_outside.sh` runs the complete public consumer workflow from a fresh directory outside the Firebreak repository. It downloads the bundle and base file (or accepts local files), checks SHA-256, extracts the standalone verifier, runs offline replay with `python3 -I -S`, and rejects tampered certificate, manifest, patch/evidence, incident database, and archive copies:
+
+```bash
+bash external_consumer/verify_from_outside.sh
+```
+
+Expected final line: `ALL CHECKS PASSED: clean verification, offline replay, and five tamper rejections.` For an offline/local run in CI use:
+
+```bash
+FIREBREAK_LOCAL_BUNDLE="$PWD/results/gate_bundle_evidence/firebreak-gate-bundle.tar.gz" \
+FIREBREAK_LOCAL_BASE="$PWD/results/gate_bundle_evidence/base/math_utils.py" \
+  results/gate_bundle_evidence/external_consumer/verify_from_outside.sh
+```
+
+## Security boundary
+
+The bundle is **hash-bound, not digitally signed**. Hashes detect changed content relative to the manifest and certificate. Anyone who can replace both the published bundle and its published digest can create a different self-consistent bundle. Integrity verification and offline replay do **not** rerun tests, digitally sign the bundle, or approve a patch; `AWAIT_APPROVAL` remains a human decision. Hosted CI checks this exact preserved artifact's SHA-256, clean-room replay, and tamper rejections before publication.

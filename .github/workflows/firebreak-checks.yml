@@ -150,6 +150,18 @@ jobs:
           grep -q "AWAIT_APPROVAL is not approval, promotion or merge." /tmp/firebreak-certificate-check.json
           git -C action-fixture/repo status --porcelain | (! grep .)
 
+      - name: Verify preserved public Gate Bundle artifact and tamper rejections
+        shell: bash
+        run: |
+          set -euo pipefail
+          sha256sum -c <<'EOF'
+          9e7ea8db9045035f8f8700492b8103107ae5022827a1a23f8788318c3fd71dbf  results/gate_bundle_evidence/firebreak-gate-bundle.tar.gz
+          EOF
+          FIREBREAK_LOCAL_BUNDLE="$PWD/results/gate_bundle_evidence/firebreak-gate-bundle.tar.gz" \
+          FIREBREAK_LOCAL_BASE="$PWD/results/gate_bundle_evidence/base/math_utils.py" \
+            results/gate_bundle_evidence/external_consumer/verify_from_outside.sh | tee /tmp/firebreak-public-bundle-check.txt
+          grep -q 'ALL CHECKS PASSED' /tmp/firebreak-public-bundle-check.txt
+
   docker-tests:
     runs-on: ubuntu-latest
     timeout-minutes: 30

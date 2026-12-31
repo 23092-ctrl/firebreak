@@ -22,7 +22,7 @@ def _load_exporter():
 def test_export_static_judge_writes_pages_and_recomputed_api(tmp_path):
     exporter = _load_exporter()
     counts = exporter.export_static(tmp_path / "site")
-    assert counts == {"pages": 10, "api": 13, "verify": 11, "traces": 27, "bundle_files": 6}
+    assert counts == {"pages": 10, "api": 13, "verify": 11, "traces": 27, "bundle_files": 7}
 
     site = tmp_path / "site"
     assert (site / "index.html").is_file()
@@ -30,6 +30,9 @@ def test_export_static_judge_writes_pages_and_recomputed_api(tmp_path):
     assert (site / ".nojekyll").is_file()
     assert (site / "gate-bundle" / "firebreak-gate-bundle.tar.gz").is_file()
     assert (site / "gate-bundle" / "base" / "math_utils.py").is_file()
+    assert (site / "gate-bundle" / "external_consumer" / "verify_from_outside.sh").is_file()
+    import hashlib
+    assert hashlib.sha256((site / "gate-bundle" / "firebreak-gate-bundle.tar.gz").read_bytes()).hexdigest() == "9e7ea8db9045035f8f8700492b8103107ae5022827a1a23f8788318c3fd71dbf"
 
     judge = json.loads((site / "api" / "judge.json").read_text())
     assert len(judge["claims"]) == 11
@@ -67,6 +70,10 @@ def test_export_static_judge_uses_relative_links_only(tmp_path):
     root = (site / "index.html").read_text()
     assert 'fetch("api/judge.json"' in root
     assert 'href="agentic/index.html"' in root
+    assert 'id="gate-bundle"' in root
+    assert 'href="gate-bundle/firebreak-gate-bundle.tar.gz" download' in root
+    assert "hash-bound, not digitally signed" in root
+    assert "9e7ea8db9045035f8f8700492b8103107ae5022827a1a23f8788318c3fd71dbf" in root
 
 
 def test_export_static_judge_has_no_secrets_or_misleading_live_state(tmp_path):
@@ -120,5 +127,5 @@ def test_export_static_judge_build_info(tmp_path):
     info = json.loads((tmp_path / "site" / "build-info.json").read_text())
     assert info["mode"] == "static-read-only-mirror"
     assert info["counts"]["verify"] == 11
-    assert info["counts"]["bundle_files"] == 6
+    assert info["counts"]["bundle_files"] == 7
     assert "recomputed from preserved artifacts" in info["recomputation"]

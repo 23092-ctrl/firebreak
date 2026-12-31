@@ -395,6 +395,10 @@ def live_run_status_api(run_id: str):
 if WEB.exists():
     app.mount("/static", StaticFiles(directory=WEB), name="static")
 
+GATE_BUNDLE_EVIDENCE = evidence.ROOT / "results" / "gate_bundle_evidence"
+if GATE_BUNDLE_EVIDENCE.is_dir():
+    app.mount("/gate-bundle", StaticFiles(directory=GATE_BUNDLE_EVIDENCE), name="gate-bundle")
+
 
 def main() -> None:
     import uvicorn
