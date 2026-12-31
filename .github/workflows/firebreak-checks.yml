@@ -111,7 +111,7 @@ jobs:
             exit 1
           fi
           grep -q '"ok": false' /tmp/firebreak-tamper-check.json
-          grep -q "not approved or merged" "$GITHUB_STEP_SUMMARY"
+          grep -q "AWAIT_APPROVAL is not approval, promotion or merge." /tmp/firebreak-certificate-check.json
           git -C action-fixture/repo status --porcelain | (! grep .)
 
   docker-tests:
